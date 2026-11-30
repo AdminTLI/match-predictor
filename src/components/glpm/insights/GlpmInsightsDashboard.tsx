@@ -198,10 +198,12 @@ function ValueOpportunitiesPanel({
   payload,
   useCx,
   leagueSmId,
+  matchSmId = null,
 }: {
   payload: GlpmCxPredictPayload;
   useCx: boolean;
   leagueSmId?: number | null;
+  matchSmId?: number | null;
 }) {
   const homeLabel = payload.base.homeTeam.name;
   const awayLabel = payload.base.awayTeam.name;
@@ -300,9 +302,10 @@ function ValueOpportunitiesPanel({
     kickoffIso: payload.context.matchDate
       ? `${payload.context.matchDate}T15:00:00Z`
       : null,
+    matchSmId,
     onFill: (bookByRowId, sourceByRowId) =>
       applyAutoFill(bookByRowId, sourceByRowId, { overwrite: false }),
-    enabled: oddsLeagueSupported,
+    enabled: oddsLeagueSupported || (matchSmId != null && matchSmId > 0),
   });
 
   type ValueRow = {
@@ -665,10 +668,13 @@ function ValueOpportunitiesPanel({
 export function GlpmInsightsDashboard({
   payload,
   leagueSmId = null,
+  matchSmId = null,
 }: {
   payload: GlpmCxPredictPayload;
   /** SportMonks competition id - used to auto-fill Odds API books. */
   leagueSmId?: number | null;
+  /** Fixture id - preferred path for persisted TOTO autofill. */
+  matchSmId?: number | null;
 }) {
   const [useCx, setUseCx] = useState(true);
   const homeLabel = payload.base.homeTeam.name;
@@ -1330,6 +1336,7 @@ export function GlpmInsightsDashboard({
           payload={payload}
           useCx={useCx}
           leagueSmId={leagueSmId}
+          matchSmId={matchSmId}
         />
 
         {payload.satellites.playerProps.lines.length ? (

@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { getMatchValueOdds } from "@/lib/odds-api/get-match-odds";
 import { isSupportedOddsLeague } from "@/lib/odds-api/config";
+import { getStoredTotoMatchOdds } from "@/lib/propline/snapshots";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/odds/value-opportunities
- * ?leagueSmId=&home=&away=&kickoff=optional ISO
+ * ?leagueSmId=&home=&away=&kickoff=optional ISO&matchSmId=optional
  *
- * Returns Pinnacle/Unibet NL prices mapped to Value Opportunities row ids.
- * Prefers Pinnacle unless Unibet is strictly longer on that selection.
+ * Prefers persisted TOTO (PropLine) snapshots when matchSmId is set.
+ * Otherwise returns Pinnacle/Unibet NL prices. HTML upload remains the
+ * manual per-match fallback when neither source has prices.
  */
 export async function GET(req: Request) {
   try {
@@ -19,6 +21,22 @@ export async function GET(req: Request) {
     const away = searchParams.get("away")?.trim() ?? "";
     const kickoff = searchParams.get("kickoff");
     const includeExtras = searchParams.get("extras") !== "0";
+    const matchSmIdRaw = searchParams.get("matchSmId");
+    const matchSmId =
+      matchSmIdRaw != null && matchSmIdRaw !== ""
+        ? Number(matchSmIdRaw)
+        : null;
+
+    if (
+      matchSmId != null &&
+      Number.isFinite(matchSmId) &&
+      matchSmId > 0
+    ) {
+      const toto = await getStoredTotoMatchOdds(matchSmId);
+      if (toto) {
+        return NextResponse.json(toto);
+      }
+    }
 
     if (!Number.isFinite(leagueSmId) || !isSupportedOddsLeague(leagueSmId)) {
       return NextResponse.json(

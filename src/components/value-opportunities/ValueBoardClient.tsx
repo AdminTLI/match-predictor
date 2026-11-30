@@ -1,0 +1,651 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ValueOpportunityFilters,
+} from "@/components/value-opportunities/ValueOpportunityFilters";
+import {
+  ActionCell,
+  ConfidenceCell,
+  StakeCell,
+} from "@/components/value-opportunities/ValueOpportunityCells";
+import {
+  oddsReturnDotClass,
+  oddsReturnTone,
+} from "@/components/value-opportunities/oddsReturnTone";
+import {
+  ValueBoardSearch,
+  rowMatchesSearchToken,
+  type BoardSearchToken,
+} from "@/components/value-opportunities/ValueBoardSearch";
+import {
+  DEFAULT_VALUE_FILTERS,
+  rowMatchesFilters,
+  type ValueOpportunityFiltersState,
+} from "@/lib/value-opportunities/row-filters";
+import type { ValueBoardPayload, ValueBoardRow } from "@/lib/value-opportunities/board-load";
+import { SM_LEAGUE } from "@/lib/sportmonks/constants";
+import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
+import {
+  formatConfidenceTier,
+  type ConfidenceTier,
+} from "@/lib/value-opportunities/confidence-layer";
+import {
+  formatValueAction,
+  type ValueAction,
+} from "@/lib/value-opportunities/value-action";
+import { buildGlpmCompareHref } from "@/lib/glpm/hub-prediction-map";
+
+const LEAGUE_CHIPS: Array<{ id: number | null; label: string }> = [
+  { id: null, label: "All" },
+  { id: SM_LEAGUE.PREMIER_LEAGUE, label: "EPL" },
+  { id: SM_LEAGUE.EREDIVISIE, label: "Eredivisie" },
+  { id: SM_LEAGUE.SERIE_A, label: "Serie A" },
+  { id: SM_LEAGUE.BUNDESLIGA, label: "Bundesliga" },
+  { id: SM_LEAGUE.CHAMPIONSHIP, label: "Championship" },
+];
+
+type SortKey =
+  | "kickoff"
+  | "match"
+  | "market"
+  | "modelProb"
+  | "fairOdds"
+  | "bookOdds"
+  | "marketProb"
+  | "oddsDelta"
+  | "modelEdge"
+  | "histEdge"
+  | "ovr"
+  | "safety"
+  | "confidence"
+  | "stake"
+  | "action";
+
+type SortDir = "asc" | "desc";
+
+const CONF_RANK: Record<ConfidenceTier, number> = {
+  none: 0,
+  weak: 1,
+  moderate: 2,
+  strong: 3,
+};
+
+const ACTION_RANK: Record<ValueAction, number> = {
+  pass: 0,
+  watch: 1,
+  bet: 2,
+};
+
+function pct(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return "-";
+  return `${(n * 100).toFixed(1)}%`;
+}
+
+function edge(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return "-";
+  const sign = n > 0 ? "+" : "";
+  return `${sign}${n.toFixed(1)}%`;
+}
+
+function odds(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return "-";
+  return n.toFixed(2);
+}
+
+function kickoffLabel(iso: string | null): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "-";
+  return d.toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function sortValue(row: ValueBoardRow, key: SortKey): number | string | null {
+  switch (key) {
+    case "kickoff":
+      return row.kickoffAt ? new Date(row.kickoffAt).getTime() : null;
+    case "match":
+      return `${row.homeTeam} vs ${row.awayTeam}`.toLowerCase();
+    case "market":
+      return row.market.toLowerCase();
+    case "modelProb":
+      return row.modelProb;
+    case "fairOdds":
+      return row.fairOdds;
+    case "bookOdds":
+      return row.bookOdds;
+    case "marketProb":
+      return row.marketProb;
+    case "oddsDelta":
+      return row.oddsDelta;
+    case "modelEdge":
+      return row.modelEdgePct;
+    case "histEdge":
+      return row.histEdgePct;
+    case "ovr":
+      return row.ovrScore;
+    case "safety":
+      return row.safetyScore;
+    case "confidence":
+      return CONF_RANK[row.confidence?.tier ?? "none"];
+    case "stake":
+      return row.kelly?.fraction ?? null;
+    case "action":
+      return ACTION_RANK[row.action?.action ?? "pass"];
+  }
+}
+
+function compareRows(a: ValueBoardRow, b: ValueBoardRow, key: SortKey, dir: SortDir): number {
+  const av = sortValue(a, key);
+  const bv = sortValue(b, key);
+  const aMissing = av == null || av === "";
+  const bMissing = bv == null || bv === "";
+  if (aMissing && bMissing) return 0;
+  // Missing values sink to the bottom in both directions.
+  if (aMissing) return 1;
+  if (bMissing) return -1;
+
+  let cmp = 0;
+  if (typeof av === "string" && typeof bv === "string") {
+    cmp = av.localeCompare(bv);
+  } else {
+    cmp = Number(av) - Number(bv);
+  }
+  if (cmp !== 0) return dir === "asc" ? cmp : -cmp;
+
+  // Stable-ish tiebreakers so re-sorts feel consistent.
+  const kickA = a.kickoffAt ? new Date(a.kickoffAt).getTime() : 0;
+  const kickB = b.kickoffAt ? new Date(b.kickoffAt).getTime() : 0;
+  if (kickA !== kickB) return kickA - kickB;
+  const matchCmp = `${a.homeTeam}${a.awayTeam}`.localeCompare(
+    `${b.homeTeam}${b.awayTeam}`
+  );
+  if (matchCmp !== 0) return matchCmp;
+  return a.rowId.localeCompare(b.rowId);
+}
+
+function SortHeader({
+  label,
+  sortKey,
+  altKey,
+  activeKey,
+  dir,
+  onSort,
+  numeric = false,
+  title,
+}: {
+  label: string;
+  sortKey: SortKey;
+  /** Optional alternate key when Shift-clicking the same header. */
+  altKey?: SortKey;
+  activeKey: SortKey;
+  dir: SortDir;
+  onSort: (key: SortKey) => void;
+  numeric?: boolean;
+  title?: string;
+}) {
+  const active = activeKey === sortKey || (altKey != null && activeKey === altKey);
+  const indicator = active ? (dir === "asc" ? "↑" : "↓") : "";
+  const activeLabel =
+    altKey != null && activeKey === altKey
+      ? altKey === "modelProb"
+        ? " %"
+        : altKey === "histEdge"
+          ? " hist"
+          : ""
+      : "";
+  return (
+    <th
+      className={`px-3 py-2.5 font-semibold ${numeric ? "tabular-nums" : ""}`}
+      aria-sort={
+        activeKey === sortKey || activeKey === altKey
+          ? dir === "asc"
+            ? "ascending"
+            : "descending"
+          : "none"
+      }
+      title={title}
+    >
+      <button
+        type="button"
+        onClick={(e) => onSort(e.shiftKey && altKey ? altKey : sortKey)}
+        className={`inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 text-left transition hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+          active ? "text-foreground" : "text-muted"
+        }`}
+      >
+        <span>
+          {label}
+          {activeLabel}
+        </span>
+        <span className="w-3 text-center text-[10px]" aria-hidden>
+          {indicator || " "}
+        </span>
+      </button>
+    </th>
+  );
+}
+
+/** Show every Toto-priced row; users narrow with filters. */
+const BOARD_DEFAULT_FILTERS: ValueOpportunityFiltersState = {
+  ...DEFAULT_VALUE_FILTERS,
+  requireBookOdds: true,
+};
+
+export function ValueBoardClient({
+  initial,
+}: {
+  initial: ValueBoardPayload;
+}) {
+  const [payload, setPayload] = useState(initial);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [leagueSmId, setLeagueSmId] = useState<number | null>(null);
+  const [windowHours, setWindowHours] = useState(168);
+  const [filters, setFilters] =
+    useState<ValueOpportunityFiltersState>(BOARD_DEFAULT_FILTERS);
+  const [sortKey, setSortKey] = useState<SortKey>("modelEdge");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [searchTokens, setSearchTokens] = useState<BoardSearchToken[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function run() {
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams({
+          windowHours: String(windowHours),
+        });
+        if (leagueSmId != null) params.set("leagueSmId", String(leagueSmId));
+        const res = await fetch(`/api/value-board?${params}`, {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        const body = (await res.json()) as ValueBoardPayload & { error?: string };
+        if (cancelled) return;
+        if (!res.ok) {
+          setError(body.error ?? `Failed (${res.status})`);
+          return;
+        }
+        setPayload(body);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load board");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [leagueSmId, windowHours]);
+
+  useEffect(() => {
+    setSearchTokens([]);
+  }, [leagueSmId, windowHours]);
+
+  const onSort = (key: SortKey) => {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+      return;
+    }
+    setSortKey(key);
+    // Numeric research columns default high→low; schedule/text low→high.
+    const descDefault: SortKey[] = [
+      "modelProb",
+      "fairOdds",
+      "bookOdds",
+      "marketProb",
+      "oddsDelta",
+      "modelEdge",
+      "histEdge",
+      "ovr",
+      "safety",
+      "confidence",
+      "stake",
+      "action",
+    ];
+    setSortDir(descDefault.includes(key) ? "desc" : "asc");
+  };
+
+  const filtered = useMemo(() => {
+    const rows = payload.rows.filter((row) => {
+      if (
+        !rowMatchesFilters(
+          {
+            modelProb: row.modelProb,
+            fairOdds: row.fairOdds,
+            bookOdds: row.bookOdds,
+            modelEdgePct: row.modelEdgePct,
+            histEdgePct: row.histEdgePct,
+            ovrScore: row.ovrScore,
+            safetyScore: row.safetyScore,
+            confidence: row.confidence
+              ? { tier: row.confidence.tier, n: row.confidence.n }
+              : null,
+            kelly: row.kelly ? { fraction: row.kelly.fraction } : null,
+            action: row.action ? { action: row.action.action } : null,
+          },
+          filters
+        )
+      ) {
+        return false;
+      }
+      if (!searchTokens.length) return true;
+      return searchTokens.every((token) => rowMatchesSearchToken(row, token));
+    });
+    return [...rows].sort((a, b) => compareRows(a, b, sortKey, sortDir));
+  }, [payload.rows, filters, searchTokens, sortKey, sortDir]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2">
+        {LEAGUE_CHIPS.map((chip) => {
+          const active = leagueSmId === chip.id;
+          return (
+            <button
+              key={chip.label}
+              type="button"
+              onClick={() => setLeagueSmId(chip.id)}
+              className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+                active
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-glass-border bg-background text-muted hover:text-foreground"
+              }`}
+            >
+              {chip.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            { h: 24, label: "Today" },
+            { h: 72, label: "3 days" },
+            { h: 168, label: "Week" },
+          ] as const
+        ).map((opt) => (
+          <button
+            key={opt.h}
+            type="button"
+            onClick={() => setWindowHours(opt.h)}
+            className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+              windowHours === opt.h
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-glass-border bg-background text-muted hover:text-foreground"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+        <p className="type-meta ml-auto tabular-nums">
+          {loading ? "Refreshing…" : null}
+          {!loading
+            ? `${payload.matchCount} matches · ${filtered.length} / ${payload.rowCount} markets · click headers to sort`
+            : null}
+        </p>
+      </div>
+
+      <ValueOpportunityFilters
+        value={filters}
+        onChange={setFilters}
+        showConfidence
+        shownCount={filtered.length}
+        totalCount={payload.rowCount}
+      />
+
+      <ValueBoardSearch
+        rows={payload.rows}
+        selected={searchTokens}
+        onChange={setSearchTokens}
+      />
+
+      {error ? (
+        <p className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 type-body text-rose-900 dark:text-rose-200">
+          {error}
+        </p>
+      ) : null}
+
+      {!loading && filtered.length === 0 ? (
+        <p className="rounded-2xl border border-glass-border bg-surface/40 px-4 py-8 text-center type-body text-muted">
+          No rows match these filters. Clear a filter or wait for the next Toto
+          warm cron.
+        </p>
+      ) : null}
+
+      {filtered.length > 0 ? (
+        <div className="table-h-scroll rounded-2xl border border-glass-border">
+          <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
+            <thead className="border-b border-glass-border bg-surface/60 type-meta uppercase tracking-wide">
+              <tr>
+                <SortHeader
+                  label="Kickoff"
+                  sortKey="kickoff"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                />
+                <SortHeader
+                  label="Match"
+                  sortKey="match"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                />
+                <SortHeader
+                  label="Market"
+                  sortKey="market"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                />
+                <SortHeader
+                  label="Model"
+                  sortKey="fairOdds"
+                  altKey="modelProb"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                  title="Odds first, then model %. Sort by fair odds; Shift+click sorts model %."
+                />
+                <SortHeader
+                  label="Toto"
+                  sortKey="bookOdds"
+                  altKey="marketProb"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                  title="Odds first, then market %. Sort by Toto odds; Shift+click sorts market %."
+                />
+                <SortHeader
+                  label="Move"
+                  sortKey="oddsDelta"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                  title="Line movement vs prior Toto snapshot"
+                />
+                <SortHeader
+                  label="Edge"
+                  sortKey="modelEdge"
+                  altKey="histEdge"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                  title="Sort by model edge %. Shift+click sorts hist edge."
+                />
+                <SortHeader
+                  label="OVR"
+                  sortKey="ovr"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                  title="Spreadsheet OVR: 50% capped Edge + 50% capped EV"
+                />
+                <SortHeader
+                  label="Safety"
+                  sortKey="safety"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                  title="Spreadsheet Safety = ROUND(model probability %)"
+                />
+                <SortHeader
+                  label="Conf"
+                  sortKey="confidence"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                />
+                <SortHeader
+                  label="Stake"
+                  sortKey="stake"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                  numeric
+                />
+                <SortHeader
+                  label="Action"
+                  sortKey="action"
+                  activeKey={sortKey}
+                  dir={sortDir}
+                  onSort={onSort}
+                />
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((row) => (
+                <BoardRow key={`${row.matchSmId}:${row.rowId}`} row={row} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+
+      <p className="type-meta text-muted">
+        Prices are TOTO snapshots from PropLine (pregame). Missing markets stay
+        blank when Toto depth is unavailable. Estimates are research only - not
+        betting advice.
+        {payload.generatedAt
+          ? ` Board built ${new Date(payload.generatedAt).toLocaleString()}.`
+          : null}
+      </p>
+    </div>
+  );
+}
+
+function BoardRow({ row }: { row: ValueBoardRow }) {
+  const href = buildGlpmCompareHref({
+    homeTeamSmId: row.homeTeamSmId,
+    awayTeamSmId: row.awayTeamSmId,
+    matchSmId: row.matchSmId,
+  });
+  const leagueShort =
+    GLPM_LEAGUE_META[row.leagueSmId]?.name?.replace("Premier League", "EPL") ??
+    row.leagueName;
+  const tone = oddsReturnTone(row.bookOdds);
+
+  return (
+    <tr className="border-b border-glass-border/70 last:border-0 hover:bg-surface/40">
+      <td className="px-3 py-2.5 align-top type-meta tabular-nums text-muted">
+        <div>{kickoffLabel(row.kickoffAt)}</div>
+        <div className="text-[11px]">{leagueShort}</div>
+      </td>
+      <td className="px-3 py-2.5 align-top">
+        <Link
+          href={href}
+          className="font-semibold text-foreground hover:text-primary hover:underline"
+        >
+          {row.homeTeam}
+          <span className="font-normal text-muted"> vs </span>
+          {row.awayTeam}
+        </Link>
+      </td>
+      <td className="px-3 py-2.5 align-top">
+        <div className="font-medium">{row.market}</div>
+        <div className="type-meta text-muted">{row.family}</div>
+      </td>
+      <td className="px-3 py-2.5 align-top tabular-nums">
+        <div>{odds(row.fairOdds)}</div>
+        <div className="type-meta text-muted">{pct(row.modelProb)}</div>
+      </td>
+      <td className="px-3 py-2.5 align-top tabular-nums">
+        <div className="inline-flex items-center gap-1.5">
+          {tone !== "empty" ? (
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${oddsReturnDotClass(tone)}`}
+              aria-hidden
+            />
+          ) : null}
+          {odds(row.bookOdds)}
+        </div>
+        <div className="type-meta text-muted">{pct(row.marketProb)}</div>
+      </td>
+      <td
+        className={`px-3 py-2.5 align-top tabular-nums ${
+          row.oddsDelta != null && row.oddsDelta > 0
+            ? "text-emerald-700 dark:text-emerald-300"
+            : row.oddsDelta != null && row.oddsDelta < 0
+              ? "text-rose-700 dark:text-rose-300"
+              : "text-muted"
+        }`}
+      >
+        {row.oddsDelta == null
+          ? "-"
+          : `${row.oddsDelta > 0 ? "+" : ""}${row.oddsDelta.toFixed(2)}`}
+      </td>
+      <td className="px-3 py-2.5 align-top tabular-nums">
+        <div title="Model edge">{edge(row.modelEdgePct)}</div>
+        <div className="type-meta text-muted" title="Hist edge">
+          {edge(row.histEdgePct)}
+        </div>
+      </td>
+      <td className="px-3 py-2.5 align-top tabular-nums">
+        {row.ovrScore == null ? "-" : row.ovrScore}
+      </td>
+      <td className="px-3 py-2.5 align-top tabular-nums">{row.safetyScore}</td>
+      <td className="px-3 py-2.5 align-top">
+        {row.confidence ? (
+          <ConfidenceCell lookup={row.confidence} compact />
+        ) : (
+          <span className="type-meta text-muted">
+            {formatConfidenceTier("none")}
+          </span>
+        )}
+      </td>
+      <td className="px-3 py-2.5 align-top">
+        <StakeCell
+          bookOdds={row.bookOdds}
+          kelly={row.kelly ?? undefined}
+          confidenceTier={row.confidence?.tier}
+          compact
+        />
+      </td>
+      <td className="px-3 py-2.5 align-top">
+        {row.action ? (
+          <ActionCell decision={row.action} />
+        ) : (
+          <span className="type-meta text-muted">{formatValueAction("pass")}</span>
+        )}
+      </td>
+    </tr>
+  );
+}

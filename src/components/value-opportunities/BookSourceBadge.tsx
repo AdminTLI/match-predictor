@@ -16,6 +16,11 @@ const SOURCE_STYLES: Record<
     className:
       "bg-emerald-600/90 text-white ring-emerald-500/35 dark:bg-emerald-500/25 dark:text-emerald-200 dark:ring-emerald-400/30",
   },
+  toto: {
+    label: "TOTO",
+    className:
+      "bg-sky-700/90 text-white ring-sky-500/35 dark:bg-sky-500/25 dark:text-sky-200 dark:ring-sky-400/30",
+  },
   upload: {
     label: "Uploaded",
     className:
@@ -43,11 +48,13 @@ export function BookSourceBadge({
   const title =
     source === "upload"
       ? `Filled from uploaded ${label} page (session only - not stored)`
-      : source === "unibet" && unibetPreferred
-        ? "Unibet longer than Pinnacle - using Unibet"
-        : source === "pinnacle"
-          ? "Pinnacle (preferred unless Unibet is longer)"
-          : "Unibet";
+      : source === "toto"
+        ? "TOTO (PropLine snapshot)"
+        : source === "unibet" && unibetPreferred
+          ? "Unibet longer than Pinnacle - using Unibet"
+          : source === "pinnacle"
+            ? "Pinnacle (preferred unless Unibet is longer)"
+            : "Unibet";
 
   return (
     <span
@@ -64,13 +71,20 @@ export function OddsSourceLegend() {
     <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
       <span className="font-medium text-foreground/80">Book source</span>
       <span className="inline-flex items-center gap-1">
-        <BookSourceBadge source="pinnacle" />
-        <span>(default)</span>
+        <BookSourceBadge source="toto" />
+        <span>(preferred)</span>
       </span>
       <span className="text-muted/50">·</span>
       <span className="inline-flex items-center gap-1">
+        <BookSourceBadge source="pinnacle" />
+        <span>/</span>
         <BookSourceBadge source="unibet" unibetPreferred />
-        <span>when longer</span>
+        <span>fallback</span>
+      </span>
+      <span className="text-muted/50">·</span>
+      <span className="inline-flex items-center gap-1">
+        <BookSourceBadge source="upload" />
+        <span>HTML</span>
       </span>
     </div>
   );

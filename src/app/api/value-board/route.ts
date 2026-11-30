@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { loadValueBoard } from "@/lib/value-opportunities/board-load";
+import { SM_LEAGUE } from "@/lib/sportmonks/constants";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * GET /api/value-board
+ * ?windowHours=168&leagueSmId=&bankroll=100
+ *
+ * DB-only: model probs from CX history + Toto prices from glpm_odds_snapshots.
+ * Does not call PropLine.
+ */
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const windowHoursRaw = Number(searchParams.get("windowHours") ?? "168");
+    const windowHours = Number.isFinite(windowHoursRaw)
+      ? Math.min(Math.max(windowHoursRaw, 6), 7 * 24)
+      : 168;
+    const bankrollRaw = Number(searchParams.get("bankroll") ?? "100");
+    const bankroll = Number.isFinite(bankrollRaw) && bankrollRaw > 0 ? bankrollRaw : 100;
+    const leagueRaw = searchParams.get("leagueSmId");
+    const leagueSmId = leagueRaw != null && leagueRaw !== "" ? Number(leagueRaw) : null;
+
+    if (
+      leagueSmId != null &&
+      !Object.values(SM_LEAGUE).includes(leagueSmId as (typeof SM_LEAGUE)[keyof typeof SM_LEAGUE])
+    ) {
+      return NextResponse.json(
+        { error: "leagueSmId must be one of the five GLPM leagues." },
+        { status: 400 }
+      );
+    }
+
+    const payload = await loadValueBoard({
+      windowHours,
+      bankroll,
+      leagueSmId,
+    });
+
+    return NextResponse.json(payload);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Value board failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

@@ -529,6 +529,7 @@ export function GlpmClubPredictor({
         <GlpmInsightsDashboard
           payload={result}
           leagueSmId={competitionId ? Number(competitionId) : null}
+          matchSmId={matchSmId ? Number(matchSmId) : null}
         />
       ) : null}
     </div>

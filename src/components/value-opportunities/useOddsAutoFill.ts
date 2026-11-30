@@ -10,6 +10,8 @@ export type UseOddsAutoFillArgs = {
   homeTeamName: string;
   awayTeamName: string;
   kickoffIso?: string | null;
+  /** When set, prefer persisted TOTO snapshots for this fixture. */
+  matchSmId?: number | null;
   /** Called once when API odds arrive so the panel can fill book inputs. */
   onFill: (
     bookByRowId: Record<string, string>,
@@ -26,7 +28,8 @@ export type OddsAutoFillState = {
 };
 
 /**
- * Fetch Pinnacle / Unibet odds for the current prediction and push into book state.
+ * Prefer persisted TOTO snapshots (when matchSmId is known), else Odds API books.
+ * HTML upload remains the manual fallback when neither source fills.
  * Dedupes by league + teams so React Strict Mode double-mounts do not double-spend credits
  * beyond a single in-flight abortable request.
  */
@@ -35,6 +38,7 @@ export function useOddsAutoFill({
   homeTeamName,
   awayTeamName,
   kickoffIso,
+  matchSmId = null,
   onFill,
   enabled = true,
 }: UseOddsAutoFillArgs): OddsAutoFillState {
@@ -46,7 +50,11 @@ export function useOddsAutoFill({
   onFillRef.current = onFill;
 
   useEffect(() => {
-    if (!enabled || leagueSmId == null || !homeTeamName || !awayTeamName) {
+    const hasMatch = matchSmId != null && Number.isFinite(matchSmId) && matchSmId > 0;
+    if (
+      !enabled ||
+      (!hasMatch && (leagueSmId == null || !homeTeamName || !awayTeamName))
+    ) {
       setStatus("idle");
       return;
     }
@@ -58,12 +66,12 @@ export function useOddsAutoFill({
       setStatus("loading");
       setError(null);
       try {
-        const params = new URLSearchParams({
-          leagueSmId: String(leagueSmId),
-          home: homeTeamName,
-          away: awayTeamName,
-        });
+        const params = new URLSearchParams();
+        if (leagueSmId != null) params.set("leagueSmId", String(leagueSmId));
+        if (homeTeamName) params.set("home", homeTeamName);
+        if (awayTeamName) params.set("away", awayTeamName);
         if (kickoffIso) params.set("kickoff", kickoffIso);
+        if (hasMatch) params.set("matchSmId", String(matchSmId));
 
         const res = await fetch(`/api/odds/value-opportunities?${params}`, {
           signal: controller.signal,
@@ -86,7 +94,10 @@ export function useOddsAutoFill({
           setStatus("ready");
         } else {
           setStatus("empty");
-          setError(body.message);
+          setError(
+            body.message ??
+              "No TOTO snapshot yet - upload a book HTML page or wait for the next warm cron."
+          );
         }
       } catch (err) {
         if (cancelled || (err instanceof DOMException && err.name === "AbortError")) {
@@ -103,7 +114,15 @@ export function useOddsAutoFill({
       cancelled = true;
       controller.abort();
     };
-  }, [leagueSmId, homeTeamName, awayTeamName, kickoffIso, enabled, nonce]);
+  }, [
+    leagueSmId,
+    homeTeamName,
+    awayTeamName,
+    kickoffIso,
+    matchSmId,
+    enabled,
+    nonce,
+  ]);
 
   return {
     status,

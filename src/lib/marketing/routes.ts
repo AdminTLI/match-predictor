@@ -56,6 +56,7 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
   { href: "/home", label: "Home" },
   { href: "/predict", label: "Predict" },
   { href: "/league", label: "xG" },
+  { href: "/value", label: "Value" },
   {
     label: "Tournaments",
     children: [
@@ -80,6 +81,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: "/home", label: "App home" },
       { href: "/predict", label: "Predict" },
       { href: "/league", label: "xG" },
+      { href: "/value", label: "Value board" },
       { href: "/predictions", label: "History" },
       { href: "/reports", label: "Reports" },
     ],

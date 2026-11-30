@@ -21,6 +21,21 @@ export type ValueOpportunityFiltersState = {
   fairOddsMax: string;
   marketOddsMin: string;
   marketOddsMax: string;
+  /** Model probability as percent (0-100). */
+  modelProbMin: string;
+  modelProbMax: string;
+  /** Market implied probability as percent (0-100). */
+  marketProbMin: string;
+  marketProbMax: string;
+  /** Model edge % min/max. */
+  modelEdgeMin: string;
+  modelEdgeMax: string;
+  /** Spreadsheet OVR score 0-100. */
+  ovrMin: string;
+  ovrMax: string;
+  /** Spreadsheet Safety score 0-100. */
+  safetyMin: string;
+  safetyMax: string;
   requireBookOdds: boolean;
   /** Empty = no signal constraint. OR within selection (row must match at least one). */
   signals: ValueSignalPreset[];
@@ -36,6 +51,16 @@ export const DEFAULT_VALUE_FILTERS: ValueOpportunityFiltersState = {
   fairOddsMax: "",
   marketOddsMin: "",
   marketOddsMax: "",
+  modelProbMin: "",
+  modelProbMax: "",
+  marketProbMin: "",
+  marketProbMax: "",
+  modelEdgeMin: "",
+  modelEdgeMax: "",
+  ovrMin: "",
+  ovrMax: "",
+  safetyMin: "",
+  safetyMax: "",
   requireBookOdds: false,
   signals: [],
 };
@@ -46,6 +71,8 @@ export type FilterableValueRow = {
   bookOdds: number | null;
   modelEdgePct: number | null;
   histEdgePct: number | null;
+  ovrScore?: number | null;
+  safetyScore?: number | null;
   confidence?: { tier: ConfidenceTier; n: number } | null;
   kelly?: { fraction: number } | null;
   action?: { action: ValueAction } | null;
@@ -135,6 +162,25 @@ export function rowMatchesFilters(
     return false;
   }
 
+  const modelProbPct = Number.isFinite(row.modelProb) ? row.modelProb * 100 : null;
+  if (!inRange(modelProbPct, filters.modelProbMin, filters.modelProbMax)) {
+    return false;
+  }
+  const marketProbPct =
+    row.bookOdds != null && row.bookOdds > 0 ? (1 / row.bookOdds) * 100 : null;
+  if (!inRange(marketProbPct, filters.marketProbMin, filters.marketProbMax)) {
+    return false;
+  }
+  if (!inRange(row.modelEdgePct, filters.modelEdgeMin, filters.modelEdgeMax)) {
+    return false;
+  }
+  if (!inRange(row.ovrScore ?? null, filters.ovrMin, filters.ovrMax)) {
+    return false;
+  }
+  if (!inRange(row.safetyScore ?? null, filters.safetyMin, filters.safetyMax)) {
+    return false;
+  }
+
   if (filters.signals.length) {
     const any = filters.signals.some((s) => matchesSignal(row, s));
     if (!any) return false;
@@ -154,6 +200,16 @@ export function valueFiltersActive(filters: ValueOpportunityFiltersState): boole
     Boolean(filters.fairOddsMax.trim()) ||
     Boolean(filters.marketOddsMin.trim()) ||
     Boolean(filters.marketOddsMax.trim()) ||
+    Boolean(filters.modelProbMin.trim()) ||
+    Boolean(filters.modelProbMax.trim()) ||
+    Boolean(filters.marketProbMin.trim()) ||
+    Boolean(filters.marketProbMax.trim()) ||
+    Boolean(filters.modelEdgeMin.trim()) ||
+    Boolean(filters.modelEdgeMax.trim()) ||
+    Boolean(filters.ovrMin.trim()) ||
+    Boolean(filters.ovrMax.trim()) ||
+    Boolean(filters.safetyMin.trim()) ||
+    Boolean(filters.safetyMax.trim()) ||
     filters.requireBookOdds ||
     filters.signals.length > 0
   );

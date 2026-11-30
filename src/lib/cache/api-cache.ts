@@ -3,7 +3,7 @@ import { getWeatherDailyApiLimit } from "@/lib/config/data-source";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { RateLimitError } from "@/lib/types/prediction";
 
-type ApiProvider = "football" | "weather" | "odds";
+type ApiProvider = "football" | "weather" | "odds" | "propline";
 
 interface CachedFetchOptions<T> {
   provider: ApiProvider;
@@ -27,9 +27,13 @@ function todayDateString(): string {
 export async function cachedFetch<T>(
   opts: CachedFetchOptions<T>
 ): Promise<CachedFetchResult<T>> {
-  // Football/weather mocks skip the network. Odds has its own key and must still
-  // hit The Odds API (and cache) when THE_ODDS_API_KEY is configured.
-  if (shouldUseMockApis() && opts.provider !== "odds") {
+  // Football/weather mocks skip the network. Odds / PropLine have their own keys
+  // and must still hit the network (and cache) when configured.
+  if (
+    shouldUseMockApis() &&
+    opts.provider !== "odds" &&
+    opts.provider !== "propline"
+  ) {
     return { data: await opts.fetcher(), fromCache: false };
   }
 
@@ -110,6 +114,8 @@ export const TTL = {
   FOOTBALL: 12 * 60 * 60 * 1000,
   /** Odds API: day-before evening through day-of morning. */
   ODDS: 12 * 60 * 60 * 1000,
+  /** PropLine Toto warm slots (~every 4h). */
+  PROPLINE: 3 * 60 * 60 * 1000,
 } as const;
 
 export const DAILY_LIMITS = {
@@ -119,4 +125,6 @@ export const DAILY_LIMITS = {
   football: 2,
   /** Soft cap so free-tier 500 credits/month is not blown in a few days. */
   odds: 40,
+  /** Soft cap under PropLine free 1,000/day (cron uses ~25). */
+  propline: 80,
 } as const;

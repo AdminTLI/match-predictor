@@ -20,13 +20,18 @@ export function OddsAutoFillBanner({ state }: { state: OddsAutoFillState }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-foreground/90">
           {status === "loading"
-            ? "Pulling Pinnacle / Unibet odds…"
+            ? "Pulling TOTO snapshots / book odds…"
             : status === "ready"
-              ? `Auto-filled from ${result?.homeTeam ?? "home"} vs ${result?.awayTeam ?? "away"}${
-                  result?.fromCache ? " (cached)" : ""
-                }.`
+              ? `Auto-filled from ${
+                  Object.values(result?.sourceByRowId ?? {}).includes("toto")
+                    ? "TOTO"
+                    : (result?.homeTeam ?? "home") +
+                      " vs " +
+                      (result?.awayTeam ?? "away")
+                }${result?.fromCache ? " (cached)" : ""}.`
               : status === "empty"
-                ? (error ?? "No book prices matched this fixture yet.")
+                ? (error ??
+                  "No book prices matched this fixture yet. Upload HTML as a fallback.")
                 : (error ?? "Could not load odds.")}
         </p>
         <button

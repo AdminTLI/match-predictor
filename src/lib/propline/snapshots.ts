@@ -1,0 +1,272 @@
+/**
+ * Persist PropLine Toto prices into glpm_odds_snapshots + latest lookup helpers.
+ */
+
+import { tryCreateServiceClient } from "@/lib/supabase";
+import {
+  leagueSmIdForProplineSport,
+  PROPLINE_BOOKMAKER,
+} from "@/lib/propline/config";
+import { mapPropLineEventToTotoVoRows } from "@/lib/propline/map-toto-to-vo";
+import type { PropLineEvent } from "@/lib/propline/types";
+import type { OddsSnapshotInsert } from "@/lib/glpm/odds-snapshots";
+import { persistOddsSnapshots } from "@/lib/glpm/odds-snapshots";
+import { findMatchingEvent } from "@/lib/odds-api/match-teams";
+import type {
+  MatchOddsResult,
+  OddsBookSource,
+  SelectedBookOdds,
+} from "@/lib/odds-api/types";
+
+function parseLineFromRowId(rowId: string): number | null {
+  const m = rowId.match(/(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function snapshotsFromProplineEvent(input: {
+  event: PropLineEvent;
+  sportKey: string;
+  leagueSmId?: number | null;
+  matchSmId?: number | null;
+  capturedAt?: string;
+}): OddsSnapshotInsert[] {
+  const capturedAt = input.capturedAt ?? new Date().toISOString();
+  const leagueSmId =
+    input.leagueSmId ?? leagueSmIdForProplineSport(input.sportKey) ?? 0;
+  const rows = mapPropLineEventToTotoVoRows(input.event);
+  const out: OddsSnapshotInsert[] = [];
+
+  for (const row of rows) {
+    out.push({
+      match_sm_id: input.matchSmId ?? null,
+      league_sm_id: leagueSmId,
+      sport_key: input.sportKey,
+      odds_event_id: input.event.id ?? null,
+      home_team: input.event.home_team ?? null,
+      away_team: input.event.away_team ?? null,
+      commence_time: input.event.commence_time ?? null,
+      captured_at: capturedAt,
+      book: PROPLINE_BOOKMAKER,
+      market_key: row.rowId.split("-")[0] ?? row.rowId,
+      selection: row.rowId,
+      line: parseLineFromRowId(row.rowId),
+      decimal_odds: row.price,
+      implied_prob: 1 / row.price,
+      fair_prob: null,
+      source: "propline",
+    });
+  }
+  return out;
+}
+
+export type MatchNameRow = {
+  sm_id: number;
+  home_name: string;
+  away_name: string;
+  kickoff_at?: string | null;
+};
+
+/**
+ * Archive Toto prices for a league slate; attach match_sm_id when names match.
+ */
+export async function archiveProplineLeagueEvents(input: {
+  sportKey: string;
+  events: PropLineEvent[];
+  leagueSmId?: number | null;
+  matches?: MatchNameRow[];
+}): Promise<{ inserted: number; error?: string; matchedMatches: number }> {
+  const capturedAt = new Date().toISOString();
+  const rows: OddsSnapshotInsert[] = [];
+  let matchedMatches = 0;
+
+  for (const event of input.events) {
+    let matchSmId: number | null = null;
+    if (input.matches?.length) {
+      const hit = findMatchingEvent(
+        input.matches.map((m) => ({
+          home_team: m.home_name,
+          away_team: m.away_name,
+          commence_time: m.kickoff_at ?? undefined,
+          sm_id: m.sm_id,
+        })),
+        event.home_team,
+        event.away_team,
+        event.commence_time
+      );
+      if (hit && hit.score >= 0.55) {
+        matchSmId = hit.event.sm_id;
+        matchedMatches += 1;
+      }
+    }
+    rows.push(
+      ...snapshotsFromProplineEvent({
+        event,
+        sportKey: input.sportKey,
+        leagueSmId: input.leagueSmId,
+        matchSmId,
+        capturedAt,
+      })
+    );
+  }
+
+  const result = await persistOddsSnapshots(rows);
+  return { ...result, matchedMatches };
+}
+
+export type LatestTotoPrice = {
+  selection: string;
+  decimal_odds: number;
+  captured_at: string;
+  match_sm_id: number | null;
+  home_team: string | null;
+  away_team: string | null;
+  commence_time: string | null;
+  league_sm_id: number;
+  odds_event_id: string | null;
+};
+
+/** Latest Toto price per selection for a match (by match_sm_id). */
+export async function loadLatestTotoPricesForMatches(
+  matchSmIds: number[]
+): Promise<Map<number, Record<string, LatestTotoPrice>>> {
+  const map = new Map<number, Record<string, LatestTotoPrice>>();
+  if (!matchSmIds.length) return map;
+  const supabase = tryCreateServiceClient();
+  if (!supabase) return map;
+
+  const { data, error } = await supabase
+    .from("glpm_odds_snapshots")
+    .select(
+      "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id"
+    )
+    .eq("book", PROPLINE_BOOKMAKER)
+    .eq("source", "propline")
+    .in("match_sm_id", matchSmIds)
+    .order("captured_at", { ascending: false })
+    .limit(Math.min(matchSmIds.length * 80, 5000));
+
+  if (error || !data?.length) return map;
+
+  for (const row of data) {
+    const matchId = row.match_sm_id;
+    if (matchId == null) continue;
+    const bySel = map.get(matchId) ?? {};
+    if (bySel[row.selection]) continue;
+    bySel[row.selection] = {
+      selection: row.selection,
+      decimal_odds: Number(row.decimal_odds),
+      captured_at: row.captured_at,
+      match_sm_id: matchId,
+      home_team: row.home_team,
+      away_team: row.away_team,
+      commence_time: row.commence_time,
+      league_sm_id: row.league_sm_id,
+      odds_event_id: row.odds_event_id,
+    };
+    map.set(matchId, bySel);
+  }
+  return map;
+}
+
+/**
+ * Previous Toto price (older than latest) per selection for delta columns.
+ */
+export async function loadPriorTotoPricesForMatches(
+  matchSmIds: number[],
+  latestByMatch: Map<number, Record<string, LatestTotoPrice>>
+): Promise<Map<number, Record<string, number>>> {
+  const map = new Map<number, Record<string, number>>();
+  if (!matchSmIds.length) return map;
+  const supabase = tryCreateServiceClient();
+  if (!supabase) return map;
+
+  const { data, error } = await supabase
+    .from("glpm_odds_snapshots")
+    .select("match_sm_id,selection,decimal_odds,captured_at")
+    .eq("book", PROPLINE_BOOKMAKER)
+    .eq("source", "propline")
+    .in("match_sm_id", matchSmIds)
+    .order("captured_at", { ascending: false })
+    .limit(Math.min(matchSmIds.length * 160, 8000));
+
+  if (error || !data?.length) return map;
+
+  for (const row of data) {
+    const matchId = row.match_sm_id;
+    if (matchId == null) continue;
+    const latest = latestByMatch.get(matchId)?.[row.selection];
+    if (!latest) continue;
+    if (row.captured_at >= latest.captured_at) continue;
+    if (Number(row.decimal_odds) === latest.decimal_odds) continue;
+    const bySel = map.get(matchId) ?? {};
+    if (bySel[row.selection] != null) continue;
+    bySel[row.selection] = Number(row.decimal_odds);
+    map.set(matchId, bySel);
+  }
+  return map;
+}
+
+/**
+ * Build a MatchOddsResult from persisted Toto snapshots for one fixture.
+ * Used by per-match VO autofill (DB only - no PropLine call).
+ */
+export async function getStoredTotoMatchOdds(
+  matchSmId: number
+): Promise<MatchOddsResult | null> {
+  if (!Number.isFinite(matchSmId) || matchSmId <= 0) return null;
+  const byMatch = await loadLatestTotoPricesForMatches([matchSmId]);
+  const prices = byMatch.get(matchSmId);
+  if (!prices || !Object.keys(prices).length) return null;
+
+  const rows: SelectedBookOdds[] = [];
+  const bookByRowId: Record<string, string> = {};
+  const sourceByRowId: Record<string, OddsBookSource> = {};
+  let homeTeam: string | null = null;
+  let awayTeam: string | null = null;
+  let commenceTime: string | null = null;
+  let eventId: string | null = null;
+  let fetchedAt: string | null = null;
+
+  for (const [selection, price] of Object.entries(prices)) {
+    if (!Number.isFinite(price.decimal_odds) || price.decimal_odds <= 1) continue;
+    rows.push({
+      rowId: selection,
+      price: price.decimal_odds,
+      source: "toto",
+      unibetPreferred: false,
+      pinnaclePrice: null,
+      unibetPrice: null,
+    });
+    bookByRowId[selection] = price.decimal_odds.toFixed(2);
+    sourceByRowId[selection] = "toto";
+    homeTeam = homeTeam ?? price.home_team;
+    awayTeam = awayTeam ?? price.away_team;
+    commenceTime = commenceTime ?? price.commence_time;
+    eventId = eventId ?? price.odds_event_id;
+    if (!fetchedAt || price.captured_at > fetchedAt) {
+      fetchedAt = price.captured_at;
+    }
+  }
+
+  if (!rows.length) return null;
+
+  return {
+    matched: true,
+    sportKey: null,
+    eventId,
+    homeTeam,
+    awayTeam,
+    commenceTime,
+    rows,
+    bookByRowId,
+    sourceByRowId,
+    fromCache: true,
+    creditsUsedThisCall: 0,
+    requestsRemaining: null,
+    requestsUsed: null,
+    fetchedAt,
+    message: null,
+  };
+}

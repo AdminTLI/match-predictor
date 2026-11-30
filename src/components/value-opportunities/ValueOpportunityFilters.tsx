@@ -78,11 +78,17 @@ function OddsBoundInputs({
   minValue,
   maxValue,
   onChange,
+  min = 0,
+  max = 100,
+  step = 0.01,
 }: {
   label: string;
   minValue: string;
   maxValue: string;
   onChange: (min: string, max: string) => void;
+  min?: number;
+  max?: number;
+  step?: number;
 }) {
   return (
     <div className="min-w-0 space-y-1.5">
@@ -91,9 +97,9 @@ function OddsBoundInputs({
         <input
           type="number"
           inputMode="decimal"
-          min={1.01}
-          max={50}
-          step={0.01}
+          min={min}
+          max={max}
+          step={step}
           placeholder="Min"
           value={minValue}
           aria-label={`${label} minimum`}
@@ -104,9 +110,9 @@ function OddsBoundInputs({
         <input
           type="number"
           inputMode="decimal"
-          min={1.01}
-          max={50}
-          step={0.01}
+          min={min}
+          max={max}
+          step={step}
           placeholder="Max"
           value={maxValue}
           aria-label={`${label} maximum`}
@@ -168,6 +174,8 @@ function summarizeFilters(value: ValueOpportunityFiltersState): string {
   ) {
     parts.push("Odds range");
   }
+  if (value.ovrMin || value.ovrMax) parts.push("OVR");
+  if (value.safetyMin || value.safetyMax) parts.push("Safety");
   return parts.length ? parts.join(" · ") : "No filters";
 }
 
@@ -352,6 +360,8 @@ export function ValueOpportunityFilters({
               label="Model odds"
               minValue={value.modelOddsMin}
               maxValue={value.modelOddsMax}
+              min={1.01}
+              max={50}
               onChange={(min, max) =>
                 patch({ modelOddsMin: min, modelOddsMax: max })
               }
@@ -360,6 +370,8 @@ export function ValueOpportunityFilters({
               label="Fair odds"
               minValue={value.fairOddsMin}
               maxValue={value.fairOddsMax}
+              min={1.01}
+              max={50}
               onChange={(min, max) =>
                 patch({ fairOddsMin: min, fairOddsMax: max })
               }
@@ -368,8 +380,68 @@ export function ValueOpportunityFilters({
               label="Market odds"
               minValue={value.marketOddsMin}
               maxValue={value.marketOddsMax}
+              min={1.01}
+              max={50}
               onChange={(min, max) =>
                 patch({ marketOddsMin: min, marketOddsMax: max })
+              }
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <OddsBoundInputs
+              label="Model prob %"
+              minValue={value.modelProbMin}
+              maxValue={value.modelProbMax}
+              min={0}
+              max={100}
+              step={1}
+              onChange={(min, max) =>
+                patch({ modelProbMin: min, modelProbMax: max })
+              }
+            />
+            <OddsBoundInputs
+              label="Market prob %"
+              minValue={value.marketProbMin}
+              maxValue={value.marketProbMax}
+              min={0}
+              max={100}
+              step={1}
+              onChange={(min, max) =>
+                patch({ marketProbMin: min, marketProbMax: max })
+              }
+            />
+            <OddsBoundInputs
+              label="Model edge %"
+              minValue={value.modelEdgeMin}
+              maxValue={value.modelEdgeMax}
+              min={-100}
+              max={200}
+              onChange={(min, max) =>
+                patch({ modelEdgeMin: min, modelEdgeMax: max })
+              }
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <OddsBoundInputs
+              label="OVR score"
+              minValue={value.ovrMin}
+              maxValue={value.ovrMax}
+              min={0}
+              max={100}
+              step={1}
+              onChange={(min, max) => patch({ ovrMin: min, ovrMax: max })}
+            />
+            <OddsBoundInputs
+              label="Safety score"
+              minValue={value.safetyMin}
+              maxValue={value.safetyMax}
+              min={0}
+              max={100}
+              step={1}
+              onChange={(min, max) =>
+                patch({ safetyMin: min, safetyMax: max })
               }
             />
           </div>
