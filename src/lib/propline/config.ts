@@ -29,7 +29,8 @@ export const PROPLINE_BOOK_PINNACLE = "pinnacle" as const;
 export const PROPLINE_BOOKMAKER = PROPLINE_BOOK_TOTO;
 
 /**
- * One bulk call per league: Toto core markets + Pinnacle AH/EH fill.
+ * One bulk call per league: Toto core markets + Pinnacle AH/EH (/ DC) fill.
+ * Match totals stay Toto-only - PropLine Pinnacle 0.5 totals are unreliable.
  * Still a single PropLine credit per league.
  */
 export const PROPLINE_BOOKMAKERS = [

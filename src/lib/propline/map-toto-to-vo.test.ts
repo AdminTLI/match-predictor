@@ -101,6 +101,56 @@ describe("mapPropLineEventToTotoVoRows", () => {
     };
     expect(mapPropLineEventToTotoVoRows(event)).toEqual([]);
   });
+
+  it("keeps plausible Toto Over 0.5 and rejects near-even junk", () => {
+    const event: PropLineEvent = {
+      id: "evt2b",
+      sport_key: "soccer_epl",
+      commence_time: "2026-12-02T19:30:00Z",
+      home_team: "Liverpool",
+      away_team: "Sunderland",
+      bookmakers: [
+        {
+          key: "toto",
+          title: "TOTO",
+          markets: [
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -3333, price_decimal: 1.03, point: 0.5 },
+                { name: "Under", price: 1100, price_decimal: 12, point: 0.5 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const good = Object.fromEntries(
+      mapPropLineEventToTotoVoRows(event).map((r) => [r.rowId, r.price])
+    );
+    expect(good["ou-over-0.5"]).toBe(1.03);
+    expect(good["ou-under-0.5"]).toBe(12);
+
+    const junk: PropLineEvent = {
+      ...event,
+      bookmakers: [
+        {
+          key: "toto",
+          title: "TOTO",
+          markets: [
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -112, point: 0.5 },
+                { name: "Under", price: -108, point: 0.5 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(mapPropLineEventToTotoVoRows(junk)).toEqual([]);
+  });
 });
 
 describe("mapPropLineEventToPinnacleHandicapRows", () => {
@@ -182,6 +232,7 @@ describe("mapPropLineEventToPinnacleHandicapRows", () => {
             {
               key: "totals",
               outcomes: [
+                // Corrupt PropLine 0.5 totals (near even) must never gap-fill.
                 { name: "Over", price: -110, point: 0.5 },
                 { name: "Under", price: 100, point: 0.5 },
                 { name: "Over", price: 170, point: 3.5 },
@@ -212,8 +263,8 @@ describe("mapPropLineEventToPinnacleHandicapRows", () => {
     expect(byId["eh-1-h"]).toBe(2.5);
     expect(byId["eh-1-d"]).toBeCloseTo(4.2, 2);
     expect(byId["eh-1-a"]).toBeCloseTo(1.77, 2);
-    expect(byId["ou-over-0.5"]).toBeCloseTo(1.91, 2);
-    expect(byId["ou-under-3.5"]).toBeCloseTo(1.51, 2);
+    expect(byId["ou-over-0.5"]).toBeUndefined();
+    expect(byId["ou-under-3.5"]).toBeUndefined();
     expect(byId["dc-1x"]).toBeCloseTo(1.25, 2);
     expect(byId["dc-x2"]).toBeCloseTo(2.2, 2);
   });

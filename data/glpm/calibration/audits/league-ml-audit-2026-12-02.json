@@ -1,0 +1,653 @@
+{
+  "alignment_rating_vs_table": {
+    "25583": {
+      "league": "PL 25/26",
+      "n_teams": 20,
+      "n_paired": 20,
+      "spearman": 0.826,
+      "top_bottom_inversions": 0,
+      "examples": []
+    },
+    "25648": {
+      "league": "Champ 25/26",
+      "n_teams": 24,
+      "n_paired": 24,
+      "spearman": 0.81,
+      "top_bottom_inversions": 0,
+      "examples": []
+    },
+    "25597": {
+      "league": "Ere 25/26",
+      "n_teams": 18,
+      "n_paired": 18,
+      "spearman": 0.874,
+      "top_bottom_inversions": 0,
+      "examples": []
+    },
+    "25533": {
+      "league": "SerieA 25/26",
+      "n_teams": 20,
+      "n_paired": 20,
+      "spearman": 0.827,
+      "top_bottom_inversions": 0,
+      "examples": []
+    },
+    "25646": {
+      "league": "Bundes 25/26",
+      "n_teams": 18,
+      "n_paired": 18,
+      "spearman": 0.653,
+      "top_bottom_inversions": 0,
+      "examples": []
+    },
+    "28083": {
+      "league": "PL 26/27",
+      "n_teams": 20,
+      "n_paired": 20,
+      "spearman": 0.406,
+      "top_bottom_inversions": 1,
+      "examples": [
+        {
+          "team": "Manchester United",
+          "rating_rank": 2,
+          "table_rank": 19,
+          "rating_avg": 73.2,
+          "pts": 8
+        }
+      ]
+    },
+    "27903": {
+      "league": "Champ 26/27",
+      "n_teams": 24,
+      "n_paired": 24,
+      "spearman": 0.433,
+      "top_bottom_inversions": 0,
+      "examples": []
+    },
+    "27958": {
+      "league": "Ere 26/27",
+      "n_teams": 18,
+      "n_paired": 18,
+      "spearman": 0.191,
+      "top_bottom_inversions": 2,
+      "examples": [
+        {
+          "team": "ADO Den Haag",
+          "rating_rank": 1,
+          "table_rank": 17,
+          "rating_avg": 72.1,
+          "pts": 9
+        },
+        {
+          "team": "SC Heerenveen",
+          "rating_rank": 14,
+          "table_rank": 5,
+          "rating_avg": 57.0,
+          "pts": 27
+        }
+      ]
+    },
+    "27895": {
+      "league": "SerieA 26/27",
+      "n_teams": 20,
+      "n_paired": 20,
+      "spearman": 0.104,
+      "top_bottom_inversions": 1,
+      "examples": [
+        {
+          "team": "Venezia",
+          "rating_rank": 1,
+          "table_rank": 20,
+          "rating_avg": 81.5,
+          "pts": 7
+        }
+      ]
+    },
+    "28321": {
+      "league": "Bundes 26/27",
+      "n_teams": 18,
+      "n_paired": 18,
+      "spearman": 0.697,
+      "top_bottom_inversions": 0,
+      "examples": []
+    }
+  },
+  "cx_by_season": {
+    "28083": {
+      "league": "PL 26/27",
+      "n": 120,
+      "accuracy_1x2": 0.45,
+      "accuracy_side_fav": 0.45,
+      "brier_1x2": 0.6577,
+      "log_loss_1x2": 1.0788,
+      "avg_fav_p": 0.458,
+      "draw_fav_rate": 0
+    },
+    "27903": {
+      "league": "Champ 26/27",
+      "n": 174,
+      "accuracy_1x2": 0.402,
+      "accuracy_side_fav": 0.402,
+      "brier_1x2": 0.6526,
+      "log_loss_1x2": 1.0771,
+      "avg_fav_p": 0.472,
+      "draw_fav_rate": 0
+    },
+    "27958": {
+      "league": "Ere 26/27",
+      "n": 27,
+      "accuracy_1x2": 0.519,
+      "accuracy_side_fav": 0.519,
+      "brier_1x2": 0.6473,
+      "log_loss_1x2": 1.0717,
+      "avg_fav_p": 0.479,
+      "draw_fav_rate": 0
+    },
+    "27895": {
+      "league": "SerieA 26/27",
+      "n": 30,
+      "accuracy_1x2": 0.533,
+      "accuracy_side_fav": 0.533,
+      "brier_1x2": 0.6095,
+      "log_loss_1x2": 1.0186,
+      "avg_fav_p": 0.529,
+      "draw_fav_rate": 0
+    },
+    "28321": {
+      "league": "Bundes 26/27",
+      "n": 27,
+      "accuracy_1x2": 0.63,
+      "accuracy_side_fav": 0.63,
+      "brier_1x2": 0.5519,
+      "log_loss_1x2": 0.9375,
+      "avg_fav_p": 0.516,
+      "draw_fav_rate": 0
+    }
+  },
+  "base_by_season": {
+    "28083": {
+      "league": "PL 26/27",
+      "n": 48,
+      "accuracy_1x2": 0.458,
+      "accuracy_side_fav": 0.458,
+      "brier_1x2": 0.615,
+      "log_loss_1x2": 1.0238,
+      "avg_fav_p": 0.459,
+      "draw_fav_rate": 0
+    },
+    "27903": {
+      "league": "Champ 26/27",
+      "n": 48,
+      "accuracy_1x2": 0.375,
+      "accuracy_side_fav": 0.375,
+      "brier_1x2": 0.654,
+      "log_loss_1x2": 1.0809,
+      "avg_fav_p": 0.469,
+      "draw_fav_rate": 0
+    },
+    "27958": {
+      "league": "Ere 26/27",
+      "n": 48,
+      "accuracy_1x2": 0.479,
+      "accuracy_side_fav": 0.479,
+      "brier_1x2": 0.6363,
+      "log_loss_1x2": 1.0508,
+      "avg_fav_p": 0.461,
+      "draw_fav_rate": 0
+    },
+    "27895": {
+      "league": "SerieA 26/27",
+      "n": 48,
+      "accuracy_1x2": 0.458,
+      "accuracy_side_fav": 0.458,
+      "brier_1x2": 0.6707,
+      "log_loss_1x2": 1.0965,
+      "avg_fav_p": 0.458,
+      "draw_fav_rate": 0
+    },
+    "28321": {
+      "league": "Bundes 26/27",
+      "n": 48,
+      "accuracy_1x2": 0.521,
+      "accuracy_side_fav": 0.521,
+      "brier_1x2": 0.6197,
+      "log_loss_1x2": 1.0312,
+      "avg_fav_p": 0.455,
+      "draw_fav_rate": 0
+    }
+  },
+  "cx_pool_prior": null,
+  "cx_pool_current": {
+    "n": 378,
+    "accuracy_1x2": 0.452,
+    "brier_1x2": 0.6432,
+    "log_loss_1x2": 1.0626,
+    "by_league": [
+      {
+        "league": "Bundes 26/27",
+        "n": 27,
+        "accuracy_1x2": 0.63,
+        "accuracy_side_fav": 0.63,
+        "brier_1x2": 0.5519,
+        "log_loss_1x2": 0.9375,
+        "avg_fav_p": 0.516,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "PL 26/27",
+        "n": 120,
+        "accuracy_1x2": 0.45,
+        "accuracy_side_fav": 0.45,
+        "brier_1x2": 0.6577,
+        "log_loss_1x2": 1.0788,
+        "avg_fav_p": 0.458,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "Ere 26/27",
+        "n": 27,
+        "accuracy_1x2": 0.519,
+        "accuracy_side_fav": 0.519,
+        "brier_1x2": 0.6473,
+        "log_loss_1x2": 1.0717,
+        "avg_fav_p": 0.479,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "SerieA 26/27",
+        "n": 30,
+        "accuracy_1x2": 0.533,
+        "accuracy_side_fav": 0.533,
+        "brier_1x2": 0.6095,
+        "log_loss_1x2": 1.0186,
+        "avg_fav_p": 0.529,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "Champ 26/27",
+        "n": 174,
+        "accuracy_1x2": 0.402,
+        "accuracy_side_fav": 0.402,
+        "brier_1x2": 0.6526,
+        "log_loss_1x2": 1.0771,
+        "avg_fav_p": 0.472,
+        "draw_fav_rate": 0
+      }
+    ]
+  },
+  "base_pool_prior": null,
+  "base_pool_current": {
+    "n": 240,
+    "accuracy_1x2": 0.458,
+    "brier_1x2": 0.6391,
+    "log_loss_1x2": 1.0566,
+    "by_league": [
+      {
+        "league": "Bundes 26/27",
+        "n": 48,
+        "accuracy_1x2": 0.521,
+        "accuracy_side_fav": 0.521,
+        "brier_1x2": 0.6197,
+        "log_loss_1x2": 1.0312,
+        "avg_fav_p": 0.455,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "PL 26/27",
+        "n": 48,
+        "accuracy_1x2": 0.458,
+        "accuracy_side_fav": 0.458,
+        "brier_1x2": 0.615,
+        "log_loss_1x2": 1.0238,
+        "avg_fav_p": 0.459,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "Ere 26/27",
+        "n": 48,
+        "accuracy_1x2": 0.479,
+        "accuracy_side_fav": 0.479,
+        "brier_1x2": 0.6363,
+        "log_loss_1x2": 1.0508,
+        "avg_fav_p": 0.461,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "SerieA 26/27",
+        "n": 48,
+        "accuracy_1x2": 0.458,
+        "accuracy_side_fav": 0.458,
+        "brier_1x2": 0.6707,
+        "log_loss_1x2": 1.0965,
+        "avg_fav_p": 0.458,
+        "draw_fav_rate": 0
+      },
+      {
+        "league": "Champ 26/27",
+        "n": 48,
+        "accuracy_1x2": 0.375,
+        "accuracy_side_fav": 0.375,
+        "brier_1x2": 0.654,
+        "log_loss_1x2": 1.0809,
+        "avg_fav_p": 0.469,
+        "draw_fav_rate": 0
+      }
+    ]
+  },
+  "cx_top_bottom_matchups": {
+    "PL 26/27": {
+      "n": 16,
+      "fav_bottom": 2,
+      "fav_bottom_correct": 0,
+      "fav_top": 14,
+      "fav_top_correct": 12
+    },
+    "Champ 26/27": {
+      "n": 21,
+      "fav_bottom": 2,
+      "fav_bottom_correct": 0,
+      "fav_top": 19,
+      "fav_top_correct": 12
+    },
+    "Ere 26/27": {
+      "n": 5,
+      "fav_bottom": 0,
+      "fav_bottom_correct": 0,
+      "fav_top": 5,
+      "fav_top_correct": 5
+    },
+    "SerieA 26/27": {
+      "n": 2,
+      "fav_bottom": 0,
+      "fav_bottom_correct": 0,
+      "fav_top": 2,
+      "fav_top_correct": 2
+    },
+    "Bundes 26/27": {
+      "n": 4,
+      "fav_bottom": 0,
+      "fav_bottom_correct": 0,
+      "fav_top": 4,
+      "fav_top_correct": 3
+    }
+  },
+  "cx_upsets": [
+    {
+      "season": "Champ 26/27",
+      "mid": 19729122,
+      "fav_side": "home",
+      "p": 0.482,
+      "home": "Burnley",
+      "away": "Middlesbrough",
+      "home_rank": 22,
+      "away_rank": 2,
+      "score": "1-1",
+      "out": "draw",
+      "correct": false,
+      "ph": 0.482,
+      "pd": 0.258,
+      "pa": 0.26
+    },
+    {
+      "season": "PL 26/27",
+      "mid": 19722125,
+      "fav_side": "home",
+      "p": 0.477,
+      "home": "Manchester United",
+      "away": "AFC Bournemouth",
+      "home_rank": 19,
+      "away_rank": 5,
+      "score": "0-3",
+      "out": "away",
+      "correct": false,
+      "ph": 0.477,
+      "pd": 0.247,
+      "pa": 0.277
+    },
+    {
+      "season": "Champ 26/27",
+      "mid": 19729043,
+      "fav_side": "home",
+      "p": 0.474,
+      "home": "Derby County",
+      "away": "Stoke City",
+      "home_rank": 24,
+      "away_rank": 5,
+      "score": "0-1",
+      "out": "away",
+      "correct": false,
+      "ph": 0.474,
+      "pd": 0.262,
+      "pa": 0.264
+    },
+    {
+      "season": "PL 26/27",
+      "mid": 19722166,
+      "fav_side": "home",
+      "p": 0.428,
+      "home": "Manchester United",
+      "away": "Manchester City",
+      "home_rank": 19,
+      "away_rank": 2,
+      "score": "0-1",
+      "out": "away",
+      "correct": false,
+      "ph": 0.428,
+      "pd": 0.259,
+      "pa": 0.313
+    }
+  ],
+  "base_upsets": [
+    {
+      "season": "Champ 26/27",
+      "mid": 19729149,
+      "fav_side": "home",
+      "p": 0.525,
+      "home": "Preston North End",
+      "away": "Wolverhampton Wanderers",
+      "home_rank": 23,
+      "away_rank": 3,
+      "score": "1-3",
+      "out": "away",
+      "correct": false,
+      "ph": 0.525,
+      "pd": 0.231,
+      "pa": 0.244
+    },
+    {
+      "season": "Bundes 26/27",
+      "mid": 19735149,
+      "fav_side": "home",
+      "p": 0.495,
+      "home": "FC Union Berlin",
+      "away": "Borussia Dortmund",
+      "home_rank": 17,
+      "away_rank": 1,
+      "score": "0-0",
+      "out": "draw",
+      "correct": false,
+      "ph": 0.495,
+      "pd": 0.248,
+      "pa": 0.258
+    },
+    {
+      "season": "SerieA 26/27",
+      "mid": 19713584,
+      "fav_side": "away",
+      "p": 0.457,
+      "home": "Inter",
+      "away": "Udinese",
+      "home_rank": 3,
+      "away_rank": 17,
+      "score": "5-3",
+      "out": "home",
+      "correct": false,
+      "ph": 0.285,
+      "pd": 0.258,
+      "pa": 0.457
+    },
+    {
+      "season": "SerieA 26/27",
+      "mid": 19713588,
+      "fav_side": "home",
+      "p": 0.452,
+      "home": "Udinese",
+      "away": "Lazio",
+      "home_rank": 17,
+      "away_rank": 1,
+      "score": "1-2",
+      "out": "away",
+      "correct": false,
+      "ph": 0.452,
+      "pd": 0.248,
+      "pa": 0.3
+    },
+    {
+      "season": "Ere 26/27",
+      "mid": 19714675,
+      "fav_side": "home",
+      "p": 0.427,
+      "home": "Telstar",
+      "away": "Ajax",
+      "home_rank": 16,
+      "away_rank": 3,
+      "score": "0-4",
+      "out": "away",
+      "correct": false,
+      "ph": 0.427,
+      "pd": 0.281,
+      "pa": 0.292
+    },
+    {
+      "season": "Bundes 26/27",
+      "mid": 19735187,
+      "fav_side": "home",
+      "p": 0.408,
+      "home": "TSG Hoffenheim",
+      "away": "Borussia Dortmund",
+      "home_rank": 15,
+      "away_rank": 1,
+      "score": "2-3",
+      "out": "away",
+      "correct": false,
+      "ph": 0.408,
+      "pd": 0.262,
+      "pa": 0.33
+    }
+  ],
+  "cx_reliability_prior": [
+    {
+      "bin": "0.0-0.1",
+      "n": 0
+    },
+    {
+      "bin": "0.1-0.2",
+      "n": 0
+    },
+    {
+      "bin": "0.2-0.3",
+      "n": 0
+    },
+    {
+      "bin": "0.3-0.4",
+      "n": 0
+    },
+    {
+      "bin": "0.4-0.5",
+      "n": 0
+    },
+    {
+      "bin": "0.5-0.6",
+      "n": 0
+    },
+    {
+      "bin": "0.6-0.7",
+      "n": 0
+    },
+    {
+      "bin": "0.7-0.8",
+      "n": 0
+    },
+    {
+      "bin": "0.8-0.9",
+      "n": 0
+    },
+    {
+      "bin": "0.9-1.0",
+      "n": 0
+    }
+  ],
+  "cx_reliability_current": [
+    {
+      "bin": "0.0-0.1",
+      "n": 0
+    },
+    {
+      "bin": "0.1-0.2",
+      "n": 8,
+      "pred": 0.167,
+      "actual": 0.125,
+      "gap": 0.042
+    },
+    {
+      "bin": "0.2-0.3",
+      "n": 57,
+      "pred": 0.265,
+      "actual": 0.333,
+      "gap": -0.069
+    },
+    {
+      "bin": "0.3-0.4",
+      "n": 102,
+      "pred": 0.349,
+      "actual": 0.353,
+      "gap": -0.004
+    },
+    {
+      "bin": "0.4-0.5",
+      "n": 116,
+      "pred": 0.443,
+      "actual": 0.466,
+      "gap": -0.023
+    },
+    {
+      "bin": "0.5-0.6",
+      "n": 68,
+      "pred": 0.547,
+      "actual": 0.529,
+      "gap": 0.017
+    },
+    {
+      "bin": "0.6-0.7",
+      "n": 18,
+      "pred": 0.637,
+      "actual": 0.556,
+      "gap": 0.081
+    },
+    {
+      "bin": "0.7-0.8",
+      "n": 8,
+      "pred": 0.733,
+      "actual": 0.75,
+      "gap": -0.017
+    },
+    {
+      "bin": "0.8-0.9",
+      "n": 1,
+      "pred": 0.824,
+      "actual": 0.0,
+      "gap": 0.824
+    },
+    {
+      "bin": "0.9-1.0",
+      "n": 0
+    }
+  ],
+  "cx_upset_hit_rate": 0,
+  "n_cx_upsets": 4,
+  "walkforward_prior_pl": {
+    "evaluable": 10,
+    "skipped": 370,
+    "note": "Incomplete point-in-time primaries; history only end-dated 2026-05-24"
+  }
+}

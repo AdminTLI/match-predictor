@@ -1,0 +1,465 @@
+{
+  "dry_run": true,
+  "reports": [
+    {
+      "season_id": 25583,
+      "summary": {
+        "season_id": 25583,
+        "model_version": "glpm_val_v1",
+        "n_fixtures": 10,
+        "n_outliers": 10,
+        "skipped": 370,
+        "mae_xg": 1.2010162933553539,
+        "rmse_xg": 1.52133232932739,
+        "bias_xg": -1.151648165521871,
+        "brier_1x2": 0.6554144356545593,
+        "brier_btts": 0.239577192025763,
+        "log_loss_1x2": 1.0851770356885457,
+        "log_loss_btts": 0.6721379209859177,
+        "log_loss_scoreline": 2.799572253519144,
+        "reliability_home_win": [
+          {
+            "bin_lo": 0.0,
+            "bin_hi": 0.1,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.30000000000000004,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.30000000000000004,
+            "bin_hi": 0.4,
+            "predicted_mean": 0.39630237659596046,
+            "empirical_freq": 0.5,
+            "count": 10
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.6000000000000001,
+            "bin_hi": 0.7000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.7000000000000001,
+            "bin_hi": 0.8,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          }
+        ]
+      },
+      "n_validation_log_rows": 22,
+      "matchweeks": 38
+    },
+    {
+      "season_id": 25533,
+      "summary": {
+        "season_id": 25533,
+        "model_version": "glpm_val_v1",
+        "n_fixtures": 6,
+        "n_outliers": 2,
+        "skipped": 374,
+        "mae_xg": 0.9615332398324372,
+        "rmse_xg": 1.3219283905325592,
+        "bias_xg": -0.680326972356426,
+        "brier_1x2": 0.6315367066519976,
+        "brier_btts": 0.3451855102788725,
+        "log_loss_1x2": 1.0425766316875524,
+        "log_loss_btts": 0.8856015347424236,
+        "log_loss_scoreline": 2.912381253744071,
+        "reliability_home_win": [
+          {
+            "bin_lo": 0.0,
+            "bin_hi": 0.1,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.30000000000000004,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.30000000000000004,
+            "bin_hi": 0.4,
+            "predicted_mean": 0.3888669033532177,
+            "empirical_freq": 0.75,
+            "count": 4
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "predicted_mean": 0.4015038252782186,
+            "empirical_freq": 0.0,
+            "count": 2
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.6000000000000001,
+            "bin_hi": 0.7000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.7000000000000001,
+            "bin_hi": 0.8,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          }
+        ]
+      },
+      "n_validation_log_rows": 10,
+      "matchweeks": 38
+    },
+    {
+      "season_id": 25646,
+      "summary": {
+        "season_id": 25646,
+        "model_version": "glpm_val_v1",
+        "n_fixtures": 2,
+        "n_outliers": 2,
+        "skipped": 304,
+        "mae_xg": 1.8311675247586194,
+        "rmse_xg": 2.2092192867207157,
+        "bias_xg": -1.8311675247586194,
+        "brier_1x2": 0.6980240233898831,
+        "brier_btts": 0.33746695726637,
+        "log_loss_1x2": 1.136394885729394,
+        "log_loss_btts": 0.8696923431249232,
+        "log_loss_scoreline": 2.9418379517296467,
+        "reliability_home_win": [
+          {
+            "bin_lo": 0.0,
+            "bin_hi": 0.1,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.30000000000000004,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.30000000000000004,
+            "bin_hi": 0.4,
+            "predicted_mean": 0.3961744484089469,
+            "empirical_freq": 0.0,
+            "count": 2
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.6000000000000001,
+            "bin_hi": 0.7000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.7000000000000001,
+            "bin_hi": 0.8,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          }
+        ]
+      },
+      "n_validation_log_rows": 6,
+      "matchweeks": 34
+    },
+    {
+      "season_id": 25597,
+      "summary": {
+        "season_id": 25597,
+        "model_version": "glpm_val_v1",
+        "n_fixtures": 3,
+        "n_outliers": 3,
+        "skipped": 306,
+        "mae_xg": 1.6008984207685824,
+        "rmse_xg": 1.9248606668955397,
+        "bias_xg": -1.6008984207685824,
+        "brier_1x2": 0.7812998301249433,
+        "brier_btts": 0.16759298180990287,
+        "log_loss_1x2": 1.2743868145150863,
+        "log_loss_btts": 0.5265828105101775,
+        "log_loss_scoreline": 2.781733713849459,
+        "reliability_home_win": [
+          {
+            "bin_lo": 0.0,
+            "bin_hi": 0.1,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.30000000000000004,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.30000000000000004,
+            "bin_hi": 0.4,
+            "predicted_mean": 0.3965823719133735,
+            "empirical_freq": 0.0,
+            "count": 2
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "predicted_mean": 0.4004252712631711,
+            "empirical_freq": 0.0,
+            "count": 1
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.6000000000000001,
+            "bin_hi": 0.7000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.7000000000000001,
+            "bin_hi": 0.8,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          }
+        ]
+      },
+      "n_validation_log_rows": 8,
+      "matchweeks": 35
+    },
+    {
+      "season_id": 25648,
+      "summary": {
+        "season_id": 25648,
+        "model_version": "glpm_val_v1",
+        "n_fixtures": 14,
+        "n_outliers": 7,
+        "skipped": 544,
+        "mae_xg": 1.1639610485472136,
+        "rmse_xg": 1.5357849785630624,
+        "bias_xg": -1.0400670416986768,
+        "brier_1x2": 0.6994042605279552,
+        "brier_btts": 0.2560279451992481,
+        "log_loss_1x2": 1.1471074420265948,
+        "log_loss_btts": 0.7053508874134,
+        "log_loss_scoreline": 2.8916124619439754,
+        "reliability_home_win": [
+          {
+            "bin_lo": 0.0,
+            "bin_hi": 0.1,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.30000000000000004,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.30000000000000004,
+            "bin_hi": 0.4,
+            "predicted_mean": 0.39228119954195917,
+            "empirical_freq": 0.2727272727272727,
+            "count": 11
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "predicted_mean": 0.4021103388811827,
+            "empirical_freq": 0.0,
+            "count": 3
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.6000000000000001,
+            "bin_hi": 0.7000000000000001,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.7000000000000001,
+            "bin_hi": 0.8,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "predicted_mean": NaN,
+            "empirical_freq": NaN,
+            "count": 0
+          }
+        ]
+      },
+      "n_validation_log_rows": 23,
+      "matchweeks": 47
+    }
+  ]
+}

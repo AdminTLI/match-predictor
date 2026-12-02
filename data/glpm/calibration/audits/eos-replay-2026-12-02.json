@@ -1,0 +1,112 @@
+{
+  "25583": {
+    "league": "PL 25/26",
+    "n": 380,
+    "skipped": 0,
+    "accuracy_1x2": 0.508,
+    "brier_1x2": 0.6083,
+    "avg_home_xg": 1.606,
+    "avg_away_xg": 1.434,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "25648": {
+    "league": "Champ 25/26",
+    "n": 558,
+    "skipped": 0,
+    "accuracy_1x2": 0.487,
+    "brier_1x2": 0.624,
+    "avg_home_xg": 1.616,
+    "avg_away_xg": 1.446,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "25597": {
+    "league": "Ere 25/26",
+    "n": 309,
+    "skipped": 0,
+    "accuracy_1x2": 0.515,
+    "brier_1x2": 0.592,
+    "avg_home_xg": 1.612,
+    "avg_away_xg": 1.435,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "25533": {
+    "league": "SerieA 25/26",
+    "n": 380,
+    "skipped": 0,
+    "accuracy_1x2": 0.505,
+    "brier_1x2": 0.6022,
+    "avg_home_xg": 1.651,
+    "avg_away_xg": 1.474,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "25646": {
+    "league": "Bundes 25/26",
+    "n": 306,
+    "skipped": 0,
+    "accuracy_1x2": 0.533,
+    "brier_1x2": 0.5984,
+    "avg_home_xg": 1.495,
+    "avg_away_xg": 1.335,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "28083": {
+    "league": "PL 26/27",
+    "n": 121,
+    "skipped": 0,
+    "accuracy_1x2": 0.463,
+    "brier_1x2": 0.6624,
+    "avg_home_xg": 1.548,
+    "avg_away_xg": 1.381,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "27903": {
+    "league": "Champ 26/27",
+    "n": 216,
+    "skipped": 0,
+    "accuracy_1x2": 0.435,
+    "brier_1x2": 0.6441,
+    "avg_home_xg": 1.583,
+    "avg_away_xg": 1.414,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "27958": {
+    "league": "Ere 26/27",
+    "n": 126,
+    "skipped": 0,
+    "accuracy_1x2": 0.437,
+    "brier_1x2": 0.6502,
+    "avg_home_xg": 1.576,
+    "avg_away_xg": 1.401,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "27895": {
+    "league": "SerieA 26/27",
+    "n": 130,
+    "skipped": 0,
+    "accuracy_1x2": 0.508,
+    "brier_1x2": 0.6388,
+    "avg_home_xg": 1.574,
+    "avg_away_xg": 1.407,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  },
+  "28321": {
+    "league": "Bundes 26/27",
+    "n": 99,
+    "skipped": 0,
+    "accuracy_1x2": 0.535,
+    "brier_1x2": 0.6089,
+    "avg_home_xg": 1.569,
+    "avg_away_xg": 1.4,
+    "draw_fav_rate": 0,
+    "note": "end-of-season / latest vectors (look-ahead bias)"
+  }
+}

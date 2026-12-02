@@ -165,6 +165,23 @@ function mapDoubleChance(
   }
 }
 
+/**
+ * PropLine sometimes labels non-match (or corrupt) totals as point 0.5 with
+ * near-even American prices. Real match Over 0.5 is almost always <= ~1.20.
+ */
+function isPlausibleMatchTotalPrice(
+  line: number,
+  side: "over" | "under",
+  price: number
+): boolean {
+  if (!(price > 1.01) || price >= 50) return false;
+  if (line === 0.5) {
+    if (side === "over") return price <= 1.25;
+    return price >= 5;
+  }
+  return true;
+}
+
 function mapTotals(
   markets: PropLineMarket[],
   out: TotoSelectedOdds[],
@@ -178,8 +195,16 @@ function mapTotals(
       for (const o of market.outcomes ?? []) {
         if (!pointsClose(o.point, line)) continue;
         const n = norm(o.name);
-        if (n === "over") push(out, seen, `ou-over-${line}`, o, o.name);
-        if (n === "under") push(out, seen, `ou-under-${line}`, o, o.name);
+        const price = outcomeDecimalPrice(o);
+        if (price == null) continue;
+        if (n === "over") {
+          if (!isPlausibleMatchTotalPrice(line, "over", price)) continue;
+          push(out, seen, `ou-over-${line}`, o, o.name);
+        }
+        if (n === "under") {
+          if (!isPlausibleMatchTotalPrice(line, "under", price)) continue;
+          push(out, seen, `ou-under-${line}`, o, o.name);
+        }
       }
     }
   }
@@ -321,7 +346,9 @@ export function mapPropLineEventToTotoVoRows(
 }
 
 /**
- * Pinnacle gap-fill: AH/EH plus totals + double chance when Toto is thin.
+ * Pinnacle gap-fill: AH / EH (+ double chance when Toto is thin).
+ * Do not fill match totals from Pinnacle - PropLine often returns corrupt
+ * 0.5 lines (~even money) that are not Toto's match Over/Under prices.
  */
 export function mapPropLineEventToPinnacleHandicapRows(
   event: PropLineEvent
@@ -342,7 +369,6 @@ export function mapPropLineEventToPinnacleHandicapRows(
     out,
     seen
   );
-  mapTotals(marketsByKey(book, "totals"), out, seen);
   mapDoubleChance(marketsByKey(book, "double_chance"), home, away, out, seen);
 
   return out;
@@ -361,12 +387,12 @@ export function totoRowsToBookMap(
 /**
  * Row ids Pinnacle may supply when Toto is blank.
  * Toto stays preferred for overlapping selections.
+ * Match O/U is Toto-only on the board (no Pinnacle totals fill).
  */
 export function isHandicapBoardRowId(rowId: string): boolean {
   return (
     rowId.startsWith("ah-") ||
     rowId.startsWith("eh-") ||
-    rowId.startsWith("ou-") ||
     rowId.startsWith("dc-")
   );
 }
