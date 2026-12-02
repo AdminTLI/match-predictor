@@ -62,9 +62,13 @@ describe("mapPropLineEventToTotoVoRows", () => {
             {
               key: "double_chance",
               outcomes: [
-                { name: "1X", price: -300, price_decimal: 1.33 },
-                { name: "12", price: -250, price_decimal: 1.4 },
-                { name: "X2", price: 110, price_decimal: 2.1 },
+                { name: "Arsenal/Draw", price: -300, price_decimal: 1.33 },
+                {
+                  name: "Arsenal/Chelsea",
+                  price: -250,
+                  price_decimal: 1.4,
+                },
+                { name: "Chelsea/Draw", price: 110, price_decimal: 2.1 },
               ],
             },
           ],
@@ -82,6 +86,8 @@ describe("mapPropLineEventToTotoVoRows", () => {
     expect(byId["ou-over-2.5"]).toBe(1.91);
     expect(byId["ah-home--0.5"]).toBe(1.95);
     expect(byId["dc-1x"]).toBe(1.33);
+    expect(byId["dc-12"]).toBe(1.4);
+    expect(byId["dc-x2"]).toBe(2.1);
   });
 
   it("returns empty when Toto book is absent", () => {
@@ -173,6 +179,23 @@ describe("mapPropLineEventToPinnacleHandicapRows", () => {
                 },
               ],
             },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -110, point: 0.5 },
+                { name: "Under", price: 100, point: 0.5 },
+                { name: "Over", price: 170, point: 3.5 },
+                { name: "Under", price: -195, point: 3.5 },
+              ],
+            },
+            {
+              key: "double_chance",
+              outcomes: [
+                { name: "Draw Or Liverpool", price: -400 },
+                { name: "Liverpool Or Sunderland", price: -350 },
+                { name: "Draw Or Sunderland", price: 120 },
+              ],
+            },
           ],
         },
       ],
@@ -189,6 +212,10 @@ describe("mapPropLineEventToPinnacleHandicapRows", () => {
     expect(byId["eh-1-h"]).toBe(2.5);
     expect(byId["eh-1-d"]).toBeCloseTo(4.2, 2);
     expect(byId["eh-1-a"]).toBeCloseTo(1.77, 2);
+    expect(byId["ou-over-0.5"]).toBeCloseTo(1.91, 2);
+    expect(byId["ou-under-3.5"]).toBeCloseTo(1.51, 2);
+    expect(byId["dc-1x"]).toBeCloseTo(1.25, 2);
+    expect(byId["dc-x2"]).toBeCloseTo(2.2, 2);
   });
 
   it("ignores Toto-only events", () => {

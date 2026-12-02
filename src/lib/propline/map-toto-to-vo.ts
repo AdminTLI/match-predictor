@@ -129,27 +129,35 @@ function mapDoubleChance(
   out: TotoSelectedOdds[],
   seen: Set<string>
 ) {
+  const h = norm(home);
+  const a = norm(away);
   for (const market of markets) {
     for (const o of market.outcomes ?? []) {
       const n = norm(o.name);
+      const hasHome = n.includes(h);
+      const hasAway = n.includes(a);
+      const hasDraw = n.includes("draw");
+      // Toto: "Home/Draw", "Away/Draw", "Home/Away"
+      // Pinnacle: "Draw Or Home", "Draw Or Away", "Home Or Away"
       if (
         n === "1x" ||
         n === "home/draw" ||
-        n.includes(`${norm(home)}/draw`) ||
-        n.includes(`${norm(home)} / draw`)
+        n === "draw/home" ||
+        (hasHome && hasDraw && !hasAway)
       ) {
         push(out, seen, "dc-1x", o, o.name);
       } else if (
         n === "12" ||
         n === "home/away" ||
-        (n.includes(norm(home)) && n.includes(norm(away)))
+        n === "away/home" ||
+        (hasHome && hasAway && !hasDraw)
       ) {
         push(out, seen, "dc-12", o, o.name);
       } else if (
         n === "x2" ||
         n === "draw/away" ||
-        n.includes(`draw/${norm(away)}`) ||
-        n.includes(`draw / ${norm(away)}`)
+        n === "away/draw" ||
+        (hasAway && hasDraw && !hasHome)
       ) {
         push(out, seen, "dc-x2", o, o.name);
       }
@@ -313,7 +321,7 @@ export function mapPropLineEventToTotoVoRows(
 }
 
 /**
- * Pinnacle AH + EH only (Toto does not expose these on PropLine).
+ * Pinnacle gap-fill: AH/EH plus totals + double chance when Toto is thin.
  */
 export function mapPropLineEventToPinnacleHandicapRows(
   event: PropLineEvent
@@ -334,6 +342,8 @@ export function mapPropLineEventToPinnacleHandicapRows(
     out,
     seen
   );
+  mapTotals(marketsByKey(book, "totals"), out, seen);
+  mapDoubleChance(marketsByKey(book, "double_chance"), home, away, out, seen);
 
   return out;
 }
@@ -348,7 +358,15 @@ export function totoRowsToBookMap(
   return bookByRowId;
 }
 
-/** Handicap row ids that may be filled from Pinnacle when Toto is blank. */
+/**
+ * Row ids Pinnacle may supply when Toto is blank.
+ * Toto stays preferred for overlapping selections.
+ */
 export function isHandicapBoardRowId(rowId: string): boolean {
-  return rowId.startsWith("ah-") || rowId.startsWith("eh-");
+  return (
+    rowId.startsWith("ah-") ||
+    rowId.startsWith("eh-") ||
+    rowId.startsWith("ou-") ||
+    rowId.startsWith("dc-")
+  );
 }

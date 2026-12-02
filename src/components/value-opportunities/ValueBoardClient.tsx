@@ -319,6 +319,8 @@ export function ValueBoardClient({
 
   const filtered = useMemo(() => {
     const rows = payload.rows.filter((row) => {
+      // Weekly board is a priced overview - never show blank book rows.
+      if (row.bookOdds == null) return false;
       if (
         !rowMatchesFilters(
           {

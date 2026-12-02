@@ -96,11 +96,6 @@ function buildCandidates(input: {
   scoreMatrix: number[][];
   homeLabel: string;
   awayLabel: string;
-  shots?: {
-    shotsOverUnder?: Array<{ line: number; over: number; under: number }>;
-    sotOver?: Array<{ line: number; over: number }>;
-    totalShots?: number;
-  } | null;
 }): Cand[] {
   const overUnderFull: Record<string, { over: number; under: number }> = {};
   for (const [k, v] of Object.entries(input.overUnder)) {
@@ -206,62 +201,8 @@ function buildCandidates(input: {
     );
   }
 
-  for (const line of derived.teamTotals ?? []) {
-    cands.push(
-      {
-        id: `tt-home-over-${line.line}`,
-        market: `${input.homeLabel} Over ${line.line}`,
-        family: "Team totals",
-        modelProb: line.homeOver,
-      },
-      {
-        id: `tt-home-under-${line.line}`,
-        market: `${input.homeLabel} Under ${line.line}`,
-        family: "Team totals",
-        modelProb: line.homeUnder,
-      },
-      {
-        id: `tt-away-over-${line.line}`,
-        market: `${input.awayLabel} Over ${line.line}`,
-        family: "Team totals",
-        modelProb: line.awayOver,
-      },
-      {
-        id: `tt-away-under-${line.line}`,
-        market: `${input.awayLabel} Under ${line.line}`,
-        family: "Team totals",
-        modelProb: line.awayUnder,
-      }
-    );
-  }
-
-  const shots = input.shots;
-  if (shots && (shots.totalShots ?? 0) > 0) {
-    for (const line of shots.shotsOverUnder ?? []) {
-      cands.push(
-        {
-          id: `shots-over-${line.line}`,
-          market: `Shots Over ${line.line}`,
-          family: "Shots",
-          modelProb: line.over,
-        },
-        {
-          id: `shots-under-${line.line}`,
-          market: `Shots Under ${line.line}`,
-          family: "Shots",
-          modelProb: line.under,
-        }
-      );
-    }
-    for (const line of shots.sotOver ?? []) {
-      cands.push({
-        id: `sot-over-${line.line}`,
-        market: `SoT Over ${line.line}`,
-        family: "Shots",
-        modelProb: line.over,
-      });
-    }
-  }
+  // Team totals / shots / SoT are omitted on the weekly board: PropLine Toto +
+  // Pinnacle do not price them for our leagues, so they only create blank rows.
 
   return cands.filter((c) => Number.isFinite(c.modelProb) && c.modelProb > 0);
 }
@@ -370,15 +311,6 @@ export async function loadValueBoard(opts?: {
     const awayTeam = teamName.get(match.away_team_sm_id) ?? "Away";
     const leagueName =
       GLPM_LEAGUE_META[leagueSmId]?.name ?? `League ${leagueSmId}`;
-    const breakdown = (cx.breakdown ?? {}) as Record<string, unknown>;
-    const shotMarkets = breakdown.shotMarkets as
-      | {
-          shotsOverUnder?: Array<{ line: number; over: number; under: number }>;
-          sotOver?: Array<{ line: number; over: number }>;
-          totalShots?: number;
-        }
-      | undefined;
-
     const cands = buildCandidates({
       homeWin: Number(cx.home_win_pct),
       draw: Number(cx.draw_pct),
@@ -392,7 +324,6 @@ export async function loadValueBoard(opts?: {
       scoreMatrix: cx.score_matrix as number[][],
       homeLabel: homeTeam,
       awayLabel: awayTeam,
-      shots: shotMarkets ?? null,
     });
 
     const bookBySel = latestOdds.get(match.sm_id) ?? {};
