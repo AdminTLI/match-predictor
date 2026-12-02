@@ -541,12 +541,12 @@ export function ValueBoardClient({
       ) : null}
 
       <p className="type-meta text-muted">
-        Prices are TOTO snapshots from PropLine (pregame). Missing markets stay
-        blank when Toto depth is unavailable. Estimates are research only - not
-        betting advice.
-        {payload.generatedAt
-          ? ` Board built ${new Date(payload.generatedAt).toLocaleString()}.`
-          : null}
+        Odds come from Toto and Pinnacle.
+        {payload.oddsUpdatedAt
+          ? ` Last updated ${new Date(payload.oddsUpdatedAt).toLocaleString()}.`
+          : payload.generatedAt
+            ? ` Last updated ${new Date(payload.generatedAt).toLocaleString()}.`
+            : null}
       </p>
     </div>
   );

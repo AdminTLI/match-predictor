@@ -63,6 +63,8 @@ export type ValueBoardRow = {
 
 export type ValueBoardPayload = {
   generatedAt: string;
+  /** Latest odds snapshot timestamp across the board (Toto / Pinnacle). */
+  oddsUpdatedAt: string | null;
   windowHours: number;
   matchCount: number;
   rowCount: number;
@@ -274,6 +276,7 @@ export async function loadValueBoard(opts?: {
   const generatedAt = new Date().toISOString();
   const empty: ValueBoardPayload = {
     generatedAt,
+    oddsUpdatedAt: null,
     windowHours,
     matchCount: 0,
     rowCount: 0,
@@ -476,8 +479,17 @@ export async function loadValueBoard(opts?: {
     }
   }
 
+  let oddsUpdatedAt: string | null = null;
+  for (const row of rows) {
+    if (!row.oddsCapturedAt) continue;
+    if (!oddsUpdatedAt || row.oddsCapturedAt > oddsUpdatedAt) {
+      oddsUpdatedAt = row.oddsCapturedAt;
+    }
+  }
+
   return {
     generatedAt,
+    oddsUpdatedAt,
     windowHours,
     matchCount: matches.length,
     rowCount: rows.length,

@@ -5,7 +5,8 @@ export const PROPLINE_HOST = "https://api.prop-line.com";
 
 /**
  * Soft daily request budget under PropLine free tier (1,000/day).
- * Cron uses 5 slots × 5 leagues = 25 calls/day; headroom for retries.
+ * Cron uses 5 slots × 5 leagues = 25 calls/day (Toto + Pinnacle in one
+ * request per league); headroom for retries.
  */
 export const PROPLINE_DAILY_LIMIT = 80;
 
@@ -21,11 +22,24 @@ export const PROPLINE_WARM_UTC_HOURS = [6, 10, 14, 17, 20] as const;
 /** Look ahead this many hours for the weekly board / warm window. */
 export const PROPLINE_LOOKAHEAD_HOURS = 7 * 24;
 
-export const PROPLINE_BOOKMAKER = "toto" as const;
+export const PROPLINE_BOOK_TOTO = "toto" as const;
+export const PROPLINE_BOOK_PINNACLE = "pinnacle" as const;
+
+/** @deprecated Prefer PROPLINE_BOOK_TOTO. */
+export const PROPLINE_BOOKMAKER = PROPLINE_BOOK_TOTO;
+
+/**
+ * One bulk call per league: Toto core markets + Pinnacle AH/EH fill.
+ * Still a single PropLine credit per league.
+ */
+export const PROPLINE_BOOKMAKERS = [
+  PROPLINE_BOOK_TOTO,
+  PROPLINE_BOOK_PINNACLE,
+].join(",");
 
 /**
  * Markets requested in one bulk call per league.
- * Deep markets may be empty for Toto per PropLine docs; rows stay blank.
+ * Toto usually returns h2h/totals/BTTS/DC; Pinnacle supplies spreads + EH.
  */
 export const PROPLINE_TOTO_MARKETS = [
   "h2h",
@@ -39,6 +53,9 @@ export const PROPLINE_TOTO_MARKETS = [
   "team_shots",
   "team_shots_on_target",
 ].join(",");
+
+/** Alias kept for callers that already import the markets constant. */
+export const PROPLINE_BOARD_MARKETS = PROPLINE_TOTO_MARKETS;
 
 /** PropLine sport keys for our five GLPM leagues. */
 export const PROPLINE_SPORT_BY_LEAGUE_SM_ID: Record<number, string> = {

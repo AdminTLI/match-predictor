@@ -1,13 +1,18 @@
 /**
- * Persist PropLine Toto prices into glpm_odds_snapshots + latest lookup helpers.
+ * Persist PropLine Toto + Pinnacle prices into glpm_odds_snapshots + latest lookup.
  */
 
 import { tryCreateServiceClient } from "@/lib/supabase";
 import {
   leagueSmIdForProplineSport,
-  PROPLINE_BOOKMAKER,
+  PROPLINE_BOOK_PINNACLE,
+  PROPLINE_BOOK_TOTO,
 } from "@/lib/propline/config";
-import { mapPropLineEventToTotoVoRows } from "@/lib/propline/map-toto-to-vo";
+import {
+  isHandicapBoardRowId,
+  mapPropLineEventToPinnacleHandicapRows,
+  mapPropLineEventToTotoVoRows,
+} from "@/lib/propline/map-toto-to-vo";
 import type { PropLineEvent } from "@/lib/propline/types";
 import type { OddsSnapshotInsert } from "@/lib/glpm/odds-snapshots";
 import { persistOddsSnapshots } from "@/lib/glpm/odds-snapshots";
@@ -19,26 +24,26 @@ import type {
 } from "@/lib/odds-api/types";
 
 function parseLineFromRowId(rowId: string): number | null {
-  const m = rowId.match(/(-?\d+(?:\.\d+)?)$/);
+  const m = rowId.match(/(-?\d+(?:\.\d+)?)(?:-[hda])?$/);
   if (!m) return null;
   const n = Number(m[1]);
   return Number.isFinite(n) ? n : null;
 }
 
-export function snapshotsFromProplineEvent(input: {
+function snapshotRowsForBook(input: {
   event: PropLineEvent;
   sportKey: string;
   leagueSmId?: number | null;
   matchSmId?: number | null;
-  capturedAt?: string;
+  capturedAt: string;
+  book: string;
+  rows: Array<{ rowId: string; price: number }>;
 }): OddsSnapshotInsert[] {
-  const capturedAt = input.capturedAt ?? new Date().toISOString();
   const leagueSmId =
     input.leagueSmId ?? leagueSmIdForProplineSport(input.sportKey) ?? 0;
-  const rows = mapPropLineEventToTotoVoRows(input.event);
   const out: OddsSnapshotInsert[] = [];
 
-  for (const row of rows) {
+  for (const row of input.rows) {
     out.push({
       match_sm_id: input.matchSmId ?? null,
       league_sm_id: leagueSmId,
@@ -47,8 +52,8 @@ export function snapshotsFromProplineEvent(input: {
       home_team: input.event.home_team ?? null,
       away_team: input.event.away_team ?? null,
       commence_time: input.event.commence_time ?? null,
-      captured_at: capturedAt,
-      book: PROPLINE_BOOKMAKER,
+      captured_at: input.capturedAt,
+      book: input.book,
       market_key: row.rowId.split("-")[0] ?? row.rowId,
       selection: row.rowId,
       line: parseLineFromRowId(row.rowId),
@@ -61,6 +66,33 @@ export function snapshotsFromProplineEvent(input: {
   return out;
 }
 
+export function snapshotsFromProplineEvent(input: {
+  event: PropLineEvent;
+  sportKey: string;
+  leagueSmId?: number | null;
+  matchSmId?: number | null;
+  capturedAt?: string;
+}): OddsSnapshotInsert[] {
+  const capturedAt = input.capturedAt ?? new Date().toISOString();
+  const totoRows = mapPropLineEventToTotoVoRows(input.event);
+  const pinRows = mapPropLineEventToPinnacleHandicapRows(input.event);
+
+  return [
+    ...snapshotRowsForBook({
+      ...input,
+      capturedAt,
+      book: PROPLINE_BOOK_TOTO,
+      rows: totoRows,
+    }),
+    ...snapshotRowsForBook({
+      ...input,
+      capturedAt,
+      book: PROPLINE_BOOK_PINNACLE,
+      rows: pinRows,
+    }),
+  ];
+}
+
 export type MatchNameRow = {
   sm_id: number;
   home_name: string;
@@ -69,7 +101,7 @@ export type MatchNameRow = {
 };
 
 /**
- * Archive Toto prices for a league slate; attach match_sm_id when names match.
+ * Archive Toto + Pinnacle handicap prices for a league slate.
  */
 export async function archiveProplineLeagueEvents(input: {
   sportKey: string;
@@ -125,53 +157,124 @@ export type LatestTotoPrice = {
   commence_time: string | null;
   league_sm_id: number;
   odds_event_id: string | null;
+  book?: string;
 };
 
-/** Latest Toto price per selection for a match (by match_sm_id). */
-export async function loadLatestTotoPricesForMatches(
-  matchSmIds: number[]
-): Promise<Map<number, Record<string, LatestTotoPrice>>> {
-  const map = new Map<number, Record<string, LatestTotoPrice>>();
-  if (!matchSmIds.length) return map;
+type SnapshotPriceRow = {
+  match_sm_id: number | null;
+  selection: string;
+  decimal_odds: number;
+  captured_at: string;
+  home_team: string | null;
+  away_team: string | null;
+  commence_time: string | null;
+  league_sm_id: number;
+  odds_event_id: string | null;
+  book: string;
+};
+
+function toLatestPrice(row: SnapshotPriceRow): LatestTotoPrice {
+  return {
+    selection: row.selection,
+    decimal_odds: Number(row.decimal_odds),
+    captured_at: row.captured_at,
+    match_sm_id: row.match_sm_id,
+    home_team: row.home_team,
+    away_team: row.away_team,
+    commence_time: row.commence_time,
+    league_sm_id: row.league_sm_id,
+    odds_event_id: row.odds_event_id,
+    book: row.book,
+  };
+}
+
+/**
+ * Merge Toto (preferred) with Pinnacle handicap fill per selection.
+ */
+function mergeBoardPrices(
+  totoBySel: Record<string, LatestTotoPrice>,
+  pinBySel: Record<string, LatestTotoPrice>
+): Record<string, LatestTotoPrice> {
+  const merged: Record<string, LatestTotoPrice> = { ...totoBySel };
+  for (const [selection, price] of Object.entries(pinBySel)) {
+    if (!isHandicapBoardRowId(selection)) continue;
+    if (merged[selection]) continue;
+    merged[selection] = price;
+  }
+  return merged;
+}
+
+async function loadLatestPricesByBooks(
+  matchSmIds: number[],
+  books: string[]
+): Promise<Map<number, Map<string, Record<string, LatestTotoPrice>>>> {
+  const byMatchBook = new Map<
+    number,
+    Map<string, Record<string, LatestTotoPrice>>
+  >();
+  if (!matchSmIds.length) return byMatchBook;
   const supabase = tryCreateServiceClient();
-  if (!supabase) return map;
+  if (!supabase) return byMatchBook;
 
   const { data, error } = await supabase
     .from("glpm_odds_snapshots")
     .select(
-      "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id"
+      "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id,book"
     )
-    .eq("book", PROPLINE_BOOKMAKER)
+    .in("book", books)
     .eq("source", "propline")
     .in("match_sm_id", matchSmIds)
     .order("captured_at", { ascending: false })
-    .limit(Math.min(matchSmIds.length * 80, 5000));
+    .limit(Math.min(matchSmIds.length * 160, 8000));
 
-  if (error || !data?.length) return map;
+  if (error || !data?.length) return byMatchBook;
 
-  for (const row of data) {
+  for (const row of data as SnapshotPriceRow[]) {
     const matchId = row.match_sm_id;
     if (matchId == null) continue;
-    const bySel = map.get(matchId) ?? {};
-    if (bySel[row.selection]) continue;
-    bySel[row.selection] = {
-      selection: row.selection,
-      decimal_odds: Number(row.decimal_odds),
-      captured_at: row.captured_at,
-      match_sm_id: matchId,
-      home_team: row.home_team,
-      away_team: row.away_team,
-      commence_time: row.commence_time,
-      league_sm_id: row.league_sm_id,
-      odds_event_id: row.odds_event_id,
-    };
-    map.set(matchId, bySel);
+    const bookMap =
+      byMatchBook.get(matchId) ??
+      new Map<string, Record<string, LatestTotoPrice>>();
+    const bySel = bookMap.get(row.book) ?? {};
+    if (bySel[row.selection]) {
+      byMatchBook.set(matchId, bookMap);
+      continue;
+    }
+    bySel[row.selection] = toLatestPrice(row);
+    bookMap.set(row.book, bySel);
+    byMatchBook.set(matchId, bookMap);
+  }
+  return byMatchBook;
+}
+
+/**
+ * Latest board prices per match: Toto first, Pinnacle AH/EH fill.
+ */
+export async function loadLatestTotoPricesForMatches(
+  matchSmIds: number[]
+): Promise<Map<number, Record<string, LatestTotoPrice>>> {
+  const map = new Map<number, Record<string, LatestTotoPrice>>();
+  const byMatchBook = await loadLatestPricesByBooks(matchSmIds, [
+    PROPLINE_BOOK_TOTO,
+    PROPLINE_BOOK_PINNACLE,
+  ]);
+
+  for (const matchId of matchSmIds) {
+    const bookMap = byMatchBook.get(matchId);
+    if (!bookMap) continue;
+    map.set(
+      matchId,
+      mergeBoardPrices(
+        bookMap.get(PROPLINE_BOOK_TOTO) ?? {},
+        bookMap.get(PROPLINE_BOOK_PINNACLE) ?? {}
+      )
+    );
   }
   return map;
 }
 
 /**
- * Previous Toto price (older than latest) per selection for delta columns.
+ * Previous board price (older than latest) per selection for delta columns.
  */
 export async function loadPriorTotoPricesForMatches(
   matchSmIds: number[],
@@ -184,15 +287,16 @@ export async function loadPriorTotoPricesForMatches(
 
   const { data, error } = await supabase
     .from("glpm_odds_snapshots")
-    .select("match_sm_id,selection,decimal_odds,captured_at")
-    .eq("book", PROPLINE_BOOKMAKER)
+    .select("match_sm_id,selection,decimal_odds,captured_at,book")
+    .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE])
     .eq("source", "propline")
     .in("match_sm_id", matchSmIds)
     .order("captured_at", { ascending: false })
-    .limit(Math.min(matchSmIds.length * 160, 8000));
+    .limit(Math.min(matchSmIds.length * 240, 12000));
 
   if (error || !data?.length) return map;
 
+  // Prefer prior from the same book that supplied the latest price.
   for (const row of data) {
     const matchId = row.match_sm_id;
     if (matchId == null) continue;
@@ -200,6 +304,11 @@ export async function loadPriorTotoPricesForMatches(
     if (!latest) continue;
     if (row.captured_at >= latest.captured_at) continue;
     if (Number(row.decimal_odds) === latest.decimal_odds) continue;
+    const latestBook = latest.book ?? PROPLINE_BOOK_TOTO;
+    if (row.book !== latestBook) {
+      // Allow cross-book prior only when latest has no book metadata.
+      if (latest.book && row.book !== latest.book) continue;
+    }
     const bySel = map.get(matchId) ?? {};
     if (bySel[row.selection] != null) continue;
     bySel[row.selection] = Number(row.decimal_odds);
@@ -209,7 +318,7 @@ export async function loadPriorTotoPricesForMatches(
 }
 
 /**
- * Build a MatchOddsResult from persisted Toto snapshots for one fixture.
+ * Build a MatchOddsResult from persisted board snapshots for one fixture.
  * Used by per-match VO autofill (DB only - no PropLine call).
  */
 export async function getStoredTotoMatchOdds(
@@ -231,16 +340,19 @@ export async function getStoredTotoMatchOdds(
 
   for (const [selection, price] of Object.entries(prices)) {
     if (!Number.isFinite(price.decimal_odds) || price.decimal_odds <= 1) continue;
+    const source: OddsBookSource =
+      price.book === PROPLINE_BOOK_PINNACLE ? "pinnacle" : "toto";
     rows.push({
       rowId: selection,
       price: price.decimal_odds,
-      source: "toto",
+      source,
       unibetPreferred: false,
-      pinnaclePrice: null,
+      pinnaclePrice:
+        source === "pinnacle" ? price.decimal_odds : null,
       unibetPrice: null,
     });
     bookByRowId[selection] = price.decimal_odds.toFixed(2);
-    sourceByRowId[selection] = "toto";
+    sourceByRowId[selection] = source;
     homeTeam = homeTeam ?? price.home_team;
     awayTeam = awayTeam ?? price.away_team;
     commenceTime = commenceTime ?? price.commence_time;

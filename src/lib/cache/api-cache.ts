@@ -114,7 +114,7 @@ export const TTL = {
   FOOTBALL: 12 * 60 * 60 * 1000,
   /** Odds API: day-before evening through day-of morning. */
   ODDS: 12 * 60 * 60 * 1000,
-  /** PropLine Toto warm slots (~every 4h). */
+  /** PropLine Toto + Pinnacle board warm slots (~every 4h). */
   PROPLINE: 3 * 60 * 60 * 1000,
 } as const;
 
@@ -125,6 +125,6 @@ export const DAILY_LIMITS = {
   football: 2,
   /** Soft cap so free-tier 500 credits/month is not blown in a few days. */
   odds: 40,
-  /** Soft cap under PropLine free 1,000/day (cron uses ~25). */
+  /** Soft cap under PropLine free 1,000/day (cron uses ~25; Toto+Pinnacle share one credit/league). */
   propline: 80,
 } as const;

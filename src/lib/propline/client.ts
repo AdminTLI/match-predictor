@@ -1,7 +1,7 @@
 import {
-  PROPLINE_BOOKMAKER,
+  PROPLINE_BOARD_MARKETS,
+  PROPLINE_BOOKMAKERS,
   PROPLINE_HOST,
-  PROPLINE_TOTO_MARKETS,
 } from "@/lib/propline/config";
 import type { PropLineEvent } from "@/lib/propline/types";
 
@@ -61,29 +61,39 @@ async function proplineGet<T>(
   return { data, ...quota };
 }
 
+function normalizeEvents(
+  data: PropLineEvent[] | { data?: PropLineEvent[] }
+): PropLineEvent[] {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  return [];
+}
+
 /**
- * Bulk Toto odds for every upcoming event in a sport (1 request).
+ * Bulk Toto + Pinnacle odds for every upcoming event in a sport (1 request).
+ * Toto covers core markets; Pinnacle fills Asian / European handicap.
  */
-export async function fetchProplineTotoLeagueOdds(
+export async function fetchProplineBoardLeagueOdds(
   sportKey: string
 ): Promise<PropLineFetchResult<PropLineEvent[]>> {
   const result = await proplineGet<PropLineEvent[] | { data?: PropLineEvent[] }>(
     `/v1/sports/${sportKey}/odds`,
     {
-      bookmakers: PROPLINE_BOOKMAKER,
-      markets: PROPLINE_TOTO_MARKETS,
+      bookmakers: PROPLINE_BOOKMAKERS,
+      markets: PROPLINE_BOARD_MARKETS,
     }
   );
 
-  const events = Array.isArray(result.data)
-    ? result.data
-    : Array.isArray(result.data?.data)
-      ? result.data.data
-      : [];
-
   return {
-    data: events,
+    data: normalizeEvents(result.data),
     requestsRemaining: result.requestsRemaining,
     requestsUsed: result.requestsUsed,
   };
+}
+
+/** @deprecated Prefer fetchProplineBoardLeagueOdds (includes Pinnacle AH/EH). */
+export async function fetchProplineTotoLeagueOdds(
+  sportKey: string
+): Promise<PropLineFetchResult<PropLineEvent[]>> {
+  return fetchProplineBoardLeagueOdds(sportKey);
 }

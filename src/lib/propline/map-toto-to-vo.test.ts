@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mapPropLineEventToTotoVoRows } from "@/lib/propline/map-toto-to-vo";
+import {
+  mapPropLineEventToPinnacleHandicapRows,
+  mapPropLineEventToTotoVoRows,
+} from "@/lib/propline/map-toto-to-vo";
 import type { PropLineEvent } from "@/lib/propline/types";
 
 describe("mapPropLineEventToTotoVoRows", () => {
@@ -91,5 +94,123 @@ describe("mapPropLineEventToTotoVoRows", () => {
       bookmakers: [],
     };
     expect(mapPropLineEventToTotoVoRows(event)).toEqual([]);
+  });
+});
+
+describe("mapPropLineEventToPinnacleHandicapRows", () => {
+  it("maps AH and EH from Pinnacle with team names and sides", () => {
+    const event: PropLineEvent = {
+      id: "evt3",
+      sport_key: "soccer_epl",
+      commence_time: "2026-12-06T15:00:00Z",
+      home_team: "Liverpool",
+      away_team: "Sunderland",
+      bookmakers: [
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "spreads",
+              outcomes: [
+                {
+                  name: "Liverpool",
+                  price: -110,
+                  point: -0.5,
+                  side: "home",
+                },
+                {
+                  name: "Sunderland",
+                  price: 100,
+                  point: 0.5,
+                  side: "away",
+                },
+              ],
+            },
+            {
+              key: "european_handicap",
+              outcomes: [
+                {
+                  name: "Liverpool",
+                  price: -114,
+                  point: -1,
+                  side: "home",
+                },
+                {
+                  name: "Draw",
+                  price: 311,
+                  point: -1,
+                  side: "draw",
+                },
+                {
+                  name: "Sunderland",
+                  price: 279,
+                  point: -1,
+                  side: "away",
+                },
+              ],
+            },
+            {
+              key: "european_handicap",
+              outcomes: [
+                {
+                  name: "Liverpool",
+                  price: 150,
+                  point: 1,
+                  side: "home",
+                },
+                {
+                  name: "Draw",
+                  price: 320,
+                  point: 1,
+                  side: "draw",
+                },
+                {
+                  name: "Sunderland",
+                  price: -130,
+                  point: 1,
+                  side: "away",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const rows = mapPropLineEventToPinnacleHandicapRows(event);
+    const byId = Object.fromEntries(rows.map((r) => [r.rowId, r.price]));
+
+    expect(byId["ah-home--0.5"]).toBeCloseTo(1.91, 2);
+    expect(byId["ah-away--0.5"]).toBe(2);
+    expect(byId["eh--1-h"]).toBeCloseTo(1.88, 2);
+    expect(byId["eh--1-d"]).toBeCloseTo(4.11, 2);
+    expect(byId["eh--1-a"]).toBeCloseTo(3.79, 2);
+    expect(byId["eh-1-h"]).toBe(2.5);
+    expect(byId["eh-1-d"]).toBeCloseTo(4.2, 2);
+    expect(byId["eh-1-a"]).toBeCloseTo(1.77, 2);
+  });
+
+  it("ignores Toto-only events", () => {
+    const event: PropLineEvent = {
+      id: "evt4",
+      sport_key: "soccer_epl",
+      commence_time: "2026-12-06T15:00:00Z",
+      home_team: "A",
+      away_team: "B",
+      bookmakers: [
+        {
+          key: "toto",
+          title: "TOTO",
+          markets: [
+            {
+              key: "h2h",
+              outcomes: [{ name: "A", price: -150, price_decimal: 1.67 }],
+            },
+          ],
+        },
+      ],
+    };
+    expect(mapPropLineEventToPinnacleHandicapRows(event)).toEqual([]);
   });
 });

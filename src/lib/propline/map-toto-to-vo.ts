@@ -1,10 +1,12 @@
 /**
- * Map PropLine Toto markets onto Value Opportunities row ids.
- * Missing markets simply produce no rows (deep Toto coverage may be thin).
+ * Map PropLine book markets onto Value Opportunities row ids.
+ * Toto supplies core markets; Pinnacle supplies AH / EH when Toto is thin.
  */
 
 import {
   PROPLINE_AH_LINES,
+  PROPLINE_BOOK_PINNACLE,
+  PROPLINE_BOOK_TOTO,
   PROPLINE_OU_LINES,
   PROPLINE_TT_LINES,
 } from "@/lib/propline/config";
@@ -22,13 +24,23 @@ function pointsClose(a: number | undefined, b: number): boolean {
   return Math.abs(a - b) < 1e-6;
 }
 
-function totoBook(event: PropLineEvent): PropLineBookmaker | null {
+function findBook(
+  event: PropLineEvent,
+  key: string
+): PropLineBookmaker | null {
   const books = event.bookmakers ?? [];
-  return (
-    books.find((b) => b.key === "toto") ??
-    books.find((b) => /toto/i.test(b.key) || /toto/i.test(b.title)) ??
-    null
-  );
+  const exact = books.find((b) => b.key === key);
+  if (exact) return exact;
+  const re = new RegExp(key, "i");
+  return books.find((b) => re.test(b.key) || re.test(b.title)) ?? null;
+}
+
+function totoBook(event: PropLineEvent): PropLineBookmaker | null {
+  return findBook(event, PROPLINE_BOOK_TOTO);
+}
+
+function pinnacleBook(event: PropLineEvent): PropLineBookmaker | null {
+  return findBook(event, PROPLINE_BOOK_PINNACLE);
 }
 
 function marketsByKey(book: PropLineBookmaker, key: string): PropLineMarket[] {
@@ -58,6 +70,24 @@ function isDrawName(name: string): boolean {
   return n === "draw" || n === "x" || n === "tie";
 }
 
+function isHomeOutcome(
+  o: PropLineOutcome,
+  home: string
+): boolean {
+  if (o.side === "home") return true;
+  const n = norm(o.name);
+  return n === norm(home) || n === "home" || n === "1";
+}
+
+function isAwayOutcome(
+  o: PropLineOutcome,
+  away: string
+): boolean {
+  if (o.side === "away") return true;
+  const n = norm(o.name);
+  return n === norm(away) || n === "away" || n === "2";
+}
+
 function mapH2h(
   markets: PropLineMarket[],
   home: string,
@@ -67,9 +97,9 @@ function mapH2h(
 ) {
   for (const market of markets) {
     for (const o of market.outcomes ?? []) {
-      if (o.side === "home" || o.name === home) {
+      if (isHomeOutcome(o, home)) {
         push(out, seen, "1x2-home", o, o.name);
-      } else if (o.side === "away" || o.name === away) {
+      } else if (isAwayOutcome(o, away)) {
         push(out, seen, "1x2-away", o, o.name);
       } else if (o.side === "draw" || isDrawName(o.name)) {
         push(out, seen, "1x2-draw", o, o.name);
@@ -185,11 +215,11 @@ function mapSpreads(
   for (const market of markets) {
     for (const line of PROPLINE_AH_LINES) {
       for (const o of market.outcomes ?? []) {
-        if (o.side === "home" || o.name === home) {
+        if (isHomeOutcome(o, home)) {
           if (pointsClose(o.point, line)) {
             push(out, seen, `ah-home-${line}`, o, o.name);
           }
-        } else if (o.side === "away" || o.name === away) {
+        } else if (isAwayOutcome(o, away)) {
           if (pointsClose(o.point, -line)) {
             push(out, seen, `ah-away-${line}`, o, o.name);
           }
@@ -199,24 +229,29 @@ function mapSpreads(
   }
 }
 
+/**
+ * European handicap: all three outcomes share the home line as `point`.
+ * VO rows use integer home lines -3..-1 and 1..3.
+ */
 function mapEuropeanHandicap(
   markets: PropLineMarket[],
+  home: string,
+  away: string,
   out: TotoSelectedOdds[],
   seen: Set<string>
 ) {
   for (const market of markets) {
-    const point = market.outcomes?.[0]?.point;
-    if (point == null || !Number.isInteger(point) || point === 0) continue;
-    // VO EH rows use integer home lines -3..-1, 1..3.
-    if (Math.abs(point) > 3) continue;
-    const tag = String(point);
     for (const o of market.outcomes ?? []) {
-      if (!pointsClose(o.point, point)) continue;
-      if (o.side === "home" || /home/i.test(o.name)) {
+      const point = o.point;
+      if (point == null || !Number.isFinite(point)) continue;
+      if (!Number.isInteger(point) || point === 0) continue;
+      if (Math.abs(point) > 3) continue;
+      const tag = String(point);
+      if (isHomeOutcome(o, home)) {
         push(out, seen, `eh-${tag}-h`, o, o.name);
       } else if (o.side === "draw" || isDrawName(o.name)) {
         push(out, seen, `eh-${tag}-d`, o, o.name);
-      } else if (o.side === "away" || /away/i.test(o.name)) {
+      } else if (isAwayOutcome(o, away)) {
         push(out, seen, `eh-${tag}-a`, o, o.name);
       }
     }
@@ -264,12 +299,42 @@ export function mapPropLineEventToTotoVoRows(
   mapTotals(marketsByKey(book, "totals"), out, seen);
   mapTeamTotals(marketsByKey(book, "totals"), home, away, out, seen);
   mapSpreads(marketsByKey(book, "spreads"), home, away, out, seen);
-  mapEuropeanHandicap(marketsByKey(book, "european_handicap"), out, seen);
+  mapEuropeanHandicap(
+    marketsByKey(book, "european_handicap"),
+    home,
+    away,
+    out,
+    seen
+  );
   mapShotsOu(marketsByKey(book, "total_shots"), "shots", out, seen);
   mapShotsOu(marketsByKey(book, "total_shots_on_target"), "sot", out, seen);
 
-  // Team shot markets: treat as match-level only when description lacks team;
-  // team_* keys often carry team in description - skip mismatched shapes.
+  return out;
+}
+
+/**
+ * Pinnacle AH + EH only (Toto does not expose these on PropLine).
+ */
+export function mapPropLineEventToPinnacleHandicapRows(
+  event: PropLineEvent
+): TotoSelectedOdds[] {
+  const book = pinnacleBook(event);
+  if (!book) return [];
+
+  const home = event.home_team;
+  const away = event.away_team;
+  const out: TotoSelectedOdds[] = [];
+  const seen = new Set<string>();
+
+  mapSpreads(marketsByKey(book, "spreads"), home, away, out, seen);
+  mapEuropeanHandicap(
+    marketsByKey(book, "european_handicap"),
+    home,
+    away,
+    out,
+    seen
+  );
+
   return out;
 }
 
@@ -281,4 +346,9 @@ export function totoRowsToBookMap(
     bookByRowId[row.rowId] = row.price.toFixed(2);
   }
   return bookByRowId;
+}
+
+/** Handicap row ids that may be filled from Pinnacle when Toto is blank. */
+export function isHandicapBoardRowId(rowId: string): boolean {
+  return rowId.startsWith("ah-") || rowId.startsWith("eh-");
 }

@@ -1,5 +1,6 @@
 /**
- * Warm PropLine Toto odds for GLPM leagues (budgeted cron).
+ * Warm PropLine Toto + Pinnacle handicap odds for GLPM leagues (budgeted cron).
+ * One request per league includes both books (still ~25 credits/day).
  */
 
 import { cachedFetch, TTL } from "@/lib/cache/api-cache";
@@ -12,7 +13,7 @@ import {
   leagueSmIdForProplineSport,
 } from "@/lib/propline/config";
 import {
-  fetchProplineTotoLeagueOdds,
+  fetchProplineBoardLeagueOdds,
   hasProplineApiKey,
 } from "@/lib/propline/client";
 import {
@@ -144,12 +145,12 @@ export async function runProplineTotoWarm(opts?: {
     try {
       const cached = await cachedFetch<CachedLeagueOdds>({
         provider: "propline",
-        cacheKey: `propline:toto:${sportKey}:v1`,
+        cacheKey: `propline:board:toto-pinnacle:${sportKey}:v2`,
         ttlMs: PROPLINE_CACHE_TTL_MS || TTL.PROPLINE,
         dailyLimit: PROPLINE_DAILY_LIMIT,
         fetcher: async () => {
           const { data, requestsRemaining } =
-            await fetchProplineTotoLeagueOdds(sportKey);
+            await fetchProplineBoardLeagueOdds(sportKey);
           return {
             events: data,
             fetchedAt: new Date().toISOString(),
