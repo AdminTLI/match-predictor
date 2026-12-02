@@ -5,7 +5,10 @@
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { DEFAULT_GLPM_SEASON_IDS_2026_27, SM_LEAGUE } from "@/lib/sportmonks/constants";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
-import { deriveMarketsFromScoreMatrix } from "@/lib/glpm-cx/derived-markets";
+import {
+  deriveMarketsFromScoreMatrix,
+  formatSignedHandicap,
+} from "@/lib/glpm-cx/derived-markets";
 import { fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import { loadGlpmCalibrationConfig } from "@/lib/glpm/glpm-calibration-config";
 import {
@@ -86,7 +89,8 @@ function familyForRowId(rowId: string): string {
   return "Other";
 }
 
-function buildCandidates(input: {
+/** Exported for unit tests: board market labels for a single match. */
+export function buildValueBoardCandidates(input: {
   homeWin: number;
   draw: number;
   awayWin: number;
@@ -162,22 +166,26 @@ function buildCandidates(input: {
   }
 
   for (const line of derived.europeanHandicap ?? []) {
+    // Home-perspective line; away/draw labels use each side's own signed handicap
+    // (away mirrors home so "Sunderland EH +2.0" means Sunderland starts +2).
+    const homeTag = formatSignedHandicap(line.line);
+    const awayTag = formatSignedHandicap(-line.line);
     cands.push(
       {
         id: `eh-${line.line}-h`,
-        market: `${input.homeLabel} EH ${line.line}`,
+        market: `${input.homeLabel} EH ${homeTag}`,
         family: "European handicap",
         modelProb: line.home,
       },
       {
         id: `eh-${line.line}-d`,
-        market: `Draw EH ${line.line}`,
+        market: `Draw EH ${homeTag}`,
         family: "European handicap",
         modelProb: line.draw,
       },
       {
         id: `eh-${line.line}-a`,
-        market: `${input.awayLabel} EH ${line.line}`,
+        market: `${input.awayLabel} EH ${awayTag}`,
         family: "European handicap",
         modelProb: line.away,
       }
@@ -185,16 +193,18 @@ function buildCandidates(input: {
   }
 
   for (const line of derived.asianHandicap ?? []) {
+    const homeTag = formatSignedHandicap(line.line);
+    const awayTag = formatSignedHandicap(-line.line);
     cands.push(
       {
         id: `ah-home-${line.line}`,
-        market: `${input.homeLabel} AH ${line.line}`,
+        market: `${input.homeLabel} AH ${homeTag}`,
         family: "Asian handicap",
         modelProb: line.homeCover,
       },
       {
         id: `ah-away-${line.line}`,
-        market: `${input.awayLabel} AH ${-line.line}`,
+        market: `${input.awayLabel} AH ${awayTag}`,
         family: "Asian handicap",
         modelProb: line.awayCover,
       }
@@ -311,7 +321,7 @@ export async function loadValueBoard(opts?: {
     const awayTeam = teamName.get(match.away_team_sm_id) ?? "Away";
     const leagueName =
       GLPM_LEAGUE_META[leagueSmId]?.name ?? `League ${leagueSmId}`;
-    const cands = buildCandidates({
+    const cands = buildValueBoardCandidates({
       homeWin: Number(cx.home_win_pct),
       draw: Number(cx.draw_pct),
       awayWin: Number(cx.away_win_pct),
