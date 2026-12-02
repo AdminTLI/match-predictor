@@ -204,32 +204,26 @@ function mergeBoardPrices(
   return merged;
 }
 
-async function loadLatestPricesByBooks(
-  matchSmIds: number[],
-  books: string[]
-): Promise<Map<number, Map<string, Record<string, LatestTotoPrice>>>> {
-  const byMatchBook = new Map<
-    number,
-    Map<string, Record<string, LatestTotoPrice>>
-  >();
-  if (!matchSmIds.length) return byMatchBook;
-  const supabase = tryCreateServiceClient();
-  if (!supabase) return byMatchBook;
+/**
+ * Supabase/PostgREST silently caps selects around 1000 rows. Chunk match ids
+ * so a 7-day board (50+ fixtures × Toto+Pinnacle selections) does not drop
+ * earlier-warmed leagues like today's EPL slate.
+ */
+const ODDS_MATCH_CHUNK = 8;
 
-  const { data, error } = await supabase
-    .from("glpm_odds_snapshots")
-    .select(
-      "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id,book"
-    )
-    .in("book", books)
-    .eq("source", "propline")
-    .in("match_sm_id", matchSmIds)
-    .order("captured_at", { ascending: false })
-    .limit(Math.min(matchSmIds.length * 160, 8000));
+function chunkIds(ids: number[], size: number): number[][] {
+  const out: number[][] = [];
+  for (let i = 0; i < ids.length; i += size) {
+    out.push(ids.slice(i, i + size));
+  }
+  return out;
+}
 
-  if (error || !data?.length) return byMatchBook;
-
-  for (const row of data as SnapshotPriceRow[]) {
+function ingestLatestPriceRows(
+  byMatchBook: Map<number, Map<string, Record<string, LatestTotoPrice>>>,
+  rows: SnapshotPriceRow[]
+) {
+  for (const row of rows) {
     const matchId = row.match_sm_id;
     if (matchId == null) continue;
     const bookMap =
@@ -243,6 +237,35 @@ async function loadLatestPricesByBooks(
     bySel[row.selection] = toLatestPrice(row);
     bookMap.set(row.book, bySel);
     byMatchBook.set(matchId, bookMap);
+  }
+}
+
+async function loadLatestPricesByBooks(
+  matchSmIds: number[],
+  books: string[]
+): Promise<Map<number, Map<string, Record<string, LatestTotoPrice>>>> {
+  const byMatchBook = new Map<
+    number,
+    Map<string, Record<string, LatestTotoPrice>>
+  >();
+  if (!matchSmIds.length) return byMatchBook;
+  const supabase = tryCreateServiceClient();
+  if (!supabase) return byMatchBook;
+
+  for (const chunk of chunkIds(matchSmIds, ODDS_MATCH_CHUNK)) {
+    const { data, error } = await supabase
+      .from("glpm_odds_snapshots")
+      .select(
+        "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id,book"
+      )
+      .in("book", books)
+      .eq("source", "propline")
+      .in("match_sm_id", chunk)
+      .order("captured_at", { ascending: false })
+      .limit(Math.min(chunk.length * 160, 1000));
+
+    if (error || !data?.length) continue;
+    ingestLatestPriceRows(byMatchBook, data as SnapshotPriceRow[]);
   }
   return byMatchBook;
 }
@@ -285,34 +308,32 @@ export async function loadPriorTotoPricesForMatches(
   const supabase = tryCreateServiceClient();
   if (!supabase) return map;
 
-  const { data, error } = await supabase
-    .from("glpm_odds_snapshots")
-    .select("match_sm_id,selection,decimal_odds,captured_at,book")
-    .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE])
-    .eq("source", "propline")
-    .in("match_sm_id", matchSmIds)
-    .order("captured_at", { ascending: false })
-    .limit(Math.min(matchSmIds.length * 240, 12000));
+  for (const chunk of chunkIds(matchSmIds, ODDS_MATCH_CHUNK)) {
+    const { data, error } = await supabase
+      .from("glpm_odds_snapshots")
+      .select("match_sm_id,selection,decimal_odds,captured_at,book")
+      .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE])
+      .eq("source", "propline")
+      .in("match_sm_id", chunk)
+      .order("captured_at", { ascending: false })
+      .limit(Math.min(chunk.length * 240, 1000));
 
-  if (error || !data?.length) return map;
+    if (error || !data?.length) continue;
 
-  // Prefer prior from the same book that supplied the latest price.
-  for (const row of data) {
-    const matchId = row.match_sm_id;
-    if (matchId == null) continue;
-    const latest = latestByMatch.get(matchId)?.[row.selection];
-    if (!latest) continue;
-    if (row.captured_at >= latest.captured_at) continue;
-    if (Number(row.decimal_odds) === latest.decimal_odds) continue;
-    const latestBook = latest.book ?? PROPLINE_BOOK_TOTO;
-    if (row.book !== latestBook) {
-      // Allow cross-book prior only when latest has no book metadata.
+    // Prefer prior from the same book that supplied the latest price.
+    for (const row of data) {
+      const matchId = row.match_sm_id;
+      if (matchId == null) continue;
+      const latest = latestByMatch.get(matchId)?.[row.selection];
+      if (!latest) continue;
+      if (row.captured_at >= latest.captured_at) continue;
+      if (Number(row.decimal_odds) === latest.decimal_odds) continue;
       if (latest.book && row.book !== latest.book) continue;
+      const bySel = map.get(matchId) ?? {};
+      if (bySel[row.selection] != null) continue;
+      bySel[row.selection] = Number(row.decimal_odds);
+      map.set(matchId, bySel);
     }
-    const bySel = map.get(matchId) ?? {};
-    if (bySel[row.selection] != null) continue;
-    bySel[row.selection] = Number(row.decimal_odds);
-    map.set(matchId, bySel);
   }
   return map;
 }
