@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_VALUE_FILTERS,
+  parseBankrollEuros,
   rowMatchesFilters,
   type ValueOpportunityFiltersState,
 } from "./row-filters";
@@ -66,6 +67,13 @@ describe("rowMatchesFilters", () => {
     expect(rowMatchesFilters({ ...baseRow, bookOdds: null }, filters)).toBe(
       false
     );
+  });
+
+  it("parses bankroll euros with fallback", () => {
+    expect(parseBankrollEuros("250")).toBe(250);
+    expect(parseBankrollEuros("")).toBe(100);
+    expect(parseBankrollEuros("0")).toBe(100);
+    expect(parseBankrollEuros("abc")).toBe(100);
   });
 
   it("filters by reliability score range", () => {

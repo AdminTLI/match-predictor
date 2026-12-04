@@ -91,7 +91,7 @@ export type ProplineWarmResult = {
 };
 
 /**
- * Run one warm wave for all five leagues (or a single sportKey).
+ * Run one warm wave for all PropLine-mapped leagues (or a single sportKey).
  * Callers should gate on warm-hour unless force=true.
  */
 export async function runProplineTotoWarm(opts?: {

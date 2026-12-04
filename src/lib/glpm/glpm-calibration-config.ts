@@ -51,6 +51,9 @@ export const GLPM_HOME_LEAGUE_IDS: number[] = [
   SM_LEAGUE.EREDIVISIE,
   SM_LEAGUE.BUNDESLIGA,
   SM_LEAGUE.SERIE_A,
+  SM_LEAGUE.LA_LIGA,
+  SM_LEAGUE.EERSTE_DIVISIE,
+  SM_LEAGUE.EKSTRAKLASA,
 ];
 
 export function glpmConfidenceVersionPrefix(leagueSmId: number): string {

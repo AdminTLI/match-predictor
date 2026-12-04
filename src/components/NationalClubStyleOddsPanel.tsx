@@ -36,6 +36,7 @@ import {
 } from "@/components/value-opportunities/value-board-layout";
 import {
   DEFAULT_VALUE_FILTERS,
+  parseBankrollEuros,
   rowMatchesFilters,
   type ValueOpportunityFiltersState,
 } from "@/lib/value-opportunities/row-filters";
@@ -74,7 +75,6 @@ export function NationalClubStyleOddsPanel({
   hideAsianHandicap?: boolean;
 }) {
   const [book, setBook] = useState<Record<string, string>>({});
-  const [bankroll, setBankroll] = useState("100");
   const [voFilters, setVoFilters] =
     useState<ValueOpportunityFiltersState>(DEFAULT_VALUE_FILTERS);
   const [collapsedSections, setCollapsedSections] = useState<
@@ -85,8 +85,7 @@ export function NationalClubStyleOddsPanel({
   const homeLabel = result.homeTeamName ?? "Home";
   const awayLabel = result.awayTeamName ?? "Away";
   const showConfidence = Boolean(result.confidenceLayer);
-  const bankrollValue = Number(bankroll);
-  const bankrollNum = Number.isFinite(bankrollValue) && bankrollValue > 0 ? bankrollValue : 100;
+  const bankrollNum = parseBankrollEuros(voFilters.bankroll);
 
   const setBookOdds = (id: string, value: string) => {
     setBook((b) => ({ ...b, [id]: value }));
@@ -292,22 +291,6 @@ export function NationalClubStyleOddsPanel({
         </>
       }
     >
-      {showConfidence ? (
-        <label className="mb-4 block w-full max-w-[10rem] space-y-1">
-          <span className="type-meta font-semibold uppercase tracking-wide">
-            Bankroll (€)
-          </span>
-          <input
-            className="h-9 w-full rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums"
-            inputMode="decimal"
-            value={bankroll}
-            onChange={(e) => setBankroll(e.target.value)}
-            aria-label="Bankroll in euros for Kelly stake"
-            placeholder="e.g. 100"
-          />
-        </label>
-      ) : null}
-
       <ValueOpportunityFilters
         value={voFilters}
         onChange={setVoFilters}
@@ -377,6 +360,7 @@ export function NationalClubStyleOddsPanel({
                           bookValue={book[r.id] ?? ""}
                           showConfidence={showConfidence}
                           edgePct={edgePct}
+                          bankroll={bankrollNum}
                           onBookChange={setBookOdds}
                         />
                       );

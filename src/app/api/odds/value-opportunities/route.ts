@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getMatchProplineOdds } from "@/lib/propline/get-match-odds";
 import { proplineSportForLeagueSmId } from "@/lib/propline/config";
 import { getStoredTotoMatchOdds } from "@/lib/propline/snapshots";
+import { isUploadBackedOddsLeague } from "@/lib/value-opportunities/upload-odds-snapshots";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  * Same PropLine board as /value: Toto primary, Pinnacle AH/EH fill.
  * Prefers glpm_odds_snapshots (0 credits). On miss, loads the league slate
  * via PropLine (api_cache + soft daily limit), archives into the DB, then
- * returns the matched fixture. HTML upload remains the manual fallback.
+ * returns the matched fixture. Ekstraklasa uses persisted HTML uploads only.
  */
 export async function GET(req: Request) {
   try {
@@ -36,9 +37,29 @@ export async function GET(req: Request) {
       Number.isFinite(matchSmId) &&
       matchSmId > 0
     ) {
-      const toto = await getStoredTotoMatchOdds(matchSmId);
-      if (toto) {
-        return NextResponse.json(toto);
+      const stored = await getStoredTotoMatchOdds(matchSmId);
+      if (stored) {
+        return NextResponse.json(stored);
+      }
+      if (isUploadBackedOddsLeague(leagueSmId)) {
+        return NextResponse.json({
+          matched: false,
+          sportKey: null,
+          eventId: null,
+          homeTeam: home || null,
+          awayTeam: away || null,
+          commenceTime: kickoff,
+          rows: [],
+          bookByRowId: {},
+          sourceByRowId: {},
+          fromCache: true,
+          creditsUsedThisCall: 0,
+          requestsRemaining: null,
+          requestsUsed: null,
+          fetchedAt: null,
+          message:
+            "No uploaded Ekstraklasa odds for this fixture yet. Upload Bookmaker HTML on /predict.",
+        });
       }
     }
 
@@ -46,19 +67,46 @@ export async function GET(req: Request) {
       leagueSmId != null &&
       Number.isFinite(leagueSmId) &&
       proplineSportForLeagueSmId(leagueSmId) != null;
+    const uploadLeague =
+      leagueSmId != null &&
+      Number.isFinite(leagueSmId) &&
+      isUploadBackedOddsLeague(leagueSmId);
 
     if (
       !leagueOk &&
+      !uploadLeague &&
       !(matchSmId != null && Number.isFinite(matchSmId) && matchSmId > 0)
     ) {
       return NextResponse.json(
         {
           error:
-            "leagueSmId must be one of our five leagues (Premier League, Eredivisie, Bundesliga, Serie A, Championship).",
+            "leagueSmId must be a supported GLPM league (PropLine leagues or Ekstraklasa with uploaded odds).",
         },
         { status: 400 }
       );
     }
+
+    if (uploadLeague) {
+      return NextResponse.json({
+        matched: false,
+        sportKey: null,
+        eventId: null,
+        homeTeam: home || null,
+        awayTeam: away || null,
+        commenceTime: kickoff,
+        rows: [],
+        bookByRowId: {},
+        sourceByRowId: {},
+        fromCache: true,
+        creditsUsedThisCall: 0,
+        requestsRemaining: null,
+        requestsUsed: null,
+        fetchedAt: null,
+        message:
+          "Ekstraklasa odds come from Bookmaker HTML uploads on /predict (not PropLine).",
+      });
+    }
+
     if (!home || !away) {
       return NextResponse.json(
         { error: "home and away team names are required" },

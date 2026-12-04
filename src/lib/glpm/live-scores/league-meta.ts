@@ -30,6 +30,21 @@ export const GLPM_LEAGUE_META: Record<
     countryName: "Germany",
     countryIso: "de",
   },
+  [SM_LEAGUE.LA_LIGA]: {
+    name: "La Liga",
+    countryName: "Spain",
+    countryIso: "es",
+  },
+  [SM_LEAGUE.EERSTE_DIVISIE]: {
+    name: "Eerste Divisie",
+    countryName: "Netherlands",
+    countryIso: "nl",
+  },
+  [SM_LEAGUE.EKSTRAKLASA]: {
+    name: "Ekstraklasa",
+    countryName: "Poland",
+    countryIso: "pl",
+  },
 };
 
 export function leagueMetaForId(leagueId: number | null | undefined): {

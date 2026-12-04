@@ -40,6 +40,9 @@ const TARGET_LEAGUES = [
   "Serie A",
   "Bundesliga",
   "Championship",
+  "La Liga",
+  "Eerste Divisie",
+  "Ekstraklasa",
 ] as const;
 
 /** Enough open fixtures to cover a full upcoming week on a 24-team Championship slate. */

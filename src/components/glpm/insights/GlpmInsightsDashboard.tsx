@@ -16,6 +16,7 @@ import { OddsAutoFillBanner } from "@/components/value-opportunities/OddsAutoFil
 import { useOddsAutoFill } from "@/components/value-opportunities/useOddsAutoFill";
 import type { OddsBookSource } from "@/lib/odds-api/types";
 import { proplineSportForLeagueSmId } from "@/lib/propline/config";
+import { isUploadBackedOddsLeague } from "@/lib/value-opportunities/upload-odds-snapshots";
 import {
   BttsPanel,
   CxFactorPanel,
@@ -75,6 +76,7 @@ import {
 } from "@/components/value-opportunities/value-board-layout";
 import {
   DEFAULT_VALUE_FILTERS,
+  parseBankrollEuros,
   rowMatchesFilters,
   type ValueOpportunityFiltersState,
 } from "@/lib/value-opportunities/row-filters";
@@ -218,7 +220,22 @@ function ValueOpportunitiesPanel({
     null;
   const oddsLeagueSupported =
     resolvedLeagueSmId != null &&
-    proplineSportForLeagueSmId(resolvedLeagueSmId) != null;
+    (proplineSportForLeagueSmId(resolvedLeagueSmId) != null ||
+      isUploadBackedOddsLeague(resolvedLeagueSmId));
+  const uploadPersist =
+    isUploadBackedOddsLeague(resolvedLeagueSmId) &&
+    matchSmId != null &&
+    matchSmId > 0
+      ? {
+          matchSmId,
+          leagueSmId: resolvedLeagueSmId!,
+          homeTeam: homeLabel,
+          awayTeam: awayLabel,
+          kickoffIso: payload.context.matchDate
+            ? `${payload.context.matchDate}T15:00:00Z`
+            : null,
+        }
+      : null;
 
   const markets = useCx
     ? payload.cx
@@ -246,7 +263,6 @@ function ValueOpportunitiesPanel({
 
   const [book, setBook] = useState<Record<string, string>>({});
   const [bookSource, setBookSource] = useState<Record<string, OddsBookSource>>({});
-  const [bankroll, setBankroll] = useState("100");
   const [voFilters, setVoFilters] =
     useState<ValueOpportunityFiltersState>(DEFAULT_VALUE_FILTERS);
   const [htmlOverwrite, setHtmlOverwrite] = useState(true);
@@ -255,9 +271,7 @@ function ValueOpportunitiesPanel({
   const [collapsedSections, setCollapsedSections] = useState<
     Record<string, boolean>
   >({});
-  const bankrollValue = Number(bankroll);
-  const bankrollNum =
-    Number.isFinite(bankrollValue) && bankrollValue > 0 ? bankrollValue : 100;
+  const bankrollNum = parseBankrollEuros(voFilters.bankroll);
 
   const setBookOdds = (id: string, value: string) => {
     setBook((b) => ({ ...b, [id]: value }));
@@ -536,33 +550,14 @@ function ValueOpportunitiesPanel({
     <div className="min-w-0 lg:col-span-2">
       <SectionTip title="Value opportunities" glossaryKey="valueEdge" className="mb-3" />
       <OddsAutoFillBanner state={oddsAutoFill} />
-      <div className="mb-4 flex flex-col gap-3 border-b border-glass-border pb-4 lg:flex-row lg:items-end lg:justify-between">
-        {showConfidence ? (
-          <label className="block w-full max-w-[10rem] space-y-1">
-            <span className="type-meta font-semibold uppercase tracking-wide">
-              Bankroll (€)
-            </span>
-            <input
-              className="h-9 w-full rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums"
-              inputMode="decimal"
-              value={bankroll}
-              onChange={(e) => setBankroll(e.target.value)}
-              aria-label="Bankroll in euros for Kelly stake"
-              placeholder="e.g. 100"
-            />
-            <span className="type-meta">
-              Stake € = Kelly % × {bankrollNum.toFixed(0)}
-            </span>
-          </label>
-        ) : (
-          <div />
-        )}
-        <div className="min-w-0 flex-1 lg:max-w-xl">
+      <div className="mb-4 border-b border-glass-border pb-4">
+        <div className="min-w-0 lg:max-w-xl lg:ml-auto">
           <HtmlOddsUpload
             homeLabel={homeLabel}
             awayLabel={awayLabel}
             overwrite={htmlOverwrite}
             onOverwriteChange={setHtmlOverwrite}
+            persist={uploadPersist}
             onFill={(bookByRowId, sourceByRowId, meta) => {
               applyAutoFill(bookByRowId, sourceByRowId, {
                 overwrite: htmlOverwrite,

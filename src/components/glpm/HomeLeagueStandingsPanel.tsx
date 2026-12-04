@@ -265,6 +265,7 @@ export function HomeLeagueStandingsPanel({
       <div className="mt-4" role="tabpanel">
         {active ? (
           <StandingsTable
+            key={active.leagueName}
             rows={active.rows}
             seasonId={active.seasonId}
             competitionId={active.competitionId}

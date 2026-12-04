@@ -22,6 +22,9 @@ export const GLPM_HOME_LEAGUE_NAMES = [
   "Serie A",
   "Bundesliga",
   "Championship",
+  "La Liga",
+  "Eerste Divisie",
+  "Ekstraklasa",
 ] as const;
 
 export type UpcomingPredictionSnapshotResult = {

@@ -5,8 +5,8 @@ export const PROPLINE_HOST = "https://api.prop-line.com";
 
 /**
  * Soft daily request budget under PropLine free tier (1,000/day).
- * Cron uses 5 slots × 5 leagues = 25 calls/day (Toto + Pinnacle in one
- * request per league); headroom for retries.
+ * Cron uses 5 slots × 7 leagues = 35 calls/day (Toto + Pinnacle in one
+ * request per league); headroom for retries. Ekstraklasa uses HTML upload.
  */
 export const PROPLINE_DAILY_LIMIT = 80;
 
@@ -15,7 +15,7 @@ export const PROPLINE_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
 
 /**
  * UTC hours when the warm cron spends PropLine quota.
- * 5 slots × 5 leagues = 25 calls/day (well under 1,000).
+ * 5 slots × 7 leagues = 35 calls/day (well under 1,000).
  */
 export const PROPLINE_WARM_UTC_HOURS = [6, 10, 14, 17, 20] as const;
 
@@ -58,13 +58,15 @@ export const PROPLINE_TOTO_MARKETS = [
 /** Alias kept for callers that already import the markets constant. */
 export const PROPLINE_BOARD_MARKETS = PROPLINE_TOTO_MARKETS;
 
-/** PropLine sport keys for our five GLPM leagues. */
+/** PropLine sport keys for GLPM leagues with Toto/Pinnacle coverage. */
 export const PROPLINE_SPORT_BY_LEAGUE_SM_ID: Record<number, string> = {
   [SM_LEAGUE.PREMIER_LEAGUE]: "soccer_epl",
   [SM_LEAGUE.EREDIVISIE]: "soccer_eredivisie",
   [SM_LEAGUE.BUNDESLIGA]: "soccer_bundesliga",
   [SM_LEAGUE.SERIE_A]: "soccer_serie_a",
   [SM_LEAGUE.CHAMPIONSHIP]: "soccer_championship",
+  [SM_LEAGUE.LA_LIGA]: "soccer_la_liga",
+  [SM_LEAGUE.EERSTE_DIVISIE]: "soccer_netherlands_eerste_divisie",
 };
 
 export const PROPLINE_SPORT_KEYS = Object.values(PROPLINE_SPORT_BY_LEAGUE_SM_ID);

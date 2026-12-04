@@ -39,6 +39,15 @@ describe("league-strength", () => {
     );
   });
 
+  it("registers La Liga / Ekstraklasa strengths and Eerste feeder", () => {
+    expect(getGlpmLeagueStrength(SM_LEAGUE.LA_LIGA)).toBe(0.94);
+    expect(getGlpmLeagueStrength(SM_LEAGUE.EKSTRAKLASA)).toBe(0.55);
+    expect(getGlpmLeagueStrength(SM_LEAGUE.EERSTE_DIVISIE)).toBe(0.5);
+    expect(
+      isFeederPromotion(SM_LEAGUE.EERSTE_DIVISIE, SM_LEAGUE.EREDIVISIE)
+    ).toBe(true);
+  });
+
   it("does not inflate same-competition ratings", () => {
     expect(
       remapRatingAcrossCompetitions(88, SM_LEAGUE.PREMIER_LEAGUE, SM_LEAGUE.PREMIER_LEAGUE)

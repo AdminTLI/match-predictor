@@ -1,12 +1,14 @@
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 
-/** The Odds API sport keys for our five GLPM leagues. */
+/** The Odds API sport keys for GLPM leagues with Odds API coverage. */
 export const ODDS_SPORT_BY_LEAGUE_SM_ID: Record<number, string> = {
   [SM_LEAGUE.PREMIER_LEAGUE]: "soccer_epl",
   [SM_LEAGUE.EREDIVISIE]: "soccer_netherlands_eredivisie",
   [SM_LEAGUE.BUNDESLIGA]: "soccer_germany_bundesliga",
   [SM_LEAGUE.SERIE_A]: "soccer_italy_serie_a",
   [SM_LEAGUE.CHAMPIONSHIP]: "soccer_efl_champ",
+  [SM_LEAGUE.LA_LIGA]: "soccer_spain_la_liga",
+  [SM_LEAGUE.EERSTE_DIVISIE]: "soccer_netherlands_eerste_divisie",
 };
 
 export const ODDS_SPORT_KEYS = Object.values(ODDS_SPORT_BY_LEAGUE_SM_ID);

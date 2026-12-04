@@ -9,12 +9,21 @@ import {
 
 const MAX_BYTES = 8_000_000;
 
+export type HtmlOddsPersistConfig = {
+  matchSmId: number;
+  leagueSmId: number;
+  homeTeam: string;
+  awayTeam: string;
+  kickoffIso?: string | null;
+};
+
 export function HtmlOddsUpload({
   homeLabel,
   awayLabel,
   overwrite,
   onOverwriteChange,
   onFill,
+  persist = null,
 }: {
   homeLabel: string;
   awayLabel: string;
@@ -25,6 +34,8 @@ export function HtmlOddsUpload({
     sourceByRowId: Record<string, OddsBookSource>,
     meta: { filled: number; warnings: string[]; bookmakerName: string | null }
   ) => void;
+  /** When set (Ekstraklasa), POST parsed odds into glpm_odds_snapshots. */
+  persist?: HtmlOddsPersistConfig | null;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -40,7 +51,6 @@ export function HtmlOddsUpload({
         return;
       }
       const raw = await file.text();
-      // Session-only: parse in memory, never POST / never localStorage.
       const parsed = parseUnibetHtmlToValueRows(raw, {
         homeLabel,
         awayLabel,
@@ -71,18 +81,55 @@ export function HtmlOddsUpload({
         sourceByRowId[row.rowId] = "upload";
       }
 
+      const brand = parsed.bookmakerName ? ` (${parsed.bookmakerName})` : "";
+      let message = parsed.odds.length
+        ? `Filled ${parsed.odds.length} market${parsed.odds.length === 1 ? "" : "s"} from file${brand} - session only, not saved.`
+        : "No markets filled.";
+
+      if (persist && parsed.odds.length) {
+        try {
+          const res = await fetch("/api/odds/upload-snapshots", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              matchSmId: persist.matchSmId,
+              leagueSmId: persist.leagueSmId,
+              homeTeam: persist.homeTeam,
+              awayTeam: persist.awayTeam,
+              kickoffIso: persist.kickoffIso ?? null,
+              bookmakerName: parsed.bookmakerName,
+              odds: parsed.odds.map((row) => ({
+                rowId: row.rowId,
+                price: row.price,
+              })),
+            }),
+          });
+          const json = (await res.json()) as {
+            ok?: boolean;
+            inserted?: number;
+            message?: string;
+            error?: string;
+          };
+          if (!res.ok) {
+            warnings.push(json.error ?? "Could not save odds to the database.");
+            message = `Filled ${parsed.odds.length} markets from file${brand} - save failed.`;
+          } else {
+            message =
+              json.message ??
+              `Filled ${parsed.odds.length} markets from file${brand} - saved for Value Board.`;
+          }
+        } catch {
+          warnings.push("Could not save odds to the database.");
+          message = `Filled ${parsed.odds.length} markets from file${brand} - save failed.`;
+        }
+      }
+
       onFill(bookByRowId, sourceByRowId, {
         filled: parsed.odds.length,
         warnings,
         bookmakerName: parsed.bookmakerName,
       });
-
-      const brand = parsed.bookmakerName ? ` (${parsed.bookmakerName})` : "";
-      setStatus(
-        parsed.odds.length
-          ? `Filled ${parsed.odds.length} market${parsed.odds.length === 1 ? "" : "s"} from file${brand} - session only, not saved.`
-          : "No markets filled."
-      );
+      setStatus(message);
     } catch {
       setStatus("Could not read that HTML/MHTML file.");
     } finally {
@@ -99,7 +146,9 @@ export function HtmlOddsUpload({
             Bookmaker HTML
           </p>
           <p className="type-meta mt-0.5">
-            Upload a saved event page. Parsed in-browser only.
+            {persist
+              ? "Upload a saved event page. Odds are saved for Value Board (newer upload wins)."
+              : "Upload a saved event page. Parsed in-browser only."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -5,6 +5,9 @@ export const SM_LEAGUE = {
   CHAMPIONSHIP: 9,
   SERIE_A: 384,
   BUNDESLIGA: 82,
+  LA_LIGA: 564,
+  EERSTE_DIVISIE: 74,
+  EKSTRAKLASA: 453,
 } as const;
 
 /** 2025/26 season IDs (SportMonks) - prior-season training / comparison. */
@@ -14,6 +17,9 @@ export const SM_SEASON_2025_26 = {
   CHAMPIONSHIP: 25648,
   SERIE_A: 25533,
   BUNDESLIGA: 25646,
+  LA_LIGA: 25659,
+  EERSTE_DIVISIE: 25637,
+  EKSTRAKLASA: 25535,
 } as const;
 
 /** 2026/27 season IDs (SportMonks). */
@@ -23,6 +29,9 @@ export const SM_SEASON_2026_27 = {
   CHAMPIONSHIP: 27903,
   SERIE_A: 27895,
   BUNDESLIGA: 28321,
+  LA_LIGA: 27965,
+  EERSTE_DIVISIE: 28037,
+  EKSTRAKLASA: 27919,
 } as const;
 
 export const DEFAULT_GLPM_LEAGUE_IDS: number[] = Object.values(SM_LEAGUE);

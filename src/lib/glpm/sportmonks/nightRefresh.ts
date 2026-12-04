@@ -180,6 +180,9 @@ export async function runGlpmNightRefresh(
       [SM_SEASON_2026_27.CHAMPIONSHIP, SM_LEAGUE.CHAMPIONSHIP],
       [SM_SEASON_2026_27.SERIE_A, SM_LEAGUE.SERIE_A],
       [SM_SEASON_2026_27.BUNDESLIGA, SM_LEAGUE.BUNDESLIGA],
+      [SM_SEASON_2026_27.LA_LIGA, SM_LEAGUE.LA_LIGA],
+      [SM_SEASON_2026_27.EERSTE_DIVISIE, SM_LEAGUE.EERSTE_DIVISIE],
+      [SM_SEASON_2026_27.EKSTRAKLASA, SM_LEAGUE.EKSTRAKLASA],
     ]);
 
     const resolved = new Set<number>();
@@ -410,7 +413,16 @@ export async function runGlpmNightRefresh(
         // Weekly score-grid + sharp-shrink (UTC Monday = day 1).
         const utcDay = new Date().getUTCDay();
         if (utcDay === 1) {
-          for (const competitionId of [8, 9, 72, 82, 384]) {
+          for (const competitionId of [
+            SM_LEAGUE.PREMIER_LEAGUE,
+            SM_LEAGUE.CHAMPIONSHIP,
+            SM_LEAGUE.EREDIVISIE,
+            SM_LEAGUE.BUNDESLIGA,
+            SM_LEAGUE.SERIE_A,
+            SM_LEAGUE.LA_LIGA,
+            SM_LEAGUE.EERSTE_DIVISIE,
+            SM_LEAGUE.EKSTRAKLASA,
+          ]) {
             const sg = await runNpm(
               "glpm:calibrate-score-grid",
               ["--competition-id", String(competitionId)],

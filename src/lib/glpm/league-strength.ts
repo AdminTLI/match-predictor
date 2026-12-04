@@ -15,10 +15,13 @@ export const GLPM_LEAGUE_STRENGTH_VS_PL: Record<number, number> = {
   [SM_LEAGUE.PREMIER_LEAGUE]: 1.0,
   [SM_LEAGUE.SERIE_A]: 0.9,
   [SM_LEAGUE.BUNDESLIGA]: 0.92,
+  [SM_LEAGUE.LA_LIGA]: 0.94,
   [SM_LEAGUE.EREDIVISIE]: 0.72,
   // Slightly below the legacy SofaScore Ω (0.7): second-tier percentiles inflate
   // more aggressively once carried into PL fixtures.
   [SM_LEAGUE.CHAMPIONSHIP]: 0.65,
+  [SM_LEAGUE.EKSTRAKLASA]: 0.55,
+  [SM_LEAGUE.EERSTE_DIVISIE]: 0.5,
 };
 
 const DEFAULT_LEAGUE_STRENGTH = 0.75;
@@ -26,8 +29,9 @@ const DEFAULT_LEAGUE_STRENGTH = 0.75;
 /** Second-tier → parent top-flight (promotion path). */
 export const GLPM_FEEDER_PARENT: Record<number, number> = {
   [SM_LEAGUE.CHAMPIONSHIP]: SM_LEAGUE.PREMIER_LEAGUE,
+  [SM_LEAGUE.EERSTE_DIVISIE]: SM_LEAGUE.EREDIVISIE,
   // SportMonks ids reserved for when feeder seasons are ingested:
-  // 387 Serie B → Serie A, 83 2. Bundesliga → Bundesliga, 74 Eerste Divisie → Eredivisie
+  // 387 Serie B → Serie A, 83 2. Bundesliga → Bundesliga
 };
 
 /** Typical early-season level for newly promoted sides (relegation-battle band). */

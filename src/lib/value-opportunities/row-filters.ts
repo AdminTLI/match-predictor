@@ -36,6 +36,11 @@ export type ValueOpportunityFiltersState = {
   /** History-backed Reliability score 0-100. */
   reliabilityMin: string;
   reliabilityMax: string;
+  /**
+   * Bankroll in euros for Kelly stake display (sizing only - does not filter rows).
+   * Stored as string so the input can be edited freely.
+   */
+  bankroll: string;
   requireBookOdds: boolean;
   /** Empty = no signal constraint. OR within selection (row must match at least one). */
   signals: ValueSignalPreset[];
@@ -61,6 +66,7 @@ export const DEFAULT_VALUE_FILTERS: ValueOpportunityFiltersState = {
   ovrMax: "",
   reliabilityMin: "",
   reliabilityMax: "",
+  bankroll: "100",
   requireBookOdds: false,
   signals: [],
 };
@@ -130,6 +136,12 @@ function matchesSignal(
 export function modelOddsFromProb(modelProb: number): number | null {
   if (!Number.isFinite(modelProb) || modelProb <= 0) return null;
   return 1 / modelProb;
+}
+
+/** Parse filter bankroll; invalid / empty falls back to 100. */
+export function parseBankrollEuros(raw: string | undefined, fallback = 100): number {
+  const n = Number(String(raw ?? "").trim());
+  return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
 /** AND across dimensions; OR within multi-select tiers/signals. */

@@ -3,7 +3,10 @@
  */
 
 import { tryCreateServiceClient } from "@/lib/supabase";
-import { DEFAULT_GLPM_SEASON_IDS_2026_27, SM_LEAGUE } from "@/lib/sportmonks/constants";
+import {
+  DEFAULT_GLPM_LEAGUE_IDS,
+  DEFAULT_GLPM_SEASON_IDS_2026_27,
+} from "@/lib/sportmonks/constants";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
 import {
   deriveMarketsFromScoreMatrix,
@@ -259,13 +262,7 @@ export async function loadValueBoard(opts?: {
   if (opts?.leagueSmId != null) {
     matchQuery = matchQuery.eq("league_sm_id", opts.leagueSmId);
   } else {
-    matchQuery = matchQuery.in("league_sm_id", [
-      SM_LEAGUE.PREMIER_LEAGUE,
-      SM_LEAGUE.EREDIVISIE,
-      SM_LEAGUE.BUNDESLIGA,
-      SM_LEAGUE.SERIE_A,
-      SM_LEAGUE.CHAMPIONSHIP,
-    ]);
+    matchQuery = matchQuery.in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS);
   }
 
   const { data: matches } = await matchQuery;

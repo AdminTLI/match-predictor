@@ -25,11 +25,17 @@ const SEASON_COMPETITION_NAME: Record<string, string> = {
   [String(SM_SEASON_2025_26.CHAMPIONSHIP)]: "Championship",
   [String(SM_SEASON_2025_26.SERIE_A)]: "Serie A",
   [String(SM_SEASON_2025_26.BUNDESLIGA)]: "Bundesliga",
+  [String(SM_SEASON_2025_26.LA_LIGA)]: "La Liga",
+  [String(SM_SEASON_2025_26.EERSTE_DIVISIE)]: "Eerste Divisie",
+  [String(SM_SEASON_2025_26.EKSTRAKLASA)]: "Ekstraklasa",
   [String(SM_SEASON_2026_27.PREMIER_LEAGUE)]: "Premier League",
   [String(SM_SEASON_2026_27.EREDIVISIE)]: "Eredivisie",
   [String(SM_SEASON_2026_27.CHAMPIONSHIP)]: "Championship",
   [String(SM_SEASON_2026_27.SERIE_A)]: "Serie A",
   [String(SM_SEASON_2026_27.BUNDESLIGA)]: "Bundesliga",
+  [String(SM_SEASON_2026_27.LA_LIGA)]: "La Liga",
+  [String(SM_SEASON_2026_27.EERSTE_DIVISIE)]: "Eerste Divisie",
+  [String(SM_SEASON_2026_27.EKSTRAKLASA)]: "Ekstraklasa",
 };
 
 /** Default training season: 2025/26 PL until 2026/27 has finished matches. */

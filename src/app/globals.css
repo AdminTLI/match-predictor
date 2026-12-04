@@ -470,6 +470,7 @@ body {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
     scrollbar-width: none;
   }
 

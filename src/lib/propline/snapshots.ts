@@ -22,6 +22,11 @@ import type {
   OddsBookSource,
   SelectedBookOdds,
 } from "@/lib/odds-api/types";
+import {
+  mergeLatestByCapturedAt,
+  UPLOAD_ODDS_BOOK,
+  UPLOAD_ODDS_SOURCE,
+} from "@/lib/value-opportunities/upload-odds-snapshots";
 
 function parseLineFromRowId(rowId: string): number | null {
   const m = rowId.match(/(-?\d+(?:\.\d+)?)(?:-[hda])?$/);
@@ -242,7 +247,8 @@ function ingestLatestPriceRows(
 
 async function loadLatestPricesByBooks(
   matchSmIds: number[],
-  books: string[]
+  books: string[],
+  source: string
 ): Promise<Map<number, Map<string, Record<string, LatestTotoPrice>>>> {
   const byMatchBook = new Map<
     number,
@@ -259,7 +265,7 @@ async function loadLatestPricesByBooks(
         "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id,book"
       )
       .in("book", books)
-      .eq("source", "propline")
+      .eq("source", source)
       .in("match_sm_id", chunk)
       .order("captured_at", { ascending: false })
       .limit(Math.min(chunk.length * 160, 1000));
@@ -271,27 +277,37 @@ async function loadLatestPricesByBooks(
 }
 
 /**
- * Latest board prices per match: Toto first, Pinnacle AH/EH fill.
+ * Latest board prices per match: Toto first, Pinnacle AH/EH fill,
+ * then HTML upload rows when newer (Ekstraklasa).
  */
 export async function loadLatestTotoPricesForMatches(
   matchSmIds: number[]
 ): Promise<Map<number, Record<string, LatestTotoPrice>>> {
   const map = new Map<number, Record<string, LatestTotoPrice>>();
-  const byMatchBook = await loadLatestPricesByBooks(matchSmIds, [
-    PROPLINE_BOOK_TOTO,
-    PROPLINE_BOOK_PINNACLE,
+  const [byMatchBook, byMatchUpload] = await Promise.all([
+    loadLatestPricesByBooks(
+      matchSmIds,
+      [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE],
+      "propline"
+    ),
+    loadLatestPricesByBooks(matchSmIds, [UPLOAD_ODDS_BOOK], UPLOAD_ODDS_SOURCE),
   ]);
 
   for (const matchId of matchSmIds) {
     const bookMap = byMatchBook.get(matchId);
-    if (!bookMap) continue;
-    map.set(
-      matchId,
-      mergeBoardPrices(
-        bookMap.get(PROPLINE_BOOK_TOTO) ?? {},
-        bookMap.get(PROPLINE_BOOK_PINNACLE) ?? {}
-      )
+    const uploadMap = byMatchUpload.get(matchId);
+    const proplineMerged = mergeBoardPrices(
+      bookMap?.get(PROPLINE_BOOK_TOTO) ?? {},
+      bookMap?.get(PROPLINE_BOOK_PINNACLE) ?? {}
     );
+    const uploadPrices = uploadMap?.get(UPLOAD_ODDS_BOOK) ?? {};
+    const merged = mergeLatestByCapturedAt(
+      proplineMerged,
+      uploadPrices
+    ) as Record<string, LatestTotoPrice>;
+    if (Object.keys(merged).length) {
+      map.set(matchId, merged);
+    }
   }
   return map;
 }
@@ -311,9 +327,9 @@ export async function loadPriorTotoPricesForMatches(
   for (const chunk of chunkIds(matchSmIds, ODDS_MATCH_CHUNK)) {
     const { data, error } = await supabase
       .from("glpm_odds_snapshots")
-      .select("match_sm_id,selection,decimal_odds,captured_at,book")
-      .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE])
-      .eq("source", "propline")
+      .select("match_sm_id,selection,decimal_odds,captured_at,book,source")
+      .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE, UPLOAD_ODDS_BOOK])
+      .in("source", ["propline", UPLOAD_ODDS_SOURCE])
       .in("match_sm_id", chunk)
       .order("captured_at", { ascending: false })
       .limit(Math.min(chunk.length * 240, 1000));
@@ -362,7 +378,11 @@ export async function getStoredTotoMatchOdds(
   for (const [selection, price] of Object.entries(prices)) {
     if (!Number.isFinite(price.decimal_odds) || price.decimal_odds <= 1) continue;
     const source: OddsBookSource =
-      price.book === PROPLINE_BOOK_PINNACLE ? "pinnacle" : "toto";
+      price.book === UPLOAD_ODDS_BOOK
+        ? "upload"
+        : price.book === PROPLINE_BOOK_PINNACLE
+          ? "pinnacle"
+          : "toto";
     rows.push({
       rowId: selection,
       price: price.decimal_odds,

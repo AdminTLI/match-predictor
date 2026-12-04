@@ -56,6 +56,24 @@ export const GLPM_STANDING_ZONES: Record<number, StandingZonesConfig> = {
     conferenceLeague: null,
     relegationPlaces: 3,
   },
+  [SM_LEAGUE.LA_LIGA]: {
+    championsLeague: { from: 1, to: 4 },
+    europaLeague: { from: 5, to: 5 },
+    conferenceLeague: { from: 6, to: 6 },
+    relegationPlaces: 3,
+  },
+  [SM_LEAGUE.EKSTRAKLASA]: {
+    championsLeague: { from: 1, to: 1 },
+    europaLeague: { from: 2, to: 2 },
+    conferenceLeague: { from: 3, to: 3 },
+    relegationPlaces: 3,
+  },
+  [SM_LEAGUE.EERSTE_DIVISIE]: {
+    championsLeague: null,
+    europaLeague: null,
+    conferenceLeague: null,
+    relegationPlaces: 0,
+  },
 };
 
 const ZONES_BY_LEAGUE_NAME: Record<string, StandingZonesConfig> = {
@@ -64,6 +82,9 @@ const ZONES_BY_LEAGUE_NAME: Record<string, StandingZonesConfig> = {
   Bundesliga: GLPM_STANDING_ZONES[SM_LEAGUE.BUNDESLIGA]!,
   Eredivisie: GLPM_STANDING_ZONES[SM_LEAGUE.EREDIVISIE]!,
   Championship: GLPM_STANDING_ZONES[SM_LEAGUE.CHAMPIONSHIP]!,
+  "La Liga": GLPM_STANDING_ZONES[SM_LEAGUE.LA_LIGA]!,
+  Ekstraklasa: GLPM_STANDING_ZONES[SM_LEAGUE.EKSTRAKLASA]!,
+  "Eerste Divisie": GLPM_STANDING_ZONES[SM_LEAGUE.EERSTE_DIVISIE]!,
 };
 
 const EMPTY_ZONES: StandingZonesConfig = {

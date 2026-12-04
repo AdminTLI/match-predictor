@@ -145,7 +145,7 @@
     "glpm:validate": "bash scripts/ml/run-validation.sh",
     "glpm:validate:dry": "python3 scripts/glpm_run_validation.py --dry-run",
     "glpm:calibrate-score-grid": "python3 scripts/glpm_calibrate_score_grid.py",
-    "glpm:calibrate-score-grids-all": "python3 scripts/glpm_calibrate_score_grid.py --competition-id 8 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 9 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 72 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 82 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 384",
+    "glpm:calibrate-score-grids-all": "python3 scripts/glpm_calibrate_score_grid.py --competition-id 8 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 9 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 72 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 82 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 384 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 564 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 74 && python3 scripts/glpm_calibrate_score_grid.py --competition-id 453",
     "glpm:league-run": "npx tsx scripts/glpm-league-run.ts",
     "glpm:backfill-vs-style": "npx tsx scripts/glpm-backfill-vs-style.ts",
     "glpm:backfill-sm-proxies": "npx tsx scripts/glpm-backfill-sm-proxies.ts",

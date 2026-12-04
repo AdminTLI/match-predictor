@@ -162,6 +162,9 @@ function summarizeFilters(value: ValueOpportunityFiltersState): string {
       HIST_EDGE_OPTIONS.find((o) => o.id === value.histEdge)?.label ?? value.histEdge
     );
   }
+  if (value.bankroll.trim() && value.bankroll.trim() !== "100") {
+    parts.push(`€${value.bankroll.trim()}`);
+  }
   if (value.signals.length) parts.push(`${value.signals.length} signal`);
   if (value.requireBookOdds) parts.push("Has odds");
   if (
@@ -258,7 +261,7 @@ export function ValueOpportunityFilters({
       {open ? (
         <div className="space-y-4 rounded-2xl border border-glass-border bg-background p-4">
           {showConfidence ? (
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <p className="type-meta font-semibold uppercase tracking-wide">
                   Confidence
@@ -326,6 +329,23 @@ export function ValueOpportunityFilters({
                     </Chip>
                   ))}
                 </div>
+              </div>
+              <div className="space-y-1.5">
+                <p className="type-meta font-semibold uppercase tracking-wide">
+                  Bankroll (€)
+                </p>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={1}
+                  step={1}
+                  placeholder="100"
+                  value={value.bankroll}
+                  aria-label="Bankroll in euros for Kelly stake"
+                  className="h-9 w-full min-w-0 rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums text-foreground placeholder:text-muted"
+                  onChange={(e) => patch({ bankroll: e.target.value })}
+                />
+                <p className="type-meta text-muted">Stake € = Kelly % × bankroll</p>
               </div>
             </div>
           ) : null}

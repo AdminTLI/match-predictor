@@ -395,6 +395,35 @@ npm run glpm:league-run -- --season-id 28083
 
 This runs SportMonks backfill, trains all seven engines, assembles vectors, optional Bayesian smoothing, a sample prediction, and writes a plain-English report to `data/reports/glpm-league-run-<season>-<timestamp>.md` plus a compact PDF of the same name.
 
+**La Liga / Eerste Divisie / Ekstraklasa (added 2026-12):**
+
+| League | SportMonks league | 2025/26 season | 2026/27 season | Odds |
+|--------|-------------------|----------------|----------------|------|
+| La Liga | 564 | 25659 | 27965 | PropLine `soccer_la_liga` |
+| Eerste Divisie | 74 | 25637 | 28037 | PropLine `soccer_netherlands_eerste_divisie` |
+| Ekstraklasa | 453 | 25535 | 27919 | HTML upload on `/predict` → `glpm_odds_snapshots` |
+
+```bash
+# Prior season (training depth), then current season
+npm run glpm:league-run -- --season-id 25659
+npm run glpm:league-run -- --season-id 25637
+npm run glpm:league-run -- --season-id 25535
+npm run glpm:league-run -- --season-id 27965
+npm run glpm:league-run -- --season-id 28037
+npm run glpm:league-run -- --season-id 27919
+
+# Score-grid calibration for the new competition ids
+npm run glpm:calibrate-score-grid -- --competition-id 564
+npm run glpm:calibrate-score-grid -- --competition-id 74
+npm run glpm:calibrate-score-grid -- --competition-id 453
+```
+
+Schedules-only shortcut (fixtures into DB without full train):
+
+```bash
+npx tsx scripts/glpm-sportmonks-refresh-schedules.ts 27965 28037 27919 --window-all
+```
+
 **Manual steps (same pipeline):**
 
 ```bash

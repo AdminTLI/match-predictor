@@ -60,6 +60,24 @@ const LEAGUES: LeagueRow[] = [
     leagueSmId: SM_LEAGUE.BUNDESLIGA,
     seasonId: SM_SEASON_2026_27.BUNDESLIGA,
   },
+  {
+    key: "LA_LIGA",
+    name: GLPM_LEAGUE_META[SM_LEAGUE.LA_LIGA]?.name ?? "La Liga",
+    leagueSmId: SM_LEAGUE.LA_LIGA,
+    seasonId: SM_SEASON_2026_27.LA_LIGA,
+  },
+  {
+    key: "EERSTE_DIVISIE",
+    name: GLPM_LEAGUE_META[SM_LEAGUE.EERSTE_DIVISIE]?.name ?? "Eerste Divisie",
+    leagueSmId: SM_LEAGUE.EERSTE_DIVISIE,
+    seasonId: SM_SEASON_2026_27.EERSTE_DIVISIE,
+  },
+  {
+    key: "EKSTRAKLASA",
+    name: GLPM_LEAGUE_META[SM_LEAGUE.EKSTRAKLASA]?.name ?? "Ekstraklasa",
+    leagueSmId: SM_LEAGUE.EKSTRAKLASA,
+    seasonId: SM_SEASON_2026_27.EKSTRAKLASA,
+  },
 ];
 
 function parseStaleDays(argv: string[]): number {

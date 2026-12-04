@@ -40,4 +40,20 @@ describe("standings-zones", () => {
     expect(isRelegationRank(17, 20, 3)).toBe(false);
     expect(isRelegationRank(18, 20, 3)).toBe(true);
   });
+
+  it("covers La Liga, Ekstraklasa, and Eerste Divisie zones", () => {
+    const laLiga = standingZonesForLeague({ competitionId: SM_LEAGUE.LA_LIGA });
+    expect(laLiga.championsLeague).toEqual({ from: 1, to: 4 });
+    expect(laLiga.relegationPlaces).toBe(3);
+
+    const ekstra = standingZonesForLeague({ leagueName: "Ekstraklasa" });
+    expect(ekstra.championsLeague).toEqual({ from: 1, to: 1 });
+    expect(ekstra.europaLeague).toEqual({ from: 2, to: 2 });
+
+    const eerste = standingZonesForLeague({
+      competitionId: SM_LEAGUE.EERSTE_DIVISIE,
+    });
+    expect(eerste.championsLeague).toBeNull();
+    expect(eerste.relegationPlaces).toBe(0);
+  });
 });

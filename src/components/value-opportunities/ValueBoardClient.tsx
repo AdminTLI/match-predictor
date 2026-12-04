@@ -21,6 +21,7 @@ import {
 } from "@/components/value-opportunities/ValueBoardSearch";
 import {
   DEFAULT_VALUE_FILTERS,
+  parseBankrollEuros,
   rowMatchesFilters,
   type ValueOpportunityFiltersState,
 } from "@/lib/value-opportunities/row-filters";
@@ -44,6 +45,9 @@ const LEAGUE_CHIPS: Array<{ id: number | null; label: string }> = [
   { id: SM_LEAGUE.SERIE_A, label: "Serie A" },
   { id: SM_LEAGUE.BUNDESLIGA, label: "Bundesliga" },
   { id: SM_LEAGUE.CHAMPIONSHIP, label: "Championship" },
+  { id: SM_LEAGUE.LA_LIGA, label: "La Liga" },
+  { id: SM_LEAGUE.EERSTE_DIVISIE, label: "Eerste" },
+  { id: SM_LEAGUE.EKSTRAKLASA, label: "Ekstra" },
 ];
 
 type SortKey =
@@ -350,15 +354,21 @@ export function ValueBoardClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className="touch-scroll-x scroll-smooth -mx-1 flex items-center gap-2 px-1 pb-1"
+        role="listbox"
+        aria-label="Filter by league"
+      >
         {LEAGUE_CHIPS.map((chip) => {
           const active = leagueSmId === chip.id;
           return (
             <button
               key={chip.label}
               type="button"
+              role="option"
+              aria-selected={active}
               onClick={() => setLeagueSmId(chip.id)}
-              className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
                 active
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-glass-border bg-background text-muted hover:text-foreground"
@@ -535,7 +545,11 @@ export function ValueBoardClient({
             </thead>
             <tbody>
               {filtered.map((row) => (
-                <BoardRow key={`${row.matchSmId}:${row.rowId}`} row={row} />
+                <BoardRow
+                  key={`${row.matchSmId}:${row.rowId}`}
+                  row={row}
+                  bankroll={parseBankrollEuros(filters.bankroll)}
+                />
               ))}
             </tbody>
           </table>
@@ -554,7 +568,13 @@ export function ValueBoardClient({
   );
 }
 
-function BoardRow({ row }: { row: ValueBoardRow }) {
+function BoardRow({
+  row,
+  bankroll,
+}: {
+  row: ValueBoardRow;
+  bankroll: number;
+}) {
   const href = buildGlpmCompareHref({
     homeTeamSmId: row.homeTeamSmId,
     awayTeamSmId: row.awayTeamSmId,
@@ -640,6 +660,7 @@ function BoardRow({ row }: { row: ValueBoardRow }) {
           bookOdds={row.bookOdds}
           kelly={row.kelly ?? undefined}
           confidenceTier={row.confidence?.tier}
+          bankroll={bankroll}
           compact
         />
       </td>
