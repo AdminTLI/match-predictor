@@ -271,32 +271,7 @@ export async function loadValueBoard(opts?: {
   const teamIds = [
     ...new Set(matches.flatMap((m) => [m.home_team_sm_id, m.away_team_sm_id])),
   ];
-  const { data: teams } = await supabase
-    .from("glpm_teams")
-    .select("sm_id,name")
-    .in("sm_id", teamIds);
-  const teamName = new Map((teams ?? []).map((t) => [t.sm_id, t.name]));
-
   const matchIds = matches.map((m) => m.sm_id);
-  const { data: cxRows } = await supabase
-    .from("glpm_cx_prediction_history")
-    .select(
-      "match_sm_id,home_win_pct,draw_pct,away_win_pct,btts_yes_pct,btts_no_pct,over_under,score_matrix,breakdown,executed_at"
-    )
-    .in("match_sm_id", matchIds)
-    .order("executed_at", { ascending: false })
-    .limit(matchIds.length * 3);
-
-  const latestCx = new Map<number, (typeof cxRows extends (infer U)[] | null ? U : never)>();
-  for (const row of cxRows ?? []) {
-    if (row.match_sm_id == null) continue;
-    if (latestCx.has(row.match_sm_id)) continue;
-    latestCx.set(row.match_sm_id, row);
-  }
-
-  const latestOdds = await loadLatestTotoPricesForMatches(matchIds);
-  const priorOdds = await loadPriorTotoPricesForMatches(matchIds, latestOdds);
-
   const leagueIds = [
     ...new Set(
       matches
@@ -304,13 +279,42 @@ export async function loadValueBoard(opts?: {
         .filter((id): id is number => id != null)
     ),
   ];
-  const confidenceByLeague = new Map<number, ConfidenceLayerConfig>();
-  await Promise.all(
-    leagueIds.map(async (id) => {
-      const cal = await loadGlpmCalibrationConfig(id, supabase);
-      confidenceByLeague.set(id, cal.confidenceLayer);
-    })
+
+  const [{ data: teams }, { data: cxRows }, latestOdds, confidenceEntries] =
+    await Promise.all([
+      supabase.from("glpm_teams").select("sm_id,name").in("sm_id", teamIds),
+      supabase
+        .from("glpm_cx_prediction_history")
+        .select(
+          "match_sm_id,home_win_pct,draw_pct,away_win_pct,btts_yes_pct,btts_no_pct,over_under,score_matrix,breakdown,executed_at"
+        )
+        .in("match_sm_id", matchIds)
+        .order("executed_at", { ascending: false })
+        .limit(matchIds.length * 3),
+      loadLatestTotoPricesForMatches(matchIds),
+      Promise.all(
+        leagueIds.map(async (id) => {
+          const cal = await loadGlpmCalibrationConfig(id, supabase);
+          return [id, cal.confidenceLayer] as const;
+        })
+      ),
+    ]);
+
+  const teamName = new Map((teams ?? []).map((t) => [t.sm_id, t.name]));
+  const latestCx = new Map<
+    number,
+    (typeof cxRows extends (infer U)[] | null ? U : never)
+  >();
+  for (const row of cxRows ?? []) {
+    if (row.match_sm_id == null) continue;
+    if (latestCx.has(row.match_sm_id)) continue;
+    latestCx.set(row.match_sm_id, row);
+  }
+
+  const confidenceByLeague = new Map<number, ConfidenceLayerConfig>(
+    confidenceEntries
   );
+  const priorOdds = await loadPriorTotoPricesForMatches(matchIds, latestOdds);
 
   const rows: ValueBoardRow[] = [];
 
@@ -344,34 +348,33 @@ export async function loadValueBoard(opts?: {
     for (const cand of cands) {
       const book = bookBySel[cand.id];
       const bookOdds = book?.decimal_odds ?? null;
+      // Weekly board UI only shows priced rows - skip blanks to keep the
+      // payload under Next.js RSC / cache size limits (~2MB).
+      if (bookOdds == null) continue;
+
       const priorBookOdds = priorBySel[cand.id] ?? null;
       const oddsDelta =
-        bookOdds != null && priorBookOdds != null
-          ? bookOdds - priorBookOdds
-          : null;
+        priorBookOdds != null ? bookOdds - priorBookOdds : null;
       const fairOdds = fairOddsFromProb(cand.modelProb);
       const modelEdgePct =
-        bookOdds != null && cand.modelProb > 0
-          ? (cand.modelProb * bookOdds - 1) * 100
-          : null;
+        cand.modelProb > 0 ? (cand.modelProb * bookOdds - 1) * 100 : null;
       const marketKey = valueRowIdToMarketKey(cand.id);
       const confidence =
         marketKey && confidenceLayer
           ? lookupConfidence(marketKey, cand.modelProb, confidenceLayer)
           : null;
-      const kelly =
-        confidence && bookOdds != null
-          ? suggestKellyStake({
-              modelProb: cand.modelProb,
-              decimalOdds: bookOdds,
-              confidence,
-              bankroll,
-            })
-          : null;
+      const kelly = confidence
+        ? suggestKellyStake({
+            modelProb: cand.modelProb,
+            decimalOdds: bookOdds,
+            confidence,
+            bankroll,
+          })
+        : null;
       const histEdgePct =
-        kelly != null && bookOdds != null
+        kelly != null
           ? (kelly.pUsed * bookOdds - 1) * 100
-          : confidence && bookOdds != null && confidence.n > 0
+          : confidence && confidence.n > 0
             ? (shrunkProbability(cand.modelProb, confidence) * bookOdds - 1) *
               100
             : null;
@@ -391,8 +394,7 @@ export async function loadValueBoard(opts?: {
       const reliabilityScore = confidence
         ? computeReliabilityScore(confidence).reliabilityScore
         : 0;
-      const marketProb =
-        bookOdds != null && bookOdds > 1 ? 1 / bookOdds : null;
+      const marketProb = bookOdds > 1 ? 1 / bookOdds : null;
 
       rows.push({
         matchSmId: match.sm_id,

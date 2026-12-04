@@ -224,17 +224,6 @@ body {
     0 8px 28px rgba(0, 0, 0, 0.35);
 }
 
-.glass-nav-pill {
-  background-color: var(--surface);
-  -webkit-backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-pill-blur));
-  backdrop-filter: saturate(var(--glass-saturate)) blur(var(--glass-pill-blur));
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-[data-theme="dark"] .glass-nav-pill {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
 
 @layer utilities {
   .glass {
@@ -434,7 +423,6 @@ body {
     .glass-chip,
     .glass-chrome,
     .glass-nav,
-    .glass-nav-pill,
     .glass,
     .glass-subtle {
       backdrop-filter: none;

@@ -18,7 +18,7 @@ import {
 export const metadata: Metadata = {
   title: `${BRAND_NAME} - Dynamic match intelligence`,
   description:
-    "Research win probabilities, expected goals, fair odds, and Value Opportunities across Premier League, Eredivisie, Serie A, Bundesliga, and Championship.",
+    "Research win probabilities, expected goals, fair odds, and Value Opportunities across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa.",
   alternates: { canonical: "/" },
 };
 
@@ -118,7 +118,7 @@ export default function LandingPage() {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 dark:text-slate-400">
           Sign up, wait for approval, then sign in. Access is invite-gated while we scale the
-          five-league research platform.
+          eight-league research platform.
         </p>
         <div className="mt-6 flex w-full flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <MarketingCta href="/signup" className="w-full sm:w-auto">

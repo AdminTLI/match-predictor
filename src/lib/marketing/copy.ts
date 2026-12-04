@@ -12,10 +12,10 @@ export const LANDING_HEADLINE =
   "Match intel for people who research fixtures - not tipster noise.";
 
 export const LANDING_SUPPORT =
-  "Win probabilities, expected goals, fair odds, and Value Opportunities across five club leagues - built for entertainment and research, not advice.";
+  "Win probabilities, expected goals, fair odds, and Value Opportunities across eight club leagues - built for entertainment and research, not advice.";
 
 export const LANDING_PROOF_PRIMARY =
-  "Model reliability across Premier League, Eredivisie, Serie A, Bundesliga, and Championship.";
+  "Model reliability across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa.";
 
 export const LANDING_PROOF_SECONDARY =
   "Hit rates and calibration from locked league market evaluations - research metrics, not a betting P&L ledger.";
@@ -26,6 +26,9 @@ export const COVERAGE_LEAGUES = [
   "Serie A",
   "Bundesliga",
   "Championship",
+  "La Liga",
+  "Eerste Divisie",
+  "Ekstraklasa",
 ] as const;
 
 export const DATA_STACK_TEASER = [
@@ -57,8 +60,9 @@ export type ValidationMetric = {
 export const VALIDATION_METRICS: ValidationMetric[] = [
   {
     label: "League coverage",
-    value: "5",
-    detail: "Premier League, Eredivisie, Serie A, Bundesliga, Championship",
+    value: "8",
+    detail:
+      "Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, Ekstraklasa",
   },
   {
     label: "Market families",

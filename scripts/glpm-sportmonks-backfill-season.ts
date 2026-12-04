@@ -1,17 +1,29 @@
 /**
  * Backfill SportMonks fixtures for a season into GLPM.
  *
+ * Uses multi-fixture fetch (50/chunk) + batched expected-xG + limited
+ * concurrent DB ingest (same data as the old one-by-one path, fewer API round-trips).
+ *
  * Usage:
  *   npx tsx scripts/glpm-sportmonks-backfill-season.ts <seasonId>
  *   npx tsx scripts/glpm-sportmonks-backfill-season.ts <seasonId> --limit 10
  *   npx tsx scripts/glpm-sportmonks-backfill-season.ts <seasonId> --completed-only
+ *   npx tsx scripts/glpm-sportmonks-backfill-season.ts <seasonId> --completed-only --concurrency 4
  */
 import fs from "node:fs";
 import path from "node:path";
-import { ingestMatchFromSportmonks } from "../src/lib/glpm/ingestMatch";
 import { extractFixtureIds } from "../src/lib/glpm/sportmonks/fixtureSchedule";
+import { ingestMatchFromSportmonksPayload } from "../src/lib/glpm/ingestMatch";
 import { tryCreateServiceClient } from "../src/lib/supabase";
-import { createSportmonksClient } from "../src/lib/sportmonks/client";
+import {
+  chunkIds,
+  createSportmonksClient,
+  PLAN_FIXTURE_INCLUDE,
+} from "../src/lib/sportmonks/client";
+import type { SmFixture } from "../src/lib/sportmonks/types";
+
+const DEFAULT_FETCH_CHUNK = 50;
+const DEFAULT_CONCURRENCY = 4;
 
 function loadEnvLocal() {
   const envPath = path.join(process.cwd(), ".env.local");
@@ -25,24 +37,55 @@ function loadEnvLocal() {
   }
 }
 
+function parseNumberFlag(args: string[], name: string): number | undefined {
+  const idx = args.indexOf(name);
+  if (idx < 0) return undefined;
+  const n = Number(args[idx + 1]);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+async function mapPool<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const runners = Array.from({ length: Math.max(1, concurrency) }, async () => {
+    while (next < items.length) {
+      const i = next;
+      next += 1;
+      results[i] = await worker(items[i]!, i);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
 async function main() {
   loadEnvLocal();
   const args = process.argv.slice(2);
   const forceFeatures = args.includes("--force-features");
   const completedOnly = args.includes("--completed-only");
-  const limitIdx = args.indexOf("--limit");
-  const limit = limitIdx >= 0 ? Number(args[limitIdx + 1]) : undefined;
-  const seasonArg = args.find(
-    (a, i) =>
-      !a.startsWith("-") &&
-      (limitIdx < 0 || i !== limitIdx + 1) &&
-      a !== "true" &&
-      a !== "false"
+  const skipFeatures = args.includes("--skip-features");
+  const limit = parseNumberFlag(args, "--limit");
+  const concurrency = Math.max(1, parseNumberFlag(args, "--concurrency") ?? DEFAULT_CONCURRENCY);
+  const fetchChunk = Math.min(
+    50,
+    Math.max(1, parseNumberFlag(args, "--fetch-chunk") ?? DEFAULT_FETCH_CHUNK)
   );
+
+  const valueFlags = new Set(["--limit", "--concurrency", "--fetch-chunk"]);
+  const seasonArg = args.find((a, i) => {
+    if (a.startsWith("-")) return false;
+    const prev = args[i - 1];
+    if (prev && valueFlags.has(prev)) return false;
+    return a !== "true" && a !== "false";
+  });
 
   if (!seasonArg) {
     console.error(
-      "Usage: npx tsx scripts/glpm-sportmonks-backfill-season.ts <seasonId> [--limit N] [--completed-only]"
+      "Usage: npx tsx scripts/glpm-sportmonks-backfill-season.ts <seasonId> [--limit N] [--completed-only] [--concurrency 4] [--fetch-chunk 50]"
     );
     process.exit(1);
   }
@@ -62,7 +105,10 @@ async function main() {
   if (limit != null && Number.isFinite(limit)) fixtureIds = fixtureIds.slice(0, limit);
 
   const filterNote = completedOnly ? " (completed fixtures only)" : "";
-  console.log(`Season ${seasonId}: ingesting ${fixtureIds.length} fixture(s)${filterNote}...`);
+  console.log(
+    `Season ${seasonId}: ingesting ${fixtureIds.length} fixture(s)${filterNote}` +
+      ` [multi-fetch ${fetchChunk}/chunk, concurrency ${concurrency}]...`
+  );
 
   if (fixtureIds.length === 0) {
     console.warn(
@@ -76,22 +122,100 @@ async function main() {
   let ok = 0;
   let flagged = 0;
   let failed = 0;
+  let processed = 0;
+  const chunks = chunkIds(fixtureIds, fetchChunk);
+  const t0 = Date.now();
 
-  for (const fixtureId of fixtureIds) {
-    try {
-      const result = await ingestMatchFromSportmonks(supabase, client, fixtureId, { forceFeatures });
-      console.log(
-        `  fixture ${fixtureId}: ${result.validationStatus} (events=${result.eventCount}, features=${result.featuresBuilt})`
-      );
-      if (result.validationStatus === "flagged") flagged += 1;
-      else ok += 1;
-    } catch (err) {
-      failed += 1;
-      console.error(`  fixture ${fixtureId} FAILED:`, err instanceof Error ? err.message : err);
+  for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+    const chunk = chunks[chunkIndex]!;
+    const chunkStart = Date.now();
+    console.log(
+      `\nChunk ${chunkIndex + 1}/${chunks.length}: fetching ${chunk.length} fixture(s) from SportMonks...`
+    );
+
+    const fetchStarted = Date.now();
+    const res = await client.getFixturesMulti(chunk, PLAN_FIXTURE_INCLUDE);
+    console.log(
+      `  multi-fetch returned ${Array.isArray(res.data) ? res.data.length : 0} payload(s) in ${((Date.now() - fetchStarted) / 1000).toFixed(1)}s`
+    );
+    const page = Array.isArray(res.data) ? res.data : [];
+    const byId = new Map<number, SmFixture>();
+    for (const f of page) {
+      if (f?.id != null) byId.set(Number(f.id), f);
     }
+
+    const missing = chunk.filter((id) => !byId.has(id));
+    if (missing.length) {
+      console.warn(
+        `  multi-fetch missed ${missing.length} id(s); falling back to single GET for those.`
+      );
+      for (const id of missing) {
+        try {
+          const one = await client.getFixture(id);
+          const fixture =
+            one && typeof one === "object" && "data" in one
+              ? (one as { data: SmFixture }).data
+              : (one as SmFixture);
+          if (fixture?.id == null) fixture.id = id;
+          byId.set(id, fixture);
+        } catch (err) {
+          failed += 1;
+          processed += 1;
+          console.error(
+            `  fixture ${id} FETCH FAILED:`,
+            err instanceof Error ? err.message : err
+          );
+        }
+      }
+    }
+
+    // xG comes from include=xGFixture on the multi-fetch. Skipping the separate
+    // /expected/fixtures crawl avoids rate-limit stalls and the old 220-page scan.
+    const fixtures = chunk
+      .map((id) => byId.get(id))
+      .filter((f): f is SmFixture => Boolean(f));
+    console.log(`  ingesting ${fixtures.length} fixture(s) into Supabase...`);
+
+    await mapPool(fixtures, concurrency, async (fixture) => {
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const result = await ingestMatchFromSportmonksPayload(supabase, fixture, {
+            forceFeatures,
+            skipFeatures,
+          });
+          processed += 1;
+          if (result.validationStatus === "flagged") flagged += 1;
+          else ok += 1;
+          console.log(
+            `  fixture ${fixture.id}: ${result.validationStatus} (events=${result.eventCount}, features=${result.featuresBuilt}) [${processed}/${fixtureIds.length}]`
+          );
+          return;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          const retryable = /deadlock|could not serialize|40001/i.test(msg);
+          if (retryable && attempt < maxAttempts) {
+            console.warn(
+              `  fixture ${fixture.id} retry ${attempt}/${maxAttempts}: ${msg}`
+            );
+            await new Promise((r) => setTimeout(r, 250 * attempt));
+            continue;
+          }
+          failed += 1;
+          processed += 1;
+          console.error(`  fixture ${fixture.id} FAILED:`, msg);
+        }
+      }
+    });
+
+    const elapsedSec = ((Date.now() - chunkStart) / 1000).toFixed(1);
+    console.log(`  chunk done in ${elapsedSec}s`);
   }
 
-  console.log(`\nDone: ok=${ok}, flagged=${flagged}, failed=${failed}`);
+  const totalSec = ((Date.now() - t0) / 1000).toFixed(1);
+  console.log(
+    `\nDone: ok=${ok}, flagged=${flagged}, failed=${failed} (${totalSec}s total)`
+  );
   if (failed > 0) process.exit(1);
 }
 

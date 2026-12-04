@@ -94,6 +94,9 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: "/features#coverage", label: "Serie A" },
       { href: "/features#coverage", label: "Bundesliga" },
       { href: "/features#coverage", label: "Championship" },
+      { href: "/features#coverage", label: "La Liga" },
+      { href: "/features#coverage", label: "Eerste Divisie" },
+      { href: "/features#coverage", label: "Ekstraklasa" },
     ],
   },
   {

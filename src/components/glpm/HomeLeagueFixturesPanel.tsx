@@ -107,11 +107,6 @@ export function HomeLeagueFixturesPanel({
           League xG →
         </Link>
       </div>
-      <p className="mb-4 text-sm text-muted">
-        Scroll sideways through the next week of fixtures. Flip any card for O/U, BTTS, and fair
-        odds. Figures use the current 26/27 season.
-      </p>
-
       {tabs.length ? (
         <HomeLeagueTabs
           leagues={tabs}

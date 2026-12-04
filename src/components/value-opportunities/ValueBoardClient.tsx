@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ValueOpportunityFilters,
@@ -258,7 +258,18 @@ export function ValueBoardClient({
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [searchTokens, setSearchTokens] = useState<BoardSearchToken[]>([]);
 
+  // SSR already loaded the default board (all leagues, 168h). Skip that remount
+  // refetch so navigation does not pay for the same payload twice.
+  const skipInitialFetchRef = useRef(
+    leagueSmId == null && windowHours === initial.windowHours
+  );
+
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
+
     let cancelled = false;
     async function run() {
       setLoading(true);
@@ -291,7 +302,7 @@ export function ValueBoardClient({
     return () => {
       cancelled = true;
     };
-  }, [leagueSmId, windowHours]);
+  }, [leagueSmId, windowHours, initial.windowHours]);
 
   useEffect(() => {
     setSearchTokens([]);

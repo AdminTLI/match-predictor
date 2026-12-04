@@ -78,11 +78,15 @@ export async function loadSeasonXgAggregates(
   if (!matchIds.length) return byTeam;
 
   const stats: MatchTeamStatRow[] = [];
-  for (const chunk of chunkIds(matchIds, 100)) {
-    const { data } = await client
-      .from("glpm_match_team_stats")
-      .select("match_sm_id,team_sm_id,xg,xg_conceded,xg_source,payload")
-      .in("match_sm_id", chunk);
+  const chunkResults = await Promise.all(
+    chunkIds(matchIds, 100).map((chunk) =>
+      client
+        .from("glpm_match_team_stats")
+        .select("match_sm_id,team_sm_id,xg,xg_conceded,xg_source,payload")
+        .in("match_sm_id", chunk)
+    )
+  );
+  for (const { data } of chunkResults) {
     for (const row of data ?? []) stats.push(row as MatchTeamStatRow);
   }
 
@@ -205,7 +209,10 @@ export async function loadGlpmXgHubPayload(
     };
   }
 
-  const standingsBuild = await buildSeasonStandingsFromMatches(client, seasonId);
+  const [standingsBuild, matchXg] = await Promise.all([
+    buildSeasonStandingsFromMatches(client, seasonId),
+    loadSeasonXgAggregates(client, seasonId),
+  ]);
   const standingInputs = standingsBuild.rows.map((r) => ({
     teamSmId: r.teamSmId,
     teamName: r.teamName,
@@ -215,7 +222,6 @@ export async function loadGlpmXgHubPayload(
     rank: r.rank,
   }));
 
-  const matchXg = await loadSeasonXgAggregates(client, seasonId);
   const understatRows = loadUnderstatSeasonXgRows(seasonId);
   const preferUnderstat = shouldPreferUnderstatSeasonXg(
     understatRows,

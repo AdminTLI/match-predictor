@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { WorldCupSectionHelp } from "@/components/world-cup/WorldCupSectionHelp";
 import { GlpmXgLeaguePicker } from "@/components/glpm/GlpmXgLeaguePicker";
 import { GlpmXgTable } from "@/components/glpm/GlpmXgTable";
+import { LeagueXgSkeleton } from "@/components/glpm/LeagueXgSkeleton";
 import { loadGlpmXgHubPayloadCached } from "@/lib/glpm/xg-hub-load-cached";
 
 export const metadata = {
@@ -11,15 +13,13 @@ export const metadata = {
     "Season expected goals table by league - xGF, xGA, xG Score, and live table position",
 };
 
-export default async function LeagueXgPage({
-  searchParams,
+async function LeagueXgBody({
+  seasonId,
+  competitionId,
 }: {
-  searchParams: Promise<{ seasonId?: string; competitionId?: string }>;
+  seasonId: number | null;
+  competitionId: number | null;
 }) {
-  const sp = await searchParams;
-  const seasonId = sp.seasonId ? Number(sp.seasonId) : null;
-  const competitionId = sp.competitionId ? Number(sp.competitionId) : null;
-
   let payload = null;
   let loadError: string | null = null;
   try {
@@ -33,16 +33,10 @@ export default async function LeagueXgPage({
 
   if (!payload) {
     return (
-      <PageShell narrow>
-        <PageHero
-          eyebrow="GLPM · xG"
-          title="League xG"
-          description={
-            loadError ??
-            "xG data unavailable. Configure Supabase and ingest a competition season."
-          }
-        />
-      </PageShell>
+      <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 type-body text-amber-900 dark:text-amber-200">
+        {loadError ??
+          "xG data unavailable. Configure Supabase and ingest a competition season."}
+      </p>
     );
   }
 
@@ -52,13 +46,7 @@ export default async function LeagueXgPage({
     payload.competition != null ? String(payload.competition.smId) : null;
 
   return (
-    <PageShell>
-      <PageHero
-        eyebrow="GLPM · xG"
-        title="League xG"
-        description="Season expected goals for each club, ranked by xG Score (xGF - xGA). Compare against live table position and actual goal difference."
-      />
-
+    <>
       <div className="mb-8">
         <GlpmXgLeaguePicker
           payload={payload}
@@ -105,6 +93,29 @@ export default async function LeagueXgPage({
       <p className="type-meta mt-8 text-center">
         Updated {new Date(payload.updatedAt).toLocaleString()}
       </p>
+    </>
+  );
+}
+
+export default async function LeagueXgPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ seasonId?: string; competitionId?: string }>;
+}) {
+  const sp = await searchParams;
+  const seasonId = sp.seasonId ? Number(sp.seasonId) : null;
+  const competitionId = sp.competitionId ? Number(sp.competitionId) : null;
+
+  return (
+    <PageShell>
+      <PageHero
+        eyebrow="GLPM · xG"
+        title="League xG"
+        description="Season expected goals for each club, ranked by xG Score (xGF - xGA). Compare against live table position and actual goal difference."
+      />
+      <Suspense fallback={<LeagueXgSkeleton />}>
+        <LeagueXgBody seasonId={seasonId} competitionId={competitionId} />
+      </Suspense>
     </PageShell>
   );
 }

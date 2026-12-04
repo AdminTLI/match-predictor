@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { loadValueBoard } from "@/lib/value-opportunities/board-load";
+import { loadValueBoardCached } from "@/lib/value-opportunities/board-load-cached";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 
-export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+export const revalidate = 60;
 
 /**
  * GET /api/value-board
@@ -34,13 +34,17 @@ export async function GET(req: Request) {
       );
     }
 
-    const payload = await loadValueBoard({
+    const payload = await loadValueBoardCached({
       windowHours,
       bankroll,
       leagueSmId,
     });
 
-    return NextResponse.json(payload);
+    return NextResponse.json(payload, {
+      headers: {
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+      },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Value board failed";
     return NextResponse.json({ error: message }, { status: 500 });

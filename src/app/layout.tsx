@@ -45,6 +45,9 @@ export const metadata: Metadata = {
     "Serie A",
     "Bundesliga",
     "Championship",
+    "La Liga",
+    "Eerste Divisie",
+    "Ekstraklasa",
     "DynamixG",
   ],
   alternates: {

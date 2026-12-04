@@ -214,7 +214,8 @@ function mergeBoardPrices(
  * so a 7-day board (50+ fixtures × Toto+Pinnacle selections) does not drop
  * earlier-warmed leagues like today's EPL slate.
  */
-const ODDS_MATCH_CHUNK = 8;
+/** Larger chunks + parallel fetches cut Vercel↔Supabase round-trips on the Value board. */
+const ODDS_MATCH_CHUNK = 60;
 
 function chunkIds(ids: number[], size: number): number[][] {
   const out: number[][] = [];
@@ -258,18 +259,23 @@ async function loadLatestPricesByBooks(
   const supabase = tryCreateServiceClient();
   if (!supabase) return byMatchBook;
 
-  for (const chunk of chunkIds(matchSmIds, ODDS_MATCH_CHUNK)) {
-    const { data, error } = await supabase
-      .from("glpm_odds_snapshots")
-      .select(
-        "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id,book"
-      )
-      .in("book", books)
-      .eq("source", source)
-      .in("match_sm_id", chunk)
-      .order("captured_at", { ascending: false })
-      .limit(Math.min(chunk.length * 160, 1000));
+  const chunks = chunkIds(matchSmIds, ODDS_MATCH_CHUNK);
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      supabase
+        .from("glpm_odds_snapshots")
+        .select(
+          "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,odds_event_id,book"
+        )
+        .in("book", books)
+        .eq("source", source)
+        .in("match_sm_id", chunk)
+        .order("captured_at", { ascending: false })
+        .limit(Math.min(chunk.length * 160, 8000))
+    )
+  );
 
+  for (const { data, error } of results) {
     if (error || !data?.length) continue;
     ingestLatestPriceRows(byMatchBook, data as SnapshotPriceRow[]);
   }
@@ -324,16 +330,21 @@ export async function loadPriorTotoPricesForMatches(
   const supabase = tryCreateServiceClient();
   if (!supabase) return map;
 
-  for (const chunk of chunkIds(matchSmIds, ODDS_MATCH_CHUNK)) {
-    const { data, error } = await supabase
-      .from("glpm_odds_snapshots")
-      .select("match_sm_id,selection,decimal_odds,captured_at,book,source")
-      .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE, UPLOAD_ODDS_BOOK])
-      .in("source", ["propline", UPLOAD_ODDS_SOURCE])
-      .in("match_sm_id", chunk)
-      .order("captured_at", { ascending: false })
-      .limit(Math.min(chunk.length * 240, 1000));
+  const chunks = chunkIds(matchSmIds, ODDS_MATCH_CHUNK);
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      supabase
+        .from("glpm_odds_snapshots")
+        .select("match_sm_id,selection,decimal_odds,captured_at,book,source")
+        .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE, UPLOAD_ODDS_BOOK])
+        .in("source", ["propline", UPLOAD_ODDS_SOURCE])
+        .in("match_sm_id", chunk)
+        .order("captured_at", { ascending: false })
+        .limit(Math.min(chunk.length * 240, 8000))
+    )
+  );
 
+  for (const { data, error } of results) {
     if (error || !data?.length) continue;
 
     // Prefer prior from the same book that supplied the latest price.

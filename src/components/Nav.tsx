@@ -38,27 +38,28 @@ export function Nav() {
     setOpenMenuLabel(null);
   }, [pathname]);
 
+  // Marketing pages are static/ISR - safe to warm. App routes are mostly
+  // force-dynamic with heavy Supabase work; eager prefetch storms serverless
+  // and can starve the click path. Prefetch those only on hover/focus.
   useEffect(() => {
-    const hrefs = new Set<string>();
-    for (const link of marketing ? MARKETING_NAV_LINKS : APP_NAV_LINKS) {
+    if (!marketing) return;
+    const hrefs = new Set<string>(["/signup", "/login", "/about", "/sources"]);
+    for (const link of MARKETING_NAV_LINKS) {
       if (link.children) {
         for (const child of link.children) hrefs.add(child.href);
       } else if (link.href) {
         hrefs.add(link.href);
       }
     }
-    if (marketing) {
-      hrefs.add("/signup");
-      hrefs.add("/login");
-      hrefs.add("/about");
-      hrefs.add("/sources");
-    } else {
-      hrefs.add("/home");
-    }
     for (const href of hrefs) {
       router.prefetch(href);
     }
   }, [marketing, router]);
+
+  function prefetchAppRoute(href: string) {
+    if (marketing) return;
+    router.prefetch(href);
+  }
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -119,6 +120,9 @@ export function Nav() {
                 <Link
                   key={child.href}
                   href={child.href}
+                  prefetch={marketing ? undefined : false}
+                  onMouseEnter={() => prefetchAppRoute(child.href)}
+                  onFocus={() => prefetchAppRoute(child.href)}
                   className={`flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold transition ${
                     childActive
                       ? "bg-slate-950 text-white dark:bg-slate-100 dark:text-slate-950"
@@ -166,6 +170,9 @@ export function Nav() {
                     key={child.href}
                     href={child.href}
                     role="menuitem"
+                    prefetch={marketing ? undefined : false}
+                    onMouseEnter={() => prefetchAppRoute(child.href)}
+                    onFocus={() => prefetchAppRoute(child.href)}
                     className={`block rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                       childActive
                         ? "bg-slate-100 text-slate-950 dark:bg-slate-800 dark:text-white"
@@ -188,6 +195,9 @@ export function Nav() {
         <Link
           key={link.href}
           href={link.href}
+          prefetch={marketing ? undefined : false}
+          onMouseEnter={() => prefetchAppRoute(link.href)}
+          onFocus={() => prefetchAppRoute(link.href)}
           className={`flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold transition ${
             active
               ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
@@ -203,6 +213,9 @@ export function Nav() {
       <Link
         key={link.href}
         href={link.href}
+        prefetch={marketing ? undefined : false}
+        onMouseEnter={() => prefetchAppRoute(link.href)}
+        onFocus={() => prefetchAppRoute(link.href)}
         className={`flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold transition-all duration-300 ${
           active ? navActive : navInactive
         }`}
@@ -233,18 +246,30 @@ export function Nav() {
             >
               <Menu className="h-5 w-5" aria-hidden />
             </button>
-            <Link href={logoHref} className="transition-opacity hover:opacity-90">
+            <Link
+              href={logoHref}
+              prefetch={marketing ? undefined : false}
+              onMouseEnter={() => prefetchAppRoute(logoHref)}
+              onFocus={() => prefetchAppRoute(logoHref)}
+              className="transition-opacity hover:opacity-90"
+            >
               <BrandLogo size="md" />
             </Link>
             <ThemeToggle />
           </div>
 
           <div className="hidden items-center justify-between gap-3 md:flex">
-            <Link href={logoHref} className="shrink-0 transition-opacity hover:opacity-90">
+            <Link
+              href={logoHref}
+              prefetch={marketing ? undefined : false}
+              onMouseEnter={() => prefetchAppRoute(logoHref)}
+              onFocus={() => prefetchAppRoute(logoHref)}
+              className="shrink-0 transition-opacity hover:opacity-90"
+            >
               <BrandLogo size="md" />
             </Link>
             <div className="flex min-w-0 items-center gap-2">
-              <div className="glass-nav-pill flex min-w-0 items-center gap-1.5 overflow-visible rounded-full p-1.5">
+              <div className="flex min-w-0 items-center gap-1.5 overflow-visible rounded-full p-1.5">
                 <ThemeToggle />
                 {desktopNavLinks}
               </div>

@@ -129,7 +129,20 @@ export type SportmonksClientOptions = {
   fetchImpl?: typeof fetch;
   minIntervalMs?: number;
   maxRetries?: number;
+  /** Per-request fetch timeout (ms). Default 60s; override with SPORTMONKS_FETCH_TIMEOUT_MS. */
+  fetchTimeoutMs?: number;
 };
+
+const DEFAULT_FETCH_TIMEOUT_MS = 60_000;
+
+function resolveFetchTimeoutMs(opts: SportmonksClientOptions): number {
+  if (opts.fetchTimeoutMs != null && Number.isFinite(opts.fetchTimeoutMs)) {
+    return Math.max(1_000, opts.fetchTimeoutMs);
+  }
+  const fromEnv = Number(process.env.SPORTMONKS_FETCH_TIMEOUT_MS);
+  if (Number.isFinite(fromEnv) && fromEnv > 0) return Math.max(1_000, fromEnv);
+  return DEFAULT_FETCH_TIMEOUT_MS;
+}
 
 export class SportmonksApiError extends Error {
   constructor(
@@ -155,6 +168,7 @@ export class SportmonksClient {
   private readonly fetchImpl: typeof fetch;
   private readonly minIntervalMs: number;
   private readonly maxRetries: number;
+  private readonly fetchTimeoutMs: number;
   private lastRequestAt = 0;
 
   constructor(opts: SportmonksClientOptions = {}) {
@@ -166,6 +180,7 @@ export class SportmonksClient {
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.minIntervalMs = opts.minIntervalMs ?? 150;
     this.maxRetries = opts.maxRetries ?? 3;
+    this.fetchTimeoutMs = resolveFetchTimeoutMs(opts);
   }
 
   private async throttle(): Promise<void> {
@@ -191,17 +206,40 @@ export class SportmonksClient {
           url.searchParams.set(k, String(v));
         }
       }
-      const res = await this.fetchImpl(url.toString(), {
-        method: "GET",
-        headers: {
-          Authorization: this.token,
-          Accept: "application/json",
-        },
-      });
+      const timeoutMs = this.fetchTimeoutMs;
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), timeoutMs);
+      let res: Response;
+      try {
+        res = await this.fetchImpl(url.toString(), {
+          method: "GET",
+          headers: {
+            Authorization: this.token,
+            Accept: "application/json",
+          },
+          signal: ac.signal,
+        });
+      } catch (err) {
+        clearTimeout(timer);
+        if (err instanceof Error && err.name === "AbortError") {
+          throw new SportmonksApiError(
+            `SportMonks GET ${path} timed out after ${timeoutMs}ms`,
+            408,
+            path
+          );
+        }
+        throw err;
+      }
+      clearTimeout(timer);
 
       if (res.status === 429 && attempt < this.maxRetries) {
-        const retryAfter = Number(res.headers.get("retry-after") ?? "2");
-        await new Promise((r) => setTimeout(r, (Number.isFinite(retryAfter) ? retryAfter : 2) * 1000));
+        const retryAfterRaw = Number(res.headers.get("retry-after") ?? "2");
+        // Cap wait so a large Retry-After cannot stall season backfills for hours.
+        const retryAfterSec = Math.min(
+          30,
+          Math.max(1, Number.isFinite(retryAfterRaw) ? retryAfterRaw : 2)
+        );
+        await new Promise((r) => setTimeout(r, retryAfterSec * 1000));
         attempt += 1;
         continue;
       }

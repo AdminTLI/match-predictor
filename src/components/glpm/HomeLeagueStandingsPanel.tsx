@@ -248,11 +248,6 @@ export function HomeLeagueStandingsPanel({
           <p className="text-xs text-muted">{active.seasonName}</p>
         ) : null}
       </div>
-      <p className="mb-4 text-sm text-muted">
-        Tables from finished matches in the current season. Arrows show movement since the last
-        results update. Click a team to open compare.
-      </p>
-
       {tabs.length ? (
         <HomeLeagueTabs
           leagues={tabs}
