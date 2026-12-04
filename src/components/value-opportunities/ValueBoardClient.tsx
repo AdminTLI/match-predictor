@@ -58,7 +58,7 @@ type SortKey =
   | "modelEdge"
   | "histEdge"
   | "ovr"
-  | "safety"
+  | "reliability"
   | "confidence"
   | "stake"
   | "action";
@@ -131,8 +131,8 @@ function sortValue(row: ValueBoardRow, key: SortKey): number | string | null {
       return row.histEdgePct;
     case "ovr":
       return row.ovrScore;
-    case "safety":
-      return row.safetyScore;
+    case "reliability":
+      return row.reliabilityScore;
     case "confidence":
       return CONF_RANK[row.confidence?.tier ?? "none"];
     case "stake":
@@ -309,7 +309,7 @@ export function ValueBoardClient({
       "modelEdge",
       "histEdge",
       "ovr",
-      "safety",
+      "reliability",
       "confidence",
       "stake",
       "action",
@@ -330,7 +330,7 @@ export function ValueBoardClient({
             modelEdgePct: row.modelEdgePct,
             histEdgePct: row.histEdgePct,
             ovrScore: row.ovrScore,
-            safetyScore: row.safetyScore,
+            reliabilityScore: row.reliabilityScore,
             confidence: row.confidence
               ? { tier: row.confidence.tier, n: row.confidence.n }
               : null,
@@ -501,13 +501,13 @@ export function ValueBoardClient({
                   title="Spreadsheet OVR: 50% capped Edge + 50% capped EV"
                 />
                 <SortHeader
-                  label="Safety"
-                  sortKey="safety"
+                  label="Reliability"
+                  sortKey="reliability"
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
                   numeric
-                  title="Spreadsheet Safety = ROUND(model probability %)"
+                  title="History-backed Reliability: Wilson lower hit rate + sample size (0 when no band history)"
                 />
                 <SortHeader
                   label="Conf"
@@ -623,7 +623,9 @@ function BoardRow({ row }: { row: ValueBoardRow }) {
       <td className="px-3 py-2.5 align-top tabular-nums">
         {row.ovrScore == null ? "-" : row.ovrScore}
       </td>
-      <td className="px-3 py-2.5 align-top tabular-nums">{row.safetyScore}</td>
+      <td className="px-3 py-2.5 align-top tabular-nums">
+        {row.reliabilityScore}
+      </td>
       <td className="px-3 py-2.5 align-top">
         {row.confidence ? (
           <ConfidenceCell lookup={row.confidence} compact />

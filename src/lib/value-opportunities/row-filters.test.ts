@@ -68,6 +68,19 @@ describe("rowMatchesFilters", () => {
     );
   });
 
+  it("filters by reliability score range", () => {
+    const filters: ValueOpportunityFiltersState = {
+      ...DEFAULT_VALUE_FILTERS,
+      reliabilityMin: "70",
+    };
+    expect(
+      rowMatchesFilters({ ...baseRow, reliabilityScore: 60 }, filters)
+    ).toBe(false);
+    expect(
+      rowMatchesFilters({ ...baseRow, reliabilityScore: 75 }, filters)
+    ).toBe(true);
+  });
+
   it("filters by action (OR)", () => {
     const filters: ValueOpportunityFiltersState = {
       ...DEFAULT_VALUE_FILTERS,

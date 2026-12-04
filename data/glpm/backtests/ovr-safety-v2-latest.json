@@ -1,0 +1,1382 @@
+{
+  "generatedAt": "2026-12-04T14:05:09.305Z",
+  "leagues": [
+    8,
+    9,
+    72,
+    82,
+    384
+  ],
+  "totalEvalDbRows": 25110,
+  "totalScoredRows": 28350,
+  "oddsSnapshotRows": 5382,
+  "oddsJoinedRows": 0,
+  "oddsJoinCoveragePct": 0,
+  "thresholds": [
+    60,
+    70,
+    80
+  ],
+  "filters": [
+    {
+      "id": "safety_ge_60",
+      "label": "Safety≥60",
+      "oddsRequired": false
+    },
+    {
+      "id": "reliability_ge_60",
+      "label": "Reliability≥60",
+      "oddsRequired": false
+    },
+    {
+      "id": "ovr_ge_60",
+      "label": "OVR≥60",
+      "oddsRequired": true
+    },
+    {
+      "id": "value_ge_60",
+      "label": "Value≥60",
+      "oddsRequired": true
+    },
+    {
+      "id": "ovr_safety_ge_60",
+      "label": "OVR≥60 & Safety≥60",
+      "oddsRequired": true
+    },
+    {
+      "id": "value_reliability_ge_60",
+      "label": "Value≥60 & Reliability≥60",
+      "oddsRequired": true
+    },
+    {
+      "id": "safety_ge_70",
+      "label": "Safety≥70",
+      "oddsRequired": false
+    },
+    {
+      "id": "reliability_ge_70",
+      "label": "Reliability≥70",
+      "oddsRequired": false
+    },
+    {
+      "id": "ovr_ge_70",
+      "label": "OVR≥70",
+      "oddsRequired": true
+    },
+    {
+      "id": "value_ge_70",
+      "label": "Value≥70",
+      "oddsRequired": true
+    },
+    {
+      "id": "ovr_safety_ge_70",
+      "label": "OVR≥70 & Safety≥70",
+      "oddsRequired": true
+    },
+    {
+      "id": "value_reliability_ge_70",
+      "label": "Value≥70 & Reliability≥70",
+      "oddsRequired": true
+    },
+    {
+      "id": "safety_ge_80",
+      "label": "Safety≥80",
+      "oddsRequired": false
+    },
+    {
+      "id": "reliability_ge_80",
+      "label": "Reliability≥80",
+      "oddsRequired": false
+    },
+    {
+      "id": "ovr_ge_80",
+      "label": "OVR≥80",
+      "oddsRequired": true
+    },
+    {
+      "id": "value_ge_80",
+      "label": "Value≥80",
+      "oddsRequired": true
+    },
+    {
+      "id": "ovr_safety_ge_80",
+      "label": "OVR≥80 & Safety≥80",
+      "oddsRequired": true
+    },
+    {
+      "id": "value_reliability_ge_80",
+      "label": "Value≥80 & Reliability≥80",
+      "oddsRequired": true
+    }
+  ],
+  "fullHistory": {
+    "safety_ge_60": {
+      "n": 9047,
+      "hits": 6871
+    },
+    "reliability_ge_60": {
+      "n": 1826,
+      "hits": 1548
+    },
+    "ovr_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_safety_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_reliability_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "safety_ge_70": {
+      "n": 6762,
+      "hits": 5396
+    },
+    "reliability_ge_70": {
+      "n": 882,
+      "hits": 790
+    },
+    "ovr_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_safety_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_reliability_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "safety_ge_80": {
+      "n": 3644,
+      "hits": 3142
+    },
+    "reliability_ge_80": {
+      "n": 373,
+      "hits": 346
+    },
+    "ovr_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_safety_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_reliability_ge_80": {
+      "n": 0,
+      "hits": 0
+    }
+  },
+  "oddsSubset": {
+    "safety_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "reliability_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_safety_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_reliability_ge_60": {
+      "n": 0,
+      "hits": 0
+    },
+    "safety_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "reliability_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_safety_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_reliability_ge_70": {
+      "n": 0,
+      "hits": 0
+    },
+    "safety_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "reliability_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "ovr_safety_ge_80": {
+      "n": 0,
+      "hits": 0
+    },
+    "value_reliability_ge_80": {
+      "n": 0,
+      "hits": 0
+    }
+  },
+  "byLeagueFull": {
+    "8": {
+      "safety_ge_60": {
+        "n": 1752,
+        "hits": 1326
+      },
+      "reliability_ge_60": {
+        "n": 351,
+        "hits": 293
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1275,
+        "hits": 1021
+      },
+      "reliability_ge_70": {
+        "n": 157,
+        "hits": 137
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 716,
+        "hits": 610
+      },
+      "reliability_ge_80": {
+        "n": 56,
+        "hits": 51
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "9": {
+      "safety_ge_60": {
+        "n": 2262,
+        "hits": 1756
+      },
+      "reliability_ge_60": {
+        "n": 542,
+        "hits": 452
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1714,
+        "hits": 1374
+      },
+      "reliability_ge_70": {
+        "n": 305,
+        "hits": 270
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 909,
+        "hits": 797
+      },
+      "reliability_ge_80": {
+        "n": 134,
+        "hits": 121
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "72": {
+      "safety_ge_60": {
+        "n": 1755,
+        "hits": 1328
+      },
+      "reliability_ge_60": {
+        "n": 372,
+        "hits": 325
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1326,
+        "hits": 1055
+      },
+      "reliability_ge_70": {
+        "n": 167,
+        "hits": 152
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 701,
+        "hits": 609
+      },
+      "reliability_ge_80": {
+        "n": 66,
+        "hits": 62
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "82": {
+      "safety_ge_60": {
+        "n": 1421,
+        "hits": 1027
+      },
+      "reliability_ge_60": {
+        "n": 160,
+        "hits": 138
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1056,
+        "hits": 803
+      },
+      "reliability_ge_70": {
+        "n": 69,
+        "hits": 65
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 566,
+        "hits": 462
+      },
+      "reliability_ge_80": {
+        "n": 23,
+        "hits": 22
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "384": {
+      "safety_ge_60": {
+        "n": 1857,
+        "hits": 1434
+      },
+      "reliability_ge_60": {
+        "n": 401,
+        "hits": 340
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1391,
+        "hits": 1143
+      },
+      "reliability_ge_70": {
+        "n": 184,
+        "hits": 166
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 752,
+        "hits": 664
+      },
+      "reliability_ge_80": {
+        "n": 94,
+        "hits": 90
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    }
+  },
+  "byFamilyFull": {
+    "goals_over_under": {
+      "safety_ge_60": {
+        "n": 1671,
+        "hits": 1288
+      },
+      "reliability_ge_60": {
+        "n": 511,
+        "hits": 453
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1357,
+        "hits": 1100
+      },
+      "reliability_ge_70": {
+        "n": 318,
+        "hits": 296
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 932,
+        "hits": 798
+      },
+      "reliability_ge_80": {
+        "n": 174,
+        "hits": 166
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "goal_range_away": {
+      "safety_ge_60": {
+        "n": 390,
+        "hits": 276
+      },
+      "reliability_ge_60": {
+        "n": 94,
+        "hits": 61
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 176,
+        "hits": 125
+      },
+      "reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "european_handicap": {
+      "safety_ge_60": {
+        "n": 2133,
+        "hits": 1738
+      },
+      "reliability_ge_60": {
+        "n": 577,
+        "hits": 522
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1812,
+        "hits": 1530
+      },
+      "reliability_ge_70": {
+        "n": 380,
+        "hits": 347
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 1350,
+        "hits": 1200
+      },
+      "reliability_ge_80": {
+        "n": 191,
+        "hits": 174
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "team_total": {
+      "safety_ge_60": {
+        "n": 2024,
+        "hits": 1518
+      },
+      "reliability_ge_60": {
+        "n": 316,
+        "hits": 249
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1495,
+        "hits": 1174
+      },
+      "reliability_ge_70": {
+        "n": 102,
+        "hits": 79
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 773,
+        "hits": 635
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "goal_range_match": {
+      "safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "asian_handicap": {
+      "safety_ge_60": {
+        "n": 1332,
+        "hits": 1012
+      },
+      "reliability_ge_60": {
+        "n": 140,
+        "hits": 126
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1004,
+        "hits": 801
+      },
+      "reliability_ge_70": {
+        "n": 60,
+        "hits": 52
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 546,
+        "hits": 474
+      },
+      "reliability_ge_80": {
+        "n": 8,
+        "hits": 6
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "win_probability": {
+      "safety_ge_60": {
+        "n": 9,
+        "hits": 4
+      },
+      "reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 1,
+        "hits": 1
+      },
+      "reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "goal_range_home": {
+      "safety_ge_60": {
+        "n": 401,
+        "hits": 272
+      },
+      "reliability_ge_60": {
+        "n": 34,
+        "hits": 24
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 257,
+        "hits": 173
+      },
+      "reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "btts": {
+      "safety_ge_60": {
+        "n": 164,
+        "hits": 102
+      },
+      "reliability_ge_60": {
+        "n": 5,
+        "hits": 3
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 13,
+        "hits": 8
+      },
+      "reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    },
+    "double_chance": {
+      "safety_ge_60": {
+        "n": 923,
+        "hits": 661
+      },
+      "reliability_ge_60": {
+        "n": 149,
+        "hits": 110
+      },
+      "ovr_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_60": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_70": {
+        "n": 647,
+        "hits": 484
+      },
+      "reliability_ge_70": {
+        "n": 22,
+        "hits": 16
+      },
+      "ovr_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_70": {
+        "n": 0,
+        "hits": 0
+      },
+      "safety_ge_80": {
+        "n": 43,
+        "hits": 35
+      },
+      "reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "ovr_safety_ge_80": {
+        "n": 0,
+        "hits": 0
+      },
+      "value_reliability_ge_80": {
+        "n": 0,
+        "hits": 0
+      }
+    }
+  },
+  "byLeagueOdds": {},
+  "byFamilyOdds": {},
+  "decision": [
+    "Odds join coverage: 0/28350 (0%).",
+    "Full history Safety≥70: n=6762 hits=5396 hitRate=79.8% | Reliability≥70: n=882 hits=790 hitRate=89.6%.",
+    "Reliability≥70 hit rate ≥ Safety≥70 with usable n - Reliability is a candidate upgrade for the Safety axis.",
+    "Combined ≥70 filters on odds subset are too small (baseline n=0, proposed n=0) for a stable go/no-go on Value. Expand odds archive before platform OVR swap."
+  ]
+}

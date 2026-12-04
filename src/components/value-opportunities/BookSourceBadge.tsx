@@ -49,11 +49,11 @@ export function BookSourceBadge({
     source === "upload"
       ? `Filled from uploaded ${label} page (session only - not stored)`
       : source === "toto"
-        ? "TOTO (PropLine snapshot)"
-        : source === "unibet" && unibetPreferred
-          ? "Unibet longer than Pinnacle - using Unibet"
-          : source === "pinnacle"
-            ? "Pinnacle (preferred unless Unibet is longer)"
+        ? "Toto (PropLine - preferred)"
+        : source === "pinnacle"
+          ? "Pinnacle (PropLine handicap fill)"
+          : source === "unibet" && unibetPreferred
+            ? "Unibet longer than Pinnacle - using Unibet"
             : "Unibet";
 
   return (
@@ -72,14 +72,12 @@ export function OddsSourceLegend() {
       <span className="font-medium text-foreground/80">Book source</span>
       <span className="inline-flex items-center gap-1">
         <BookSourceBadge source="toto" />
-        <span>(preferred)</span>
+        <span>(primary)</span>
       </span>
       <span className="text-muted/50">·</span>
       <span className="inline-flex items-center gap-1">
         <BookSourceBadge source="pinnacle" />
-        <span>/</span>
-        <BookSourceBadge source="unibet" unibetPreferred />
-        <span>fallback</span>
+        <span>(AH / EH fill)</span>
       </span>
       <span className="text-muted/50">·</span>
       <span className="inline-flex items-center gap-1">

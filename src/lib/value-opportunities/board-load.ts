@@ -27,6 +27,7 @@ import {
   type ValueActionResult,
 } from "@/lib/value-opportunities/value-action";
 import { computeOvrSafety } from "@/lib/value-opportunities/ovr-safety";
+import { computeReliabilityScore } from "@/lib/value-opportunities/score-v2";
 import {
   loadLatestTotoPricesForMatches,
   loadPriorTotoPricesForMatches,
@@ -56,8 +57,11 @@ export type ValueBoardRow = {
   histEdgePct: number | null;
   /** Spreadsheet OVR 0-100 (null without Toto price). */
   ovrScore: number | null;
-  /** Spreadsheet Safety = ROUND(modelProb * 100). */
-  safetyScore: number;
+  /**
+   * History-backed Reliability 0-100 (Wilson low + sample size).
+   * Replaces spreadsheet Safety = ROUND(modelProb * 100).
+   */
+  reliabilityScore: number;
   confidence: ConfidenceLookup | null;
   kelly: KellyStakeResult | null;
   action: ValueActionResult | null;
@@ -383,10 +387,13 @@ export async function loadValueBoard(opts?: {
         marketKey,
         leagueSmId,
       });
-      const { ovrScore, safetyScore } = computeOvrSafety({
+      const { ovrScore } = computeOvrSafety({
         modelProb: cand.modelProb,
         bookOdds,
       });
+      const reliabilityScore = confidence
+        ? computeReliabilityScore(confidence).reliabilityScore
+        : 0;
       const marketProb =
         bookOdds != null && bookOdds > 1 ? 1 / bookOdds : null;
 
@@ -411,7 +418,7 @@ export async function loadValueBoard(opts?: {
         modelEdgePct,
         histEdgePct,
         ovrScore,
-        safetyScore,
+        reliabilityScore,
         confidence,
         kelly,
         action,

@@ -12,9 +12,10 @@ import {
   SectionTip,
 } from "@/components/glpm/insights/primitives";
 import { HtmlOddsUpload } from "@/components/value-opportunities/HtmlOddsUpload";
+import { OddsAutoFillBanner } from "@/components/value-opportunities/OddsAutoFillBanner";
 import { useOddsAutoFill } from "@/components/value-opportunities/useOddsAutoFill";
 import type { OddsBookSource } from "@/lib/odds-api/types";
-import { isSupportedOddsLeague } from "@/lib/odds-api/config";
+import { proplineSportForLeagueSmId } from "@/lib/propline/config";
 import {
   BttsPanel,
   CxFactorPanel,
@@ -60,6 +61,8 @@ import {
   suggestValueAction,
   type ValueActionResult,
 } from "@/lib/value-opportunities/value-action";
+import { computeOvrSafety } from "@/lib/value-opportunities/ovr-safety";
+import { computeReliabilityScore } from "@/lib/value-opportunities/score-v2";
 import {
   ValueOpportunityFilters,
   valueFiltersEmptyMessage,
@@ -214,7 +217,8 @@ function ValueOpportunitiesPanel({
     payload.base.competitionId ??
     null;
   const oddsLeagueSupported =
-    resolvedLeagueSmId != null && isSupportedOddsLeague(resolvedLeagueSmId);
+    resolvedLeagueSmId != null &&
+    proplineSportForLeagueSmId(resolvedLeagueSmId) != null;
 
   const markets = useCx
     ? payload.cx
@@ -295,7 +299,7 @@ function ValueOpportunitiesPanel({
     []
   );
 
-  useOddsAutoFill({
+  const oddsAutoFill = useOddsAutoFill({
     leagueSmId: oddsLeagueSupported ? resolvedLeagueSmId : null,
     homeTeamName: homeLabel,
     awayTeamName: awayLabel,
@@ -316,6 +320,8 @@ function ValueOpportunitiesPanel({
     bookOdds: number | null;
     modelEdgePct: number | null;
     histEdgePct: number | null;
+    ovrScore: number | null;
+    reliabilityScore: number;
     confidence?: ConfidenceLookup;
     kelly?: KellyStakeResult;
     action?: ValueActionResult;
@@ -368,6 +374,10 @@ function ValueOpportunitiesPanel({
             leagueSmId: resolvedLeagueSmId,
           })
         : undefined;
+      const { ovrScore } = computeOvrSafety({ modelProb, bookOdds });
+      const reliabilityScore = confidence
+        ? computeReliabilityScore(confidence).reliabilityScore
+        : 0;
       return {
         id,
         market,
@@ -376,6 +386,8 @@ function ValueOpportunitiesPanel({
         bookOdds,
         modelEdgePct,
         histEdgePct,
+        ovrScore,
+        reliabilityScore,
         confidence,
         kelly,
         action,
@@ -523,6 +535,7 @@ function ValueOpportunitiesPanel({
   return (
     <div className="min-w-0 lg:col-span-2">
       <SectionTip title="Value opportunities" glossaryKey="valueEdge" className="mb-3" />
+      <OddsAutoFillBanner state={oddsAutoFill} />
       <div className="mb-4 flex flex-col gap-3 border-b border-glass-border pb-4 lg:flex-row lg:items-end lg:justify-between">
         {showConfidence ? (
           <label className="block w-full max-w-[10rem] space-y-1">
@@ -671,9 +684,9 @@ export function GlpmInsightsDashboard({
   matchSmId = null,
 }: {
   payload: GlpmCxPredictPayload;
-  /** SportMonks competition id - used to auto-fill Odds API books. */
+  /** SportMonks competition id - used to auto-fill Toto / Pinnacle via PropLine. */
   leagueSmId?: number | null;
-  /** Fixture id - preferred path for persisted TOTO autofill. */
+  /** Fixture id - preferred path for persisted PropLine (Toto + Pinnacle) autofill. */
   matchSmId?: number | null;
 }) {
   const [useCx, setUseCx] = useState(true);

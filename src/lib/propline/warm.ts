@@ -3,31 +3,19 @@
  * One request per league includes both books (still ~25 credits/day).
  */
 
-import { cachedFetch, TTL } from "@/lib/cache/api-cache";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import {
-  PROPLINE_CACHE_TTL_MS,
-  PROPLINE_DAILY_LIMIT,
   PROPLINE_SPORT_BY_LEAGUE_SM_ID,
   isProplineWarmHour,
   leagueSmIdForProplineSport,
 } from "@/lib/propline/config";
-import {
-  fetchProplineBoardLeagueOdds,
-  hasProplineApiKey,
-} from "@/lib/propline/client";
+import { hasProplineApiKey } from "@/lib/propline/client";
+import { loadProplineLeagueBoardOdds } from "@/lib/propline/get-match-odds";
 import {
   archiveProplineLeagueEvents,
   type MatchNameRow,
 } from "@/lib/propline/snapshots";
-import type { PropLineEvent } from "@/lib/propline/types";
 import { DEFAULT_GLPM_SEASON_IDS_2026_27 } from "@/lib/sportmonks/constants";
-
-type CachedLeagueOdds = {
-  events: PropLineEvent[];
-  fetchedAt: string;
-  requestsRemaining: number | null;
-};
 
 async function loadOpenMatchNames(
   leagueSmId: number
@@ -143,28 +131,14 @@ export async function runProplineTotoWarm(opts?: {
   for (const [leagueSmIdRaw, sportKey] of entries) {
     const leagueSmId = Number(leagueSmIdRaw);
     try {
-      const cached = await cachedFetch<CachedLeagueOdds>({
-        provider: "propline",
-        cacheKey: `propline:board:toto-pinnacle:${sportKey}:v2`,
-        ttlMs: PROPLINE_CACHE_TTL_MS || TTL.PROPLINE,
-        dailyLimit: PROPLINE_DAILY_LIMIT,
-        fetcher: async () => {
-          const { data, requestsRemaining } =
-            await fetchProplineBoardLeagueOdds(sportKey);
-          return {
-            events: data,
-            fetchedAt: new Date().toISOString(),
-            requestsRemaining,
-          };
-        },
-      });
+      const cached = await loadProplineLeagueBoardOdds(sportKey);
 
-      if (!cached.fromCache) creditsSpent += 1;
+      if (!cached.fromCache) creditsSpent += cached.credits;
 
       const matches = await loadOpenMatchNames(leagueSmId);
       const archived = await archiveProplineLeagueEvents({
         sportKey,
-        events: cached.data.events,
+        events: cached.payload.events,
         leagueSmId: leagueSmIdForProplineSport(sportKey) ?? leagueSmId,
         matches,
       });
@@ -172,11 +146,11 @@ export async function runProplineTotoWarm(opts?: {
       leagues.push({
         sportKey,
         leagueSmId,
-        eventCount: cached.data.events.length,
+        eventCount: cached.payload.events.length,
         fromCache: cached.fromCache,
         archivedRows: archived.inserted,
         matchedMatches: archived.matchedMatches,
-        requestsRemaining: cached.data.requestsRemaining,
+        requestsRemaining: cached.payload.requestsRemaining,
         error: archived.error,
       });
     } catch (err) {

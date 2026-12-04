@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getMatchValueOdds } from "@/lib/odds-api/get-match-odds";
-import { isSupportedOddsLeague } from "@/lib/odds-api/config";
+import { getMatchProplineOdds } from "@/lib/propline/get-match-odds";
+import { proplineSportForLeagueSmId } from "@/lib/propline/config";
 import { getStoredTotoMatchOdds } from "@/lib/propline/snapshots";
 
 export const dynamic = "force-dynamic";
@@ -9,18 +9,22 @@ export const dynamic = "force-dynamic";
  * GET /api/odds/value-opportunities
  * ?leagueSmId=&home=&away=&kickoff=optional ISO&matchSmId=optional
  *
- * Prefers persisted TOTO (PropLine) snapshots when matchSmId is set.
- * Otherwise returns Pinnacle/Unibet NL prices. HTML upload remains the
- * manual per-match fallback when neither source has prices.
+ * Same PropLine board as /value: Toto primary, Pinnacle AH/EH fill.
+ * Prefers glpm_odds_snapshots (0 credits). On miss, loads the league slate
+ * via PropLine (api_cache + soft daily limit), archives into the DB, then
+ * returns the matched fixture. HTML upload remains the manual fallback.
  */
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const leagueSmId = Number(searchParams.get("leagueSmId"));
+    const leagueSmIdRaw = searchParams.get("leagueSmId");
+    const leagueSmId =
+      leagueSmIdRaw != null && leagueSmIdRaw !== ""
+        ? Number(leagueSmIdRaw)
+        : null;
     const home = searchParams.get("home")?.trim() ?? "";
     const away = searchParams.get("away")?.trim() ?? "";
     const kickoff = searchParams.get("kickoff");
-    const includeExtras = searchParams.get("extras") !== "0";
     const matchSmIdRaw = searchParams.get("matchSmId");
     const matchSmId =
       matchSmIdRaw != null && matchSmIdRaw !== ""
@@ -38,7 +42,15 @@ export async function GET(req: Request) {
       }
     }
 
-    if (!Number.isFinite(leagueSmId) || !isSupportedOddsLeague(leagueSmId)) {
+    const leagueOk =
+      leagueSmId != null &&
+      Number.isFinite(leagueSmId) &&
+      proplineSportForLeagueSmId(leagueSmId) != null;
+
+    if (
+      !leagueOk &&
+      !(matchSmId != null && Number.isFinite(matchSmId) && matchSmId > 0)
+    ) {
       return NextResponse.json(
         {
           error:
@@ -54,20 +66,40 @@ export async function GET(req: Request) {
       );
     }
 
-    const result = await getMatchValueOdds({
-      leagueSmId,
+    const result = await getMatchProplineOdds({
+      leagueSmId: leagueOk ? leagueSmId : null,
       homeTeamName: home,
       awayTeamName: away,
       kickoffIso: kickoff,
-      includeExtras,
+      matchSmId,
     });
+
+    // After a live/cached PropLine fetch, prefer the DB-shaped payload when
+    // the fixture id is known (same merge path as /value).
+    if (
+      matchSmId != null &&
+      Number.isFinite(matchSmId) &&
+      matchSmId > 0 &&
+      result.matched
+    ) {
+      const stored = await getStoredTotoMatchOdds(matchSmId);
+      if (stored) {
+        return NextResponse.json({
+          ...stored,
+          creditsUsedThisCall: result.creditsUsedThisCall,
+          requestsRemaining: result.requestsRemaining,
+          requestsUsed: result.requestsUsed,
+          fromCache: result.fromCache && stored.fromCache,
+        });
+      }
+    }
 
     return NextResponse.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Odds fetch failed";
-    const status = message.includes("THE_ODDS_API_KEY")
+    const status = message.includes("PROPLINE_API_KEY")
       ? 503
-      : message.includes("Daily odds API limit")
+      : message.includes("Daily propline API limit")
         ? 429
         : 500;
     return NextResponse.json({ error: message }, { status });

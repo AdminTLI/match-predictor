@@ -175,7 +175,7 @@ function summarizeFilters(value: ValueOpportunityFiltersState): string {
     parts.push("Odds range");
   }
   if (value.ovrMin || value.ovrMax) parts.push("OVR");
-  if (value.safetyMin || value.safetyMax) parts.push("Safety");
+  if (value.reliabilityMin || value.reliabilityMax) parts.push("Reliability");
   return parts.length ? parts.join(" · ") : "No filters";
 }
 
@@ -434,14 +434,14 @@ export function ValueOpportunityFilters({
               onChange={(min, max) => patch({ ovrMin: min, ovrMax: max })}
             />
             <OddsBoundInputs
-              label="Safety score"
-              minValue={value.safetyMin}
-              maxValue={value.safetyMax}
+              label="Reliability score"
+              minValue={value.reliabilityMin}
+              maxValue={value.reliabilityMax}
               min={0}
               max={100}
               step={1}
               onChange={(min, max) =>
-                patch({ safetyMin: min, safetyMax: max })
+                patch({ reliabilityMin: min, reliabilityMax: max })
               }
             />
           </div>

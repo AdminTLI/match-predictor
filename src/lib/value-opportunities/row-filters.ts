@@ -33,9 +33,9 @@ export type ValueOpportunityFiltersState = {
   /** Spreadsheet OVR score 0-100. */
   ovrMin: string;
   ovrMax: string;
-  /** Spreadsheet Safety score 0-100. */
-  safetyMin: string;
-  safetyMax: string;
+  /** History-backed Reliability score 0-100. */
+  reliabilityMin: string;
+  reliabilityMax: string;
   requireBookOdds: boolean;
   /** Empty = no signal constraint. OR within selection (row must match at least one). */
   signals: ValueSignalPreset[];
@@ -59,8 +59,8 @@ export const DEFAULT_VALUE_FILTERS: ValueOpportunityFiltersState = {
   modelEdgeMax: "",
   ovrMin: "",
   ovrMax: "",
-  safetyMin: "",
-  safetyMax: "",
+  reliabilityMin: "",
+  reliabilityMax: "",
   requireBookOdds: false,
   signals: [],
 };
@@ -72,7 +72,7 @@ export type FilterableValueRow = {
   modelEdgePct: number | null;
   histEdgePct: number | null;
   ovrScore?: number | null;
-  safetyScore?: number | null;
+  reliabilityScore?: number | null;
   confidence?: { tier: ConfidenceTier; n: number } | null;
   kelly?: { fraction: number } | null;
   action?: { action: ValueAction } | null;
@@ -177,7 +177,13 @@ export function rowMatchesFilters(
   if (!inRange(row.ovrScore ?? null, filters.ovrMin, filters.ovrMax)) {
     return false;
   }
-  if (!inRange(row.safetyScore ?? null, filters.safetyMin, filters.safetyMax)) {
+  if (
+    !inRange(
+      row.reliabilityScore ?? null,
+      filters.reliabilityMin,
+      filters.reliabilityMax
+    )
+  ) {
     return false;
   }
 
@@ -208,8 +214,8 @@ export function valueFiltersActive(filters: ValueOpportunityFiltersState): boole
     Boolean(filters.modelEdgeMax.trim()) ||
     Boolean(filters.ovrMin.trim()) ||
     Boolean(filters.ovrMax.trim()) ||
-    Boolean(filters.safetyMin.trim()) ||
-    Boolean(filters.safetyMax.trim()) ||
+    Boolean(filters.reliabilityMin.trim()) ||
+    Boolean(filters.reliabilityMax.trim()) ||
     filters.requireBookOdds ||
     filters.signals.length > 0
   );

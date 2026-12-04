@@ -1,11 +1,12 @@
 /**
- * Spreadsheet OVR / Safety scores from the old Toto weekly sheets.
+ * Spreadsheet OVR (and legacy Safety) from the old Toto weekly sheets.
  *
  * Excel (probabilities as fractions 0-1):
  *   Edge = modelProb - marketProb
  *   EV   = modelProb * marketOdds - 1
  *   OVR  = ROUND( MIN(MAX(Edge,0)/20%,1)*50 + MIN(MAX(EV,0)/30%,1)*50 , 0 )
- *   Safety = ROUND(modelProb * 100, 0)
+ *   Safety = ROUND(modelProb * 100, 0)  - legacy only; Value Board uses
+ *            Reliability from score-v2 (Wilson / sample size) instead.
  *
  * Stake rating is intentionally not recomputed.
  */

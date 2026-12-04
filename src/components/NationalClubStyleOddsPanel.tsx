@@ -17,6 +17,8 @@ import {
   suggestValueAction,
   type ValueActionResult,
 } from "@/lib/value-opportunities/value-action";
+import { computeOvrSafety } from "@/lib/value-opportunities/ovr-safety";
+import { computeReliabilityScore } from "@/lib/value-opportunities/score-v2";
 import type { PredictionResult } from "@/lib/types/prediction";
 import {
   totoAsianHandicapLabels,
@@ -48,6 +50,8 @@ type ValueRow = {
   modelEdgePct: number | null;
   /** Edge vs confidence-shrunk historical rate (what Kelly uses). */
   histEdgePct: number | null;
+  ovrScore: number | null;
+  reliabilityScore: number;
   confidence?: ConfidenceLookup;
   kelly?: KellyStakeResult;
   action?: ValueActionResult;
@@ -130,6 +134,10 @@ export function NationalClubStyleOddsPanel({
             marketKey,
           })
         : undefined;
+      const { ovrScore } = computeOvrSafety({ modelProb, bookOdds });
+      const reliabilityScore = confidence
+        ? computeReliabilityScore(confidence).reliabilityScore
+        : 0;
       return {
         id,
         market,
@@ -138,6 +146,8 @@ export function NationalClubStyleOddsPanel({
         bookOdds,
         modelEdgePct,
         histEdgePct,
+        ovrScore,
+        reliabilityScore,
         confidence,
         kelly,
         action,

@@ -20,18 +20,22 @@ export function OddsAutoFillBanner({ state }: { state: OddsAutoFillState }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-foreground/90">
           {status === "loading"
-            ? "Pulling TOTO snapshots / book odds…"
+            ? "Pulling Toto / Pinnacle (PropLine)…"
             : status === "ready"
               ? `Auto-filled from ${
                   Object.values(result?.sourceByRowId ?? {}).includes("toto")
-                    ? "TOTO"
-                    : (result?.homeTeam ?? "home") +
-                      " vs " +
-                      (result?.awayTeam ?? "away")
+                    ? "Toto"
+                    : Object.values(result?.sourceByRowId ?? {}).includes(
+                          "pinnacle"
+                        )
+                      ? "Pinnacle"
+                      : (result?.homeTeam ?? "home") +
+                        " vs " +
+                        (result?.awayTeam ?? "away")
                 }${result?.fromCache ? " (cached)" : ""}.`
               : status === "empty"
                 ? (error ??
-                  "No book prices matched this fixture yet. Upload HTML as a fallback.")
+                  "No Toto / Pinnacle prices matched this fixture yet. Upload HTML as a fallback.")
                 : (error ?? "Could not load odds.")}
         </p>
         <button
@@ -45,10 +49,10 @@ export function OddsAutoFillBanner({ state }: { state: OddsAutoFillState }) {
       {status === "ready" ? <OddsSourceLegend /> : null}
       {status === "ready" && result?.requestsRemaining != null ? (
         <p className="text-[10px] text-muted">
-          Odds API credits left this month: {result.requestsRemaining}
+          PropLine requests remaining: {result.requestsRemaining}
           {result.creditsUsedThisCall > 0
             ? ` · this load used ${result.creditsUsedThisCall}`
-            : " · this load used 0 (cache)"}
+            : " · this load used 0 (cache / DB)"}
         </p>
       ) : null}
     </div>
