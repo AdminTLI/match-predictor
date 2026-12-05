@@ -1,8 +1,10 @@
 import type { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS } from "./config";
+import { normalizeAppUserRole, type AppUserRole } from "./roles";
 
-type SessionPayload = {
+export type SessionPayload = {
   sub: string;
+  role: AppUserRole;
   exp: number;
 };
 
@@ -28,11 +30,15 @@ function encodePayload(payload: SessionPayload): string {
 
 function decodePayload(encoded: string): SessionPayload | null {
   try {
-    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as SessionPayload;
+    const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as Partial<SessionPayload>;
     if (typeof parsed.sub !== "string" || typeof parsed.exp !== "number") {
       return null;
     }
-    return parsed;
+    return {
+      sub: parsed.sub,
+      role: normalizeAppUserRole(parsed.role),
+      exp: parsed.exp,
+    };
   } catch {
     return null;
   }
@@ -51,9 +57,14 @@ function timingSafeEqualStrings(a: string, b: string): boolean {
   return result === 0;
 }
 
-export async function createSessionToken(username: string, secret: string): Promise<string> {
+export async function createSessionToken(
+  username: string,
+  secret: string,
+  role: AppUserRole = "user"
+): Promise<string> {
   const payload: SessionPayload = {
     sub: username,
+    role,
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
   };
   const encoded = encodePayload(payload);

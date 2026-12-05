@@ -5,12 +5,32 @@ const secret = "test-secret-key-for-hmac-signing";
 
 describe("session", () => {
   it("creates and verifies a valid session token", async () => {
-    const token = await createSessionToken("admin", secret);
+    const token = await createSessionToken("admin", secret, "admin");
     const payload = await verifySessionToken(token, secret);
 
     expect(payload).not.toBeNull();
     expect(payload?.sub).toBe("admin");
+    expect(payload?.role).toBe("admin");
     expect(payload?.exp).toBeGreaterThan(Math.floor(Date.now() / 1000));
+  });
+
+  it("defaults missing role claim to user", async () => {
+    const encoded = Buffer.from(
+      JSON.stringify({ sub: "guest", exp: Math.floor(Date.now() / 1000) + 60 })
+    ).toString("base64url");
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(encoded));
+    const token = `${encoded}.${Buffer.from(signature).toString("base64url")}`;
+
+    const payload = await verifySessionToken(token, secret);
+    expect(payload?.sub).toBe("guest");
+    expect(payload?.role).toBe("user");
   });
 
   it("rejects a tampered token", async () => {
@@ -30,7 +50,7 @@ describe("session", () => {
 
   it("rejects an expired token", async () => {
     const encoded = Buffer.from(
-      JSON.stringify({ sub: "admin", exp: Math.floor(Date.now() / 1000) - 60 })
+      JSON.stringify({ sub: "admin", role: "admin", exp: Math.floor(Date.now() / 1000) - 60 })
     ).toString("base64url");
     const key = await crypto.subtle.importKey(
       "raw",

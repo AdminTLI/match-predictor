@@ -32,9 +32,17 @@ describe("verifyCredentials", () => {
     expect(verifyCredentials("other", "secret-pass")).toBe(false);
   });
 
-  it("returns false when auth env vars are missing", () => {
+  it("returns false when operator env vars are missing", () => {
     delete process.env.AUTH_USERNAME;
     delete process.env.AUTH_PASSWORD;
+    process.env.AUTH_SECRET = "test-secret";
+
+    expect(verifyCredentials("admin", "secret-pass")).toBe(false);
+  });
+
+  it("returns false when auth secret is missing", () => {
+    process.env.AUTH_USERNAME = "admin";
+    process.env.AUTH_PASSWORD = "secret-pass";
     delete process.env.AUTH_SECRET;
 
     expect(verifyCredentials("admin", "secret-pass")).toBe(false);

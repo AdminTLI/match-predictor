@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { isAppUserRole, normalizeAppUserRole, type AppUserRole } from "@/lib/auth/roles";
 
 export type BetaAccessStatus = "pending" | "accepted" | "rejected";
 
@@ -10,6 +11,8 @@ export type BetaAccessRow = {
   username: string;
   password_hash: string;
   status: BetaAccessStatus;
+  source?: string | null;
+  role?: AppUserRole | null;
 };
 
 type QueryResult = PromiseLike<{
@@ -32,6 +35,20 @@ function betaTable(client: SupabaseClient): UntypedTable {
   return (client as unknown as { from: (table: string) => UntypedTable }).from("beta_access");
 }
 
+/** Prefer explicit role column; fall back to source='admin' for provisioned admins. */
+export function resolveAppUserRole(row: {
+  role?: unknown;
+  source?: string | null;
+}): AppUserRole {
+  if (isAppUserRole(row.role)) {
+    return row.role;
+  }
+  if (row.source?.trim().toLowerCase() === "admin") {
+    return "admin";
+  }
+  return "user";
+}
+
 export type CreateBetaAccessInput = {
   email: string;
   username: string;
@@ -42,6 +59,7 @@ export type CreateBetaAccessInput = {
   plan?: string | null;
   billing?: string | null;
   source?: string;
+  role?: AppUserRole;
   marketingOptIn?: boolean;
   ageConfirmed?: boolean | null;
   acceptTerms?: boolean | null;
@@ -57,7 +75,12 @@ export async function createBetaAccess(
     return { ok: false, error: "Database is not configured." };
   }
 
-  const row = {
+  const role = normalizeAppUserRole(input.role);
+  const source =
+    input.source?.trim() ||
+    (role === "admin" ? "admin" : "signup");
+
+  const row: Record<string, unknown> = {
     email: input.email.trim().toLowerCase(),
     username: input.username.trim(),
     full_name: input.fullName?.trim() || null,
@@ -72,11 +95,26 @@ export async function createBetaAccess(
     accept_terms: input.acceptTerms ?? null,
     accept_privacy: input.acceptPrivacy ?? null,
     accept_disclaimer: input.acceptDisclaimer ?? null,
-    source: (input.source ?? "signup").slice(0, 40),
+    source: source.slice(0, 40),
   };
+
+  // role column is optional until migration 20261205005700_beta_access_role is applied.
+  row.role = role;
 
   const { error } = await betaTable(client).insert(row);
   if (error) {
+    if (/column .*role.* does not exist|Could not find the 'role' column/i.test(error.message)) {
+      delete row.role;
+      const retry = await betaTable(client).insert(row);
+      if (!retry.error) {
+        return { ok: true };
+      }
+      if (retry.error.code === "23505" || /duplicate|unique/i.test(retry.error.message)) {
+        return { ok: false, error: "An account with that email or username already exists." };
+      }
+      console.error("[beta_access] insert failed", retry.error.message);
+      return { ok: false, error: "Unable to create beta request. Please try again." };
+    }
     if (error.code === "23505" || /duplicate|unique/i.test(error.message)) {
       return { ok: false, error: "An account with that email or username already exists." };
     }
@@ -87,7 +125,7 @@ export async function createBetaAccess(
 }
 
 export type BetaLoginResult =
-  | { ok: true; username: string }
+  | { ok: true; username: string; role: AppUserRole }
   | { ok: false; code: "invalid" | "pending" | "rejected" | "unavailable" };
 
 export async function verifyBetaCredentials(
@@ -105,10 +143,20 @@ export async function verifyBetaCredentials(
   }
 
   const column = key.includes("@") ? "email" : "username";
-  const { data, error } = await betaTable(client)
-    .select("id,email,username,password_hash,status")
+  let data: BetaAccessRow | null = null;
+  let error: { message: string; code?: string } | null = null;
+
+  ({ data, error } = await betaTable(client)
+    .select("id,email,username,password_hash,status,source,role")
     .ilike(column, key)
-    .maybeSingle();
+    .maybeSingle());
+
+  if (error && /column .*role.* does not exist|Could not find the 'role' column/i.test(error.message)) {
+    ({ data, error } = await betaTable(client)
+      .select("id,email,username,password_hash,status,source")
+      .ilike(column, key)
+      .maybeSingle());
+  }
 
   if (error || !data) {
     return { ok: false, code: "invalid" };
@@ -128,5 +176,9 @@ export async function verifyBetaCredentials(
     return { ok: false, code: "invalid" };
   }
 
-  return { ok: true, username: data.username };
+  return {
+    ok: true,
+    username: data.username,
+    role: resolveAppUserRole(data),
+  };
 }

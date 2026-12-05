@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyBetaCredentials } from "@/lib/auth/beta-access";
-import { requireAuthConfig } from "@/lib/auth/config";
+import { hasEnvOperator, requireAuthConfig } from "@/lib/auth/config";
 import { verifyCredentials } from "@/lib/auth/credentials";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 
@@ -28,9 +28,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Authentication is not configured" }, { status: 503 });
   }
 
-  // Operator override from env.
-  if (verifyCredentials(username, password)) {
-    const token = await createSessionToken(config.username, config.secret);
+  // Optional legacy operator override from env (only when AUTH_USERNAME/PASSWORD are set).
+  if (hasEnvOperator(config) && verifyCredentials(username, password)) {
+    const token = await createSessionToken(config.username!, config.secret, "admin");
     const response = NextResponse.json({ ok: true });
     setSessionCookie(response, token);
     return response;
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
   const beta = await verifyBetaCredentials(username, password);
   if (beta.ok) {
-    const token = await createSessionToken(beta.username, config.secret);
+    const token = await createSessionToken(beta.username, config.secret, beta.role);
     const response = NextResponse.json({ ok: true });
     setSessionCookie(response, token);
     return response;

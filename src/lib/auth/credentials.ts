@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "crypto";
-import { getAuthConfig } from "./config";
+import { getAuthConfig, hasEnvOperator } from "./config";
 
 function safeEqual(a: string, b: string): boolean {
   const bufA = Buffer.from(a);
@@ -12,7 +12,7 @@ function safeEqual(a: string, b: string): boolean {
 
 export function verifyCredentials(username: string, password: string): boolean {
   const config = getAuthConfig();
-  if (!config) {
+  if (!config || !hasEnvOperator(config) || !config.username || !config.password) {
     return false;
   }
 
