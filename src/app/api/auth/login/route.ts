@@ -62,5 +62,12 @@ export async function POST(request: Request) {
     );
   }
 
+  if (beta.code === "unavailable") {
+    return NextResponse.json(
+      { error: "Authentication database is unavailable", code: "unavailable" },
+      { status: 503 }
+    );
+  }
+
   return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
 }
