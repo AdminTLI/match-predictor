@@ -50,7 +50,8 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 8 seasons × ~2–6 min each (Pro maxDuration 800s headroom) + standings step
+    timeout-minutes: 90
     steps:
       - name: Resolve app URL and auth
         id: config
@@ -71,6 +72,10 @@ jobs:
             exit 1
           fi
 
+          # Ops hygiene: print host only (never the secret) for log debugging
+          HOST=$(python3 -c 'from urllib.parse import urlparse; import sys; print(urlparse(sys.argv[1]).netloc or "(empty)")' "$APP_URL")
+          echo "Resolved APP_URL host: ${HOST}"
+
           SECRET="${SYNC_CRON_SECRET:-}"
           if [ -z "$SECRET" ]; then
             SECRET="${CRON_SECRET:-}"
@@ -86,7 +91,6 @@ jobs:
 
           {
             echo "app_url=$APP_URL"
-            echo "Resolved APP_URL host: $APP_URL" >&2
             echo "past_days=$PAST_DAYS"
             echo "future_days=$FUTURE_DAYS"
             echo "dry_run=$DRY_RUN"
@@ -150,8 +154,9 @@ jobs:
           PY
           done
           echo "schedules_http=$([ "$FAIL" = "0" ] && echo 200 || echo 207)" >> "$GITHUB_OUTPUT"
+          # Partial schedule failures should not block standings movement.
           if [ "$FAIL" != "0" ]; then
-            exit 1
+            echo "::warning::One or more season schedule refreshes failed; continuing to standings"
           fi
 
       - name: Refresh standings movement
@@ -160,38 +165,55 @@ jobs:
           APP_URL: ${{ steps.config.outputs.app_url }}
         run: |
           set -euo pipefail
-          SEASON_IDS="28083,27958,27903,27895,28321,27965,28037,27919"
-          URL="${APP_URL}/api/cron/glpm-standings-refresh?run=true&seasonIds=${SEASON_IDS}&trigger=github"
-
-          echo "POST ${URL%%\?*}?run=true&trigger=github"
-          HTTP_CODE=$(curl -sS -o /tmp/glpm-standings.json -w "%{http_code}" \
-            --max-time 300 \
-            -X POST \
-            -H "Authorization: Bearer ${CRON_BEARER}" \
-            -H "Accept: application/json" \
-            "$URL")
-
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "::error::Standings refresh failed with HTTP ${HTTP_CODE}"
-            cat /tmp/glpm-standings.json || true
-            exit 1
-          fi
-
-          python3 - <<'PY'
+          # One season per request keeps each invoke under Pro maxDuration.
+          SEASONS="28083 27958 27903 27895 28321 27965 28037 27919"
+          FAIL=0
+          for SEASON_ID in $SEASONS; do
+            URL="${APP_URL}/api/cron/glpm-standings-refresh?run=true&seasonIds=${SEASON_ID}&trigger=github"
+            echo "POST standings season=${SEASON_ID}"
+            HTTP_CODE=$(curl -sS -o "/tmp/glpm-standings-${SEASON_ID}.json" -w "%{http_code}" \
+              --max-time 300 \
+              -X POST \
+              -H "Authorization: Bearer ${CRON_BEARER}" \
+              -H "Accept: application/json" \
+              "$URL")
+            echo "season ${SEASON_ID} standings_http=${HTTP_CODE}"
+            if [ "$HTTP_CODE" != "200" ]; then
+              echo "::error::Standings refresh failed for season ${SEASON_ID} with HTTP ${HTTP_CODE}"
+              cat "/tmp/glpm-standings-${SEASON_ID}.json" || true
+              FAIL=1
+              continue
+            fi
+            python3 - <<PY
           import json
-          with open("/tmp/glpm-standings.json") as f:
+          with open("/tmp/glpm-standings-${SEASON_ID}.json") as f:
               data = json.load(f)
           totals = data.get("totals") or {}
           print(
-              "standings ok:",
+              f"season ${SEASON_ID} standings ok:",
               f"seasons={totals.get('seasons', 0)}",
               f"teams={totals.get('teamsUpserted', 0)}",
               f"fingerprintChanges={totals.get('fingerprintsChanged', 0)}",
           )
-          for row in data.get("seasons") or []:
-              changed = "changed" if row.get("fingerprintChanged") else "unchanged"
-              print(
-                  f"  season {row.get('seasonId')}: "
-                  f"teams={row.get('teamCount')} fingerprint={changed}"
-              )
+          PY
+          done
+          if [ "$FAIL" != "0" ]; then
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          import json, glob
+          files = sorted(glob.glob("/tmp/glpm-standings-*.json"))
+          teams = fps = 0
+          for path in files:
+              with open(path) as f:
+                  totals = (json.load(f).get("totals") or {})
+              teams += int(totals.get("teamsUpserted") or 0)
+              fps += int(totals.get("fingerprintsChanged") or 0)
+          print(
+              "standings ok:",
+              f"seasonFiles={len(files)}",
+              f"teams={teams}",
+              f"fingerprintChanges={fps}",
+          )
           PY
