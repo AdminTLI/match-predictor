@@ -1,0 +1,174 @@
+{
+  "key": "eredivisie-2026",
+  "season_sm_id": 27958,
+  "competition_sm_id": 72,
+  "as_of_date": "2026-12-04",
+  "model_version": "standings_goals_season_v1",
+  "teams_imported": 18,
+  "max_matches": 15,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "PSV",
+      "quality_overall": 85.07,
+      "r_attack": 88.0,
+      "r_defence": 79.22,
+      "r_finishing": 88.0,
+      "points": 32
+    },
+    {
+      "rank": 2,
+      "team": "FC Twente",
+      "quality_overall": 80.77,
+      "r_attack": 75.1,
+      "r_defence": 88.0,
+      "r_finishing": 79.22,
+      "points": 30
+    },
+    {
+      "rank": 3,
+      "team": "Ajax",
+      "quality_overall": 78.76,
+      "r_attack": 77.84,
+      "r_defence": 79.22,
+      "r_finishing": 79.22,
+      "points": 29
+    },
+    {
+      "rank": 4,
+      "team": "Feyenoord",
+      "quality_overall": 75.46,
+      "r_attack": 80.59,
+      "r_defence": 70.7,
+      "r_finishing": 75.1,
+      "points": 26
+    },
+    {
+      "rank": 5,
+      "team": "AZ Alkmaar",
+      "quality_overall": 72.08,
+      "r_attack": 69.67,
+      "r_defence": 73.8,
+      "r_finishing": 72.77,
+      "points": 27
+    },
+    {
+      "rank": 6,
+      "team": "SC Heerenveen",
+      "quality_overall": 70.36,
+      "r_attack": 66.59,
+      "r_defence": 73.8,
+      "r_finishing": 70.7,
+      "points": 27
+    },
+    {
+      "rank": 7,
+      "team": "Fortuna Sittard",
+      "quality_overall": 65.21,
+      "r_attack": 58.36,
+      "r_defence": 68.64,
+      "r_finishing": 68.64,
+      "points": 23
+    },
+    {
+      "rank": 8,
+      "team": "SC Cambuur",
+      "quality_overall": 64.87,
+      "r_attack": 69.67,
+      "r_defence": 59.38,
+      "r_finishing": 65.56,
+      "points": 19
+    },
+    {
+      "rank": 9,
+      "team": "FC Groningen",
+      "quality_overall": 63.65,
+      "r_attack": 73.68,
+      "r_defence": 51.32,
+      "r_finishing": 65.95,
+      "points": 17
+    },
+    {
+      "rank": 10,
+      "team": "NEC Nijmegen",
+      "quality_overall": 61.44,
+      "r_attack": 56.3,
+      "r_defence": 65.56,
+      "r_finishing": 62.47,
+      "points": 14
+    },
+    {
+      "rank": 11,
+      "team": "Go Ahead Eagles",
+      "quality_overall": 59.04,
+      "r_attack": 61.44,
+      "r_defence": 55.27,
+      "r_finishing": 60.41,
+      "points": 17
+    },
+    {
+      "rank": 12,
+      "team": "Telstar",
+      "quality_overall": 57.13,
+      "r_attack": 52.72,
+      "r_defence": 62.65,
+      "r_finishing": 56.03,
+      "points": 11
+    },
+    {
+      "rank": 13,
+      "team": "PEC Zwolle",
+      "quality_overall": 56.78,
+      "r_attack": 46.41,
+      "r_defence": 65.56,
+      "r_finishing": 58.36,
+      "points": 16
+    },
+    {
+      "rank": 14,
+      "team": "Excelsior",
+      "quality_overall": 55.6,
+      "r_attack": 53.2,
+      "r_defence": 59.38,
+      "r_finishing": 54.23,
+      "points": 17
+    },
+    {
+      "rank": 15,
+      "team": "Sparta Rotterdam",
+      "quality_overall": 54.17,
+      "r_attack": 61.44,
+      "r_defence": 49.16,
+      "r_finishing": 51.9,
+      "points": 13
+    },
+    {
+      "rank": 16,
+      "team": "FC Utrecht",
+      "quality_overall": 52.91,
+      "r_attack": 64.53,
+      "r_defence": 46.41,
+      "r_finishing": 47.78,
+      "points": 15
+    },
+    {
+      "rank": 17,
+      "team": "ADO Den Haag",
+      "quality_overall": 50.74,
+      "r_attack": 49.16,
+      "r_defence": 55.27,
+      "r_finishing": 47.78,
+      "points": 9
+    },
+    {
+      "rank": 18,
+      "team": "Willem II",
+      "quality_overall": 32.0,
+      "r_attack": 32.0,
+      "r_defence": 32.0,
+      "r_finishing": 32.0,
+      "points": 4
+    }
+  ],
+  "dry_run": false
+}
