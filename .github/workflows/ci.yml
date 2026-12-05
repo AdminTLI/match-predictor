@@ -27,6 +27,9 @@ jobs:
       - name: GLPM / GLPM-CX unit tests
         run: npm test -- src/lib/glpm src/lib/glpm-cx
 
+      - name: Auth / cron security unit tests
+        run: npm test -- src/lib/auth src/lib/glpm/sportmonks/cronRoute.test.ts
+
       - name: Build
         run: npm run build
         env:

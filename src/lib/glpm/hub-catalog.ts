@@ -3,6 +3,7 @@
  * Cached across requests so home + league hubs do not re-scan every navigation.
  */
 
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
@@ -109,6 +110,6 @@ const loadCachedCatalogPayload = unstable_cache(
 );
 
 /** Cross-request catalog (60s). Prefer this from RSC / route handlers. */
-export async function loadGlpmHubCatalogCached(): Promise<GlpmHubCatalog> {
+export const loadGlpmHubCatalogCached = cache(async (): Promise<GlpmHubCatalog> => {
   return hydrateCatalog(await loadCachedCatalogPayload());
-}
+});

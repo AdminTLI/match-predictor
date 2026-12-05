@@ -2,10 +2,11 @@
  * Process-local TTL cache for the weekly Value board.
  *
  * Next.js `unstable_cache` rejects entries over 2MB; a full board payload can
- * exceed that even after dropping unpriced rows. Warm serverless instances still
- * benefit from this in-memory cache across requests.
+ * exceed that even after dropping unpriced rows. League-scoped boards are small
+ * enough for Data Cache; the all-leagues board stays process-local.
  */
 
+import { unstable_cache } from "next/cache";
 import {
   loadValueBoard,
   type ValueBoardPayload,
@@ -46,8 +47,8 @@ function cacheKeyFor(opts: CachedValueBoardOpts): string {
   return `value-board-v3:${windowHours}:${bankroll}:${leagueKey}`;
 }
 
-export async function loadValueBoardCached(
-  opts: CachedValueBoardOpts = {}
+async function loadValueBoardProcessCached(
+  opts: CachedValueBoardOpts
 ): Promise<ValueBoardPayload> {
   const windowHours = opts.windowHours ?? 168;
   const bankroll = opts.bankroll ?? 100;
@@ -90,4 +91,28 @@ export async function loadValueBoardCached(
   });
 
   return inflight;
+}
+
+export async function loadValueBoardCached(
+  opts: CachedValueBoardOpts = {}
+): Promise<ValueBoardPayload> {
+  const windowHours = opts.windowHours ?? 168;
+  const bankroll = opts.bankroll ?? 100;
+  const leagueSmId = opts.leagueSmId ?? null;
+
+  // League-filtered payloads fit Data Cache; full board stays process-local.
+  if (leagueSmId != null && Number.isFinite(leagueSmId)) {
+    return unstable_cache(
+      async () =>
+        loadValueBoard({
+          windowHours,
+          bankroll,
+          leagueSmId,
+        }),
+      [`value-board-league-v1`, String(windowHours), String(bankroll), String(leagueSmId)],
+      { revalidate: 60, tags: ["value-board", `value-board-league-${leagueSmId}`] }
+    )();
+  }
+
+  return loadValueBoardProcessCached({ windowHours, bankroll, leagueSmId });
 }

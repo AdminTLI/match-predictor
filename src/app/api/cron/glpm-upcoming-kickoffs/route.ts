@@ -8,7 +8,7 @@ import { runGlpmMissingUpcomingPredictionCatchUp } from "@/lib/glpm/run-upcoming
 import { refreshGlpmHomeHubPacks } from "@/lib/glpm/home-hub-refresh";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 const HINT =
   "GET|POST /api/cron/glpm-upcoming-kickoffs?run=true — refreshes SportMonks kickoff times for the next week of GLPM fixtures, catch-up CX snapshots for missing cards, then rebuilds home hub packs.";

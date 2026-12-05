@@ -12,7 +12,9 @@ async function fetchPrediction(id: string) {
   const supabase = createServerClient();
   const { data, error } = await supabase
     .from("predictions")
-    .select("*")
+    .select(
+      "id, match_id, home_team_id, away_team_id, city, match_date, home_win_pct, away_win_pct, draw_pct, home_xg, away_xg, estimated_corners, estimated_fouls, estimated_yellow_cards, estimated_red_cards, explanation, inputs_snapshot, entity_type, home_league_id, away_league_id, comparison_mode, analytics_snapshot, wc_match_id, created_at"
+    )
     .eq("id", id)
     .maybeSingle();
 

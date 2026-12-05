@@ -4,7 +4,8 @@ import { parseIdList, DEFAULT_GLPM_SEASON_IDS_2026_27 } from "@/lib/sportmonks/c
 
 export function isGlpmCronAuthorized(request: NextRequest): boolean {
   const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  if (!secret) return true;
+  // Fail closed: missing cron secret must not authorize anonymous callers.
+  if (!secret) return false;
   const authHeader = request.headers.get("authorization");
   const querySecret = request.nextUrl.searchParams.get("secret");
   const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;

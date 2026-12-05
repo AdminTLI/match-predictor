@@ -5,11 +5,11 @@ import { SCOUTLYST_INCOMING_DIR } from "@/lib/scoutlyst/league-folder-config";
 import { runScoutlystFolderImport } from "@/lib/scoutlyst/run-folder-import";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  if (!secret) return true;
+  if (!secret) return false;
   const authHeader = request.headers.get("authorization");
   const querySecret = request.nextUrl.searchParams.get("secret");
   const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;

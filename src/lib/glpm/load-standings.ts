@@ -4,6 +4,7 @@
  * current results fingerprint (populated by standings refresh cron / script).
  */
 
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
 import { buildSeasonStandingsFromMatches } from "@/lib/glpm/build-season-standings";
@@ -78,7 +79,7 @@ async function attachStoredMovement(
   return attachPreviousRanks(rows, previousByTeam);
 }
 
-export async function loadGlpmStandingsForCompetition(
+async function loadGlpmStandingsForCompetitionImpl(
   client: Client,
   opts: { competitionId: number; leagueName: string; seasonId?: number | null }
 ): Promise<GlpmLeagueStandings> {
@@ -119,3 +120,6 @@ export async function loadGlpmStandingsForCompetition(
     rows,
   };
 }
+
+/** Request-scoped dedupe for home / hub standings fan-out. */
+export const loadGlpmStandingsForCompetition = cache(loadGlpmStandingsForCompetitionImpl);

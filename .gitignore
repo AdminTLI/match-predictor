@@ -106,3 +106,6 @@ next-env.d.ts
 
 # Supabase CLI temp
 /supabase/.temp/
+
+.env.dynamixg.local
+.env.*.local

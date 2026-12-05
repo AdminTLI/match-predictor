@@ -86,6 +86,7 @@ jobs:
 
           {
             echo "app_url=$APP_URL"
+            echo "Resolved APP_URL host: $APP_URL" >&2
             echo "past_days=$PAST_DAYS"
             echo "future_days=$FUTURE_DAYS"
             echo "dry_run=$DRY_RUN"
@@ -114,7 +115,7 @@ jobs:
           echo "POST ${URL%%\?*}?... (past=${PAST_DAYS}d future=${FUTURE_DAYS}d dryRun=${DRY_RUN})"
           # Schedules cron allows up to 240s on Vercel; leave headroom for cold starts.
           HTTP_CODE=$(curl -sS -o /tmp/glpm-schedules.json -w "%{http_code}" \
-            --max-time 300 \
+            --max-time 840 \
             -X POST \
             -H "Authorization: Bearer ${CRON_BEARER}" \
             -H "Accept: application/json" \
@@ -163,7 +164,7 @@ jobs:
 
           echo "POST ${URL%%\?*}?run=true&trigger=github"
           HTTP_CODE=$(curl -sS -o /tmp/glpm-standings.json -w "%{http_code}" \
-            --max-time 120 \
+            --max-time 180 \
             -X POST \
             -H "Authorization: Bearer ${CRON_BEARER}" \
             -H "Accept: application/json" \

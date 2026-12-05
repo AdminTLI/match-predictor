@@ -12,7 +12,7 @@ function resolveCronSecret(): string | undefined {
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = resolveCronSecret();
-  if (!secret) return true;
+  if (!secret) return false;
   const authHeader = request.headers.get("authorization");
   const querySecret = request.nextUrl.searchParams.get("secret");
   const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;

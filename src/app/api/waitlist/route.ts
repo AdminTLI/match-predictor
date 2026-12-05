@@ -76,23 +76,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const email = body.email?.trim().toLowerCase() ?? "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "A valid email is required." }, { status: 400 });
   }
 
-  const planId = (body.plan ?? "edge") as PricingPlanId;
+  const planId = (typeof body.plan === "string" ? body.plan : "edge") as PricingPlanId;
   if (!getPricingPlan(planId)) {
     return NextResponse.json({ error: "Invalid plan." }, { status: 400 });
   }
 
-  const source = (body.source ?? "pricing").slice(0, 40);
+  const source = (typeof body.source === "string" ? body.source : "pricing").slice(0, 40);
   const isSignup = source === "signup";
   const billing =
     body.billing === "annual" || body.billing === "monthly" ? body.billing : "monthly";
 
   if (isSignup) {
-    if (!body.username?.trim() || !body.fullName?.trim() || !body.phone?.trim() || !body.country?.trim()) {
+    const username = typeof body.username === "string" ? body.username.trim() : "";
+    const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+    const country = typeof body.country === "string" ? body.country.trim() : "";
+    if (!username || !fullName || !phone || !country) {
       return NextResponse.json({ error: "Missing required signup fields." }, { status: 400 });
     }
     if (!body.ageConfirmed || !body.acceptTerms || !body.acceptPrivacy || !body.acceptDisclaimer) {
@@ -101,18 +105,18 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const password = body.password ?? "";
+    const password = typeof body.password === "string" ? body.password : "";
     if (password.length < 8) {
       return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
     }
 
     const created = await createBetaAccess({
       email,
-      username: body.username.trim(),
+      username,
       password,
-      fullName: body.fullName,
-      phone: body.phone,
-      country: body.country,
+      fullName,
+      phone,
+      country,
       plan: planId,
       billing,
       source,
@@ -132,10 +136,10 @@ export async function POST(request: Request) {
     if (client) {
       await insertWaitlistRow(client as SupabaseClient, {
         email,
-        username: body.username.trim(),
-        full_name: body.fullName.trim(),
-        phone: body.phone.trim(),
-        country: body.country.trim(),
+        username,
+        full_name: fullName,
+        phone,
+        country,
         plan: planId,
         source,
         marketing_opt_in: Boolean(body.marketingOptIn),

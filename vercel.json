@@ -2,28 +2,40 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
+      "path": "/api/cron/glpm-sportmonks-refresh-schedules?run=true",
+      "schedule": "0 4 * * 1"
+    },
+    {
+      "path": "/api/cron/glpm-standings-refresh?run=true",
+      "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/cron/glpm-sportmonks-refresh-teams?run=true",
+      "schedule": "45 4 * * 1"
+    },
+    {
+      "path": "/api/cron/glpm-sportmonks-refresh-players?run=true",
+      "schedule": "0 5 1 * *"
+    },
+    {
+      "path": "/api/cron/glpm-sportmonks-refresh-coaches?run=true",
+      "schedule": "15 5 1 * *"
+    },
+    {
+      "path": "/api/cron/glpm-upcoming-predictions?run=true&force=true&maxPerCompetition=24",
+      "schedule": "45 5 * * *"
+    },
+    {
+      "path": "/api/cron/glpm-home-hub-refresh?run=true",
+      "schedule": "15 6 * * *"
+    },
+    {
       "path": "/api/cron/sync?run=true",
-      "schedule": "0 6 * * *"
-    },
-    {
-      "path": "/api/cron/scoutlyst-import?run=true",
-      "schedule": "0 7 * * 1"
-    },
-    {
-      "path": "/api/cron/world-cup?run=true",
-      "schedule": "0 16 * * *"
-    },
-    {
-      "path": "/api/cron/nations-league?run=true",
-      "schedule": "15 16 * * *"
-    },
-    {
-      "path": "/api/cron/odds-api-warm?run=true",
-      "schedule": "30 16 * * *"
+      "schedule": "30 6 * * *"
     },
     {
       "path": "/api/cron/propline-toto-warm?run=true",
-      "schedule": "0 6 * * *"
+      "schedule": "45 6 * * *"
     },
     {
       "path": "/api/cron/propline-toto-warm?run=true",
@@ -42,48 +54,32 @@
       "schedule": "0 20 * * *"
     },
     {
-      "path": "/api/cron/player-availabilities?run=true",
-      "schedule": "0 8 * * *"
+      "path": "/api/cron/scoutlyst-import?run=true",
+      "schedule": "0 7 * * 1"
     },
     {
       "path": "/api/cron/prediction-snapshots?run=true",
       "schedule": "30 7 * * *"
     },
     {
-      "path": "/api/cron/glpm-sportmonks-refresh-schedules?run=true",
-      "schedule": "0 4 * * 1"
+      "path": "/api/cron/player-availabilities?run=true",
+      "schedule": "0 8 * * *"
     },
     {
       "path": "/api/cron/glpm-upcoming-kickoffs?run=true",
       "schedule": "0 11 * * *"
     },
     {
-      "path": "/api/cron/glpm-standings-refresh?run=true",
-      "schedule": "15 4 * * *"
+      "path": "/api/cron/world-cup?run=true",
+      "schedule": "0 16 * * *"
     },
     {
-      "path": "/api/cron/glpm-upcoming-predictions?run=true&force=true&maxPerCompetition=24",
-      "schedule": "30 5 * * *"
+      "path": "/api/cron/nations-league?run=true",
+      "schedule": "20 16 * * *"
     },
     {
-      "path": "/api/cron/glpm-home-hub-refresh?run=true",
-      "schedule": "45 5 * * *"
-    },
-    {
-      "path": "/api/cron/glpm-livescores?run=true",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/cron/glpm-sportmonks-refresh-teams?run=true",
-      "schedule": "30 4 * * 1"
-    },
-    {
-      "path": "/api/cron/glpm-sportmonks-refresh-players?run=true",
-      "schedule": "0 5 1 * *"
-    },
-    {
-      "path": "/api/cron/glpm-sportmonks-refresh-coaches?run=true",
-      "schedule": "30 5 1 * *"
+      "path": "/api/cron/odds-api-warm?run=true",
+      "schedule": "40 16 * * *"
     }
   ]
 }

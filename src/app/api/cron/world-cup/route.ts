@@ -3,7 +3,7 @@ import { getSyncCronSecret } from "@/lib/config/data-source";
 import { runWorldCupHubRefresh } from "@/lib/world-cup/hub-refresh";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 800;
 
 function resolveCronSecret(): string | undefined {
   return getSyncCronSecret() ?? (process.env.CRON_SECRET?.trim() || undefined);
@@ -11,7 +11,7 @@ function resolveCronSecret(): string | undefined {
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = resolveCronSecret();
-  if (!secret) return true;
+  if (!secret) return false;
   const authHeader = request.headers.get("authorization");
   const querySecret = request.nextUrl.searchParams.get("secret");
   const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;

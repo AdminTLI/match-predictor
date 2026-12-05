@@ -1,20 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { refreshNationsLeagueHubSnapshot } from "@/lib/nations-league/hub-load";
+import { isGlpmCronAuthorized } from "@/lib/glpm/sportmonks/cronRoute";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
-
-function isAuthorized(request: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) return true;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
-}
+export const maxDuration = 800;
 
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  if (!isGlpmCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {

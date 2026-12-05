@@ -8,7 +8,7 @@ export const maxDuration = 120;
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  if (!secret) return true;
+  if (!secret) return false;
   const authHeader = request.headers.get("authorization");
   const querySecret = request.nextUrl.searchParams.get("secret");
   const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;

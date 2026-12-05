@@ -8,7 +8,7 @@ import {
 } from "@/lib/glpm/sportmonks/cronRoute";
 
 export const runtime = "nodejs";
-export const maxDuration = 240;
+export const maxDuration = 800;
 
 const HINT =
   "GET /api/cron/glpm-sportmonks-refresh-players?run=true&seasonIds=28083,27958,... (monthly)";
