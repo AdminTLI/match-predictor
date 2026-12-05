@@ -9,7 +9,7 @@ import { refreshGlpmStandings } from "@/lib/glpm/refresh-standings";
 import { refreshGlpmHomeHubPacks } from "@/lib/glpm/home-hub-refresh";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 async function run(request: NextRequest) {
   const seasonIds = parseSeasonIdsParam(request);

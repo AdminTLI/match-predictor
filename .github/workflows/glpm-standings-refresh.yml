@@ -95,7 +95,7 @@ jobs:
           # Do not print the secret; only stash for later steps via env file.
           echo "CRON_BEARER=$SECRET" >> "$GITHUB_ENV"
 
-      - name: Refresh SportMonks schedules (tight window, all 5 leagues)
+      - name: Refresh SportMonks schedules (per season, all 8 leagues)
         id: schedules
         env:
           APP_URL: ${{ steps.config.outputs.app_url }}
@@ -104,54 +104,55 @@ jobs:
           DRY_RUN: ${{ steps.config.outputs.dry_run }}
         run: |
           set -euo pipefail
-          # Default 2026/27 season IDs: PL, Eredivisie, Championship, Serie A, Bundesliga
-          SEASON_IDS="28083,27958,27903,27895,28321"
-          QS="run=true&seasonIds=${SEASON_IDS}&pastDays=${PAST_DAYS}&futureDays=${FUTURE_DAYS}&buildFeatures=false"
-          if [ "$DRY_RUN" = "true" ]; then
-            QS="${QS}&dryRun=true"
-          fi
-          URL="${APP_URL}/api/cron/glpm-sportmonks-refresh-schedules?${QS}"
-
-          echo "POST ${URL%%\?*}?... (past=${PAST_DAYS}d future=${FUTURE_DAYS}d dryRun=${DRY_RUN})"
-          # Schedules cron allows up to 240s on Vercel; leave headroom for cold starts.
-          HTTP_CODE=$(curl -sS -o /tmp/glpm-schedules.json -w "%{http_code}" \
-            --max-time 840 \
-            -X POST \
-            -H "Authorization: Bearer ${CRON_BEARER}" \
-            -H "Accept: application/json" \
-            "$URL")
-
-          echo "schedules_http=$HTTP_CODE" >> "$GITHUB_OUTPUT"
-          if [ "$HTTP_CODE" != "200" ]; then
-            echo "::error::Schedules refresh failed with HTTP ${HTTP_CODE}"
-            cat /tmp/glpm-schedules.json || true
-            exit 1
-          fi
-
-          python3 - <<'PY'
+          # One season per request keeps each Vercel invoke under Pro maxDuration.
+          # 2026/27: PL, Eredivisie, Championship, Serie A, Bundesliga, La Liga, Eerste, Ekstraklasa
+          SEASONS="28083 27958 27903 27895 28321 27965 28037 27919"
+          FAIL=0
+          : > /tmp/glpm-schedules-all.jsonl
+          for SEASON_ID in $SEASONS; do
+            QS="run=true&seasonIds=${SEASON_ID}&pastDays=${PAST_DAYS}&futureDays=${FUTURE_DAYS}&buildFeatures=false"
+            if [ "$DRY_RUN" = "true" ]; then
+              QS="${QS}&dryRun=true"
+            fi
+            URL="${APP_URL}/api/cron/glpm-sportmonks-refresh-schedules?${QS}"
+            echo "POST schedules season=${SEASON_ID} (past=${PAST_DAYS}d future=${FUTURE_DAYS}d dryRun=${DRY_RUN})"
+            HTTP_CODE=$(curl -sS -o "/tmp/glpm-schedules-${SEASON_ID}.json" -w "%{http_code}" \
+              --max-time 840 \
+              -X POST \
+              -H "Authorization: Bearer ${CRON_BEARER}" \
+              -H "Accept: application/json" \
+              "$URL")
+            echo "season ${SEASON_ID} http=${HTTP_CODE}"
+            if [ "$HTTP_CODE" != "200" ]; then
+              echo "::error::Schedules refresh failed for season ${SEASON_ID} with HTTP ${HTTP_CODE}"
+              cat "/tmp/glpm-schedules-${SEASON_ID}.json" || true
+              FAIL=1
+              continue
+            fi
+            python3 - <<PY
           import json
-          with open("/tmp/glpm-schedules.json") as f:
+          path = "/tmp/glpm-schedules-${SEASON_ID}.json"
+          with open(path) as f:
               data = json.load(f)
           totals = data.get("totals") or {}
           print(
-              "schedules ok:",
+              f"season ${SEASON_ID} ok:",
               f"window={totals.get('fixturesInWindow', 0)}",
               f"ingested={totals.get('ingested', 0)}",
               f"failed={totals.get('failed', 0)}",
           )
-          for row in data.get("seasonSummaries") or []:
-              print(
-                  f"  season {row.get('seasonId')}: "
-                  f"inWindow={row.get('fixturesInWindow')} "
-                  f"ingested={row.get('ingested')} "
-                  f"failed={row.get('failed')}"
-              )
           if int(totals.get("failed") or 0) > 0:
               print(
-                  f"::warning::{totals.get('failed')} fixture ingestions failed; "
-                  "continuing to standings refresh with whatever scores landed"
+                  f"::warning::season ${SEASON_ID}: {totals.get('failed')} fixture ingestions failed"
               )
+          with open("/tmp/glpm-schedules-all.jsonl", "a") as out:
+              out.write(json.dumps({"seasonId": ${SEASON_ID}, "totals": totals}) + "\n")
           PY
+          done
+          echo "schedules_http=$([ "$FAIL" = "0" ] && echo 200 || echo 207)" >> "$GITHUB_OUTPUT"
+          if [ "$FAIL" != "0" ]; then
+            exit 1
+          fi
 
       - name: Refresh standings movement
         if: steps.config.outputs.dry_run != 'true'
@@ -159,12 +160,12 @@ jobs:
           APP_URL: ${{ steps.config.outputs.app_url }}
         run: |
           set -euo pipefail
-          SEASON_IDS="28083,27958,27903,27895,28321"
+          SEASON_IDS="28083,27958,27903,27895,28321,27965,28037,27919"
           URL="${APP_URL}/api/cron/glpm-standings-refresh?run=true&seasonIds=${SEASON_IDS}&trigger=github"
 
           echo "POST ${URL%%\?*}?run=true&trigger=github"
           HTTP_CODE=$(curl -sS -o /tmp/glpm-standings.json -w "%{http_code}" \
-            --max-time 180 \
+            --max-time 300 \
             -X POST \
             -H "Authorization: Bearer ${CRON_BEARER}" \
             -H "Accept: application/json" \
