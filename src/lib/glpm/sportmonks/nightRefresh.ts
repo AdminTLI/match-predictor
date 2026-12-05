@@ -105,6 +105,27 @@ async function seasonsWithFinishedOnDate(
   return [...seasons];
 }
 
+/** Fallback when the daily sync window is missing (cron outage) or empty. */
+async function seasonsFinishedOnMatchDate(
+  client: Client,
+  matchDate: string,
+  seasonIds: number[]
+): Promise<number[]> {
+  if (!seasonIds.length) return [];
+  const { data, error } = await client
+    .from("glpm_matches")
+    .select("season_id")
+    .eq("match_date", matchDate)
+    .not("home_score", "is", null)
+    .in("season_id", seasonIds);
+  if (error) return [];
+  const seasons = new Set<number>();
+  for (const row of data ?? []) {
+    if (row.season_id != null) seasons.add(row.season_id);
+  }
+  return [...seasons];
+}
+
 export async function runGlpmNightRefresh(
   options: NightRefreshOptions = {}
 ): Promise<NightRefreshSummary> {
@@ -152,13 +173,32 @@ export async function runGlpmNightRefresh(
     };
   }
 
-  const playedSeasonIds =
+  const preferredByLeague = Object.values(SM_SEASON_2026_27);
+
+  let playedSeasonIds =
     options.seasonIds ??
     (window
       ? await seasonsWithFinishedOnDate(supabase, matchDate, window.fixture_ids)
       : []);
 
-  const preferredByLeague = Object.values(SM_SEASON_2026_27);
+  // After a cron outage there may be no daily sync window. Discover finished
+  // seasons for this matchday directly from glpm_matches so retrain still runs.
+  if (!options.seasonIds && playedSeasonIds.length === 0) {
+    const discovered = await seasonsFinishedOnMatchDate(
+      supabase,
+      matchDate,
+      preferredByLeague
+    );
+    if (discovered.length) {
+      playedSeasonIds = discovered;
+      notes.push(
+        window
+          ? `Slate had no finished fixtures — discovered seasons from DB: ${discovered.join(", ")}`
+          : `No daily sync window — discovered finished seasons from DB: ${discovered.join(", ")}`
+      );
+    }
+  }
+
   const candidates =
     playedSeasonIds.length > 0 ? playedSeasonIds : preferredByLeague;
 

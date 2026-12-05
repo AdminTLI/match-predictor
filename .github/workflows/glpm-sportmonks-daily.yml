@@ -51,6 +51,10 @@ on:
         required: false
         default: false
         type: boolean
+      season_ids:
+        description: "Optional comma-separated season IDs to force night-refresh train (catch-up)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -122,6 +126,9 @@ jobs:
           fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.match_date }}" ]; then
             EXTRA+=(--match-date "${{ inputs.match_date }}")
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.season_ids }}" ]; then
+            EXTRA+=(--season-ids "${{ inputs.season_ids }}")
           fi
           npx tsx scripts/glpm-sportmonks-daily-sync.ts --phase "$PHASE" "${EXTRA[@]}"
 

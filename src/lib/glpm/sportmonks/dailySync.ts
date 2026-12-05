@@ -63,6 +63,8 @@ export type DailySyncOptions = {
   timeZone?: string;
   matchDate?: string;
   leagueIds?: number[];
+  /** Force night-refresh train/assemble for these season ids (catch-up / recovery). */
+  seasonIds?: number[];
   dryRun?: boolean;
   client?: SportmonksClient;
   supabase?: Client;
@@ -477,6 +479,7 @@ export async function runDailySync(options: DailySyncOptions = {}): Promise<Dail
       timeZone,
       dryRun: options.dryRun,
       supabase,
+      seasonIds: options.seasonIds,
     });
     return {
       phase: "refresh",
@@ -515,6 +518,7 @@ export async function runDailySync(options: DailySyncOptions = {}): Promise<Dail
       timeZone,
       dryRun: options.dryRun,
       supabase,
+      seasonIds: options.seasonIds,
     });
     return {
       phase: "auto",
