@@ -37,6 +37,9 @@ import {
 } from "@/lib/propline/snapshots";
 import { PROPLINE_LOOKAHEAD_HOURS } from "@/lib/propline/config";
 
+/** Enough open fixtures for all eight GLPM leagues in a 7-day window. */
+const VALUE_BOARD_MATCH_LIMIT = 250;
+
 export type ValueBoardRow = {
   matchSmId: number;
   leagueSmId: number;
@@ -257,7 +260,7 @@ export async function loadValueBoard(opts?: {
     .gte("kickoff_at", now.toISOString())
     .lte("kickoff_at", to.toISOString())
     .order("kickoff_at", { ascending: true })
-    .limit(80);
+    .limit(VALUE_BOARD_MATCH_LIMIT);
 
   if (opts?.leagueSmId != null) {
     matchQuery = matchQuery.eq("league_sm_id", opts.leagueSmId);
@@ -344,13 +347,14 @@ export async function loadValueBoard(opts?: {
     const bookBySel = latestOdds.get(match.sm_id) ?? {};
     const priorBySel = priorOdds.get(match.sm_id) ?? {};
     const confidenceLayer = confidenceByLeague.get(leagueSmId) ?? null;
+    // When Toto/Pinnacle (or upload) has nothing for this fixture yet, still
+    // publish model markets so every league slate appears on the board.
+    const matchHasAnyBook = Object.keys(bookBySel).length > 0;
 
     for (const cand of cands) {
       const book = bookBySel[cand.id];
       const bookOdds = book?.decimal_odds ?? null;
-      // Weekly board UI only shows priced rows - skip blanks to keep the
-      // payload under Next.js RSC / cache size limits (~2MB).
-      if (bookOdds == null) continue;
+      if (bookOdds == null && matchHasAnyBook) continue;
 
       const priorBookOdds = priorBySel[cand.id] ?? null;
       const oddsDelta =

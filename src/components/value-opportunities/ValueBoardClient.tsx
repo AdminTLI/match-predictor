@@ -334,8 +334,6 @@ export function ValueBoardClient({
 
   const filtered = useMemo(() => {
     const rows = payload.rows.filter((row) => {
-      // Weekly board is a priced overview - never show blank book rows.
-      if (row.bookOdds == null) return false;
       if (
         !rowMatchesFilters(
           {
@@ -366,7 +364,7 @@ export function ValueBoardClient({
   return (
     <div className="space-y-6">
       <div
-        className="touch-scroll-x scroll-smooth -mx-1 flex items-center gap-2 px-1 pb-1"
+        className="touch-scroll-x scroll-smooth -mx-1 flex flex-wrap items-center gap-2 px-1 pb-1"
         role="listbox"
         aria-label="Filter by league"
       >

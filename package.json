@@ -135,6 +135,7 @@
     "glpm:home-card-sync": "npx tsx scripts/glpm-home-card-sync.ts",
     "glpm:evaluate-markets": "npx tsx scripts/glpm-evaluate-markets.ts",
     "glpm:calibrate-confidence": "npx tsx scripts/glpm-calibrate-confidence.ts",
+    "glpm:seed-confidence": "npx tsx scripts/glpm-seed-confidence-from-donor.ts",
     "glpm:reliability-baseline": "npx tsx scripts/glpm-reliability-baseline.ts",
     "glpm:audit-sm-xg": "npx tsx scripts/glpm-audit-sm-xg.ts",
     "glpm:probe-sm-xg": "npx tsx scripts/glpm-probe-sm-xg.ts",

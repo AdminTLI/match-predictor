@@ -2,7 +2,7 @@ export function ValueBoardSkeleton() {
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-2">
-        {Array.from({ length: 8 }).map((_, i) => (
+        {Array.from({ length: 9 }).map((_, i) => (
           <div
             key={i}
             className="h-9 w-20 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800"

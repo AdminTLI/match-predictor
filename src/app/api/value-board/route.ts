@@ -29,7 +29,7 @@ export async function GET(req: Request) {
       !Object.values(SM_LEAGUE).includes(leagueSmId as (typeof SM_LEAGUE)[keyof typeof SM_LEAGUE])
     ) {
       return NextResponse.json(
-        { error: "leagueSmId must be one of the five GLPM leagues." },
+        { error: "leagueSmId must be one of the supported GLPM leagues." },
         { status: 400 }
       );
     }
