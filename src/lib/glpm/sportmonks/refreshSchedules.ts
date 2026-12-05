@@ -162,6 +162,9 @@ export async function refreshSportmonksSchedules(
           const result = await ingestMatchFromSportmonks(supabase, client, fixtureRef.id, {
             forceFeatures: Boolean(options.buildFeatures && options.forceFeatures),
             skipFeatures: !options.buildFeatures,
+            // Schedules cron is score/status catch-up; skip /expected/fixtures so
+            // SportMonks 429 retries cannot burn the full Pro maxDuration.
+            skipExpectedXg: true,
           });
           ingested += 1;
           if (result.validationStatus === "flagged") flagged += 1;

@@ -117,7 +117,7 @@ export async function ingestMatchFromSportmonks(
   supabase: Client,
   client: SportmonksClient,
   fixtureId: number,
-  options?: { forceFeatures?: boolean; skipFeatures?: boolean }
+  options?: { forceFeatures?: boolean; skipFeatures?: boolean; skipExpectedXg?: boolean }
 ): Promise<IngestMatchResult> {
   const res = (await client.getFixture(fixtureId)) as SmApiResponse<SmFixture> | SmFixture;
   const fixture: SmFixture =
@@ -125,6 +125,18 @@ export async function ingestMatchFromSportmonks(
       ? (res as SmApiResponse<SmFixture>).data
       : (res as SmFixture);
   if (!fixture.id) fixture.id = fixtureId;
-  const [enriched] = await attachExpectedXgToFixtures(client, [fixture]);
-  return ingestMatchFromSportmonksPayload(supabase, enriched ?? fixture, options);
+  if (options?.skipExpectedXg) {
+    return ingestMatchFromSportmonksPayload(supabase, fixture, options);
+  }
+  try {
+    const [enriched] = await attachExpectedXgToFixtures(client, [fixture]);
+    return ingestMatchFromSportmonksPayload(supabase, enriched ?? fixture, options);
+  } catch (err) {
+    // Expected-xG enrich is best-effort: rate limits / timeouts must not block score sync.
+    console.warn(
+      `expected/fixtures enrich skipped for fixture ${fixtureId}:`,
+      err instanceof Error ? err.message : err
+    );
+    return ingestMatchFromSportmonksPayload(supabase, fixture, options);
+  }
 }
