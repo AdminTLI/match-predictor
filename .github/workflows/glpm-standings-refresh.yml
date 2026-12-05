@@ -114,14 +114,15 @@ jobs:
           FAIL=0
           : > /tmp/glpm-schedules-all.jsonl
           for SEASON_ID in $SEASONS; do
-            QS="run=true&seasonIds=${SEASON_ID}&pastDays=${PAST_DAYS}&futureDays=${FUTURE_DAYS}&buildFeatures=false"
+            # Cap fixtures so a single season cannot burn the full Pro maxDuration.
+            QS="run=true&seasonIds=${SEASON_ID}&pastDays=${PAST_DAYS}&futureDays=${FUTURE_DAYS}&buildFeatures=false&maxFixtures=40"
             if [ "$DRY_RUN" = "true" ]; then
               QS="${QS}&dryRun=true"
             fi
             URL="${APP_URL}/api/cron/glpm-sportmonks-refresh-schedules?${QS}"
-            echo "POST schedules season=${SEASON_ID} (past=${PAST_DAYS}d future=${FUTURE_DAYS}d dryRun=${DRY_RUN})"
+            echo "POST schedules season=${SEASON_ID} (past=${PAST_DAYS}d future=${FUTURE_DAYS}d dryRun=${DRY_RUN} maxFixtures=40)"
             HTTP_CODE=$(curl -sS -o "/tmp/glpm-schedules-${SEASON_ID}.json" -w "%{http_code}" \
-              --max-time 840 \
+              --max-time 420 \
               -X POST \
               -H "Authorization: Bearer ${CRON_BEARER}" \
               -H "Accept: application/json" \

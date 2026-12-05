@@ -43,20 +43,27 @@ async function run(request: NextRequest) {
   const pastDaysEnv = process.env.SPORTMONKS_REFRESH_PAST_DAYS;
   const futureDaysEnv = process.env.SPORTMONKS_REFRESH_FUTURE_DAYS;
 
-  const pastDays = pastDaysRaw ? Number(pastDaysRaw) : pastDaysEnv ? Number(pastDaysEnv) : undefined;
-  const futureDays = futureDaysRaw ? Number(futureDaysRaw) : futureDaysEnv ? Number(futureDaysEnv) : undefined;
+  // Allow 0 (empty lookback/lookahead). Do not treat 0 as "unset".
+  const pastDaysParsed = pastDaysRaw != null ? Number(pastDaysRaw) : pastDaysEnv ? Number(pastDaysEnv) : undefined;
+  const futureDaysParsed =
+    futureDaysRaw != null ? Number(futureDaysRaw) : futureDaysEnv ? Number(futureDaysEnv) : undefined;
+  const pastDays = pastDaysParsed != null && Number.isFinite(pastDaysParsed) ? pastDaysParsed : undefined;
+  const futureDays =
+    futureDaysParsed != null && Number.isFinite(futureDaysParsed) ? futureDaysParsed : undefined;
 
   const maxFixturesRaw = request.nextUrl.searchParams.get("maxFixtures");
-  const maxFixtures = maxFixturesRaw ? Number(maxFixturesRaw) : undefined;
+  const maxFixturesParsed = maxFixturesRaw != null ? Number(maxFixturesRaw) : undefined;
+  const maxFixtures =
+    maxFixturesParsed != null && Number.isFinite(maxFixturesParsed) ? maxFixturesParsed : undefined;
 
   return refreshSportmonksSchedulesWithDefaults({
     seasonIds,
     windowAll,
-    pastDays: pastDays && Number.isFinite(pastDays) ? pastDays : undefined,
-    futureDays: futureDays && Number.isFinite(futureDays) ? futureDays : undefined,
+    pastDays,
+    futureDays,
     buildFeatures,
     forceFeatures,
-    maxFixtures: maxFixtures && Number.isFinite(maxFixtures) ? maxFixtures : undefined,
+    maxFixtures,
     dryRun,
   });
 }
