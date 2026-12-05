@@ -65,7 +65,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # Node 22+: native WebSocket (required by supabase-js realtime client construction).
+          node-version: "22"
           cache: npm
 
       - name: Install Node dependencies

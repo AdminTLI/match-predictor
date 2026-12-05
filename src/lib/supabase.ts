@@ -1547,6 +1547,34 @@ let browserClient: SupabaseClient<Database> | null = null;
 let serverClient: SupabaseClient<Database> | null = null;
 let serviceClient: SupabaseClient<Database> | null = null;
 
+/**
+ * realtime-js constructs RealtimeClient at createClient() time. On Node <22
+ * there is no global WebSocket, so construction throws unless `transport` is set.
+ * Browsers and Node 22+ already have WebSocket and skip this path.
+ */
+function realtimeOptionsForRuntime(): { transport?: typeof WebSocket; params: { eventsPerSecond: number } } {
+  const base = { params: { eventsPerSecond: 0 } };
+  if (typeof globalThis.WebSocket !== "undefined") {
+    return base;
+  }
+  if (typeof process === "undefined" || !process.versions?.node) {
+    return base;
+  }
+  try {
+    // Lazy require keeps `ws` out of browser/edge bundles.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const wsMod = require("ws") as { default?: typeof WebSocket } | typeof WebSocket;
+    const transport =
+      typeof wsMod === "function"
+        ? wsMod
+        : (wsMod as { default?: typeof WebSocket }).default;
+    if (!transport) return base;
+    return { ...base, transport };
+  } catch {
+    return base;
+  }
+}
+
 export function createBrowserClient(): SupabaseClient<Database> {
   if (!browserClient) {
     browserClient = createClient<Database>(getSupabaseUrl(), getAnonKey());
@@ -1556,7 +1584,9 @@ export function createBrowserClient(): SupabaseClient<Database> {
 
 export function createServerClient(): SupabaseClient<Database> {
   if (!serverClient) {
-    serverClient = createClient<Database>(getSupabaseUrl(), getAnonKey());
+    serverClient = createClient<Database>(getSupabaseUrl(), getAnonKey(), {
+      realtime: realtimeOptionsForRuntime(),
+    });
   }
   return serverClient;
 }
@@ -1565,8 +1595,8 @@ export function createServiceClient(): SupabaseClient<Database> {
   if (!serviceClient) {
     serviceClient = createClient<Database>(getSupabaseUrl(), getServiceRoleKey(), {
       auth: { persistSession: false, autoRefreshToken: false },
-      // Scripts/cron do not need Realtime; avoids Node <22 WebSocket hard-fail.
-      realtime: { params: { eventsPerSecond: 0 } },
+      // Scripts/cron do not need Realtime; transport unblocks Node <22 construction.
+      realtime: realtimeOptionsForRuntime(),
     });
   }
   return serviceClient;
