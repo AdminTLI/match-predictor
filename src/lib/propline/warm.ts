@@ -1,10 +1,12 @@
 /**
  * Warm PropLine Toto + Pinnacle handicap odds for GLPM leagues (budgeted cron).
- * One request per league includes both books (still ~25 credits/day).
+ * One request per league includes both books (~35 credits/day across 5 slots × 7 leagues).
+ * Ekstraklasa has no PropLine sport key - odds come from HTML upload.
  */
 
 import { tryCreateServiceClient } from "@/lib/supabase";
 import {
+  PROPLINE_LOOKAHEAD_HOURS,
   PROPLINE_SPORT_BY_LEAGUE_SM_ID,
   isProplineWarmHour,
   leagueSmIdForProplineSport,
@@ -17,6 +19,9 @@ import {
 } from "@/lib/propline/snapshots";
 import { DEFAULT_GLPM_SEASON_IDS_2026_27 } from "@/lib/sportmonks/constants";
 
+/** Cover a full 8-league week of open fixtures when matching PropLine events. */
+const PROPLINE_WARM_MATCH_LIMIT = 80;
+
 async function loadOpenMatchNames(
   leagueSmId: number
 ): Promise<MatchNameRow[]> {
@@ -24,7 +29,7 @@ async function loadOpenMatchNames(
   if (!supabase) return [];
 
   const now = new Date();
-  const to = new Date(now.getTime() + 7 * 24 * 3_600_000);
+  const to = new Date(now.getTime() + PROPLINE_LOOKAHEAD_HOURS * 3_600_000);
 
   const { data: matches } = await supabase
     .from("glpm_matches")
@@ -36,7 +41,7 @@ async function loadOpenMatchNames(
     .or("home_score.is.null,away_score.is.null")
     .gte("kickoff_at", now.toISOString())
     .lte("kickoff_at", to.toISOString())
-    .limit(48);
+    .limit(PROPLINE_WARM_MATCH_LIMIT);
 
   if (!matches?.length) return [];
 
@@ -93,9 +98,11 @@ export type ProplineWarmResult = {
 /**
  * Run one warm wave for all PropLine-mapped leagues (or a single sportKey).
  * Callers should gate on warm-hour unless force=true.
+ * Pass refresh=true (with force) to bypass api_cache and refetch PropLine.
  */
 export async function runProplineTotoWarm(opts?: {
   force?: boolean;
+  refresh?: boolean;
   sportKey?: string;
 }): Promise<ProplineWarmResult> {
   const utcHour = new Date().getUTCHours();
@@ -127,11 +134,14 @@ export async function runProplineTotoWarm(opts?: {
 
   const leagues: ProplineWarmLeagueResult[] = [];
   let creditsSpent = 0;
+  const bypassCache = opts?.refresh === true;
 
   for (const [leagueSmIdRaw, sportKey] of entries) {
     const leagueSmId = Number(leagueSmIdRaw);
     try {
-      const cached = await loadProplineLeagueBoardOdds(sportKey);
+      const cached = await loadProplineLeagueBoardOdds(sportKey, {
+        bypassCache,
+      });
 
       if (!cached.fromCache) creditsSpent += cached.credits;
 

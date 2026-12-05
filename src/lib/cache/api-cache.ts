@@ -11,6 +11,8 @@ interface CachedFetchOptions<T> {
   ttlMs: number;
   dailyLimit: number;
   fetcher: () => Promise<T>;
+  /** When true, ignore a still-fresh cache entry and refetch (still respects dailyLimit). */
+  bypassCache?: boolean;
 }
 
 interface CachedFetchResult<T> {
@@ -50,7 +52,7 @@ export async function cachedFetch<T>(
     .eq("cache_key", opts.cacheKey)
     .maybeSingle();
 
-  if (cached && new Date(cached.expires_at) > now) {
+  if (!opts.bypassCache && cached && new Date(cached.expires_at) > now) {
     return { data: cached.response as T, fromCache: true };
   }
 

@@ -1,5 +1,5 @@
 /**
- * Build and persist GLPM home hub packs for the five Home leagues.
+ * Build and persist GLPM home hub packs for all eight Home leagues.
  */
 
 import { revalidatePath, revalidateTag } from "next/cache";

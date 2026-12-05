@@ -42,6 +42,9 @@ const LEAGUE_NAMES: Record<number, string> = {
   [SM_LEAGUE.SERIE_A]: "Serie A",
   [SM_LEAGUE.BUNDESLIGA]: "Bundesliga",
   [SM_LEAGUE.CHAMPIONSHIP]: "Championship",
+  [SM_LEAGUE.LA_LIGA]: "La Liga",
+  [SM_LEAGUE.EERSTE_DIVISIE]: "Eerste Divisie",
+  [SM_LEAGUE.EKSTRAKLASA]: "Ekstraklasa",
 };
 
 /** Main research lines shown on marketing. */
@@ -138,6 +141,9 @@ export function getLeaguePerformanceSummary(): LeaguePerformanceSummary {
     SM_LEAGUE.SERIE_A,
     SM_LEAGUE.BUNDESLIGA,
     SM_LEAGUE.CHAMPIONSHIP,
+    SM_LEAGUE.LA_LIGA,
+    SM_LEAGUE.EERSTE_DIVISIE,
+    SM_LEAGUE.EKSTRAKLASA,
   ];
 
   const byId = new Map(baseline.leagues.map((l) => [l.leagueSmId, l]));

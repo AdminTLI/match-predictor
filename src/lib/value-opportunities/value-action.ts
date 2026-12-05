@@ -26,6 +26,7 @@ export const VALUE_ACTION_MODEL_WATCH_EDGE_PCT = 3;
 const HAIRCUT_LEAGUE_IDS = new Set<number>([
   SM_LEAGUE.CHAMPIONSHIP,
   SM_LEAGUE.BUNDESLIGA,
+  SM_LEAGUE.EERSTE_DIVISIE,
 ]);
 
 export function formatValueAction(action: ValueAction): string {

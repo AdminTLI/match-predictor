@@ -69,7 +69,10 @@ export function proplineBoardCacheKey(sportKey: string): string {
 /**
  * Load Toto + Pinnacle board odds for a sport (api_cache + soft daily limit).
  */
-export async function loadProplineLeagueBoardOdds(sportKey: string): Promise<{
+export async function loadProplineLeagueBoardOdds(
+  sportKey: string,
+  opts?: { bypassCache?: boolean }
+): Promise<{
   payload: CachedLeagueOdds;
   fromCache: boolean;
   credits: number;
@@ -79,6 +82,7 @@ export async function loadProplineLeagueBoardOdds(sportKey: string): Promise<{
     cacheKey: proplineBoardCacheKey(sportKey),
     ttlMs: PROPLINE_CACHE_TTL_MS || TTL.PROPLINE,
     dailyLimit: PROPLINE_DAILY_LIMIT,
+    bypassCache: opts?.bypassCache === true,
     fetcher: async () => {
       const { data, requestsRemaining, requestsUsed } =
         await fetchProplineBoardLeagueOdds(sportKey);

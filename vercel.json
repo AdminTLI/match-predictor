@@ -70,6 +70,10 @@
       "schedule": "45 5 * * *"
     },
     {
+      "path": "/api/cron/glpm-livescores?run=true",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/cron/glpm-sportmonks-refresh-teams?run=true",
       "schedule": "30 4 * * 1"
     },

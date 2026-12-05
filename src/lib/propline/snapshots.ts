@@ -214,8 +214,14 @@ function mergeBoardPrices(
  * so a 7-day board (50+ fixtures × Toto+Pinnacle selections) does not drop
  * earlier-warmed leagues like today's EPL slate.
  */
-/** Larger chunks + parallel fetches cut Vercel↔Supabase round-trips on the Value board. */
-const ODDS_MATCH_CHUNK = 60;
+/**
+ * Keep chunks small: each fixture can contribute dozens of Toto+Pinnacle
+ * selections, and PostgREST still returns historical duplicates under the
+ * same match_sm_id. Large chunks + a hard limit drop earlier leagues (EPL).
+ */
+const ODDS_MATCH_CHUNK = 20;
+/** Ignore older archive rows when resolving "latest" board prices. */
+const ODDS_LATEST_LOOKBACK_MS = 14 * 24 * 3_600_000;
 
 function chunkIds(ids: number[], size: number): number[][] {
   const out: number[][] = [];
@@ -260,6 +266,7 @@ async function loadLatestPricesByBooks(
   if (!supabase) return byMatchBook;
 
   const chunks = chunkIds(matchSmIds, ODDS_MATCH_CHUNK);
+  const capturedAfter = new Date(Date.now() - ODDS_LATEST_LOOKBACK_MS).toISOString();
   const results = await Promise.all(
     chunks.map((chunk) =>
       supabase
@@ -270,8 +277,9 @@ async function loadLatestPricesByBooks(
         .in("book", books)
         .eq("source", source)
         .in("match_sm_id", chunk)
+        .gte("captured_at", capturedAfter)
         .order("captured_at", { ascending: false })
-        .limit(Math.min(chunk.length * 160, 8000))
+        .limit(Math.min(chunk.length * 200, 4000))
     )
   );
 
@@ -331,6 +339,7 @@ export async function loadPriorTotoPricesForMatches(
   if (!supabase) return map;
 
   const chunks = chunkIds(matchSmIds, ODDS_MATCH_CHUNK);
+  const capturedAfter = new Date(Date.now() - ODDS_LATEST_LOOKBACK_MS).toISOString();
   const results = await Promise.all(
     chunks.map((chunk) =>
       supabase
@@ -339,8 +348,9 @@ export async function loadPriorTotoPricesForMatches(
         .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE, UPLOAD_ODDS_BOOK])
         .in("source", ["propline", UPLOAD_ODDS_SOURCE])
         .in("match_sm_id", chunk)
+        .gte("captured_at", capturedAfter)
         .order("captured_at", { ascending: false })
-        .limit(Math.min(chunk.length * 240, 8000))
+        .limit(Math.min(chunk.length * 240, 4000))
     )
   );
 

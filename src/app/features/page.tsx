@@ -69,7 +69,7 @@ export default function FeaturesPage() {
       <section id="coverage" className="mt-14 scroll-mt-24">
         <h2 className="text-2xl font-bold text-foreground">Coverage</h2>
         <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-          Club product focus across five leagues.
+          Club product focus across eight leagues.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {COVERAGE_LEAGUES.map((league) => (

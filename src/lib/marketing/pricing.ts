@@ -58,7 +58,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     highlighted: true,
     features: [
       "Everything in Pulse",
-      "Full League Hub access across five leagues",
+      "Full League Hub access across eight leagues",
       "Handicaps and props where available",
       "Fair odds, +EV compare, and Value Opportunities",
       "Full prediction history",
