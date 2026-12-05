@@ -4,6 +4,7 @@ Supabase IO for GLPM Rating Vector assembly and Bayesian persistence.
 
 from __future__ import annotations
 
+import math
 import os
 from datetime import date, datetime
 from typing import Any, Optional
@@ -14,6 +15,17 @@ from core.vector import PRIMARY_ORDER, RatingMetadata, RatingVector
 
 PAGE_SIZE = 1000
 MODEL_VERSION = "vector_v1"
+
+
+def _json_safe(value: Any) -> Any:
+    """Replace NaN/Inf with None so PostgREST JSON encoding cannot fail."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(v) for v in value]
+    return value
 
 
 def get_supabase_client():
@@ -416,8 +428,9 @@ def insert_validation_logs(
     counts["validation_logs"] = len(rows)
     if dry_run:
         return counts
-    for i in range(0, len(rows), 500):
-        client.table("glpm_validation_logs").insert(rows[i : i + 500]).execute()
+    safe_rows = [_json_safe(row) for row in rows]
+    for i in range(0, len(safe_rows), 500):
+        client.table("glpm_validation_logs").insert(safe_rows[i : i + 500]).execute()
     return counts
 
 

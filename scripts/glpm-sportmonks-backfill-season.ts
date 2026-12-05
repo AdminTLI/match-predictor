@@ -216,7 +216,16 @@ async function main() {
   console.log(
     `\nDone: ok=${ok}, flagged=${flagged}, failed=${failed} (${totalSec}s total)`
   );
-  if (failed > 0) process.exit(1);
+  // Allow a tiny number of fixture failures (rate limits / transient DB errors)
+  // so a full season train is not aborted when the rest of the slate ingested.
+  if (failed > 0 && (failed > 2 || ok < 30)) {
+    process.exit(1);
+  }
+  if (failed > 0) {
+    console.warn(
+      `  warning: ${failed} fixture(s) failed but ok=${ok}; continuing so league-run can train`
+    );
+  }
 }
 
 main().catch((err) => {
