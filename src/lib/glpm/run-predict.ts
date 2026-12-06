@@ -21,6 +21,7 @@ import {
 } from "@/lib/glpm/score-grid-calibration";
 import {
   loadLatestRatingVector,
+  loadRatingVectorAsOf,
   loadStyleSnapshot,
   toRatingVectorInput,
   type LoadedRatingVector,
@@ -160,9 +161,10 @@ async function loadVectorForPredict(
   teamSmId: number,
   seasonId?: number | null,
   cache?: PredictLoadCache,
-  opts?: { vectorSeasonFallback?: boolean }
+  opts?: { vectorSeasonFallback?: boolean; asOfDate?: string | null }
 ): Promise<LoadedRatingVector | null> {
   const allowFallback = opts?.vectorSeasonFallback !== false;
+  const asOfDate = opts?.asOfDate ?? null;
   if (seasonId != null) {
     let vectorSeasonId = allowFallback
       ? cache?.vectorSeasonByPreferred?.get(seasonId)
@@ -187,6 +189,21 @@ async function loadVectorForPredict(
       } else {
         vectorSeasonId = seasonId;
       }
+    }
+
+    if (asOfDate) {
+      const asOf = await loadRatingVectorAsOf(client, {
+        teamSmId,
+        seasonId: vectorSeasonId,
+        asOfDate,
+      });
+      if (asOf) {
+        if (vectorSeasonId !== seasonId) {
+          return { ...asOf, seasonId, sourceSeasonId: vectorSeasonId };
+        }
+        return { ...asOf, sourceSeasonId: asOf.seasonId };
+      }
+      if (!allowFallback) return null;
     }
 
     const scoped = await loadLatestRatingVector(client, {
@@ -308,25 +325,37 @@ export async function runGlpmPredict(
      * trained season. Set false for season-vs-season UI compare.
      */
     vectorSeasonFallback?: boolean;
+    /** Point-in-time cutoff (YYYY-MM-DD); uses vectors/primaries with as_of <= date. */
+    asOfDate?: string | null;
+    /** Optional preloaded vectors (walk-forward); skips DB vector load when both set. */
+    homeVector?: LoadedRatingVector | null;
+    awayVector?: LoadedRatingVector | null;
   }
 ): Promise<GlpmPredictUiPayload> {
   const cache: PredictLoadCache = {};
-  const loadOpts = { vectorSeasonFallback: input.vectorSeasonFallback };
+  const loadOpts = {
+    vectorSeasonFallback: input.vectorSeasonFallback,
+    asOfDate: input.asOfDate,
+  };
 
-  const home = await loadVectorForPredict(
-    client,
-    input.homeTeamSmId,
-    input.seasonId,
-    cache,
-    loadOpts
-  );
-  const away = await loadVectorForPredict(
-    client,
-    input.awayTeamSmId,
-    input.seasonId,
-    cache,
-    loadOpts
-  );
+  const home =
+    input.homeVector ??
+    (await loadVectorForPredict(
+      client,
+      input.homeTeamSmId,
+      input.seasonId,
+      cache,
+      loadOpts
+    ));
+  const away =
+    input.awayVector ??
+    (await loadVectorForPredict(
+      client,
+      input.awayTeamSmId,
+      input.seasonId,
+      cache,
+      loadOpts
+    ));
 
   if (!home) {
     throw new Error(

@@ -1,6 +1,8 @@
 /**
- * Warm PropLine Toto + Pinnacle handicap odds for GLPM leagues (budgeted cron).
+ * Warm PropLine Toto + Pinnacle odds for GLPM leagues (budgeted cron).
  * One request per league includes both books (~35 credits/day across 5 slots × 7 leagues).
+ * Toto is preferred for core markets; Pinnacle fills AH/EH/DC, and supplies the
+ * full core map when Toto is empty for a sport (Eerste Divisie).
  * Ekstraklasa has no PropLine sport key - odds come from HTML upload.
  */
 

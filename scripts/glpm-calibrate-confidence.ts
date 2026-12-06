@@ -3,8 +3,13 @@
  *
  * Usage: npx tsx scripts/glpm-calibrate-confidence.ts
  *        npx tsx scripts/glpm-calibrate-confidence.ts --league 8
+ *        npx tsx scripts/glpm-calibrate-confidence.ts --force
+ *
+ * Protects donor-seeded / mature layers from being overwritten by a tiny local
+ * sample (new leagues often lock 1 match → ~70 lines and would wipe the seed).
  */
 import { calibrateConfidenceLayer } from "../src/lib/value-opportunities/confidence-layer";
+import { shouldKeepExistingConfidenceLayer } from "../src/lib/value-opportunities/confidence-replace-guard";
 import { extractMarketConfidenceRows } from "../src/lib/value-opportunities/extract-confidence-eval-rows";
 import { fetchAllRows } from "../src/lib/nations-league/fetch-all-rows";
 import {
@@ -35,7 +40,7 @@ function formatFloor(value: number | null): string {
   return `${(value * 100).toFixed(0)}%+`;
 }
 
-async function calibrateLeague(leagueSmId: number) {
+async function calibrateLeague(leagueSmId: number, force: boolean) {
   const supabase = tryCreateServiceClient();
   if (!supabase) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY");
 
@@ -59,6 +64,16 @@ async function calibrateLeague(leagueSmId: number) {
   const rows = extractMarketConfidenceRows(marketRows);
   if (!rows.length) {
     console.log(`[${name}] No locked evaluation rows yet - confidence layer left unchanged.`);
+    return;
+  }
+
+  const guard = shouldKeepExistingConfidenceLayer({
+    previous: current.confidenceLayer,
+    localLineCount: rows.length,
+    force,
+  });
+  if (guard.keep) {
+    console.log(`[${name}] Skip rebuild - ${guard.reason}`);
     return;
   }
 
@@ -113,6 +128,7 @@ async function calibrateLeague(leagueSmId: number) {
 async function main() {
   loadEnvLocal();
   const argv = process.argv.slice(2);
+  const force = argv.includes("--force");
   const leagueIdx = argv.indexOf("--league");
   const only =
     leagueIdx >= 0 && argv[leagueIdx + 1] != null
@@ -120,7 +136,7 @@ async function main() {
       : GLPM_HOME_LEAGUE_IDS;
 
   for (const leagueSmId of only) {
-    await calibrateLeague(leagueSmId);
+    await calibrateLeague(leagueSmId, force);
   }
 }
 

@@ -11,12 +11,12 @@ export function MarketingHero() {
         <p className="page-hero-eyebrow text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">
           Dynamic match intelligence
         </p>
-        <h1 className="mt-4 flex justify-center">
+        <div className="mt-4 flex justify-center" aria-hidden="true">
           <BrandLogo size="hero" />
-        </h1>
-        <p className="mt-6 text-lg font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
+        </div>
+        <h1 className="mt-6 text-lg font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
           {LANDING_HEADLINE}
-        </p>
+        </h1>
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
           {LANDING_SUPPORT}
         </p>

@@ -25,7 +25,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ marginTop: 24, fontSize: 72, fontWeight: 700 }}>{BRAND_NAME}</div>
         <div style={{ marginTop: 20, maxWidth: 900, fontSize: 32, lineHeight: 1.35, opacity: 0.92 }}>
-          Win probabilities, fair odds, and Value Opportunities across five club leagues.
+          Win probabilities, fair odds, and Value Opportunities across eight club leagues.
         </div>
       </div>
     ),

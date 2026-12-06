@@ -10,6 +10,7 @@ import {
   getSiteUrl,
   organizationJsonLd,
   softwareApplicationJsonLd,
+  websiteJsonLd,
 } from "@/lib/marketing/site";
 import { DEFAULT_THEME } from "@/lib/theme";
 import { buildThemeInitScript } from "@/lib/theme-init-script";
@@ -36,10 +37,13 @@ export const metadata: Metadata = {
   description: BRAND_TAGLINE,
   applicationName: BRAND_NAME,
   keywords: [
-    "football predictions",
+    "football prediction software",
+    "AI football prediction tool",
     "match probabilities",
     "expected goals",
-    "fair odds",
+    "fair odds calculator",
+    "value opportunities research",
+    "tipster alternative",
     "Premier League",
     "Eredivisie",
     "Serie A",
@@ -50,9 +54,6 @@ export const metadata: Metadata = {
     "Ekstraklasa",
     "DynamixG",
   ],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: BRAND_NAME,
     siteName: BRAND_NAME,
@@ -93,7 +94,7 @@ export default function RootLayout({
         />
       </head>
       <body className="relative flex min-h-full flex-col text-foreground">
-        <JsonLd data={[organizationJsonLd(), softwareApplicationJsonLd()]} />
+        <JsonLd data={[organizationJsonLd(), softwareApplicationJsonLd(), websiteJsonLd()]} />
         <ThemeProvider>
           <div className="app-bg pointer-events-none fixed inset-0 z-0 bg-background" aria-hidden="true">
             <div className="app-bg-gradient absolute inset-0" />

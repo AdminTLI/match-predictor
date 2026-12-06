@@ -5,12 +5,13 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { WaitlistForm } from "@/components/marketing/WaitlistForm";
 import { BRAND_NAME } from "@/lib/brand";
 import { PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
+import { buildMarketingMetadata } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: "Pricing",
+export const metadata: Metadata = buildMarketingMetadata({
+  title: `${BRAND_NAME} pricing - Pulse, Edge, Oracle`,
   description: `${BRAND_NAME} plans: Pulse, Edge, and Oracle with monthly or annual billing and a ${PRICING_TRIAL_DAYS}-day trial after beta approval.`,
-  alternates: { canonical: "/pricing" },
-};
+  path: "/pricing",
+});
 
 export const revalidate = 3600;
 
@@ -19,9 +20,10 @@ export default function PricingPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Pricing"
-        title="Three paid tiers. Monthly or annual."
+        title="DynamixG pricing - Pulse, Edge, and Oracle."
         description={`Every plan includes a ${PRICING_TRIAL_DAYS}-day free trial after beta approval. Annual billing saves 2 months. Request access today - no payment collected on this page.`}
         align="center"
+        level="h1"
       />
 
       <div className="mt-10">

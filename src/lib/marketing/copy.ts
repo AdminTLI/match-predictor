@@ -9,7 +9,7 @@ export const SHORT_DISCLAIMER =
   `${BRAND_NAME} provides statistical estimates for entertainment and research only. Outputs are not guaranteed, are not betting or financial advice, and you can lose money. Past results are not indicative of future results. 18+ only.`;
 
 export const LANDING_HEADLINE =
-  "Match intel for people who research fixtures - not tipster noise.";
+  "Football match probabilities, xG, and fair odds - without tipster noise.";
 
 export const LANDING_SUPPORT =
   "Win probabilities, expected goals, fair odds, and Value Opportunities across eight club leagues - built for entertainment and research, not advice.";

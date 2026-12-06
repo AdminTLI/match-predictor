@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Value Filter P&L Deep Dive - 6 Dec 2026</title>
+<style>
+:root{--ink:#16181d;--muted:#5a6572;--line:#d7dde5;--soft:#f3f5f7;--ok:#0f6e56;--ok2:#2f9a78;--warn:#9a6700;--bad:#a12828;--chip:#e7f4ef;--orange:#c45c26}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);font-size:9.5pt;line-height:1.35;background:#fff}
+.page{width:210mm;height:297mm;padding:11mm 12mm 9mm;overflow:hidden;page-break-after:always}
+.page:last-child{page-break-after:auto}
+h1{font-size:17pt;margin:0 0 2px;letter-spacing:-.02em}
+h2{font-size:10.5pt;margin:8px 0 4px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+h3{font-size:9pt;margin:5px 0 3px}
+p{margin:0 0 4px}
+.meta{color:var(--muted);font-size:8pt;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
+.chip{padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--ok);font-size:7.5pt;font-weight:700}
+.chip.warn{background:#fff3d6;color:var(--warn)}.chip.bad{background:#fdeceb;color:var(--bad)}.chip.neutral{background:var(--soft);color:var(--muted)}
+.callout{background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin:0 0 6px;font-size:8pt}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 6px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.stat .v{font-size:12pt;font-weight:700}.stat .l{font-size:7pt;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.card{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+.card.primary{border-color:var(--ok);background:#f2faf7}
+.card .tag{font-size:6.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ok);margin-bottom:1px}
+.card h3{margin:0 0 2px}.card p{font-size:7.5pt;color:var(--muted);margin:0}
+table{width:100%;border-collapse:collapse;font-size:7.8pt;margin:3px 0 5px}
+th,td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:6.8pt;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.caption{font-size:6.5pt;color:var(--muted);margin-top:1px}
+.footer{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-size:7pt;color:var(--muted)}
+ul{margin:2px 0 4px 14px;padding:0}li{margin:1px 0;font-size:8pt}
+.chart{border:1px solid var(--line);border-radius:6px;padding:5px 6px 3px;background:#fff}
+.chart h3{margin:0 0 2px;font-size:8.5pt}
+small.k{color:var(--muted)}
+@page{size:A4;margin:0}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1 ===================== -->
+<section class="page">
+  <h1>Value Filter P&amp;L Deep Dive</h1>
+  <div class="meta">Match Predictor · GLPM-CX walk-forward · Bankroll €1,000 · 6 Dec 2026 · Seasons isolated · PropLine markets only · Form skipped in this batch</div>
+  <div class="chips">
+    <span class="chip">Primary: Balanced</span>
+    <span class="chip neutral">Safety gate: OVR≥70 + Rel≥70</span>
+    <span class="chip warn">Odds window: 1–5 Dec 2026 only</span>
+    <span class="chip bad">Not a full-season proof</span>
+  </div>
+  <div class="callout">
+    <strong>How to read this pack.</strong> Odds-backed P&amp;L exists only for recent 26/27 fixtures (1,285 priced lines). Season 25/26 has probability-threshold hit rates only.
+    Selected-filter hit rates matter; raw 33/50/67% family rates are partition identities, not edge. Multi-pick matches inflate bet-count <em>n</em> (often 2–3+ correlated EH/AH covers per game).
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">1,301</div><div class="l">WF matches predicted</div></div>
+    <div class="stat"><div class="v">54,642</div><div class="l">Board market lines</div></div>
+    <div class="stat"><div class="v">1,285</div><div class="l">Lines with book odds</div></div>
+    <div class="stat"><div class="v">4–5 days</div><div class="l">Odds P&amp;L date span</div></div>
+  </div>
+
+  <h2>Roles (consistent recommendation)</h2>
+  <div class="grid3">
+    <div class="card">
+      <div class="tag">Safety gate</div>
+      <h3>Conservative</h3>
+      <p>OVR≥70 + Rel≥70 + Bet · Flat→¼ Kelly · n=31 · hit 96.8% · ROI 51% · DD €37 · 14 matches</p>
+    </div>
+    <div class="card primary">
+      <div class="tag">Day-to-day primary</div>
+      <h3>Balanced</h3>
+      <p>Bet + Mod/Strong + Edge≥5% · Half Kelly · n=91 · hit 80.2% · ROI 36% · DD €244 · 30 matches</p>
+    </div>
+    <div class="card">
+      <div class="tag">Do not default</div>
+      <h3>Aggressive</h3>
+      <p>OVR≥70 alone · Live/5% Kelly · hit 46.7% · paper +€4.3k but DD €1.7k · Weak-tier longshots</p>
+    </div>
+  </div>
+
+  <h2>Bankroll paths (live Kelly, €1,000 start)</h2>
+  <div class="grid2">
+    <div class="chart">
+      <h3>Cumulative P&amp;L by day (€)</h3>
+      <svg viewBox="0 0 360 150" width="100%" height="145">
+        <!-- axes -->
+        <g stroke="#e6eaef"><line x1="40" y1="15" x2="345" y2="15"/><line x1="40" y1="50" x2="345" y2="50"/><line x1="40" y1="85" x2="345" y2="85"/><line x1="40" y1="120" x2="345" y2="120"/></g>
+        <g fill="#5a6572" font-size="8" font-family="Helvetica,Arial" text-anchor="end">
+          <text x="36" y="18">1.4k</text><text x="36" y="53">0.9k</text><text x="36" y="88">0.45k</text><text x="36" y="123">0</text>
+        </g>
+        <!-- y: 120px = 1400 => 0.0857 px/euro ; points Dec2,3,4,5 -->
+        <!-- Balanced: 174,192,468,1395 -->
+        <!-- Cons: 88, (no 3), 108, 501 -->
+        <polyline fill="none" stroke="#0f6e56" stroke-width="2.5"
+          points="70,105.1 150,103.6 230,79.9 310,0.5"/>
+        <polyline fill="none" stroke="#2f9a78" stroke-width="2" stroke-dasharray="4 3"
+          points="70,112.5 230,110.7 310,77.1"/>
+        <g fill="#0f6e56"><circle cx="70" cy="105.1" r="2.5"/><circle cx="150" cy="103.6" r="2.5"/><circle cx="230" cy="79.9" r="2.5"/><circle cx="310" cy="0.5" r="2.5"/></g>
+        <g fill="#2f9a78"><circle cx="70" cy="112.5" r="2.5"/><circle cx="230" cy="110.7" r="2.5"/><circle cx="310" cy="77.1" r="2.5"/></g>
+        <g fill="#16181d" font-size="7.5" font-family="Helvetica,Arial" text-anchor="middle">
+          <text x="70" y="138">Dec 2</text><text x="150" y="138">Dec 3</text><text x="230" y="138">Dec 4</text><text x="310" y="138">Dec 5</text>
+        </g>
+        <g font-size="7.5" font-family="Helvetica,Arial">
+          <rect x="48" y="128" width="8" height="3" fill="#0f6e56"/><text x="60" y="131" fill="#5a6572">Balanced</text>
+          <rect x="130" y="128" width="8" height="3" fill="#2f9a78"/><text x="142" y="131" fill="#5a6572">Conservative</text>
+        </g>
+      </svg>
+      <div class="caption">Live Kelly compounding · Dec 5 dominates volume (Balanced 68/91 bets)</div>
+    </div>
+    <div class="chart">
+      <h3>Coverage split</h3>
+      <svg viewBox="0 0 360 150" width="100%" height="145">
+        <!-- stacked bars for lines with/without odds -->
+        <g stroke="#e6eaef"><line x1="70" y1="20" x2="70" y2="115"/><line x1="70" y1="115" x2="320" y2="115"/></g>
+        <!-- 25/26: 19866 lines, 0 odds - bar height for total scale 35000=95px -->
+        <rect x="110" y="61.1" width="55" height="53.9" fill="#9aa3ad"/>
+        <text x="137" y="55" text-anchor="middle" font-size="8" font-family="Helvetica,Arial" fill="#16181d">19.9k</text>
+        <text x="137" y="128" text-anchor="middle" font-size="8" font-family="Helvetica,Arial">25/26</text>
+        <!-- 26/27: 34776 total, 1285 odds -->
+        <rect x="210" y="20.6" width="55" height="94.4" fill="#9aa3ad"/>
+        <rect x="210" y="111.5" width="55" height="3.5" fill="#0f6e56"/>
+        <text x="237" y="16" text-anchor="middle" font-size="8" font-family="Helvetica,Arial" fill="#16181d">34.8k</text>
+        <text x="237" y="128" text-anchor="middle" font-size="8" font-family="Helvetica,Arial">26/27</text>
+        <g font-size="7.5" font-family="Helvetica,Arial" fill="#5a6572">
+          <rect x="70" y="136" width="8" height="3" fill="#9aa3ad"/><text x="82" y="139">All WF lines</text>
+          <rect x="170" y="136" width="8" height="3" fill="#0f6e56"/><text x="182" y="139">With pre-match odds (1.3k)</text>
+        </g>
+      </svg>
+      <div class="caption">25/26 = hit-rate diagnostics only · P&amp;L requires the green slice</div>
+    </div>
+  </div>
+
+  <h2>Conservative stake ladder (OVR≥70 + Rel≥70)</h2>
+  <div class="grid2">
+    <div class="chart">
+      <h3>P&amp;L vs drawdown (€)</h3>
+      <svg viewBox="0 0 360 120" width="100%" height="115">
+        <g stroke="#e6eaef"><line x1="36" y1="10" x2="345" y2="10"/><line x1="36" y1="40" x2="345" y2="40"/><line x1="36" y1="70" x2="345" y2="70"/><line x1="36" y1="100" x2="345" y2="100"/></g>
+        <!-- pnl green: max 1234 -> 90px ; dd red overlay thinner -->
+        <g fill="#0f6e56">
+          <rect x="50" y="97" width="38" height="3" rx="1"/>
+          <rect x="105" y="92.2" width="38" height="7.8" rx="1"/>
+          <rect x="160" y="83.5" width="38" height="16.5" rx="1"/>
+          <rect x="215" y="63.5" width="38" height="36.5" rx="1"/>
+          <rect x="270" y="10" width="38" height="90" rx="1"/>
+        </g>
+        <g fill="#a12828" opacity=".85">
+          <rect x="52" y="99.8" width="12" height="0.2" rx="1"/>
+          <rect x="107" y="99.5" width="12" height="0.5" rx="1"/>
+          <rect x="162" y="98.9" width="12" height="1.1" rx="1"/>
+          <rect x="217" y="97.3" width="12" height="2.7" rx="1"/>
+          <rect x="272" y="92.1" width="12" height="7.9" rx="1"/>
+        </g>
+        <g fill="#16181d" font-size="7" font-family="Helvetica,Arial" text-anchor="middle">
+          <text x="69" y="114">Flat</text><text x="124" y="114">¼K</text><text x="179" y="114">½K</text><text x="234" y="114">Live</text><text x="289" y="114">Agg</text>
+        </g>
+      </svg>
+      <div class="caption">Green = P&amp;L · Red ticks = max DD (scaled) · ROI stays ~50–53%</div>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Mode</th><th class="n">Hit%</th><th class="n">ROI%</th><th class="n">P&amp;L</th><th class="n">DD</th><th class="n">Final</th></tr></thead>
+        <tbody>
+          <tr><td>Flat €2.50</td><td class="n">96.8</td><td class="n">52.9</td><td class="n">+41</td><td class="n">2.5</td><td class="n">1,041</td></tr>
+          <tr><td>Quarter Kelly</td><td class="n">96.8</td><td class="n">52.4</td><td class="n">+108</td><td class="n">6.9</td><td class="n">1,108</td></tr>
+          <tr><td>Half Kelly</td><td class="n">96.8</td><td class="n">52.0</td><td class="n">+226</td><td class="n">15.2</td><td class="n">1,226</td></tr>
+          <tr><td>Live Kelly</td><td class="n">96.8</td><td class="n">51.2</td><td class="n">+501</td><td class="n">37</td><td class="n">1,501</td></tr>
+          <tr><td>Agg 5%</td><td class="n">96.8</td><td class="n">49.5</td><td class="n">+1,234</td><td class="n">109</td><td class="n">2,234</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">All Strong tier · EH/AH only · avg 2.7 picks when a match is multi-selected</p>
+    </div>
+  </div>
+  <div class="footer">Page 1 / 4 · Expanded from value-filter-pnl-2026-12-06.md + deep JSON · Not betting advice</div>
+</section>
+
+<!-- ===================== PAGE 2 ===================== -->
+<section class="page">
+  <h1 style="font-size:15pt">Balanced profile &amp; filter leaderboard</h1>
+  <div class="meta">Primary operating filter · Bet + Moderate/Strong + Model edge ≥5% · Odds window 2–5 Dec 2026</div>
+
+  <h2>Balanced stake ladder</h2>
+  <div class="grid2">
+    <div class="chart">
+      <h3>P&amp;L by stake mode (€)</h3>
+      <svg viewBox="0 0 360 130" width="100%" height="125">
+        <g stroke="#e6eaef"><line x1="40" y1="12" x2="345" y2="12"/><line x1="40" y1="42" x2="345" y2="42"/><line x1="40" y1="72" x2="345" y2="72"/><line x1="40" y1="102" x2="345" y2="102"/></g>
+        <g fill="#5a6572" font-size="7.5" font-family="Helvetica,Arial" text-anchor="end"><text x="36" y="15">4.5k</text><text x="36" y="45">3k</text><text x="36" y="75">1.5k</text><text x="36" y="105">0</text></g>
+        <!-- max 4529 -> 90px -->
+        <g fill="#0f6e56">
+          <rect x="55" y="100.3" width="40" height="1.7" rx="1"/>
+          <rect x="110" y="97.0" width="40" height="5.0" rx="1"/>
+          <rect x="165" y="91.0" width="40" height="11.0" rx="1"/>
+          <rect x="220" y="74.3" width="40" height="27.7" rx="1"/>
+          <rect x="275" y="12" width="40" height="90" rx="1"/>
+        </g>
+        <g fill="#0f6e56" font-size="7.5" font-family="Helvetica,Arial" text-anchor="middle" font-weight="700">
+          <text x="75" y="97">88</text><text x="130" y="93">248</text><text x="185" y="87">555</text><text x="240" y="70">1.4k</text><text x="295" y="9">4.5k</text>
+        </g>
+        <g fill="#16181d" font-size="7" font-family="Helvetica,Arial" text-anchor="middle">
+          <text x="75" y="118">Flat</text><text x="130" y="118">¼K</text><text x="185" y="118">½K</text><text x="240" y="118">Live</text><text x="295" y="118">Agg</text>
+        </g>
+      </svg>
+      <div class="caption">Recommended scale path: Flat → ¼ → ½ Kelly (skip Agg)</div>
+    </div>
+    <div class="chart">
+      <h3>Max DD by stake mode (€)</h3>
+      <svg viewBox="0 0 360 130" width="100%" height="125">
+        <g stroke="#e6eaef"><line x1="40" y1="12" x2="345" y2="12"/><line x1="40" y1="42" x2="345" y2="42"/><line x1="40" y1="72" x2="345" y2="72"/><line x1="40" y1="102" x2="345" y2="102"/></g>
+        <g fill="#5a6572" font-size="7.5" font-family="Helvetica,Arial" text-anchor="end"><text x="36" y="15">1.2k</text><text x="36" y="45">800</text><text x="36" y="75">400</text><text x="36" y="105">0</text></g>
+        <g fill="#a12828">
+          <rect x="55" y="100.9" width="40" height="1.1" rx="1"/>
+          <rect x="110" y="99.7" width="40" height="2.3" rx="1"/>
+          <rect x="165" y="96.1" width="40" height="5.9" rx="1"/>
+          <rect x="220" y="83.7" width="40" height="18.3" rx="1"/>
+          <rect x="275" y="14.3" width="40" height="87.7" rx="1"/>
+        </g>
+        <g fill="#a12828" font-size="7.5" font-family="Helvetica,Arial" text-anchor="middle" font-weight="700">
+          <text x="75" y="97">15</text><text x="130" y="95">31</text><text x="185" y="92">78</text><text x="240" y="80">244</text><text x="295" y="11">1.2k</text>
+        </g>
+        <g fill="#16181d" font-size="7" font-family="Helvetica,Arial" text-anchor="middle">
+          <text x="75" y="118">Flat</text><text x="130" y="118">¼K</text><text x="185" y="118">½K</text><text x="240" y="118">Live</text><text x="295" y="118">Agg</text>
+        </g>
+      </svg>
+      <div class="caption">Soft alert threshold for half Kelly: DD &gt; €100</div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Stake mode</th><th class="n">n</th><th class="n">Hit%</th><th class="n">ROI%</th><th class="n">P&amp;L €</th><th class="n">Max DD €</th><th class="n">Final €</th><th class="n">Sharpe</th></tr></thead>
+    <tbody>
+      <tr><td>Flat €2.50</td><td class="n">91</td><td class="n">80.2</td><td class="n">38.6</td><td class="n">+88</td><td class="n">15</td><td class="n">1,088</td><td class="n">0.48</td></tr>
+      <tr><td>Quarter Kelly</td><td class="n">91</td><td class="n">80.2</td><td class="n">41.4</td><td class="n">+248</td><td class="n">31</td><td class="n">1,248</td><td class="n">0.48</td></tr>
+      <tr><td><strong>Half Kelly (target)</strong></td><td class="n">91</td><td class="n">80.2</td><td class="n">39.5</td><td class="n">+555</td><td class="n">78</td><td class="n">1,555</td><td class="n">0.48</td></tr>
+      <tr><td>Live Kelly</td><td class="n">91</td><td class="n">80.2</td><td class="n">35.8</td><td class="n">+1,395</td><td class="n">244</td><td class="n">2,395</td><td class="n">0.48</td></tr>
+      <tr><td>Aggressive 5%</td><td class="n">91</td><td class="n">80.2</td><td class="n">29.6</td><td class="n">+4,529</td><td class="n">1,169</td><td class="n">5,529</td><td class="n">0.48</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Filter leaderboard (live Kelly)</h2>
+  <div class="chart" style="margin-bottom:5px">
+    <h3>ROI % (label includes n / max DD)</h3>
+    <svg viewBox="0 0 720 135" width="100%" height="130">
+      <g stroke="#e6eaef"><line x1="160" y1="10" x2="700" y2="10"/><line x1="160" y1="40" x2="700" y2="40"/><line x1="160" y1="70" x2="700" y2="70"/><line x1="160" y1="100" x2="700" y2="100"/></g>
+      <g fill="#5a6572" font-size="8" font-family="Helvetica,Arial" text-anchor="end"><text x="154" y="13">60%</text><text x="154" y="43">40%</text><text x="154" y="73">20%</text><text x="154" y="103">0%</text></g>
+      <!-- 90px = 60% -->
+      <g>
+        <rect x="175" y="13.2" width="60" height="86.8" fill="#0f6e56" rx="2"/>
+        <rect x="255" y="36.3" width="60" height="63.7" fill="#2f9a78" rx="2"/>
+        <rect x="335" y="41.3" width="60" height="58.7" fill="#4fb090" rx="2"/>
+        <rect x="415" y="41.3" width="60" height="58.7" fill="#4fb090" rx="2"/>
+        <rect x="495" y="40.4" width="60" height="59.6" fill="#4fb090" rx="2"/>
+        <rect x="575" y="16.2" width="60" height="83.8" fill="#c45c26" rx="2"/>
+      </g>
+      <g fill="#fff" font-size="9" font-family="Helvetica,Arial" text-anchor="middle" font-weight="700">
+        <text x="205" y="65">51</text><text x="285" y="75">36</text><text x="365" y="78">33</text><text x="445" y="78">33</text><text x="525" y="78">33</text><text x="605" y="68">45</text>
+      </g>
+      <g fill="#16181d" font-size="7" font-family="Helvetica,Arial" text-anchor="middle">
+        <text x="205" y="118">OVR+Rel</text><text x="285" y="118">Balanced</text><text x="365" y="118">Strong+Hist</text><text x="445" y="118">Rel≥70</text><text x="525" y="118">Action=Bet</text><text x="605" y="118">OVR alone</text>
+      </g>
+      <g fill="#5a6572" font-size="6.5" font-family="Helvetica,Arial" text-anchor="middle">
+        <text x="205" y="128">n31 · DD37</text><text x="285" y="128">n91 · DD244</text><text x="365" y="128">n67 · DD185</text><text x="445" y="128">n57 · DD101</text><text x="525" y="128">n100 · DD259</text><text x="605" y="128">n199 · DD1735</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Daily P&amp;L (Balanced, live Kelly)</h2>
+      <table>
+        <thead><tr><th>Date</th><th class="n">Bets</th><th class="n">Hits</th><th class="n">Hit%</th><th class="n">Day P&amp;L €</th></tr></thead>
+        <tbody>
+          <tr><td>2026-12-02</td><td class="n">12</td><td class="n">12</td><td class="n">100</td><td class="n">+174</td></tr>
+          <tr><td>2026-12-03</td><td class="n">2</td><td class="n">2</td><td class="n">100</td><td class="n">+19</td></tr>
+          <tr><td>2026-12-04</td><td class="n">9</td><td class="n">9</td><td class="n">100</td><td class="n">+275</td></tr>
+          <tr><td>2026-12-05</td><td class="n">68</td><td class="n">50</td><td class="n">73.5</td><td class="n">+927</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>What works together</h2>
+      <ul>
+        <li><strong>OVR≥70 + Rel≥70</strong> - best Calmar; EH/AH covers; tiny n</li>
+        <li><strong>Bet + Mod/Strong + Edge≥5%</strong> - best default</li>
+        <li><strong>Bet + Strong + Hist≥3%</strong> - solid middle</li>
+        <li><strong>Rel≥70 alone</strong> - high hit rate, more volume</li>
+      </ul>
+      <h3>Avoid as defaults</h3>
+      <ul>
+        <li>OVR without Reliability (Weak-tier longshots)</li>
+        <li>Hist edge ≥8% alone</li>
+        <li>SoT / goal ranges (no PropLine odds)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">Page 2 / 4 · Multi-pick note: Balanced averages 3.35 selections on multi-bet matches</div>
+</section>
+
+<!-- ===================== PAGE 3 ===================== -->
+<section class="page">
+  <h1 style="font-size:15pt">Markets &amp; leagues</h1>
+  <div class="meta">Selected-bet success under Balanced · Contrast with OVR≥70 alone failure modes</div>
+
+  <h2>Balanced - selected market hit rates</h2>
+  <div class="chart">
+    <svg viewBox="0 0 720 145" width="100%" height="140">
+      <g stroke="#e6eaef"><line x1="35" y1="10" x2="700" y2="10"/><line x1="35" y1="40" x2="700" y2="40"/><line x1="35" y1="70" x2="700" y2="70"/><line x1="35" y1="100" x2="700" y2="100"/></g>
+      <g fill="#5a6572" font-size="7.5" font-family="Helvetica,Arial" text-anchor="end"><text x="30" y="13">100</text><text x="30" y="43">75</text><text x="30" y="73">50</text><text x="30" y="103">25</text></g>
+      <!-- rates: 100,89,88,89,80,78,78,75,83,67 -->
+      <g fill="#0f6e56">
+        <rect x="50" y="10" width="55" height="90" rx="2"/>
+        <rect x="115" y="19.9" width="55" height="80.1" rx="2"/>
+        <rect x="180" y="20.8" width="55" height="79.2" rx="2"/>
+        <rect x="245" y="19.9" width="55" height="80.1" rx="2"/>
+        <rect x="310" y="28" width="55" height="72" rx="2"/>
+        <rect x="375" y="29.8" width="55" height="70.2" rx="2"/>
+        <rect x="440" y="29.8" width="55" height="70.2" rx="2"/>
+        <rect x="505" y="32.5" width="55" height="67.5" rx="2"/>
+        <rect x="570" y="25.3" width="55" height="74.7" rx="2"/>
+        <rect x="635" y="39.7" width="55" height="60.3" rx="2"/>
+      </g>
+      <g fill="#fff" font-size="8" font-family="Helvetica,Arial" text-anchor="middle" font-weight="700">
+        <text x="77" y="60">100</text><text x="142" y="65">89</text><text x="207" y="65">88</text><text x="272" y="65">89</text>
+        <text x="337" y="70">80</text><text x="402" y="70">78</text><text x="467" y="70">78</text><text x="532" y="72">75</text>
+        <text x="597" y="68">83</text><text x="662" y="75">67</text>
+      </g>
+      <g fill="#16181d" font-size="6.5" font-family="Helvetica,Arial" text-anchor="middle">
+        <text x="77" y="118">EH+3H</text><text x="142" y="118">EH+2H</text><text x="207" y="118">AH+1.5H</text><text x="272" y="118">EH−3A</text>
+        <text x="337" y="118">AH−1.5A</text><text x="402" y="118">EH+1H</text><text x="467" y="118">AH+0.5H</text><text x="532" y="118">EH−2A</text>
+        <text x="597" y="118">DC 1X</text><text x="662" y="118">U3.5</text>
+      </g>
+      <g fill="#5a6572" font-size="6" font-family="Helvetica,Arial" text-anchor="middle">
+        <text x="77" y="128">n5</text><text x="142" y="128">n9</text><text x="207" y="128">n8</text><text x="272" y="128">n9</text>
+        <text x="337" y="128">n15</text><text x="402" y="128">n9</text><text x="467" y="128">n9</text><text x="532" y="128">n16</text>
+        <text x="597" y="128">n6</text><text x="662" y="128">n3</text>
+      </g>
+    </svg>
+    <div class="caption">Family roll-up: EH 83% (48) · AH 81% (32) · DC 83% (6) · O/U 50% (4) · BTTS 0% (1)</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h2>Balanced by league</h2>
+      <div class="chart">
+        <svg viewBox="0 0 340 130" width="100%" height="125">
+          <g stroke="#e6eaef"><line x1="90" y1="10" x2="320" y2="10"/><line x1="90" y1="10" x2="90" y2="115"/></g>
+          <!-- horizontal bars hit% -->
+          <g font-size="7.5" font-family="Helvetica,Arial">
+            <text x="85" y="22" text-anchor="end" fill="#16181d">EPL</text>
+            <rect x="90" y="12" width="210" height="12" fill="#0f6e56" rx="1"/><text x="305" y="22" fill="#16181d">97% n30</text>
+            <text x="85" y="40" text-anchor="end" fill="#16181d">Serie A</text>
+            <rect x="90" y="30" width="207" height="12" fill="#0f6e56" rx="1"/><text x="305" y="40" fill="#16181d">95% n22</text>
+            <text x="85" y="58" text-anchor="end" fill="#16181d">Bundesliga</text>
+            <rect x="90" y="48" width="177" height="12" fill="#2f9a78" rx="1"/><text x="305" y="58" fill="#16181d">82% n11</text>
+            <text x="85" y="76" text-anchor="end" fill="#16181d">Championship</text>
+            <rect x="90" y="66" width="177" height="12" fill="#2f9a78" rx="1"/><text x="305" y="76" fill="#16181d">82% n11</text>
+            <text x="85" y="94" text-anchor="end" fill="#16181d">Eredivisie</text>
+            <rect x="90" y="84" width="65" height="12" fill="#c45c26" rx="1"/><text x="305" y="94" fill="#16181d">30% n10</text>
+            <text x="85" y="112" text-anchor="end" fill="#16181d">La Liga</text>
+            <rect x="90" y="102" width="62" height="12" fill="#c45c26" rx="1"/><text x="305" y="112" fill="#16181d">29% n7</text>
+          </g>
+        </svg>
+        <div class="caption">Prefer EPL / Serie A · Haircut Champ / Bundesliga · Caution Ere / La Liga in this window</div>
+      </div>
+    </div>
+    <div>
+      <h2>Why OVR≥70 alone fails</h2>
+      <table>
+        <thead><tr><th>Selected line</th><th class="n">n</th><th class="n">Hit%</th><th class="n">Avg odds</th></tr></thead>
+        <tbody>
+          <tr><td>Under 1.5</td><td class="n">18</td><td class="n">11.1</td><td class="n">5.52</td></tr>
+          <tr><td>Away win</td><td class="n">17</td><td class="n">17.6</td><td class="n">6.10</td></tr>
+          <tr><td>BTTS no</td><td class="n">18</td><td class="n">22.2</td><td class="n">2.43</td></tr>
+          <tr><td>EH −1 home</td><td class="n">12</td><td class="n">25.0</td><td class="n">7.86</td></tr>
+          <tr><td>Under 2.5</td><td class="n">16</td><td class="n">31.3</td><td class="n">2.84</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">Tier mix under OVR≥70: Weak 163 · Strong 47 · Moderate 23 · None 6. La Liga 0/21.</p>
+      <div class="chart" style="margin-top:4px">
+        <h3>Tier mix hit rate (OVR≥70)</h3>
+        <svg viewBox="0 0 320 55" width="100%" height="52">
+          <rect x="10" y="10" width="200" height="14" fill="#c45c26" rx="2"/><text x="215" y="21" font-size="8" font-family="Helvetica,Arial">Weak 28.8% (163)</text>
+          <rect x="10" y="30" width="58" height="14" fill="#0f6e56" rx="2"/><text x="75" y="41" font-size="8" font-family="Helvetica,Arial">Strong 85.1% (47)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <h2>25/26 &amp; 26/27 model-prob thresholds (no odds required)</h2>
+  <div class="grid2">
+    <div class="chart">
+      <h3>Hit rate when model p ≥ threshold</h3>
+      <svg viewBox="0 0 340 130" width="100%" height="125">
+        <g stroke="#e6eaef"><line x1="40" y1="15" x2="320" y2="15"/><line x1="40" y1="45" x2="320" y2="45"/><line x1="40" y1="75" x2="320" y2="75"/><line x1="40" y1="105" x2="320" y2="105"/></g>
+        <g fill="#5a6572" font-size="7.5" font-family="Helvetica,Arial" text-anchor="end"><text x="36" y="18">95%</text><text x="36" y="48">85%</text><text x="36" y="78">75%</text><text x="36" y="108">65%</text></g>
+        <!-- 25/26: 74.2,79.5,80.2,83.9,85.1,90.2 -->
+        <!-- 26/27: 74.3,76.8,78.6,80.8,83.0,86.7 -->
+        <!-- y: 105 at 65%, 15 at 95% => 3px per % -->
+        <polyline fill="none" stroke="#0f6e56" stroke-width="2"
+          points="60,77.4 105,61.5 150,59.4 195,48.3 240,44.7 285,29.4"/>
+        <polyline fill="none" stroke="#5a6572" stroke-width="2" stroke-dasharray="4 3"
+          points="60,77.1 105,69.6 150,63.9 195,56.7 240,51.0 285,39.9"/>
+        <g fill="#16181d" font-size="7" font-family="Helvetica,Arial" text-anchor="middle">
+          <text x="60" y="122">0.55</text><text x="105" y="122">0.60</text><text x="150" y="122">0.65</text><text x="195" y="122">0.70</text><text x="240" y="122">0.75</text><text x="285" y="122">0.80</text>
+        </g>
+        <g font-size="7" font-family="Helvetica,Arial" fill="#5a6572">
+          <rect x="50" y="2" width="8" height="2" fill="#0f6e56"/><text x="62" y="5">25/26</text>
+          <rect x="110" y="2" width="8" height="2" fill="#5a6572"/><text x="122" y="5">26/27</text>
+        </g>
+      </svg>
+      <div class="caption">Calibration shape is stable across seasons (p≥0.70 ≈ 81–84%)</div>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Threshold</th><th class="n">25/26 hit%</th><th class="n">n</th><th class="n">26/27 hit%</th><th class="n">n</th></tr></thead>
+        <tbody>
+          <tr><td>p ≥ 0.55</td><td class="n">74.2</td><td class="n">8,144</td><td class="n">74.3</td><td class="n">12,961</td></tr>
+          <tr><td>p ≥ 0.65</td><td class="n">80.2</td><td class="n">5,920</td><td class="n">78.6</td><td class="n">10,108</td></tr>
+          <tr><td>p ≥ 0.70</td><td class="n">83.9</td><td class="n">4,452</td><td class="n">80.8</td><td class="n">8,623</td></tr>
+          <tr><td>p ≥ 0.80</td><td class="n">90.2</td><td class="n">2,530</td><td class="n">86.7</td><td class="n">5,087</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">25/26 at p≥0.65 by family: EH 84.3% · O/U 81.2% · AH 78.4% · DC 70.2%</p>
+    </div>
+  </div>
+  <div class="footer">Page 3 / 4 · Prefer/avoid list aligns with handicap playbook (EH/AH/DC; block extreme Unders)</div>
+</section>
+
+<!-- ===================== PAGE 4 ===================== -->
+<section class="page">
+  <h1 style="font-size:15pt">Next month plan &amp; operating card</h1>
+  <div class="meta">Bankroll €1,000 · No hard floor · Soft DD alerts only · Expand odds archive before trusting Aggressive</div>
+
+  <div class="grid2">
+    <div class="card primary">
+      <div class="tag">Week 1 - probe</div>
+      <h3>Filters on /value</h3>
+      <ul>
+        <li>OVR min <strong>70</strong></li>
+        <li>Reliability min <strong>70</strong></li>
+        <li>Action = <strong>Bet</strong></li>
+        <li>Has market odds = <strong>on</strong></li>
+        <li>Optional parallel book: Balanced (Bet + Mod/Strong + edge ≥5%) at flat €2.50</li>
+      </ul>
+      <h3>Staking &amp; markets</h3>
+      <ul>
+        <li>Stake: <strong>€2.50 flat</strong></li>
+        <li>Max <strong>4 selections / match</strong></li>
+        <li>Markets: EH / AH / DC 1X</li>
+        <li>Skip Unders &amp; Away 1X2 unless Strong</li>
+        <li>Leagues: prefer EPL / Serie A; haircut Champ / Bundesliga; caution Ere / La Liga</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag">Weeks 2–4 - scale</div>
+      <h3>If ≥20 live bets track backtest</h3>
+      <ul>
+        <li>Within ~15pp of expected hit rate</li>
+        <li>Cumulative P&amp;L ≥ 0</li>
+        <li>Then: quarter Kelly → <strong>half Kelly</strong></li>
+        <li>Keep 2.5% bankroll cap (€25)</li>
+        <li><strong>Do not enable 5% Kelly</strong></li>
+      </ul>
+      <h3>Soft alerts</h3>
+      <ul>
+        <li>Peak-to-trough DD &gt; €100 under half Kelly → return to flat €2.50 for a week</li>
+        <li>Two losing weeks under Conservative → pause expansion; recalibrate confidence</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Operating scorecard (track weekly)</h2>
+  <table>
+    <thead><tr><th>Metric</th><th>Conservative target</th><th>Balanced target</th><th>Live actual (fill)</th></tr></thead>
+    <tbody>
+      <tr><td>Hit rate</td><td>~90%+ (tiny n)</td><td>~75–85%</td><td></td></tr>
+      <tr><td>ROI</td><td>~40–55%</td><td>~25–40%</td><td></td></tr>
+      <tr><td>Unique matches</td><td>count matches, not only bets</td><td>count matches</td><td></td></tr>
+      <tr><td>Max DD</td><td>&lt; €50 at flat/¼K</td><td>&lt; €100 at ½K</td><td></td></tr>
+      <tr><td>Market mix</td><td>EH/AH only OK</td><td>EH/AH/DC dominant</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Coverage checklist (why earlier pack felt incomplete)</h2>
+  <table>
+    <thead><tr><th>Gap</th><th>Now included</th></tr></thead>
+    <tbody>
+      <tr><td>Unclear primary vs gate</td><td>Explicit roles table (Balanced primary / Conservative gate)</td></tr>
+      <tr><td>Missing Balanced stake ladder</td><td>Full flat→Agg tables + DD chart</td></tr>
+      <tr><td>No date / match context</td><td>Odds window 1–5 Dec; unique matches; multi-pick averages</td></tr>
+      <tr><td>Misleading 33/50/67% families</td><td>Explained; replaced with selected-filter rates</td></tr>
+      <tr><td>No league view</td><td>Balanced league hit chart</td></tr>
+      <tr><td>No 25/26 numbers</td><td>Probability-threshold hit rates both seasons</td></tr>
+      <tr><td>Thin sample understated</td><td>Stated as 4–5 day pilot throughout</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Reproduce</h2>
+  <p style="font-size:8pt;font-family:Menlo,Consolas,monospace;background:var(--soft);padding:6px 8px;border-radius:6px">
+    npx tsx scripts/diagnose-odds-join.ts<br/>
+    npx tsx scripts/glpm-cx-walkforward-recompute.ts --season all --skip-form<br/>
+    npx tsx scripts/value-filter-pnl-grid.ts --bankroll 1000<br/>
+    npx tsx scripts/value-filter-pnl-deep.ts
+  </p>
+
+  <div class="callout" style="margin-top:8px">
+    <strong>Bottom line.</strong> Run <em>Balanced</em> for day-to-day sizing after a flat €2.50 probe week under the Conservative gate.
+    Do not treat Dec 1–5 odds P&amp;L as season-long proof. Grow the odds archive, cap correlated picks per match, and scale Kelly only when live tracking holds.
+  </div>
+
+  <div class="footer">
+    Page 4 / 4 · Source markdown: data/reports/value-filter-pnl-2026-12-06.md · Deep JSON: data/glpm/backtests/value-filter-pnl-deep.json · Not betting advice
+  </div>
+</section>
+
+</body>
+</html>

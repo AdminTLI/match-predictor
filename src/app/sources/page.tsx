@@ -3,12 +3,13 @@ import Link from "next/link";
 import { DisclaimerBanner } from "@/components/marketing/DisclaimerBanner";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
+import { buildMarketingMetadata } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: "Data sources",
+export const metadata: Metadata = buildMarketingMetadata({
+  title: "Football data sources behind DynamixG probabilities",
   description: `Football data providers and platforms behind ${BRAND_NAME} match intelligence - fixtures, stats, odds, xG, and weather.`,
-  alternates: { canonical: "/sources" },
-};
+  path: "/sources",
+});
 
 export const revalidate = 3600;
 
@@ -54,8 +55,9 @@ export default function SourcesPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Transparency"
-        title="Data sources"
+        title="Football data sources behind DynamixG probabilities"
         description={`Where ${BRAND_NAME} gets the numbers behind fixtures, squads, odds, and predictions. Provider mixes can change as coverage expands.`}
+        level="h1"
       />
 
       <ul className="mt-10 space-y-6">
@@ -75,6 +77,15 @@ export default function SourcesPage() {
         transparency, not endorsement.
       </DisclaimerBanner>
 
+      <section className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-lg font-bold text-foreground">Why we publish sources</h2>
+        <p className="mt-2">
+          Trust requires knowing what feeds the research stack. We name provider categories so you
+          can judge coverage, refresh cadence, and limitations - without dumping proprietary joins
+          or implying that any single feed guarantees accuracy.
+        </p>
+      </section>
+
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
           href="/methodology"
@@ -82,8 +93,14 @@ export default function SourcesPage() {
         >
           Methodology
         </Link>
+        <Link
+          href="/performance"
+          className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+        >
+          Performance
+        </Link>
         <Link href="/" className="rounded-full px-5 py-2.5 text-sm font-semibold text-primary hover:underline">
-          ← Back home
+          Back home
         </Link>
       </div>
     </div>

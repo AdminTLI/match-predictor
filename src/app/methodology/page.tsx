@@ -3,12 +3,14 @@ import Link from "next/link";
 import { DisclaimerBanner } from "@/components/marketing/DisclaimerBanner";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
+import { CONTACT_EMAIL } from "@/lib/marketing/copy";
+import { buildMarketingMetadata } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: "Methodology",
-  description: `How ${BRAND_NAME} league models turn club context into market probabilities and Value Opportunities.`,
-  alternates: { canonical: "/methodology" },
-};
+export const metadata: Metadata = buildMarketingMetadata({
+  title: "How DynamixG models win probabilities and expected goals",
+  description: `How ${BRAND_NAME} league models turn club context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities.`,
+  path: "/methodology",
+});
 
 export const revalidate = 3600;
 
@@ -66,8 +68,9 @@ export default function MethodologyPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Methodology"
-        title="League models, explained without the secret sauce."
+        title="How DynamixG models win probabilities and expected goals."
         description={`${BRAND_NAME} club models turn league match context into probabilities. We describe categories of inputs and outputs - not weights, coefficients, or training recipes.`}
+        level="h1"
       />
 
       <DisclaimerBanner className="mt-8">
@@ -75,6 +78,27 @@ export default function MethodologyPage() {
         predictions of certainty, not betting advice, and not a claim that any algorithm
         &quot;works&quot; in every sample. You can lose money. 18+.
       </DisclaimerBanner>
+
+      <section className="mt-12 max-w-3xl space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-bold text-foreground">Who, how, and why</h2>
+        <p>
+          <span className="font-semibold text-foreground">Who:</span> {BRAND_NAME} is built by
+          Tradelink International for adults researching club football markets. Contact{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
+        </p>
+        <p>
+          <span className="font-semibold text-foreground">How:</span> league-native pipelines turn
+          form, lineup context, conditions, competition strength, and odds context into a score
+          distribution, then into market probabilities and fair-odds compare tools.
+        </p>
+        <p>
+          <span className="font-semibold text-foreground">Why:</span> to give researchers clearer
+          model cards than tipster feeds - not to sell certainty or stake instructions.
+        </p>
+      </section>
 
       <section className="mt-12">
         <h2 className="text-2xl font-bold text-foreground">High-level pipeline</h2>
@@ -153,10 +177,22 @@ export default function MethodologyPage() {
           See features
         </Link>
         <Link
+          href="/performance"
+          className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+        >
+          Performance
+        </Link>
+        <Link
           href="/sources"
           className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
         >
           Data sources
+        </Link>
+        <Link
+          href="/guides"
+          className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+        >
+          Guides
         </Link>
         <Link
           href="/disclaimer"

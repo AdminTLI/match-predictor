@@ -1,3 +1,7 @@
+import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
+import { GUIDE_PAGES } from "@/lib/marketing/guides";
+import { TOOL_PAGES } from "@/lib/marketing/tools";
+
 export const MARKETING_PATHS = [
   "/",
   "/features",
@@ -7,6 +11,11 @@ export const MARKETING_PATHS = [
   "/about",
   "/compare",
   "/sources",
+  "/performance",
+  "/glossary",
+  "/guides",
+  "/tools",
+  "/leagues",
   "/signup",
   "/login",
   "/terms",
@@ -20,7 +29,40 @@ export function isMarketingPath(pathname: string): boolean {
   if (MARKETING_PATHS.includes(pathname as MarketingPath)) {
     return true;
   }
+  if (
+    pathname.startsWith("/guides/") ||
+    pathname.startsWith("/tools/") ||
+    pathname.startsWith("/leagues/")
+  ) {
+    return true;
+  }
   return false;
+}
+
+/** Indexable marketing URLs for sitemap (excludes login/signup). */
+export function getIndexableMarketingPaths(): string[] {
+  const paths = [
+    "/",
+    "/features",
+    "/methodology",
+    "/faq",
+    "/pricing",
+    "/about",
+    "/compare",
+    "/sources",
+    "/performance",
+    "/glossary",
+    "/guides",
+    "/tools",
+    "/leagues",
+    "/terms",
+    "/privacy",
+    "/disclaimer",
+    ...GUIDE_PAGES.map((guide) => `/guides/${guide.slug}`),
+    ...TOOL_PAGES.map((tool) => `/tools/${tool.slug}`),
+    ...LEAGUE_PAGES.map((league) => `/leagues/${league.slug}`),
+  ];
+  return paths;
 }
 
 export type AppNavLink =
@@ -38,9 +80,23 @@ export const MARKETING_NAV_LINKS: readonly AppNavLink[] = [
   {
     label: "Research",
     children: [
+      { href: "/guides", label: "Guides" },
+      { href: "/tools", label: "Tools" },
       { href: "/methodology", label: "Methodology" },
+      { href: "/performance", label: "Performance" },
       { href: "/sources", label: "Sources" },
       { href: "/compare", label: "Vs tipsters" },
+      { href: "/glossary", label: "Glossary" },
+    ],
+  },
+  {
+    label: "Coverage",
+    children: [
+      { href: "/leagues", label: "All leagues" },
+      ...LEAGUE_PAGES.map((league) => ({
+        href: `/leagues/${league.slug}`,
+        label: league.name,
+      })),
     ],
   },
   {
@@ -89,23 +145,24 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     title: "Coverage",
     links: [
-      { href: "/features#coverage", label: "Premier League" },
-      { href: "/features#coverage", label: "Eredivisie" },
-      { href: "/features#coverage", label: "Serie A" },
-      { href: "/features#coverage", label: "Bundesliga" },
-      { href: "/features#coverage", label: "Championship" },
-      { href: "/features#coverage", label: "La Liga" },
-      { href: "/features#coverage", label: "Eerste Divisie" },
-      { href: "/features#coverage", label: "Ekstraklasa" },
+      { href: "/leagues", label: "All leagues" },
+      ...LEAGUE_PAGES.map((league) => ({
+        href: `/leagues/${league.slug}`,
+        label: league.name,
+      })),
     ],
   },
   {
     title: "Research",
     links: [
+      { href: "/guides", label: "Guides" },
+      { href: "/tools", label: "Tools" },
       { href: "/features", label: "Features" },
       { href: "/methodology", label: "Methodology" },
+      { href: "/performance", label: "Performance" },
       { href: "/sources", label: "Sources" },
       { href: "/compare", label: "Vs tipsters" },
+      { href: "/glossary", label: "Glossary" },
     ],
   },
   {

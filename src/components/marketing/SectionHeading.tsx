@@ -3,6 +3,8 @@ type SectionHeadingProps = {
   title: string;
   description?: string;
   align?: "left" | "center";
+  /** Default h2 so pages can set a single page-level h1 via level="h1". */
+  level?: "h1" | "h2";
 };
 
 export function SectionHeading({
@@ -10,8 +12,10 @@ export function SectionHeading({
   title,
   description,
   align = "left",
+  level = "h2",
 }: SectionHeadingProps) {
   const alignClass = align === "center" ? "mx-auto text-center" : "";
+  const HeadingTag = level;
   return (
     <div className={`max-w-2xl ${alignClass}`}>
       {eyebrow ? (
@@ -19,9 +23,9 @@ export function SectionHeading({
           {eyebrow}
         </p>
       ) : null}
-      <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+      <HeadingTag className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
         {title}
-      </h2>
+      </HeadingTag>
       {description ? (
         <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
           {description}

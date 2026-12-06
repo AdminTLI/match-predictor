@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "Request beta access",
   description: `Request ${BRAND_NAME} beta access. Approval required before sign-in.`,
   alternates: { canonical: "/signup" },
+  robots: { index: false, follow: false },
 };
 
 export default async function SignupPage({

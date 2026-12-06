@@ -14,13 +14,15 @@ import {
   LANDING_PROOF_PRIMARY,
   LANDING_PROOF_SECONDARY,
 } from "@/lib/marketing/copy";
+import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
+import { buildMarketingMetadata } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: `${BRAND_NAME} - Dynamic match intelligence`,
+export const metadata: Metadata = buildMarketingMetadata({
+  title: `${BRAND_NAME} - Football match probabilities, xG, and fair odds`,
   description:
     "Research win probabilities, expected goals, fair odds, and Value Opportunities across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa.",
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 export const revalidate = 3600;
 
@@ -37,13 +39,14 @@ export default function LandingPage() {
           League coverage
         </h2>
         <div className="flex flex-wrap justify-center gap-2">
-          {COVERAGE_LEAGUES.map((league) => (
-            <span
-              key={league}
-              className="glass-chip rounded-full px-3 py-1.5 text-xs font-semibold text-foreground sm:px-4 sm:py-2 sm:text-sm"
+          {LEAGUE_PAGES.map((league) => (
+            <Link
+              key={league.slug}
+              href={`/leagues/${league.slug}`}
+              className="glass-chip rounded-full px-3 py-1.5 text-xs font-semibold text-foreground hover:text-primary sm:px-4 sm:py-2 sm:text-sm"
             >
-              {league}
-            </span>
+              {league.name}
+            </Link>
           ))}
         </div>
       </section>
@@ -66,6 +69,31 @@ export default function LandingPage() {
           description={`${LANDING_PROOF_PRIMARY} ${LANDING_PROOF_SECONDARY}`}
         />
         <LeaguePerformanceTable />
+        <div className="mt-6">
+          <Link
+            href="/performance"
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            Open the full performance page
+          </Link>
+        </div>
+      </section>
+
+      <section className="mt-12 sm:mt-16">
+        <SectionHeading
+          eyebrow="Learn"
+          title="Guides and free calculators."
+          description="Public research literacy for fair odds, expected goals, and model edge - then request beta for live league cards."
+        />
+        <div className="mt-6 flex flex-wrap gap-3">
+          <MarketingCta href="/guides">Browse guides</MarketingCta>
+          <MarketingCta href="/tools" variant="secondary">
+            Free calculators
+          </MarketingCta>
+          <MarketingCta href="/glossary" variant="secondary">
+            Glossary
+          </MarketingCta>
+        </div>
       </section>
 
       <section className="mt-12 sm:mt-16">
@@ -84,52 +112,28 @@ export default function LandingPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm">
-          <Link
-            href="/sources"
-            className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
-          >
-            Full data sources →
+        <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
+          Coverage: {COVERAGE_LEAGUES.join(", ")}. See{" "}
+          <Link href="/sources" className="font-semibold text-primary underline">
+            sources
           </Link>
+          .
         </p>
       </section>
 
       <section className="mt-12 sm:mt-16">
         <SectionHeading
           eyebrow="Pricing"
-          title="Beta access. Monthly or annual."
-          description="Pulse, Edge, and Oracle - request access, get approved, then research. No free plan."
+          title="Start with beta access."
+          description="Pulse, Edge, and Oracle tiers. Request access first - billing comes after approval."
+          align="center"
         />
-        <div className="mt-6 sm:mt-8">
+        <div className="mt-8">
           <PricingCards />
         </div>
-        <p className="mt-4 text-center text-sm text-muted">
-          Prefer details first?{" "}
-          <Link href="/pricing" className="font-semibold text-primary hover:underline">
-            Open pricing
-          </Link>
-          .
-        </p>
       </section>
 
-      <section className="mt-12 border-t border-glass-border pt-10 text-center sm:mt-16 sm:pt-12">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Request beta access
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 dark:text-slate-400">
-          Sign up, wait for approval, then sign in. Access is invite-gated while we scale the
-          eight-league research platform.
-        </p>
-        <div className="mt-6 flex w-full flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <MarketingCta href="/signup" className="w-full sm:w-auto">
-            Request beta access
-          </MarketingCta>
-          <MarketingCta href="/login" variant="secondary" className="w-full sm:w-auto">
-            Sign in
-          </MarketingCta>
-        </div>
-        <DisclaimerBanner className="mx-auto mt-8 max-w-xl text-left sm:text-center" />
-      </section>
+      <DisclaimerBanner className="mt-12" />
     </div>
   );
 }

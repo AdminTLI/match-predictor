@@ -6,11 +6,13 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
 import { COVERAGE_LEAGUES, CONTACT_EMAIL } from "@/lib/marketing/copy";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: `What ${BRAND_NAME} builds: league-first football research, transparent standards, and beta access.`,
-  alternates: { canonical: "/about" },
-};
+import { buildMarketingMetadata } from "@/lib/marketing/site";
+
+export const metadata: Metadata = buildMarketingMetadata({
+  title: `About ${BRAND_NAME} - match intelligence for researchers`,
+  description: `What ${BRAND_NAME} builds: league-first football research, transparent standards, and beta access for adults who price fixtures carefully.`,
+  path: "/about",
+});
 
 export const revalidate = 3600;
 
@@ -38,8 +40,9 @@ export default function AboutPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="About"
-        title={`${BRAND_NAME} builds football research tools.`}
+        title={`About ${BRAND_NAME} - match intelligence for researchers.`}
         description="We turn club match context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities - for adults who price games carefully."
+        level="h1"
       />
 
       <section className="mt-12 max-w-3xl space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
@@ -52,6 +55,13 @@ export default function AboutPage() {
         <p>
           Access is beta-gated. You request access, we review, and approved accounts can sign in.
           Billing opens later; today&apos;s signup is about joining the research beta cleanly.
+        </p>
+        <p>
+          Questions about the research framing or beta access go to{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary underline">
+            {CONTACT_EMAIL}
+          </a>
+          . Public guides and calculators explain the vocabulary before you join.
         </p>
       </section>
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BRAND_CONTACT_EMAIL, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 /** Canonical site origin for SEO metadata. */
@@ -15,6 +16,50 @@ export function getSiteUrl(): string {
     return `https://${process.env.VERCEL_URL.replace(/\/$/, "")}`;
   }
   return "http://localhost:3000";
+}
+
+export function absoluteUrl(pathname: string): string {
+  const base = getSiteUrl();
+  if (!pathname || pathname === "/") return base;
+  return `${base}${pathname.startsWith("/") ? pathname : `/${pathname}`}`;
+}
+
+type MarketingMetadataInput = {
+  title: string;
+  description: string;
+  path: string;
+  index?: boolean;
+};
+
+/** Unique title, description, canonical, and Open Graph for indexable marketing pages. */
+export function buildMarketingMetadata({
+  title,
+  description,
+  path,
+  index = true,
+}: MarketingMetadataInput): Metadata {
+  const url = absoluteUrl(path);
+  return {
+    title,
+    description,
+    alternates: { canonical: path === "/" ? "/" : path },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: BRAND_NAME,
+      type: "website",
+      locale: "en_GB",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    robots: index
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
+  };
 }
 
 export function organizationJsonLd() {
@@ -45,5 +90,122 @@ export function softwareApplicationJsonLd() {
       price: "4.99",
       description: "Pulse plan starting price (monthly). Beta approval required.",
     },
+  };
+}
+
+export function websiteJsonLd() {
+  const url = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: BRAND_NAME,
+    url,
+    description: BRAND_TAGLINE,
+    publisher: {
+      "@type": "Organization",
+      name: BRAND_NAME,
+      url,
+    },
+  };
+}
+
+export type BreadcrumbItem = {
+  name: string;
+  path: string;
+};
+
+export function breadcrumbListJsonLd(items: BreadcrumbItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function articleJsonLd(input: {
+  headline: string;
+  description: string;
+  path: string;
+  dateModified?: string;
+}) {
+  const url = absoluteUrl(input.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    description: input.description,
+    mainEntityOfPage: url,
+    url,
+    author: {
+      "@type": "Organization",
+      name: BRAND_NAME,
+      url: getSiteUrl(),
+    },
+    publisher: {
+      "@type": "Organization",
+      name: BRAND_NAME,
+      url: getSiteUrl(),
+    },
+    dateModified: input.dateModified ?? new Date().toISOString().slice(0, 10),
+  };
+}
+
+export function faqPageJsonLd(faqs: { q: string; plain: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.plain,
+      },
+    })),
+  };
+}
+
+export function howToJsonLd(input: {
+  name: string;
+  description: string;
+  steps: { name: string; text: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: input.name,
+    description: input.description,
+    step: input.steps.map((step, index) => ({
+      "@type": "HowToStep",
+      position: index + 1,
+      name: step.name,
+      text: step.text,
+    })),
+  };
+}
+
+export function definedTermSetJsonLd(input: {
+  name: string;
+  description: string;
+  path: string;
+  terms: { name: string; description: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    name: input.name,
+    description: input.description,
+    url: absoluteUrl(input.path),
+    hasDefinedTerm: input.terms.map((term) => ({
+      "@type": "DefinedTerm",
+      name: term.name,
+      description: term.description,
+      inDefinedTermSet: absoluteUrl(input.path),
+    })),
   };
 }

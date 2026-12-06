@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  mapPropLineEventToPinnacleCoreRows,
   mapPropLineEventToPinnacleHandicapRows,
   mapPropLineEventToTotoVoRows,
 } from "@/lib/propline/map-toto-to-vo";
@@ -290,5 +291,58 @@ describe("mapPropLineEventToPinnacleHandicapRows", () => {
       ],
     };
     expect(mapPropLineEventToPinnacleHandicapRows(event)).toEqual([]);
+  });
+});
+
+describe("mapPropLineEventToPinnacleCoreRows", () => {
+  it("maps h2h and skips corrupt even-money 0.5 totals", () => {
+    const event: PropLineEvent = {
+      id: "evt5",
+      sport_key: "soccer_netherlands_eerste_divisie",
+      commence_time: "2026-12-07T19:00:00Z",
+      home_team: "Jong Ajax",
+      away_team: "MVV Maastricht",
+      bookmakers: [
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "h2h",
+              outcomes: [
+                { name: "Jong Ajax", price: -120, price_decimal: 1.83 },
+                { name: "Draw", price: 240, price_decimal: 3.4 },
+                { name: "MVV Maastricht", price: 220, price_decimal: 3.2 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -110, point: 0.5 },
+                { name: "Under", price: 100, point: 0.5 },
+                { name: "Over", price: -130, point: 2.5, price_decimal: 1.77 },
+                { name: "Under", price: 110, point: 2.5, price_decimal: 2.1 },
+              ],
+            },
+            {
+              key: "both_teams_to_score",
+              outcomes: [
+                { name: "Yes", price: -115, price_decimal: 1.87 },
+                { name: "No", price: -105, price_decimal: 1.95 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const rows = mapPropLineEventToPinnacleCoreRows(event);
+    const byId = Object.fromEntries(rows.map((r) => [r.rowId, r.price]));
+    expect(byId["1x2-home"]).toBeCloseTo(1.83, 2);
+    expect(byId["1x2-draw"]).toBeCloseTo(3.4, 2);
+    expect(byId["1x2-away"]).toBeCloseTo(3.2, 2);
+    expect(byId["btts-yes"]).toBeCloseTo(1.87, 2);
+    expect(byId["ou-over-0.5"]).toBeUndefined();
+    expect(byId["ou-over-2.5"]).toBeCloseTo(1.77, 2);
   });
 });

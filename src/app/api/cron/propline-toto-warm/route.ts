@@ -6,7 +6,7 @@ import { PROPLINE_WARM_UTC_HOURS } from "@/lib/propline/config";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const HINT = `GET|POST /api/cron/propline-toto-warm?run=true - warms PropLine Toto + Pinnacle AH/EH for seven GLPM leagues with PropLine coverage (La Liga + Eerste included; 1 credit/league; Ekstraklasa uses HTML upload). UTC slots ${PROPLINE_WARM_UTC_HOURS.join("/")}. Pass force=true to ignore the hour gate; refresh=true to bypass api_cache. Board reads use DB only (0 PropLine calls).`;
+const HINT = `GET|POST /api/cron/propline-toto-warm?run=true - warms PropLine Toto + Pinnacle for seven GLPM leagues (La Liga + Eerste included; 1 credit/league). Toto preferred; Pinnacle fills AH/EH and full core when Toto is empty. Ekstraklasa is not on PropLine (HTML upload). UTC slots ${PROPLINE_WARM_UTC_HOURS.join("/")}. Pass force=true to ignore the hour gate; refresh=true to bypass api_cache. Board reads use DB only (0 PropLine calls).`;
 
 export async function GET(request: NextRequest) {
   return handle(request);

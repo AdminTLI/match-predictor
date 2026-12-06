@@ -96,6 +96,14 @@ export async function loadLatestRatingVector(
   };
 }
 
+export {
+  loadRatingVectorAsOf,
+  loadSeasonPrimaryRatings,
+  assembleVectorFromPrimaryRows,
+  dayBefore,
+  type PrimaryRatingRow,
+} from "@/lib/glpm/assemble-vector-asof";
+
 export type LoadedStyleSnapshot = {
   style_labels: string[] | null;
   possession_avg: number | null;

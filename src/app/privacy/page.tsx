@@ -4,11 +4,13 @@ import { LegalDocLayout } from "@/components/marketing/LegalDocLayout";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 
-export const metadata: Metadata = {
+import { buildMarketingMetadata } from "@/lib/marketing/site";
+
+export const metadata: Metadata = buildMarketingMetadata({
   title: "Privacy policy",
   description: `How ${BRAND_NAME} handles personal data for beta access, accounts, and analytics.`,
-  alternates: { canonical: "/privacy" },
-};
+  path: "/privacy",
+});
 
 export const revalidate = 86400;
 

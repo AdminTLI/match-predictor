@@ -4,11 +4,13 @@ import { LegalDocLayout } from "@/components/marketing/LegalDocLayout";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, COVERAGE_LEAGUES } from "@/lib/marketing/copy";
 
-export const metadata: Metadata = {
+import { buildMarketingMetadata } from "@/lib/marketing/site";
+
+export const metadata: Metadata = buildMarketingMetadata({
   title: "Disclaimer",
   description: `${BRAND_NAME} disclaimer: research estimates only, not betting advice. 18+.`,
-  alternates: { canonical: "/disclaimer" },
-};
+  path: "/disclaimer",
+});
 
 export const revalidate = 86400;
 

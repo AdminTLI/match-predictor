@@ -22,8 +22,8 @@ import {
   proplineSportForLeagueSmId,
 } from "@/lib/propline/config";
 import {
-  isHandicapBoardRowId,
-  mapPropLineEventToPinnacleHandicapRows,
+  isPinnacleBoardFillRowId,
+  mapPropLineEventToPinnacleBoardRows,
   mapPropLineEventToTotoVoRows,
 } from "@/lib/propline/map-toto-to-vo";
 import {
@@ -103,7 +103,8 @@ export async function loadProplineLeagueBoardOdds(
 }
 
 /**
- * Merge Toto core markets with Pinnacle AH/EH/DC gap-fill into MatchOddsResult.
+ * Merge Toto core markets with Pinnacle gap-fill into MatchOddsResult.
+ * When Toto is empty, Pinnacle supplies the full core board map.
  */
 export function matchOddsResultFromProplineEvent(input: {
   event: PropLineEvent;
@@ -115,7 +116,10 @@ export function matchOddsResultFromProplineEvent(input: {
   fetchedAt: string | null;
 }): MatchOddsResult {
   const totoRows = mapPropLineEventToTotoVoRows(input.event);
-  const pinRows = mapPropLineEventToPinnacleHandicapRows(input.event);
+  const pinRows = mapPropLineEventToPinnacleBoardRows(
+    input.event,
+    totoRows.length
+  );
 
   const rows: SelectedBookOdds[] = [];
   const bookByRowId: Record<string, string> = {};
@@ -138,7 +142,7 @@ export function matchOddsResultFromProplineEvent(input: {
   }
 
   for (const row of pinRows) {
-    if (!isHandicapBoardRowId(row.rowId)) continue;
+    if (!isPinnacleBoardFillRowId(row.rowId, totoRows.length)) continue;
     if (seen.has(row.rowId)) continue;
     if (!Number.isFinite(row.price) || row.price <= 1) continue;
     seen.add(row.rowId);

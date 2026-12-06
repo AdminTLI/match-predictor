@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
           "/reports",
           "/world-cup",
           "/nations-league",
+          "/value",
           "/api/",
         ],
       },

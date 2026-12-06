@@ -216,6 +216,14 @@ export async function runGlpmCxPredict(
      * weather, altitude, and lineup - used for hub card snapshots.
      */
     lite?: boolean;
+    /** Point-in-time vector cutoff (YYYY-MM-DD) for walk-forward. */
+    asOfDate?: string | null;
+    /** Form factor cutoff (ISO kickoff); defaults to null (live / include latest). */
+    beforeKickoffIso?: string | null;
+    /** When false, do not borrow prior-season vectors (walk-forward isolation). */
+    vectorSeasonFallback?: boolean;
+    homeVector?: import("@/lib/glpm/load-vectors").LoadedRatingVector | null;
+    awayVector?: import("@/lib/glpm/load-vectors").LoadedRatingVector | null;
   }
 ): Promise<GlpmCxPredictPayload> {
   const fixtureSeasonId = input.seasonId ?? null;
@@ -248,7 +256,10 @@ export async function runGlpmCxPredict(
     seasonId: mainSeasonId,
     matchSmId: input.matchSmId,
     persist: false,
-    vectorSeasonFallback: false,
+    vectorSeasonFallback: input.vectorSeasonFallback ?? false,
+    asOfDate: input.asOfDate ?? null,
+    homeVector: input.homeVector ?? null,
+    awayVector: input.awayVector ?? null,
   });
   // Keep fixture season id on the payload for match context / persistence.
   const base = {
@@ -413,7 +424,7 @@ export async function runGlpmCxPredict(
       client,
       homeTeamSmId: input.homeTeamSmId,
       awayTeamSmId: input.awayTeamSmId,
-      beforeKickoffIso: null,
+      beforeKickoffIso: input.beforeKickoffIso ?? null,
     });
     const applied = loaded.nHome >= 3 && loaded.nAway >= 3;
     form = {

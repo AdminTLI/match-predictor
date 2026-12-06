@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>DynamixG - How We Build Our Club Models</title>
+<style>
+:root {
+  --ink: #16181d;
+  --muted: #5a6572;
+  --line: #d7dde5;
+  --soft: #f3f5f7;
+  --ok: #0f6e56;
+  --ok-soft: #e7f4ef;
+  --warn: #9a6700;
+  --warn-soft: #fff8e6;
+  --bad: #a12828;
+  --accent: #1a5276;
+  --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.65;
+  color: var(--ink);
+  background: #fff;
+}
+@page {
+  size: A4;
+  margin: 22mm 18mm 26mm 18mm;
+}
+.doc { max-width: 172mm; margin: 0 auto; }
+
+/* Hierarchy with generous spacing */
+h1 {
+  font-size: 22pt;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0 0 0.55em;
+  page-break-after: avoid;
+}
+h1.chapter {
+  font-size: 18pt;
+  margin: 0 0 0.75em;
+  padding-bottom: 0.35em;
+  border-bottom: 2px solid var(--ink);
+}
+h2 {
+  font-size: 13.5pt;
+  margin: 1.7em 0 0.55em;
+  page-break-after: avoid;
+  color: var(--ink);
+}
+h3 {
+  font-size: 12pt;
+  margin: 1.35em 0 0.45em;
+  page-break-after: avoid;
+  color: #243040;
+}
+p { margin: 0 0 0.95em; }
+ul, ol { margin: 0 0 1.1em; padding-left: 1.35em; }
+li { margin: 0.35em 0; }
+li p { margin: 0.35em 0; }
+
+.chapter-break {
+  page-break-before: always;
+  break-before: page;
+  padding-top: 2mm;
+}
+.keep { page-break-inside: avoid; break-inside: avoid; }
+
+.meta {
+  color: var(--muted);
+  font-size: 10pt;
+  margin: 0 0 1.4em;
+}
+.subtitle {
+  font-size: 13pt;
+  color: var(--muted);
+  margin: 0 0 1.2em;
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+.toc {
+  margin: 1.5em 0 0;
+  padding: 1.1em 1.2em;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.toc h2 { margin-top: 0; font-size: 12pt; border: none; }
+.toc ol { margin-bottom: 0; }
+.toc li { margin: 0.45em 0; }
+
+.callout {
+  margin: 1.15em 0 1.35em;
+  padding: 0.95em 1.1em;
+  background: var(--soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  page-break-inside: avoid;
+}
+.callout.def { border-left-color: var(--ok); background: var(--ok-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout .label {
+  display: block;
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.35em;
+}
+.callout p:last-child { margin-bottom: 0; }
+
+.figure {
+  margin: 1.4em 0 1.6em;
+  padding: 1em 1.1em 0.85em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  page-break-inside: avoid;
+}
+.figure .caption {
+  font-size: 9pt;
+  color: var(--muted);
+  margin: 0.75em 0 0;
+  line-height: 1.45;
+}
+.figure h3 { margin-top: 0; }
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9em;
+  margin: 1.1em 0 1.5em;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1em 1.1em;
+  background: var(--card);
+  page-break-inside: avoid;
+}
+.card.primary {
+  border-color: var(--ok);
+  background: #f2faf7;
+}
+.card .tag {
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ok);
+  margin-bottom: 0.25em;
+}
+.card h3 { margin: 0 0 0.4em; }
+.card p { margin: 0; font-size: 10.5pt; color: #333; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  margin: 0.9em 0 1.3em;
+  page-break-inside: avoid;
+}
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55em 0.5em;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--soft);
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  font-weight: 700;
+}
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75em;
+  margin: 1em 0 1.4em;
+}
+.stat {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.85em 1em;
+  page-break-inside: avoid;
+}
+.stat .v { font-size: 16pt; font-weight: 700; line-height: 1.2; }
+.stat .l { font-size: 8.5pt; color: var(--muted); margin-top: 0.2em; }
+
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  margin: 0.5em 0;
+}
+.pipeline .step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75em;
+  padding: 0.65em 0.8em;
+  background: var(--soft);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.pipeline .num {
+  flex: 0 0 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 9pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.1em;
+}
+.pipeline .step-body { flex: 1; }
+.pipeline .step-body strong { display: block; font-size: 11pt; margin-bottom: 0.15em; }
+.pipeline .step-body span { font-size: 10pt; color: var(--muted); }
+
+.rating-block {
+  margin: 0 0 1.25em;
+  padding: 0.9em 1em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  page-break-inside: avoid;
+}
+.rating-block h3 { margin: 0 0 0.4em; }
+.rating-block p { margin: 0; font-size: 10.5pt; }
+
+.timeline-item {
+  margin: 0 0 1.35em;
+  padding-left: 1em;
+  border-left: 3px solid var(--line);
+  page-break-inside: avoid;
+}
+.timeline-item h3 { margin-top: 0; }
+.timeline-item .phase {
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ok);
+  margin-bottom: 0.2em;
+}
+
+.cover-brand {
+  font-size: 11pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ok);
+  margin: 0 0 1.2em;
+}
+.cover-rule {
+  height: 3px;
+  width: 48px;
+  background: var(--ok);
+  margin: 0 0 1.4em;
+  border: none;
+}
+.footer-note {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--line);
+  font-size: 9.5pt;
+  color: var(--muted);
+}
+
+@media print {
+  body { font-size: 11pt; }
+  .chapter-break { page-break-before: always; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ===================== COVER ===================== -->
+<section class="keep">
+  <div class="cover-brand">DynamixG</div>
+  <h1>How We Build Our Club Models</h1>
+  <p class="subtitle">A plain-language guide to the data, design choices, experiments, and decision rules behind DynamixG’s club football predictions.</p>
+  <hr class="cover-rule"/>
+  <p class="meta">Club football only · Teaching document for curious readers · December 2026</p>
+
+  <div class="callout">
+    <span class="label">How to read this</span>
+    <p>This document is written for university students who are interested in the platform but are not already fluent in football analytics or betting markets. Every specialised term is defined the first time it appears. Take your time. The goal is understanding, not speed. Page count was never a target - if a chapter needs room to breathe, it gets it.</p>
+  </div>
+
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li>What the platform is trying to do</li>
+      <li>Data that goes into the model</li>
+      <li>How the algorithm is built - and why</li>
+      <li>What changed over time (our experiment story)</li>
+      <li>What comes out, and when a pick is “enough”</li>
+      <li>Backtests: season 2025/26 and season 2026/27 kept separate</li>
+      <li>What we are still improving, and an honest disclaimer</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== CHAPTER 1 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">1. What the platform is trying to do</h1>
+
+  <p>DynamixG’s club product estimates what is likely to happen in a football match <em>before</em> kick-off. For leagues we support - including the English Premier League, the English Championship, Italy’s Serie A, Germany’s Bundesliga, the Netherlands’ Eredivisie, Spain’s La Liga, and related boards - the model produces probabilities for many familiar market questions:</p>
+  <ul>
+    <li>Who is more likely to win, or is a draw likely?</li>
+    <li>Will both teams score?</li>
+    <li>Will the match go over or under a goal line (for example, over or under 2.5 goals)?</li>
+    <li>What happens if we give one team a virtual head start or deficit (a “handicap” market)?</li>
+  </ul>
+
+  <h2>The core idea in one sentence</h2>
+  <p><strong>Goals are noisy. Chance quality is steadier.</strong> A team can create excellent chances and still lose 1-0 because of a deflection, a world-class save, or a soft penalty. If we only look at final scores, we learn slowly and often learn the wrong lesson. So DynamixG first estimates how many <em>quality chances</em> each side should create against this specific opponent, then converts those estimates into scoreline chances and market probabilities.</p>
+
+  <div class="callout def">
+    <span class="label">Definition · Expected goals</span>
+    <p><strong>Expected goals</strong> (often shortened to “xG” after it has been defined) is a number that answers: “If this chance were taken many times by a typical finisher, how often would it become a goal?” A close-range open chance might be worth 0.40 expected goals. A speculative long shot might be worth 0.03. A team that creates 2.1 expected goals did more attacking work than a team that creates 0.7 - even if both somehow scored once.</p>
+  </div>
+
+  <h2>A short intuition example</h2>
+  <p>Imagine Team A dominates a match, creates many clear chances, and somehow loses 1-0. The scoreboard says Team A was worse. The chance data says Team A was better and got unlucky. Next week, if we only trusted the scoreboard, we would underrate Team A. If we trusted chance quality, we would stay closer to the truth.</p>
+  <p>That is why DynamixG is built around expected goals rather than “who won last time.”</p>
+
+  <div class="figure keep">
+    <h3>Figure 1 · End-to-end flow</h3>
+    <div class="pipeline">
+      <div class="step"><div class="num">1</div><div class="step-body"><strong>Collect match data</strong><span>Results, team stats, chance quality, goalkeeper work, pressing intensity, context</span></div></div>
+      <div class="step"><div class="num">2</div><div class="step-body"><strong>Learn seven team ratings</strong><span>Attack, defence, goalkeeper, build-up, possession, pressing, finishing</span></div></div>
+      <div class="step"><div class="num">3</div><div class="step-body"><strong>Estimate expected goals for the matchup</strong><span>How many quality chances should each side create against this opponent?</span></div></div>
+      <div class="step"><div class="num">4</div><div class="step-body"><strong>Build a full score probability grid</strong><span>Every plausible scoreline (0-0, 1-0, 2-1, …) gets a chance</span></div></div>
+      <div class="step"><div class="num">5</div><div class="step-body"><strong>Aggregate into betting markets</strong><span>Home/draw/away, both teams to score, over/under, handicaps, double chance</span></div></div>
+      <div class="step"><div class="num">6</div><div class="step-body"><strong>Compare with bookmaker prices</strong><span>Ask whether history and today’s price still leave a real edge</span></div></div>
+    </div>
+    <p class="caption">The football model (steps 1-5) comes first. Bookmaker prices are used later as a pricing check, not as the thing the model “learns football from.”</p>
+  </div>
+</section>
+
+<!-- ===================== CHAPTER 2 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">2. Data that goes into the model</h1>
+
+  <p>Think of the platform as a kitchen. The algorithm is the recipe. The data is the ingredients. Bad or thin ingredients make even a clever recipe taste wrong. This chapter walks through what we collect, why each family matters, and what we deliberately refuse to treat as magic.</p>
+
+  <h2>2.1 Match results and schedules</h2>
+  <p>We need a clean spine of fixtures: which teams played, when they kicked off, who was home, who was away, and what the final score was. Without that spine, nothing else can be attached. Schedules also tell us what is coming next so we can produce pre-match estimates in time.</p>
+
+  <h2>2.2 Team attacking and defending statistics</h2>
+  <p>For finished matches we store process statistics - numbers that describe <em>how</em> a team attacked and defended, not only whether they scored. Examples include shots, shots inside the box, possession share, progressive passes, tackles, interceptions, and clearances.</p>
+  <p>Why this matters: two 2-1 wins can look identical on the scoreboard and completely different underneath. One might have been a controlled performance. The other might have been a chaotic shootout that could easily have gone the other way. Process stats help the model see that difference.</p>
+
+  <h2>2.3 Expected goals and post-shot expected goals</h2>
+  <div class="callout def">
+    <span class="label">Definition · Post-shot expected goals</span>
+    <p><strong>Post-shot expected goals</strong> asks a narrower question than expected goals. Once a shot is on target, how likely is that specific shot to become a goal given its placement and power? It is especially useful for judging goalkeepers: if shots faced were worth 1.8 post-shot expected goals and the keeper conceded only 1 goal, the keeper prevented roughly 0.8 goals beyond expectation.</p>
+  </div>
+  <p>Expected goals trains attack and defence thinking. Post-shot expected goals trains goalkeeper thinking. Together they separate “did we create chances?” from “did the keeper stand tall when chances arrived?”</p>
+
+  <h2>2.4 Goalkeeper involvement</h2>
+  <p>Goalkeepers are not just shot-stoppers. We care about saves, goals prevented relative to post-shot expected goals, and - when available - involvement in distribution and sweeping. Because goalkeeper minutes vary, we aggregate player-level information carefully up to the team level rather than treating every appearance as equal.</p>
+
+  <h2>2.5 Pressing intensity</h2>
+  <div class="callout def">
+    <span class="label">Definition · Passes allowed per defensive action</span>
+    <p><strong>Passes allowed per defensive action</strong> (often abbreviated PPDA after this definition) is a pressing intensity proxy. Roughly: how many passes does the opponent complete before your team makes a defensive action such as a tackle, interception, or clearance? A lower number usually means a more intense press - the defending team is disrupting the opponent earlier and more often. Analogy: if a security guard checks every second person entering a building, interruptions are frequent. If the guard checks only every twentieth person, interruptions are rare.</p>
+  </div>
+  <p>Pressing matters because styles collide. A possession team that likes time on the ball faces a different problem against a high press than against a deep block. The model keeps pressing as its own rating so those collisions are visible.</p>
+
+  <h2>2.6 Context at prediction time</h2>
+  <p>Some factors are not “team identity” so much as “situation of this fixture.” We adjust for things like:</p>
+  <ul>
+    <li><strong>Home advantage</strong> - playing at your own ground usually helps.</li>
+    <li><strong>Rest days</strong> - a team on short recovery is not the same as a team with a full week.</li>
+    <li><strong>Travel</strong> - long trips can matter, especially midweek.</li>
+    <li><strong>Venue weather</strong> - when we have stadium location and a forecast window, weather can appear on the match card as context for humans (and as a reminder that football is played outdoors).</li>
+  </ul>
+  <p>These context multipliers are applied when we predict a match. They are not baked into the long-run team rating as if weather were a permanent personality trait.</p>
+
+  <h2>2.7 Bookmaker prices (used later, not first)</h2>
+  <div class="callout def">
+    <span class="label">Definition · Odds and implied probability</span>
+    <p><strong>Decimal odds</strong> are the number a bookmaker posts for a selection. If the odds are 2.00, a €10 stake returns €20 if it wins (including stake). The <strong>implied probability</strong> of decimal odds is approximately 1 divided by the odds. Odds of 2.00 imply about a 50% chance. Odds of 1.25 imply about an 80% chance. Bookmakers also build in a margin, so implied probabilities across a market usually sum to more than 100%.</p>
+  </div>
+  <p>We capture pre-match prices from our odds board (PropLine), preferring Toto where available and filling some handicap and double-chance gaps with other sharp books such as Pinnacle. Critically: prices are used to ask “given our football estimate and our track record, is this price still interesting?” They are not the primary way the model learns who is a good football team.</p>
+
+  <h2>2.8 What we refuse to treat as magic</h2>
+  <p>Raw recent goals alone are a trap. Finishing swings wildly from week to week. A striker can over-perform expected goals for a month and then regress. That is why finishing skill is modelled as <em>goals minus expected goals</em> over time, not as “they scored four last week, so they are world-class forever.”</p>
+
+  <div class="figure keep">
+    <h3>Figure 2 · Four data layers</h3>
+    <div class="pipeline">
+      <div class="step"><div class="num">1</div><div class="step-body"><strong>Raw observations</strong><span>Matches, team stats, player stats, shots, events</span></div></div>
+      <div class="step"><div class="num">2</div><div class="step-body"><strong>Engineered features</strong><span>Opponent-adjusted and context-adjusted numbers ready for learning</span></div></div>
+      <div class="step"><div class="num">3</div><div class="step-body"><strong>Ratings</strong><span>Seven specialist scores per team, assembled into one rating vector</span></div></div>
+      <div class="step"><div class="num">4</div><div class="step-body"><strong>Predictions</strong><span>Expected goals, score grids, market probabilities, archived history</span></div></div>
+    </div>
+    <p class="caption">Each layer has a job. We do not jump from raw goals straight to a betting tip.</p>
+  </div>
+</section>
+
+<!-- ===================== CHAPTER 3 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">3. How the algorithm is built - and why</h1>
+
+  <p>Older club approaches often asked: “How strong is this team overall?” and compressed everything into one number. That hides important detail. A side can be elite in chance creation and mediocre in chance prevention. DynamixG asks a more specific question:</p>
+  <p><em>How many quality chances will Team A create against Team B’s defence, goalkeeper, and pressing style - and vice versa?</em></p>
+
+  <h2>3.1 Seven specialist ratings</h2>
+  <p>Every team, as of a given date in a season, gets a <strong>rating vector</strong>: seven numbers on a shared 0-100 scale. Each number answers a different football question.</p>
+
+  <div class="rating-block">
+    <h3>Attack</h3>
+    <p><strong>Question:</strong> How good is this team at creating chances? We care about volume (how many chances) and quality (how dangerous those chances are), plus progression into dangerous areas and set-piece threat.</p>
+  </div>
+  <div class="rating-block">
+    <h3>Defence</h3>
+    <p><strong>Question:</strong> How good is this team at preventing chances? Suppressing shots and expected goals against, protecting the box, and organising after turnovers all matter here.</p>
+  </div>
+  <div class="rating-block">
+    <h3>Goalkeeper</h3>
+    <p><strong>Question:</strong> How much does this team’s goalkeeper prevent beyond expectation? The heart of this rating is goals prevented relative to post-shot expected goals, with care for small samples (a keeper with three appearances should not dominate the rating).</p>
+  </div>
+  <div class="rating-block">
+    <h3>Build-up</h3>
+    <p><strong>Question:</strong> How well does this team progress the ball under pressure? This is about moving from safe zones into threatening zones without constantly giving the ball away.</p>
+  </div>
+  <div class="rating-block">
+    <h3>Possession</h3>
+    <p><strong>Question:</strong> How well does this team control the game with the ball? Retention, circulation, and territorial control live here.</p>
+  </div>
+  <div class="rating-block">
+    <h3>Pressing</h3>
+    <p><strong>Question:</strong> How effectively does this team win the ball back high up the pitch? Intensity and recovery efficiency both count, because a frantic press that never recovers the ball is not the same as a coordinated one that does.</p>
+  </div>
+  <div class="rating-block">
+    <h3>Finishing</h3>
+    <p><strong>Question:</strong> Does this team convert chances better or worse than expected? We deliberately train on goals minus expected goals, so we do not confuse “they create great chances” with “they finish brilliantly.”</p>
+  </div>
+
+  <div class="callout def">
+    <span class="label">Definition · Rating scale</span>
+    <p>All seven ratings share one interpretable scale after calibration. Roughly: 90-100 is elite for the league, 70-79 is strong, around 60 is the average band used as the engine’s centre, and lower bands mean below average. A 75 in attack means the same “band language” as a 75 in defence, which makes matchup math possible.</p>
+  </div>
+
+  <h2>3.2 The machine learning stage</h2>
+  <p>The rating engines are supervised learning systems. In plain language: we show the model historical features for a team and ask it to predict a forward-looking process metric - typically something like the average of the next handful of matches on a carefully chosen target (for attack, future chance creation quality; for defence, future chance suppression; and so on).</p>
+  <p>Two design details matter for students:</p>
+  <ul>
+    <li><strong>Opponent adjustment.</strong> Creating 1.5 expected goals against a soft defence is less impressive than creating 1.5 against an elite defence. Features are adjusted so the model does not reward “feasting on weak schedules” too naively.</li>
+    <li><strong>Hierarchy for interpretability.</strong> Each primary rating is not one mysterious blob. It is built from smaller component ideas, then domain ideas, then a primary score. That forces the system to learn readable sub-skills before combining them.</li>
+  </ul>
+  <p>When training rows are scarce, we prefer a simpler linear Bayesian approach with uncertainty. When data volume supports it, we allow a richer tree-based model. Either way, the output is calibrated onto the shared 0-100 language.</p>
+
+  <h2>3.3 The interpretable math stage</h2>
+  <p>Once we have rating vectors for home and away, we compute tactical matchups - for example attack versus defence, finishing versus goalkeeper, build-up versus pressing. Those matchups combine into a strength difference for each side. A locked Graham formula then maps strength difference into expected goals for the fixture, with context multipliers for home advantage, rest, and related factors.</p>
+  <p>Expected goals alone are not yet a betting market. We still need the chance of every scoreline. For that we use a classic football statistics tool:</p>
+
+  <div class="callout def">
+    <span class="label">Definition · Dixon-Coles score grid</span>
+    <p>A <strong>Dixon-Coles</strong> model (named after the statisticians who popularised this approach for football) is a way to turn two expected-goal numbers into a full table of scoreline probabilities. Think of it as: “If the home side is expected to score about 1.6 and the away side about 1.1, how often do we see 1-0, 2-1, 0-0, 3-2, and so on?” The method also gently corrects the fact that low-scoring draws happen a bit differently than a naive independent model would suggest.</p>
+  </div>
+
+  <h2>3.4 One grid, many markets</h2>
+  <p>Once every scoreline has a probability, market questions become addition problems:</p>
+  <ul>
+    <li><strong>Home win</strong> = sum of all scorelines where home goals &gt; away goals</li>
+    <li><strong>Both teams to score: yes</strong> = sum of scorelines where both teams have at least one goal</li>
+    <li><strong>Over 2.5 goals</strong> = sum of scorelines with three or more total goals</li>
+    <li><strong>Handicap markets</strong> = shift the scoreline by the handicap line, then re-sum</li>
+  </ul>
+  <p>This is a deliberate design choice. If home win, over/under, and handicap markets were each invented with separate ad-hoc logic, they could contradict each other. One shared score grid keeps the story coherent.</p>
+
+  <div class="callout def">
+    <span class="label">Definition · Handicaps and double chance</span>
+    <p>An <strong>Asian handicap</strong> gives one team a fractional or whole-goal head start (or deficit) so the market is more balanced; some lines can also refund stakes on a “half-win / half-lose” style settlement. A <strong>European handicap</strong> also applies a goal head start or deficit, but settles more like a three-way market (home/draw/away after the adjustment). <strong>Double chance</strong> covers two of the three ordinary results in one bet - for example “home or draw” (often labelled 1X).</p>
+  </div>
+
+  <h2>3.5 Design choices we cared about</h2>
+  <ul>
+    <li><strong>Interpretability.</strong> We should be able to explain a prediction in football language (“strong attack meets average defence”), not only in mysterious model scores.</li>
+    <li><strong>Modularity.</strong> Improving the finishing engine should not require rewriting defence from scratch.</li>
+    <li><strong>Small-sample caution.</strong> Early-season ratings and thin goalkeeper samples should carry lower confidence.</li>
+    <li><strong>Opponent honesty.</strong> Quality of opposition matters when reading past performances.</li>
+    <li><strong>Separation of learning and pricing.</strong> Learn football from match process data; use bookmaker prices later as a market check.</li>
+  </ul>
+</section>
+
+<!-- ===================== CHAPTER 4 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">4. What changed over time (our experiment story)</h1>
+
+  <p>Platforms like this are not born finished. They are argued with. This chapter is the honest arc: what we tried, what we learned, and what we kept. It is not a dump of every commit - it is the story a curious student needs.</p>
+
+  <div class="timeline-item">
+    <div class="phase">Phase A · From one number to seven</div>
+    <h3>What we tried</h3>
+    <p>Earlier thinking treated club strength more like a single composite index - useful for ranking, weak for explaining matchups.</p>
+    <h3>What we learned</h3>
+    <p>A team can be “good” in incompatible ways. One number hid attack/defence asymmetry and style collisions.</p>
+    <h3>What we kept</h3>
+    <p>The seven-dimensional rating vector and the expected-goals-first philosophy.</p>
+  </div>
+
+  <div class="timeline-item">
+    <div class="phase">Phase B · Unify the markets</div>
+    <h3>What we tried</h3>
+    <p>Different markets sometimes drifted toward different logics.</p>
+    <h3>What we learned</h3>
+    <p>Inconsistency confuses users and confuses evaluation. If the model “likes” a home win but the implied score grid disagrees with the over/under story, something is wrong.</p>
+    <h3>What we kept</h3>
+    <p>One Dixon-Coles score grid feeds home/draw/away, both-teams-to-score, over/under, Asian handicap, European handicap, and double chance.</p>
+  </div>
+
+  <div class="timeline-item">
+    <div class="phase">Phase C · Handicap focus</div>
+    <h3>What we tried</h3>
+    <p>We explored broad market coverage, including goal-range style tickets and aggressive under lines.</p>
+    <h3>What we learned</h3>
+    <p>In practice, margin-oriented handicap and double-chance lines behaved more coherently for our stack than speculative goal-range hunting or fragile match unders in a higher-scoring environment.</p>
+    <h3>What we kept</h3>
+    <p>An operator playbook that prefers certain European and Asian handicap covers and home-or-draw double chance, haircuts tougher leagues and away sides unless history is strong, and blocks some chronically poor market types.</p>
+  </div>
+
+  <div class="timeline-item">
+    <div class="phase">Phase D · Confidence is a track record, not a vibe</div>
+    <h3>What we tried</h3>
+    <p>Early instincts sometimes treated a high model percentage as automatically “confident.”</p>
+    <h3>What we learned</h3>
+    <p>The useful question is: when the model has printed percentages like this before, in this kind of market, how often did reality agree? A 72% model price with a weak historical hit rate is not the same product as a 72% model price with a sturdy track record.</p>
+    <h3>What we kept</h3>
+    <p>Confidence tiers built from historical bands of similar predictions, with cautious lower bounds so tiny samples cannot look like certainty.</p>
+  </div>
+
+  <div class="timeline-item">
+    <div class="phase">Phase E · Season isolation in testing</div>
+    <h3>What we tried</h3>
+    <p>Naively mixing seasons when measuring confidence can leak information across time in ways that flatter a backtest.</p>
+    <h3>What we learned</h3>
+    <p>Walk-forward evaluation should respect the calendar. Season 2025/26 must not borrow knowledge from 2026/27. Early 2026/27 may, when necessary, borrow the latest 2025/26 rating vectors because that information would have existed in real time - but never the reverse.</p>
+    <h3>What we kept</h3>
+    <p>Seasons scored separately in our latest deep walk-forward study, with expanding within-season confidence windows.</p>
+  </div>
+
+  <div class="callout def">
+    <span class="label">Definition · Walk-forward</span>
+    <p><strong>Walk-forward</strong> testing means: for each historical match, only use information that would have been available before kick-off, then move forward in time and repeat. It is the opposite of peeking at the whole season and then pretending you predicted it.</p>
+  </div>
+
+  <div class="timeline-item">
+    <div class="phase">Phase F · Filter experiments</div>
+    <h3>What we tried</h3>
+    <p>We compared several ways of deciding which rows on the value board are “enough” to act on: overall score alone, reliability alone, action labels, model edge thresholds, and combinations.</p>
+    <h3>What we learned</h3>
+    <p>Overall score alone sucked in weak-tier longshots and ugly market types. It could look exciting on paper while hiding painful drawdowns. Combining action, confidence tier, and a minimum model edge produced a more sane day-to-day profile. A tighter reliability gate produced a smaller, safer sample.</p>
+    <h3>What we kept</h3>
+    <p>A primary “Balanced” operating profile and a “Conservative” safety gate - described in the next chapter - plus an explicit warning not to default to overall-score-only filters.</p>
+  </div>
+</section>
+
+<!-- ===================== CHAPTER 5 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">5. What comes out, and when a pick is “enough”</h1>
+
+  <p>The model’s job is not to shout “bet this.” Its job is to produce honest probabilities, then help a human see whether a bookmaker price still looks interesting after history has had a vote. This chapter explains the outputs and the decision rules.</p>
+
+  <h2>5.1 What the model publishes</h2>
+  <ul>
+    <li>Expected goals for home and away</li>
+    <li>Home / draw / away chances</li>
+    <li>Both teams to score</li>
+    <li>Over and under goal lines</li>
+    <li>Asian and European handicap lines</li>
+    <li>Double chance</li>
+  </ul>
+  <p>Those numbers are the football estimate. Separately, when market odds are present, the value board adds confidence, suggested stake sizing logic, and an action label.</p>
+
+  <h2>5.2 Confidence tiers from history</h2>
+  <p>We group past locked predictions into probability bands (for example 60-70%, 70-80%). For each market family and band we measure how often those picks actually won, how large the sample was, and a cautious lower estimate of the hit rate so “8 out of 10” cannot pose as “80 out of 100.”</p>
+  <div class="callout def">
+    <span class="label">Definition · Calibration and edge</span>
+    <p><strong>Calibration</strong> means: when we say “about 70%,” reality should land near 70% over many similar cases - not 50%, and not 95%. <strong>Edge</strong> means the gap between a fair chance (from the model and/or history) and the chance implied by the bookmaker’s price. Positive edge means the price looks too generous relative to our cautious chance estimate. Negative edge means the book is not offering enough.</p>
+  </div>
+  <p>Tiers such as Strong, Moderate, Weak, or None are guardrails on that history. Strong is not “the model feels bold.” Strong means the track record clears tougher sample-size and cautious-hit-rate tests.</p>
+
+  <h2>5.3 Why history can veto the model</h2>
+  <p>Suppose the model prints 75% on a market, but in the same band historically the outcomes only won about 62% of the time, and the bookmaker’s price already implies about 68%. A naive reader sees “model 75% versus book 68%” and wants to leap. A disciplined reader sees that history is cooler than the raw model, and the apparent edge disappears. That veto is intentional.</p>
+
+  <h2>5.4 Action labels</h2>
+  <ul>
+    <li><strong>Pass</strong> - not enough signal, or no sensible stake after caution.</li>
+    <li><strong>Watch</strong> - interesting enough to monitor, not decision-ready.</li>
+    <li><strong>Bet</strong> - confidence, edge, and stake logic cleared the shared gate.</li>
+  </ul>
+
+  <h2>5.5 A worked example (illustrative)</h2>
+  <div class="figure keep">
+    <h3>Example row · reading the board</h3>
+    <p>Imagine a European handicap home cover where:</p>
+    <ul>
+      <li>Model probability ≈ 71%</li>
+      <li>Book decimal odds ≈ 1.55 (implied chance ≈ 65%)</li>
+      <li>History in this band: hit rate ≈ 69% across a decent sample, tier = Moderate</li>
+      <li>Cautious probability used for sizing is pulled toward history, not raw optimism</li>
+      <li>After that caution, a small positive edge remains → Action can become <strong>Bet</strong></li>
+    </ul>
+    <p class="caption">If history had been 58% in that band, the same raw model percentage might have produced Watch or Pass instead. The board is designed to be boring in a good way.</p>
+  </div>
+
+  <h2>5.6 Operating profiles we recommend</h2>
+  <p>From our December 2026 walk-forward study (details and caveats in Chapter 6), three profiles emerged. Only two are recommended for everyday use.</p>
+
+  <div class="cards">
+    <div class="card primary">
+      <div class="tag">Day-to-day primary</div>
+      <h3>Balanced</h3>
+      <p>Require Action = Bet, confidence Moderate or Strong, model edge at least 5 percentage points, and market odds present. This is the default operating filter: more volume than the tightest gate, still aligned with the playbook.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Safety gate</div>
+      <h3>Conservative</h3>
+      <p>Require a high overall score and high reliability (both at least 70) plus Action = Bet. Fewer picks, mostly handicap covers in the study window, lower drawdowns - but a tiny sample.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Do not default</div>
+      <h3>Aggressive (overall alone)</h3>
+      <p>Filtering only on a high overall score, without reliability and without the action/tier gate, pulled in weak-tier longshots and ugly market types. Paper profits came with painful drawdowns. Not recommended as a default.</p>
+    </div>
+  </div>
+
+  <div class="callout def">
+    <span class="label">Definition · Kelly staking (light touch)</span>
+    <p><strong>Kelly</strong> staking is a formula that sizes a bet roughly in proportion to perceived edge and odds, while trying not to risk ruin. In practice we use fractional Kelly (for example quarter or half) and hard caps on how much of the bankroll any one idea may take. Students should remember: fancy staking cannot rescue a bad filter.</p>
+  </div>
+
+  <h2>5.7 Prefer / avoid in everyday language</h2>
+  <p><strong>Generally prefer</strong> (when Action and edge clear): European handicap covers in the playbook lanes, Asian handicap home plus lines such as +0.5 or +1.5, and double chance home-or-draw.</p>
+  <p><strong>Haircut or demand stronger history:</strong> tougher leagues in the playbook (for example Championship and Bundesliga), and many away-side covers.</p>
+  <p><strong>Usually avoid as a default idea:</strong> fragile match unders such as under 1.5, naked away wins without strong history, both-teams-to-score without a real tier, and overall-score-only longshot hunting.</p>
+</section>
+
+<!-- ===================== CHAPTER 6 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">6. Backtests: seasons kept separate</h1>
+
+  <p>This chapter is where we show our work. Two seasons are scored separately so neither flatters the other. First we explain coverage. Then we show probability-threshold hit rates for 2025/26. Then the same thresholds for 2026/27. Then we show the odds-backed profit-and-loss pilot for recent 2026/27 fixtures - with the caveats printed loudly.</p>
+
+  <div class="callout warn">
+    <span class="label">Read this before the tables</span>
+    <p>Season 2025/26 has <strong>no honest profit-and-loss</strong> in this study because we do not have usable archived pre-match bookmaker prices for those fixtures. For 2025/26 we report probability-threshold hit rates only. Odds-backed profit and loss exists only for a short recent window inside 2026/27. That pilot is directional evidence, not a full-season proof.</p>
+  </div>
+
+  <h2>6.1 What we measured</h2>
+  <p>We recomputed walk-forward predictions with the current club calibration path, keeping seasons isolated. Form multipliers were skipped in this batch for runtime; the core expected-goals path and market calibration were applied. Markets on the board included home/draw/away, both teams to score, over/under lines from 0.5 to 3.5, double chance, Asian handicap, and European handicap.</p>
+
+  <div class="stat-row">
+    <div class="stat"><div class="v">1,301</div><div class="l">Walk-forward matches predicted (combined)</div></div>
+    <div class="stat"><div class="v">54,642</div><div class="l">Board market lines evaluated</div></div>
+    <div class="stat"><div class="v">1,285</div><div class="l">Lines with usable pre-match odds</div></div>
+    <div class="stat"><div class="v">4 - 5 days</div><div class="l">Date span of odds-backed profit/loss</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Slice</th><th class="n">Matches (approx.)</th><th class="n">Board lines</th><th class="n">Lines with pre-match odds</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Season 2025/26</td><td class="n">~451</td><td class="n">19,866</td><td class="n">0</td></tr>
+      <tr><td>Season 2026/27</td><td class="n">~850</td><td class="n">34,776</td><td class="n">1,285</td></tr>
+      <tr><td>Combined</td><td class="n">1,301</td><td class="n">54,642</td><td class="n">1,285</td></tr>
+    </tbody>
+  </table>
+  <p>Figure 3 below shows the coverage idea visually: 2025/26 is large on lines but empty on odds; 2026/27 contributes the green priced slice used for profit-and-loss.</p>
+
+  <div class="figure keep">
+    <h3>Figure 3 · Coverage split by season</h3>
+    <svg viewBox="0 0 420 170" width="100%" height="170" role="img" aria-label="Coverage bars for 25/26 and 26/27">
+      <g fill="#5a6572" font-size="11" font-family="Helvetica,Arial">
+        <text x="20" y="28">Board lines (scaled)</text>
+      </g>
+      <!-- 25/26: 19866 of 35000 scale -> height ~91 -->
+      <rect x="70" y="40" width="70" height="95" fill="#5a6572"/>
+      <text x="105" y="150" text-anchor="middle" font-size="11" font-family="Helvetica,Arial" fill="#16181d">2025/26</text>
+      <text x="105" y="36" text-anchor="middle" font-size="10" font-family="Helvetica,Arial" fill="#5a6572">19,866</text>
+      <text x="105" y="128" text-anchor="middle" font-size="9" font-family="Helvetica,Arial" fill="#fff">0 odds</text>
+      <!-- 26/27: 34776 total, 1285 odds -->
+      <rect x="220" y="40" width="70" height="95" fill="#5a6572"/>
+      <rect x="220" y="122" width="70" height="13" fill="#0f6e56"/>
+      <text x="255" y="150" text-anchor="middle" font-size="11" font-family="Helvetica,Arial" fill="#16181d">2026/27</text>
+      <text x="255" y="36" text-anchor="middle" font-size="10" font-family="Helvetica,Arial" fill="#5a6572">34,776</text>
+      <g font-size="10" font-family="Helvetica,Arial" fill="#5a6572">
+        <rect x="320" y="60" width="12" height="12" fill="#5a6572"/>
+        <text x="338" y="70">All board lines</text>
+        <rect x="320" y="84" width="12" height="12" fill="#0f6e56"/>
+        <text x="338" y="94">With pre-match odds</text>
+      </g>
+    </svg>
+    <p class="caption">Profit-and-loss requires the green slice. Season 2025/26 can still teach us about probability calibration, but not about bankroll paths.</p>
+  </div>
+</section>
+
+<section class="chapter-break">
+  <h1 class="chapter">6.2 Season 2025/26 - probability thresholds only</h1>
+
+  <p>For every walk-forward board line in 2025/26, we can ask: “When the model’s probability for that selection was at least X, how often did the selection actually win?” That is a calibration-style check. It is <em>not</em> the same as profit after paying bookmaker prices.</p>
+
+  <table>
+    <thead>
+      <tr><th>Model probability threshold</th><th class="n">Sample size (n)</th><th class="n">Hits</th><th class="n">Hit rate</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>At least 55%</td><td class="n">8,144</td><td class="n">6,040</td><td class="n">74.2%</td></tr>
+      <tr><td>At least 60%</td><td class="n">6,245</td><td class="n">4,964</td><td class="n">79.5%</td></tr>
+      <tr><td>At least 65%</td><td class="n">5,920</td><td class="n">4,745</td><td class="n">80.2%</td></tr>
+      <tr><td>At least 70%</td><td class="n">4,452</td><td class="n">3,734</td><td class="n">83.9%</td></tr>
+      <tr><td>At least 75%</td><td class="n">3,904</td><td class="n">3,323</td><td class="n">85.1%</td></tr>
+      <tr><td>At least 80%</td><td class="n">2,530</td><td class="n">2,282</td><td class="n">90.2%</td></tr>
+    </tbody>
+  </table>
+
+  <p>At the 65% threshold, hit rates by market family in 2025/26 were approximately:</p>
+  <ul>
+    <li>European handicap: 84.3%</li>
+    <li>Over/under: 81.2%</li>
+    <li>Asian handicap: 78.4%</li>
+    <li>Double chance: 70.2%</li>
+  </ul>
+
+  <div class="callout">
+    <span class="label">What this can prove</span>
+    <p>Higher model probabilities tended to win more often - the staircase rises. That is what we want from calibration. What this cannot prove: whether those selections were priced attractively by bookmakers, because we lack pre-match odds for this season in the archive used here.</p>
+  </div>
+</section>
+
+<section class="chapter-break">
+  <h1 class="chapter">6.3 Season 2026/27 - the same probability thresholds</h1>
+
+  <p>We repeat the identical threshold exercise inside 2026/27 only. No cross-season confidence leakage.</p>
+
+  <table>
+    <thead>
+      <tr><th>Model probability threshold</th><th class="n">Sample size (n)</th><th class="n">Hits</th><th class="n">Hit rate</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>At least 55%</td><td class="n">12,961</td><td class="n">9,632</td><td class="n">74.3%</td></tr>
+      <tr><td>At least 60%</td><td class="n">11,402</td><td class="n">8,758</td><td class="n">76.8%</td></tr>
+      <tr><td>At least 65%</td><td class="n">10,108</td><td class="n">7,943</td><td class="n">78.6%</td></tr>
+      <tr><td>At least 70%</td><td class="n">8,623</td><td class="n">6,966</td><td class="n">80.8%</td></tr>
+      <tr><td>At least 75%</td><td class="n">7,073</td><td class="n">5,870</td><td class="n">83.0%</td></tr>
+      <tr><td>At least 80%</td><td class="n">5,087</td><td class="n">4,411</td><td class="n">86.7%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure keep">
+    <h3>Figure 4 · Hit rate by threshold - both seasons</h3>
+    <svg viewBox="0 0 460 210" width="100%" height="210" role="img" aria-label="Hit rate comparison chart">
+      <!-- axes -->
+      <line x1="50" y1="20" x2="50" y2="160" stroke="#d7dde5"/>
+      <line x1="50" y1="160" x2="430" y2="160" stroke="#d7dde5"/>
+      <g fill="#5a6572" font-size="9" font-family="Helvetica,Arial" text-anchor="end">
+        <text x="46" y="25">90%</text>
+        <text x="46" y="60">85%</text>
+        <text x="46" y="95">80%</text>
+        <text x="46" y="130">75%</text>
+        <text x="46" y="163">70%</text>
+      </g>
+      <!-- y: 70% at 160, 90% at 20 => 10pp = 70px; baseline 70 -->
+      <!-- 25/26: 74.2,79.5,80.2,83.9,85.1,90.2 -->
+      <!-- 26/27: 74.3,76.8,78.6,80.8,83.0,86.7 -->
+      <polyline fill="none" stroke="#0f6e56" stroke-width="2.5"
+        points="80,130.6 140,93.5 200,88.6 260,62.7 320,54.3 380,18.6"/>
+      <polyline fill="none" stroke="#5a6572" stroke-width="2.5" stroke-dasharray="5 4"
+        points="80,129.9 140,112.4 200,99.8 260,84.4 320,69.0 380,43.1"/>
+      <g fill="#0f6e56">
+        <circle cx="80" cy="130.6" r="3"/><circle cx="140" cy="93.5" r="3"/><circle cx="200" cy="88.6" r="3"/>
+        <circle cx="260" cy="62.7" r="3"/><circle cx="320" cy="54.3" r="3"/><circle cx="380" cy="18.6" r="3"/>
+      </g>
+      <g fill="#5a6572">
+        <circle cx="80" cy="129.9" r="3"/><circle cx="140" cy="112.4" r="3"/><circle cx="200" cy="99.8" r="3"/>
+        <circle cx="260" cy="84.4" r="3"/><circle cx="320" cy="69.0" r="3"/><circle cx="380" cy="43.1" r="3"/>
+      </g>
+      <g fill="#16181d" font-size="9" font-family="Helvetica,Arial" text-anchor="middle">
+        <text x="80" y="178">≥55%</text>
+        <text x="140" y="178">≥60%</text>
+        <text x="200" y="178">≥65%</text>
+        <text x="260" y="178">≥70%</text>
+        <text x="320" y="178">≥75%</text>
+        <text x="380" y="178">≥80%</text>
+      </g>
+      <g font-size="10" font-family="Helvetica,Arial">
+        <rect x="60" y="192" width="12" height="3" fill="#0f6e56"/><text x="78" y="196" fill="#5a6572">2025/26</text>
+        <rect x="160" y="192" width="12" height="3" fill="#5a6572"/><text x="178" y="196" fill="#5a6572">2026/27</text>
+      </g>
+    </svg>
+    <p class="caption">Both seasons rise as the threshold rises. At ≥70%, 2025/26 hit about 83.9% and 2026/27 hit about 80.8%. The shapes are cousins, not clones - which is normal across seasons.</p>
+  </div>
+
+  <p><strong>Teaching point:</strong> calibration shape is recognisably stable across seasons even though priced profit-and-loss is available only for a thin recent slice of 2026/27.</p>
+</section>
+
+<section class="chapter-break">
+  <h1 class="chapter">6.4 Season 2026/27 - odds-backed profit/loss pilot</h1>
+
+  <p>Now we add bookmaker prices. Only pre-match captures count. Toto is preferred; other books fill some handicap and double-chance gaps. Bankroll basis for the simulation is €1,000.</p>
+
+  <div class="callout warn">
+    <span class="label">Critical caveat</span>
+    <p>All odds-backed profit and loss below comes from roughly <strong>1 - 5 December 2026</strong> - about four to five calendar days, roughly 48 unique matches with usable pre-match odds depending on join quality. Treat this as a <strong>directional pilot</strong>, not a season-long edge certificate. Multi-pick correlation also matters: when a filter fires, it often places two to three related handicap covers on the same match, which inflates bet-count relative to independent trials.</p>
+  </div>
+
+  <h2>Methodology in one paragraph</h2>
+  <p>We scored 2026/27 lines with within-season expanding confidence, joined pre-match odds, then simulated three filter profiles under several stake modes (flat €2.50, fractional Kelly, and live Kelly with a 2.5% bankroll cap). Form was skipped in this batch. The numbers below focus on the live-Kelly path for comparison, with flat results noted where helpful.</p>
+
+  <h2>Balanced profile (primary)</h2>
+  <p>Filters: Action = Bet, confidence Moderate or Strong, model edge at least 5%, odds present.</p>
+  <table>
+    <thead>
+      <tr><th>Metric</th><th class="n">Live Kelly result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Selections (n)</td><td class="n">91</td></tr>
+      <tr><td>Unique matches</td><td class="n">30</td></tr>
+      <tr><td>Hit rate</td><td class="n">80.2%</td></tr>
+      <tr><td>Return on investment (approx.)</td><td class="n">35.8%</td></tr>
+      <tr><td>Profit and loss</td><td class="n">+€1,395</td></tr>
+      <tr><td>Maximum drawdown</td><td class="n">€244</td></tr>
+      <tr><td>Ending bankroll from €1,000</td><td class="n">€2,395</td></tr>
+    </tbody>
+  </table>
+  <p>Flat €2.50 staking on the same filter produced +€88 profit with a much smaller drawdown (€15), which is why a probe phase with tiny flat stakes is sensible before any Kelly scaling.</p>
+
+  <h2>Conservative profile (safety gate)</h2>
+  <p>Filters: overall at least 70, reliability at least 70, Action = Bet.</p>
+  <table>
+    <thead>
+      <tr><th>Metric</th><th class="n">Live Kelly result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Selections (n)</td><td class="n">31</td></tr>
+      <tr><td>Unique matches</td><td class="n">14</td></tr>
+      <tr><td>Hit rate</td><td class="n">96.8%</td></tr>
+      <tr><td>Return on investment (approx.)</td><td class="n">51.2%</td></tr>
+      <tr><td>Profit and loss</td><td class="n">+€501</td></tr>
+      <tr><td>Maximum drawdown</td><td class="n">€37</td></tr>
+      <tr><td>Ending bankroll from €1,000</td><td class="n">€1,501</td></tr>
+    </tbody>
+  </table>
+  <p>Beautiful on the surface - and almost entirely European/Asian handicap covers in this window. The sample is tiny. That is exactly why we call it a safety gate, not a volume engine.</p>
+
+  <h2>Aggressive profile (not recommended)</h2>
+  <p>Filter: overall at least 70 alone. Live Kelly showed a high paper profit but a maximum drawdown around €1,735, with a large share of weak-tier longshots. Worst pockets included fragile unders and naked away wins. This is the cautionary tale of Phase F from Chapter 4.</p>
+
+  <h2>League notes inside the short odds window</h2>
+  <table>
+    <thead>
+      <tr><th>League (Balanced filter)</th><th class="n">n</th><th class="n">Hit rate</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Premier League</td><td class="n">30</td><td class="n">96.7%</td><td>Strongest in this tiny window</td></tr>
+      <tr><td>Serie A</td><td class="n">22</td><td class="n">95.5%</td><td>Strong in this window</td></tr>
+      <tr><td>Bundesliga</td><td class="n">11</td><td class="n">81.8%</td><td>Playbook haircut league</td></tr>
+      <tr><td>Championship</td><td class="n">11</td><td class="n">81.8%</td><td>Playbook haircut league</td></tr>
+      <tr><td>Eredivisie</td><td class="n">10</td><td class="n">30.0%</td><td>Soft-avoid until sample grows</td></tr>
+      <tr><td>La Liga</td><td class="n">7</td><td class="n">28.6%</td><td>Soft-avoid until sample grows</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <span class="label">Correlation warning</span>
+    <p>Count unique matches, not only bets. Under Balanced, many matches produced multiple related handicap selections (average above three picks when multi-pick). Under Conservative, multi-pick averages were also high. Cap selections per match in live use so one football game cannot dominate the ledger.</p>
+  </div>
+</section>
+
+<section class="chapter-break">
+  <h1 class="chapter">6.5 How to read the two seasons together</h1>
+
+  <table>
+    <thead>
+      <tr><th>Question</th><th>2025/26 answer</th><th>2026/27 answer</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Do higher model probabilities win more often?</td>
+        <td>Yes - staircase from 74% at ≥55% up to 90% at ≥80%</td>
+        <td>Yes - staircase from 74% at ≥55% up to 87% at ≥80%</td>
+      </tr>
+      <tr>
+        <td>Can we show bankroll profit with real pre-match odds?</td>
+        <td>No honest P&amp;L in this archive</td>
+        <td>Only for a 4 - 5 day pilot window</td>
+      </tr>
+      <tr>
+        <td>What operating filters look sane?</td>
+        <td>Use probability thresholds as calibration evidence only</td>
+        <td>Balanced for day-to-day; Conservative as a tight gate; avoid overall-alone</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>If you remember only one sentence from this chapter: <strong>calibration looks stable across both seasons; priced edge evidence is still young and must stay humble.</strong></p>
+</section>
+
+<!-- ===================== CHAPTER 7 ===================== -->
+<section class="chapter-break">
+  <h1 class="chapter">7. What we are still improving</h1>
+
+  <p>A serious platform admits its unfinished edges.</p>
+  <ul>
+    <li><strong>Grow the pre-match odds archive.</strong> More weeks of priced matches turn the pilot into a real longitudinal study - for both seasons where possible.</li>
+    <li><strong>Keep seasons honest.</strong> Continue isolating confidence windows so backtests do not quietly cheat.</li>
+    <li><strong>Respect correlation.</strong> Cap related selections per match when translating filters into live process.</li>
+    <li><strong>Track live versus backtest.</strong> Hit rate, return, drawdown, and unique-match counts should be compared in public-facing reviews, not only celebrated when green.</li>
+    <li><strong>Improve thin leagues carefully.</strong> Soft pockets in a short window (such as Eredivisie and La Liga in the December pilot) need more sample before anyone draws permanent conclusions.</li>
+  </ul>
+
+  <h2>Disclaimer</h2>
+  <div class="callout warn">
+    <span class="label">Important</span>
+    <p>DynamixG provides statistical estimates for entertainment and research. This document explains how the club models are built and how we evaluate them. It is not personalised betting advice, and it does not tell you what you must stake. Football outcomes are uncertain. Past walk-forward results - especially short odds pilots - do not guarantee future results. Please follow the laws and age restrictions that apply where you live.</p>
+  </div>
+
+  <div class="footer-note">
+    <p><strong>DynamixG</strong> · Club model explainer · December 2026</p>
+    <p>Primary sources for figures: internal walk-forward recompute and value-filter deep dive dated 6 December 2026 (seasons isolated; bankroll basis €1,000; PropLine board markets; form skipped in that batch).</p>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

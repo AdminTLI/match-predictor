@@ -9,8 +9,8 @@ import {
   PROPLINE_BOOK_TOTO,
 } from "@/lib/propline/config";
 import {
-  isHandicapBoardRowId,
-  mapPropLineEventToPinnacleHandicapRows,
+  isPinnacleBoardFillRowId,
+  mapPropLineEventToPinnacleBoardRows,
   mapPropLineEventToTotoVoRows,
 } from "@/lib/propline/map-toto-to-vo";
 import type { PropLineEvent } from "@/lib/propline/types";
@@ -80,7 +80,10 @@ export function snapshotsFromProplineEvent(input: {
 }): OddsSnapshotInsert[] {
   const capturedAt = input.capturedAt ?? new Date().toISOString();
   const totoRows = mapPropLineEventToTotoVoRows(input.event);
-  const pinRows = mapPropLineEventToPinnacleHandicapRows(input.event);
+  const pinRows = mapPropLineEventToPinnacleBoardRows(
+    input.event,
+    totoRows.length
+  );
 
   return [
     ...snapshotRowsForBook({
@@ -194,15 +197,17 @@ function toLatestPrice(row: SnapshotPriceRow): LatestTotoPrice {
 }
 
 /**
- * Merge Toto (preferred) with Pinnacle handicap fill per selection.
+ * Merge Toto (preferred) with Pinnacle fill per selection.
+ * When Toto is empty (Eerste Divisie), accept full Pinnacle core markets.
  */
 function mergeBoardPrices(
   totoBySel: Record<string, LatestTotoPrice>,
   pinBySel: Record<string, LatestTotoPrice>
 ): Record<string, LatestTotoPrice> {
+  const totoCount = Object.keys(totoBySel).length;
   const merged: Record<string, LatestTotoPrice> = { ...totoBySel };
   for (const [selection, price] of Object.entries(pinBySel)) {
-    if (!isHandicapBoardRowId(selection)) continue;
+    if (!isPinnacleBoardFillRowId(selection, totoCount)) continue;
     if (merged[selection]) continue;
     merged[selection] = price;
   }

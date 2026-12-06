@@ -7,12 +7,13 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, COVERAGE_LEAGUES } from "@/lib/marketing/copy";
 import { PRICING_PLANS, PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
+import { buildMarketingMetadata, faqPageJsonLd } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: "FAQ",
-  description: `Common questions about ${BRAND_NAME} beta access, pricing, accuracy, and liability.`,
-  alternates: { canonical: "/faq" },
-};
+export const metadata: Metadata = buildMarketingMetadata({
+  title: "FAQ - fair odds, xG, accuracy, and beta access",
+  description: `Common questions about ${BRAND_NAME}: fair odds, expected goals, model accuracy, leagues, pricing, and liability.`,
+  path: "/faq",
+});
 
 export const revalidate = 3600;
 
@@ -41,7 +42,68 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "Which leagues do you cover?",
     plain: `Club research focuses on ${COVERAGE_LEAGUES.join(", ")}.`,
-    a: `Club research focuses on ${COVERAGE_LEAGUES.join(", ")}.`,
+    a: (
+      <>
+        Club research focuses on {COVERAGE_LEAGUES.join(", ")}. See{" "}
+        <Link href="/leagues" className="font-semibold text-primary underline">
+          league coverage pages
+        </Link>{" "}
+        for competition-specific framing.
+      </>
+    ),
+  },
+  {
+    q: "What are fair odds?",
+    plain:
+      "Fair odds are decimal prices implied by a model probability: fair odds = 1 ÷ probability. They help compare a research estimate with a bookmaker price.",
+    a: (
+      <>
+        Fair odds are decimal prices implied by a model probability: fair odds = 1 ÷ probability.
+        Read the{" "}
+        <Link href="/guides/fair-odds" className="font-semibold text-primary underline">
+          fair odds guide
+        </Link>{" "}
+        or try the{" "}
+        <Link href="/tools/implied-probability" className="font-semibold text-primary underline">
+          implied probability calculator
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "How does expected goals relate to match probabilities?",
+    plain:
+      "Expected goals style estimates help ground team strength. DynamixG expands context into a score distribution so 1X2, BTTS, and totals share one story.",
+    a: (
+      <>
+        Expected goals style estimates help ground team strength. DynamixG expands context into a
+        score distribution so related markets stay coherent. See the{" "}
+        <Link href="/guides/expected-goals" className="font-semibold text-primary underline">
+          expected goals guide
+        </Link>{" "}
+        and the free{" "}
+        <Link href="/tools/poisson-xg" className="font-semibold text-primary underline">
+          Poisson calculator
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "What are Value Opportunities?",
+    plain:
+      "A research layer that combines model prices, confidence context, and triage language. Not guaranteed value and not stake orders.",
+    a: (
+      <>
+        A research layer that combines model prices, confidence context, and triage language. Not
+        guaranteed value and not stake orders. Details are on the{" "}
+        <Link href="/guides/value-opportunities" className="font-semibold text-primary underline">
+          Value Opportunities guide
+        </Link>
+        .
+      </>
+    ),
   },
   {
     q: "How accurate are the models?",
@@ -51,12 +113,41 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
       <>
         No model is perfectly calibrated every week. We publish league reliability hit rates for
         core markets (BTTS, O/U 2.5, 1X2, and DC) from locked baselines as research metrics - not a
-        subscriber betting ledger.
-        See the landing performance table and{" "}
+        subscriber betting ledger. See the{" "}
+        <Link href="/performance" className="font-semibold text-primary underline">
+          performance page
+        </Link>
+        ,{" "}
         <Link href="/methodology" className="font-semibold text-primary underline">
           methodology
         </Link>
+        , and the{" "}
+        <Link
+          href="/guides/reading-model-reliability"
+          className="font-semibold text-primary underline"
+        >
+          reliability guide
+        </Link>
         . Expect variance.
+      </>
+    ),
+  },
+  {
+    q: "Do you publish live tips or match prediction pages?",
+    plain:
+      "No public tip lists or match-slug tip pages. Live model cards stay behind beta access. Public pages teach research framing.",
+    a: (
+      <>
+        No public tip lists or match-slug tip pages. Live model cards stay behind beta access.
+        Public{" "}
+        <Link href="/guides" className="font-semibold text-primary underline">
+          guides
+        </Link>{" "}
+        and{" "}
+        <Link href="/tools" className="font-semibold text-primary underline">
+          tools
+        </Link>{" "}
+        teach research framing instead.
       </>
     ),
   },
@@ -133,26 +224,14 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
 ];
 
 export default function FaqPage() {
-  const faqLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQS.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.plain,
-      },
-    })),
-  };
-
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
-      <JsonLd data={faqLd} />
+      <JsonLd data={faqPageJsonLd(FAQS)} />
       <SectionHeading
         eyebrow="FAQ"
-        title="Straight answers before you join."
-        description="Legal clarity first. Product second."
+        title="FAQ on fair odds, xG, accuracy, and beta access."
+        description="Legal clarity first. Product second. Research framing throughout."
+        level="h1"
       />
 
       <div className="mt-10 space-y-4">
@@ -182,6 +261,12 @@ export default function FaqPage() {
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
           Request beta access
+        </Link>
+        <Link
+          href="/guides"
+          className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+        >
+          Guides
         </Link>
         <Link
           href="/pricing"

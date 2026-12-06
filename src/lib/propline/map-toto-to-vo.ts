@@ -347,7 +347,7 @@ export function mapPropLineEventToTotoVoRows(
 
 /**
  * Pinnacle gap-fill: AH / EH (+ double chance when Toto is thin).
- * Do not fill match totals from Pinnacle - PropLine often returns corrupt
+ * Do not fill match totals from Pinnacle here - PropLine often returns corrupt
  * 0.5 lines (~even money) that are not Toto's match Over/Under prices.
  */
 export function mapPropLineEventToPinnacleHandicapRows(
@@ -374,6 +374,46 @@ export function mapPropLineEventToPinnacleHandicapRows(
   return out;
 }
 
+/**
+ * Full Pinnacle board map for Toto-empty leagues (e.g. Eerste Divisie).
+ * Uses the same plausible-total filter so corrupt ~even 0.5 O/U is dropped.
+ */
+export function mapPropLineEventToPinnacleCoreRows(
+  event: PropLineEvent
+): TotoSelectedOdds[] {
+  const book = pinnacleBook(event);
+  if (!book) return [];
+
+  const home = event.home_team;
+  const away = event.away_team;
+  const out: TotoSelectedOdds[] = [];
+  const seen = new Set<string>();
+
+  mapH2h(marketsByKey(book, "h2h"), home, away, out, seen);
+  mapBtts(marketsByKey(book, "both_teams_to_score"), out, seen);
+  mapDoubleChance(marketsByKey(book, "double_chance"), home, away, out, seen);
+  mapTotals(marketsByKey(book, "totals"), out, seen);
+  mapSpreads(marketsByKey(book, "spreads"), home, away, out, seen);
+  mapEuropeanHandicap(
+    marketsByKey(book, "european_handicap"),
+    home,
+    away,
+    out,
+    seen
+  );
+
+  return out;
+}
+
+/** Prefer handicap-only Pinnacle fill when Toto exists; else full core map. */
+export function mapPropLineEventToPinnacleBoardRows(
+  event: PropLineEvent,
+  totoRowCount: number
+): TotoSelectedOdds[] {
+  if (totoRowCount > 0) return mapPropLineEventToPinnacleHandicapRows(event);
+  return mapPropLineEventToPinnacleCoreRows(event);
+}
+
 export function totoRowsToBookMap(
   rows: TotoSelectedOdds[]
 ): Record<string, string> {
@@ -385,9 +425,9 @@ export function totoRowsToBookMap(
 }
 
 /**
- * Row ids Pinnacle may supply when Toto is blank.
+ * Row ids Pinnacle may supply as gap-fill when Toto also priced the event.
  * Toto stays preferred for overlapping selections.
- * Match O/U is Toto-only on the board (no Pinnacle totals fill).
+ * Match O/U stays Toto-only in that case (no Pinnacle totals fill).
  */
 export function isHandicapBoardRowId(rowId: string): boolean {
   return (
@@ -395,4 +435,13 @@ export function isHandicapBoardRowId(rowId: string): boolean {
     rowId.startsWith("eh-") ||
     rowId.startsWith("dc-")
   );
+}
+
+/** Whether a stored Pinnacle selection may appear on the board beside Toto. */
+export function isPinnacleBoardFillRowId(
+  rowId: string,
+  totoSelectionCount: number
+): boolean {
+  if (totoSelectionCount <= 0) return true;
+  return isHandicapBoardRowId(rowId);
 }

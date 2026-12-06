@@ -25,6 +25,13 @@ import {
   marketFamilyFromKey,
   type BacktestEvalRow,
 } from "../src/lib/value-opportunities/walkforward-confidence";
+import {
+  buildPreMatchOddsIndex,
+  type MatchJoinTarget,
+  type OddsSnapshotRow,
+} from "../src/lib/value-opportunities/odds-join";
+
+// Prefer shared odds-join (fuzzy match_sm_id + Toto/Pinnacle book rules).
 
 const THRESHOLDS = [60, 70, 80] as const;
 
@@ -378,30 +385,55 @@ async function main() {
     }
   }
 
-  console.log("Loading glpm_odds_snapshots (match_sm_id not null)…");
-  let oddsSnapshots: Array<{
-    match_sm_id: number | null;
-    selection: string;
-    decimal_odds: number;
-    captured_at: string;
-  }> = [];
+  console.log("Loading glpm_odds_snapshots (id + fuzzy join)…");
+  let oddsIndex = new Map<string, number>();
   try {
-    oddsSnapshots = await fetchAllRows({
+    const oddsSnapshots = await fetchAllRows<OddsSnapshotRow>({
       supabase,
       table: "glpm_odds_snapshots",
-      select: "match_sm_id, selection, decimal_odds, captured_at",
-      filter: (q) => q.not("match_sm_id", "is", null),
+      select:
+        "match_sm_id,selection,decimal_odds,captured_at,home_team,away_team,commence_time,league_sm_id,book,source",
     });
+    const matchIds = [...matchDateById.keys()];
+    const { data: matchRows } = await supabase
+      .from("glpm_matches")
+      .select(
+        "sm_id,match_date,kickoff_at,home_team_sm_id,away_team_sm_id,season_id,league_sm_id"
+      )
+      .in("sm_id", matchIds.slice(0, 5000));
+    const teamIds = [
+      ...new Set(
+        (matchRows ?? []).flatMap((m) => [
+          m.home_team_sm_id,
+          m.away_team_sm_id,
+        ])
+      ),
+    ];
+    const { data: teams } = await supabase
+      .from("glpm_teams")
+      .select("sm_id,name")
+      .in("sm_id", teamIds);
+    const nameById = new Map((teams ?? []).map((t) => [t.sm_id, t.name]));
+    const targets: MatchJoinTarget[] = (matchRows ?? []).map((m) => ({
+      sm_id: m.sm_id,
+      home_name: nameById.get(m.home_team_sm_id) ?? "",
+      away_name: nameById.get(m.away_team_sm_id) ?? "",
+      kickoff_at: m.kickoff_at,
+      match_date: m.match_date,
+      season_id: m.season_id,
+      league_sm_id: m.league_sm_id,
+    }));
+    const joined = buildPreMatchOddsIndex(oddsSnapshots, targets);
+    oddsIndex = joined.index;
+    console.log(
+      `Odds index entries (match×market pre-match): ${oddsIndex.size} from ${oddsSnapshots.length} snapshots (fuzzy coverage matches=${joined.coverage.matchesWithOdds}).`
+    );
   } catch (err) {
     console.log(
       `Odds load failed (${err instanceof Error ? err.message : String(err)}) - continuing without odds.`
     );
+    oddsIndex = buildOddsIndex([], matchDateById);
   }
-
-  const oddsIndex = buildOddsIndex(oddsSnapshots, matchDateById);
-  console.log(
-    `Odds index entries (match×market pre-match): ${oddsIndex.size} from ${oddsSnapshots.length} snapshots.`
-  );
 
   const scored: ScoredRow[] = [];
   for (const leagueSmId of leagueIds) {

@@ -4,13 +4,14 @@ import { DisclaimerBanner } from "@/components/marketing/DisclaimerBanner";
 import { ProductPreview } from "@/components/marketing/ProductPreview";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
-import { COVERAGE_LEAGUES } from "@/lib/marketing/copy";
+import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
+import { buildMarketingMetadata } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: "Features",
-  description: `League-first match intelligence in ${BRAND_NAME}: hubs, markets, fair odds, and Value Opportunities.`,
-  alternates: { canonical: "/features" },
-};
+export const metadata: Metadata = buildMarketingMetadata({
+  title: "Football prediction software features",
+  description: `League-first football prediction software from ${BRAND_NAME}: hubs, market probabilities, fair odds, and Value Opportunities for research.`,
+  path: "/features",
+});
 
 export const revalidate = 3600;
 
@@ -58,8 +59,9 @@ export default function FeaturesPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Features"
-        title="Built for the weekly league grind."
+        title="Football prediction software for the weekly league grind."
         description={`${BRAND_NAME} is league-first: hubs, markets, fair-odds tools, and Value Opportunities for club fixtures. Estimates only - never a guaranteed edge.`}
+        level="h1"
       />
 
       <div className="mt-10">
@@ -72,13 +74,14 @@ export default function FeaturesPage() {
           Club product focus across eight leagues.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {COVERAGE_LEAGUES.map((league) => (
-            <span
-              key={league}
-              className="glass-chip rounded-full px-4 py-2 text-sm font-semibold text-foreground"
+          {LEAGUE_PAGES.map((league) => (
+            <Link
+              key={league.slug}
+              href={`/leagues/${league.slug}`}
+              className="glass-chip rounded-full px-4 py-2 text-sm font-semibold text-foreground hover:text-primary"
             >
-              {league}
-            </span>
+              {league.name}
+            </Link>
           ))}
         </div>
       </section>

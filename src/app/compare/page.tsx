@@ -3,12 +3,13 @@ import Link from "next/link";
 import { DisclaimerBanner } from "@/components/marketing/DisclaimerBanner";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
+import { buildMarketingMetadata } from "@/lib/marketing/site";
 
-export const metadata: Metadata = {
-  title: "DynamixG vs tipsters",
+export const metadata: Metadata = buildMarketingMetadata({
+  title: "DynamixG vs football tipsters",
   description: `How ${BRAND_NAME} differs from tipster services: model probabilities, fair odds, and research tooling - not pick lists.`,
-  alternates: { canonical: "/compare" },
-};
+  path: "/compare",
+});
 
 export const revalidate = 3600;
 
@@ -50,8 +51,9 @@ export default function ComparePage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Compare"
-        title="Not another tipster feed."
+        title="DynamixG vs football tipsters - model research, not pick lists."
         description={`${BRAND_NAME} is a research platform. Tipsters sell picks. We surface model probabilities and tools so you can research fixtures yourself.`}
+        level="h1"
       />
 
       <div className="mt-10 overflow-x-auto table-h-scroll">
