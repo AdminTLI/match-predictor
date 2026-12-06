@@ -1,12 +1,18 @@
 import type { NextRequest } from "next/server";
-import { getSyncCronSecret } from "@/lib/config/data-source";
 
 /**
  * Resolve the ops/cron shared secret. Prefer SYNC_CRON_SECRET, fall back to
  * Vercel's CRON_SECRET so scheduled jobs keep working with one env var.
+ *
+ * Intentionally reads env directly (no @/lib/config/data-source) so this module
+ * stays Edge-safe for middleware.
  */
 export function resolveCronSecret(): string | undefined {
-  return getSyncCronSecret() ?? process.env.CRON_SECRET?.trim() ?? undefined;
+  return (
+    process.env.SYNC_CRON_SECRET?.trim() ||
+    process.env.CRON_SECRET?.trim() ||
+    undefined
+  );
 }
 
 /**

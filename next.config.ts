@@ -1,10 +1,14 @@
 import type { NextConfig } from "next";
 import { createHash } from "crypto";
-import { buildThemeInitScript } from "./src/lib/theme-init-script";
 
-const themeInitHash = createHash("sha256")
-  .update(buildThemeInitScript())
-  .digest("base64");
+/**
+ * Keep in sync with `buildThemeInitScript()` in src/lib/theme-init-script.ts.
+ * Duplicated here so next.config does not import app path aliases (breaks build).
+ */
+const THEME_INIT_SCRIPT =
+  `(function(){try{var k="dynamixg-theme";var leg="match-predictor-theme";var t=localStorage.getItem(k);if(t!=='dark'&&t!=='light'){var o=localStorage.getItem(leg);if(o==='dark'||o==='light'){localStorage.setItem(k,o);t=o;}}var theme=t==='dark'||t==='light'?t:'dark';document.documentElement.dataset.theme=theme;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+
+const themeInitHash = createHash("sha256").update(THEME_INIT_SCRIPT).digest("base64");
 
 /**
  * Next still injects some inline bootstrap scripts, so script-src keeps
