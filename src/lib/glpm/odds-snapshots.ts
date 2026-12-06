@@ -6,6 +6,7 @@ import { tryCreateServiceClient } from "@/lib/supabase";
 import type { OddsApiEvent } from "@/lib/odds-api/types";
 import { mapEventToValueRows } from "@/lib/odds-api/select-best";
 import { ODDS_SPORT_BY_LEAGUE_SM_ID } from "@/lib/odds-api/config";
+import { parseLineFromRowId } from "@/lib/glpm/parse-odds-row-line";
 
 export type OddsSnapshotInsert = {
   match_sm_id: number | null;
@@ -31,13 +32,6 @@ function leagueSmIdForSport(sportKey: string): number | null {
     if (key === sportKey) return Number(id);
   }
   return null;
-}
-
-function parseLineFromRowId(rowId: string): number | null {
-  const m = rowId.match(/(-?\d+(?:\.\d+)?)$/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return Number.isFinite(n) ? n : null;
 }
 
 /** Build snapshot rows from a warmed Odds API event (featured + extras if present). */

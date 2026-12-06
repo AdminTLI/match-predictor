@@ -4,6 +4,7 @@
  */
 
 import type { OddsSnapshotInsert } from "@/lib/glpm/odds-snapshots";
+import { parseLineFromRowId } from "@/lib/glpm/parse-odds-row-line";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 
 export const UPLOAD_ODDS_SOURCE = "upload" as const;
@@ -12,26 +13,6 @@ export const EKSTRAKLASA_UPLOAD_SPORT_KEY = "soccer_poland_ekstraklasa";
 
 export function isUploadBackedOddsLeague(leagueSmId: number | null | undefined): boolean {
   return leagueSmId === SM_LEAGUE.EKSTRAKLASA;
-}
-
-function parseLineFromRowId(rowId: string): number | null {
-  // eh--1-h / eh-1-a
-  const eh = rowId.match(/^eh-(-?\d+(?:\.\d+)?)-[hda]$/);
-  if (eh) {
-    const n = Number(eh[1]);
-    return Number.isFinite(n) ? n : null;
-  }
-  // ah-home--0.5 (double hyphen = negative line)
-  const neg = rowId.match(/--(\d+(?:\.\d+)?)$/);
-  if (neg) {
-    const n = -Number(neg[1]);
-    return Number.isFinite(n) ? n : null;
-  }
-  // ou-over-2.5 / ah-away-0.5 / tt-home-over-1.5
-  const pos = rowId.match(/-(\d+(?:\.\d+)?)(?:-[hda])?$/);
-  if (!pos) return null;
-  const n = Number(pos[1]);
-  return Number.isFinite(n) ? n : null;
 }
 
 export type UploadOddsRow = {

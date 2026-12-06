@@ -22,18 +22,12 @@ import type {
   OddsBookSource,
   SelectedBookOdds,
 } from "@/lib/odds-api/types";
+import { parseLineFromRowId } from "@/lib/glpm/parse-odds-row-line";
 import {
   mergeLatestByCapturedAt,
   UPLOAD_ODDS_BOOK,
   UPLOAD_ODDS_SOURCE,
 } from "@/lib/value-opportunities/upload-odds-snapshots";
-
-function parseLineFromRowId(rowId: string): number | null {
-  const m = rowId.match(/(-?\d+(?:\.\d+)?)(?:-[hda])?$/);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return Number.isFinite(n) ? n : null;
-}
 
 function snapshotRowsForBook(input: {
   event: PropLineEvent;

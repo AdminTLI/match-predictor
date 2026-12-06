@@ -236,7 +236,7 @@ function SortHeader({
   );
 }
 
-/** Show every Toto-priced row; users narrow with filters. */
+/** Show every market-priced row; users narrow with filters. */
 const BOARD_DEFAULT_FILTERS: ValueOpportunityFiltersState = {
   ...DEFAULT_VALUE_FILTERS,
   requireBookOdds: true,
@@ -440,8 +440,8 @@ export function ValueBoardClient({
 
       {!loading && filtered.length === 0 ? (
         <p className="rounded-2xl border border-glass-border bg-surface/40 px-4 py-8 text-center type-body text-muted">
-          No rows match these filters. Clear a filter or wait for the next Toto
-          warm cron.
+          No rows match these filters. Clear a filter or wait for the next market
+          odds warm.
         </p>
       ) : null}
 
@@ -465,7 +465,7 @@ export function ValueBoardClient({
                   onSort={onSort}
                 />
                 <SortHeader
-                  label="Market"
+                  label="Selection"
                   sortKey="market"
                   activeKey={sortKey}
                   dir={sortDir}
@@ -482,14 +482,14 @@ export function ValueBoardClient({
                   title="Odds first, then model %. Sort by fair odds; Shift+click sorts model %."
                 />
                 <SortHeader
-                  label="Toto"
+                  label="Market"
                   sortKey="bookOdds"
                   altKey="marketProb"
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
                   numeric
-                  title="Odds first, then market %. Sort by Toto odds; Shift+click sorts market %."
+                  title="Odds first, then market %. Sort by market odds; Shift+click sorts market %."
                 />
                 <SortHeader
                   label="Move"
@@ -498,7 +498,7 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
-                  title="Line movement vs prior Toto snapshot"
+                  title="Line movement vs prior market odds snapshot"
                 />
                 <SortHeader
                   label="Edge"
@@ -566,7 +566,7 @@ export function ValueBoardClient({
       ) : null}
 
       <p className="type-meta text-muted">
-        Odds come from Toto and Pinnacle.
+        Market odds come from Toto and Pinnacle via PropLine.
         {payload.oddsUpdatedAt
           ? ` Last updated ${new Date(payload.oddsUpdatedAt).toLocaleString()}.`
           : payload.generatedAt

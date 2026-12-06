@@ -37,6 +37,8 @@ describe("mapPropLineEventToTotoVoRows", () => {
             {
               key: "totals",
               outcomes: [
+                { name: "Over", price: -435, point: 1.5 },
+                { name: "Under", price: 300, point: 1.5 },
                 { name: "Over", price: -110, price_decimal: 1.91, point: 2.5 },
                 { name: "Under", price: -110, price_decimal: 1.91, point: 2.5 },
               ],
@@ -84,7 +86,10 @@ describe("mapPropLineEventToTotoVoRows", () => {
     expect(byId["1x2-draw"]).toBe(3.6);
     expect(byId["1x2-away"]).toBe(5);
     expect(byId["btts-yes"]).toBe(1.83);
+    expect(byId["ou-over-1.5"]).toBeCloseTo(1.23, 2);
+    expect(byId["ou-under-1.5"]).toBe(4);
     expect(byId["ou-over-2.5"]).toBe(1.91);
+    expect(byId["ou-under-2.5"]).toBe(1.91);
     expect(byId["ah-home--0.5"]).toBe(1.95);
     expect(byId["dc-1x"]).toBe(1.33);
     expect(byId["dc-12"]).toBe(1.4);
