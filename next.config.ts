@@ -1,23 +1,17 @@
 import type { NextConfig } from "next";
-import { createHash } from "crypto";
 
 /**
- * Keep in sync with `buildThemeInitScript()` in src/lib/theme-init-script.ts.
- * Duplicated here so next.config does not import app path aliases (breaks build).
- */
-const THEME_INIT_SCRIPT =
-  `(function(){try{var k="dynamixg-theme";var leg="match-predictor-theme";var t=localStorage.getItem(k);if(t!=='dark'&&t!=='light'){var o=localStorage.getItem(leg);if(o==='dark'||o==='light'){localStorage.setItem(k,o);t=o;}}var theme=t==='dark'||t==='light'?t:'dark';document.documentElement.dataset.theme=theme;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
-
-const themeInitHash = createHash("sha256").update(THEME_INIT_SCRIPT).digest("base64");
-
-/**
- * Next still injects some inline bootstrap scripts, so script-src keeps
- * 'unsafe-inline' for now. Theme boot is also allowlisted by hash. No
- * 'unsafe-eval'. Tighten further once nonce plumbing lands.
+ * Do not put script hashes/nonces next to 'unsafe-inline'.
+ * In CSP3, a hash or nonce makes browsers ignore 'unsafe-inline', which
+ * blocks Next.js inline flight bootstrap scripts and leaves Suspense
+ * fallbacks (e.g. login form) hanging forever.
+ *
+ * Theme boot and Next flight scripts rely on 'unsafe-inline' until
+ * nonce plumbing lands. No 'unsafe-eval'.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'sha256-${themeInitHash}' https://va.vercel-scripts.com`,
+  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",

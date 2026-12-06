@@ -18,10 +18,14 @@ export const LINEUP_STARTER_TYPE_ID = 11;
 export const MIN_CONFIRMED_STARTERS = 20;
 
 export function resolveMatchdayTimeZone(override?: string | null): string {
+  // Some hosts set TZ=':UTC' (POSIX tzfile form). Intl rejects the leading colon.
+  const normalize = (value: string) => value.replace(/^:/, "").trim();
   const raw =
-    override?.trim() ||
-    process.env.GLPM_MATCHDAY_TIMEZONE?.trim() ||
-    process.env.TZ?.trim() ||
+    (override ? normalize(override) : "") ||
+    (process.env.GLPM_MATCHDAY_TIMEZONE
+      ? normalize(process.env.GLPM_MATCHDAY_TIMEZONE)
+      : "") ||
+    (process.env.TZ ? normalize(process.env.TZ) : "") ||
     "UTC";
   try {
     // Throws RangeError for invalid IANA zones.

@@ -16,6 +16,8 @@ describe("matchday timezone helpers", () => {
     expect(resolveMatchdayTimeZone("Africa/Lagos")).toBe("Africa/Lagos");
     expect(resolveMatchdayTimeZone("Europe/Berlin")).toBe("Europe/Berlin");
     expect(resolveMatchdayTimeZone("Not/AZone")).toBe("UTC");
+    // POSIX tzfile form used by some hosts; Intl rejects the leading colon.
+    expect(resolveMatchdayTimeZone(":UTC")).toBe("UTC");
   });
 
   it("formats calendar dates in Lagos vs Berlin around a UTC instant", () => {
