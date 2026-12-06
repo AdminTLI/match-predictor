@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSyncCronSecret } from "@/lib/config/data-source";
+import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { runPlayerAvailabilitySync } from "@/lib/data/sync-player-availabilities";
 import { tryCreateServiceClient } from "@/lib/supabase";
 
@@ -7,12 +7,7 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 function isAuthorized(request: NextRequest): boolean {
-  const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  if (!secret) return false;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
+  return isCronBearerAuthorized(request);
 }
 
 export async function GET(request: NextRequest) {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import { BRAND_TAGLINE } from "@/lib/brand";
 
 export function LoginForm() {
@@ -32,11 +33,7 @@ export function LoginForm() {
         return;
       }
 
-      const nextPath = searchParams.get("next");
-      const destination =
-        nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
-          ? nextPath
-          : "/home";
+      const destination = safeInternalPath(searchParams.get("next"), "/home");
       // Cookie is already set; a single navigation is enough (refresh doubled /home work).
       router.replace(destination);
     } catch {

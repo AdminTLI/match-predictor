@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireSession } from "@/lib/auth/require-session";
 import { runPrediction } from "@/lib/prediction/engine";
 import { validateManualCustomLineups } from "@/lib/prediction/validate-custom-lineups";
 import { resolveWcMatchFromPredictInput } from "@/lib/world-cup/resolve-wc-match";
@@ -139,6 +140,9 @@ function validateBody(body: unknown): PredictRequest | null {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireSession(request);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const input = validateBody(body);

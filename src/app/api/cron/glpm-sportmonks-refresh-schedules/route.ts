@@ -1,21 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSyncCronSecret } from "@/lib/config/data-source";
+import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { refreshSportmonksSchedulesWithDefaults } from "@/lib/glpm/sportmonks/refreshSchedules";
 
 export const runtime = "nodejs";
 export const maxDuration = 800;
 
-function resolveCronSecret(): string | undefined {
-  return getSyncCronSecret() ?? process.env.CRON_SECRET?.trim() ?? undefined;
-}
-
 function isAuthorized(request: NextRequest): boolean {
-  const secret = resolveCronSecret();
-  if (!secret) return false;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
+  return isCronBearerAuthorized(request);
 }
 
 function parseBoolParam(request: NextRequest, name: string): boolean | undefined {

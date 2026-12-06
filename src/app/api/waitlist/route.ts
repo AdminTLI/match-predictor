@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createBetaAccess } from "@/lib/auth/beta-access";
+import {
+  allowRateLimitedRequest,
+  clientIpFromRequest,
+} from "@/lib/auth/rate-limit";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { getPricingPlan, type PricingPlanId } from "@/lib/marketing/pricing";
 
@@ -16,6 +20,7 @@ type WaitlistBody = {
   billing?: string;
   password?: string;
   source?: string;
+  role?: string;
   marketingOptIn?: boolean;
   ageConfirmed?: boolean;
   acceptTerms?: boolean;
@@ -25,29 +30,6 @@ type WaitlistBody = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const rateBucket = new Map<string, { count: number; resetAt: number }>();
-
-function clientKey(request: Request): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-function allowRequest(key: string): boolean {
-  const now = Date.now();
-  const existing = rateBucket.get(key);
-  if (!existing || existing.resetAt < now) {
-    rateBucket.set(key, { count: 1, resetAt: now + 60_000 });
-    return true;
-  }
-  if (existing.count >= 12) {
-    return false;
-  }
-  existing.count += 1;
-  return true;
-}
 
 async function insertWaitlistRow(
   client: SupabaseClient,
@@ -65,7 +47,12 @@ async function insertWaitlistRow(
 }
 
 export async function POST(request: Request) {
-  if (!allowRequest(clientKey(request))) {
+  if (
+    !allowRateLimitedRequest(`waitlist:${clientIpFromRequest(request)}`, {
+      limit: 12,
+      windowMs: 60_000,
+    })
+  ) {
     return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
   }
 
@@ -86,7 +73,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid plan." }, { status: 400 });
   }
 
-  const source = (typeof body.source === "string" ? body.source : "pricing").slice(0, 40);
+  const rawSource = (typeof body.source === "string" ? body.source : "pricing").slice(0, 40);
+  // Never allow public callers to claim the admin source label.
+  const source = rawSource.toLowerCase() === "admin" ? "signup" : rawSource;
   const isSignup = source === "signup";
   const billing =
     body.billing === "annual" || body.billing === "monthly" ? body.billing : "monthly";
@@ -110,6 +99,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
     }
 
+    // Public signup can never self-assign admin; ignore any client-supplied role.
+    void body.role;
     const created = await createBetaAccess({
       email,
       username,
@@ -120,6 +111,7 @@ export async function POST(request: Request) {
       plan: planId,
       billing,
       source,
+      role: "user",
       marketingOptIn: body.marketingOptIn,
       ageConfirmed: body.ageConfirmed,
       acceptTerms: body.acceptTerms,

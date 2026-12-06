@@ -2,23 +2,54 @@ import { NextResponse } from "next/server";
 import { verifyBetaCredentials } from "@/lib/auth/beta-access";
 import { hasEnvOperator, requireAuthConfig } from "@/lib/auth/config";
 import { verifyCredentials } from "@/lib/auth/credentials";
+import {
+  allowRateLimitedRequest,
+  clientIpFromRequest,
+} from "@/lib/auth/rate-limit";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 
+const MAX_USERNAME_LEN = 128;
+const MAX_PASSWORD_LEN = 256;
+
 export async function POST(request: Request) {
-  let body: { username?: string; password?: string };
+  const ip = clientIpFromRequest(request);
+  if (!allowRateLimitedRequest(`login:min:${ip}`, { limit: 5, windowMs: 60_000 })) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Try again shortly." },
+      { status: 429 }
+    );
+  }
+  if (!allowRateLimitedRequest(`login:hour:${ip}`, { limit: 20, windowMs: 60 * 60_000 })) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Try again later." },
+      { status: 429 }
+    );
+  }
+
+  let body: { username?: unknown; password?: unknown; role?: unknown };
   try {
-    body = (await request.json()) as { username?: string; password?: string };
+    body = (await request.json()) as {
+      username?: unknown;
+      password?: unknown;
+      role?: unknown;
+    };
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
+
+  // Privilege fields from the client are ignored; role comes only from verified credentials.
+  void body.role;
 
   const username = typeof body.username === "string" ? body.username.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
 
   if (!username || !password) {
     return NextResponse.json({ error: "Username and password are required" }, { status: 400 });
+  }
+  if (username.length > MAX_USERNAME_LEN || password.length > MAX_PASSWORD_LEN) {
+    return NextResponse.json({ error: "Invalid username or password" }, { status: 400 });
   }
 
   let config;

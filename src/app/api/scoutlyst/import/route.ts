@@ -1,22 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSyncCronSecret } from "@/lib/config/data-source";
+import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
+import { requireSession } from "@/lib/auth/require-session";
 import { importScoutlystCsv } from "@/lib/scoutlyst/import-scoutlyst-csv";
 import { UpstreamApiError } from "@/lib/types/prediction";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
-function isAuthorized(request: NextRequest): boolean {
-  const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  if (!secret) return false;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
-}
-
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  // Defense in depth: verified session (middleware + handler) and Bearer cron secret.
+  const session = await requireSession(request);
+  if (!session.ok) return session.response;
+  if (!isCronBearerAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

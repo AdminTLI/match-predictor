@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireSession } from "@/lib/auth/require-session";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 import { persistOddsSnapshots } from "@/lib/glpm/odds-snapshots";
@@ -25,6 +26,9 @@ type UploadBody = {
  * Re-uploads append with a new captured_at; board/autofill prefer newest.
  */
 export async function POST(req: Request) {
+  const auth = await requireSession(req);
+  if (!auth.ok) return auth.response;
+
   try {
     const body = (await req.json()) as UploadBody;
     const matchSmId = Number(body.matchSmId);

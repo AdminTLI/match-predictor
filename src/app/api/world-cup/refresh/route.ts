@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { NextResponse } from "next/server";
+import { requireSession } from "@/lib/auth/require-session";
 import { loadHubSnapshotMeta } from "@/lib/world-cup/hub-snapshot";
 import {
   executeWorldCupHubRefresh,
@@ -10,13 +11,19 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 /** Refresh status + cooldown for the hub refresh button. */
-export async function GET() {
+export async function GET(request: Request) {
+  const auth = await requireSession(request);
+  if (!auth.ok) return auth.response;
+
   const meta = await loadHubSnapshotMeta();
   return NextResponse.json(meta);
 }
 
-/** Manual hub refresh (10-minute cooldown). Session auth enforced by middleware. */
-export async function POST() {
+/** Manual hub refresh (10-minute cooldown). Session re-checked in-handler. */
+export async function POST(request: Request) {
+  const auth = await requireSession(request);
+  if (!auth.ok) return auth.response;
+
   const trigger = await triggerWorldCupHubRefresh();
 
   if (!trigger.ok && trigger.retryAfterSeconds) {

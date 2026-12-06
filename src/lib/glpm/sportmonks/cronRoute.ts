@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSyncCronSecret } from "@/lib/config/data-source";
+import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { parseIdList, DEFAULT_GLPM_SEASON_IDS_2026_27 } from "@/lib/sportmonks/constants";
 
+/** @deprecated Prefer isCronBearerAuthorized from @/lib/auth/cron-secret */
 export function isGlpmCronAuthorized(request: NextRequest): boolean {
-  const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  // Fail closed: missing cron secret must not authorize anonymous callers.
-  if (!secret) return false;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
+  return isCronBearerAuthorized(request);
 }
 
 export function parseSeasonIdsParam(request: NextRequest): number[] | undefined {
@@ -34,7 +29,7 @@ export async function runGlpmCron<T>(
   hint: string,
   runner: () => Promise<T>
 ): Promise<NextResponse> {
-  if (!isGlpmCronAuthorized(request)) {
+  if (!isCronBearerAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

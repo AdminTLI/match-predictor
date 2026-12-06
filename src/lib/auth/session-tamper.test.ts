@@ -23,4 +23,17 @@ describe("session tamper resistance", () => {
     expect(session?.sub).toBe("admin");
     expect(session?.role).toBe("admin");
   });
+
+  it("rejects forged unsigned console/cookie payloads", async () => {
+    const forgedPayload = Buffer.from(
+      JSON.stringify({
+        sub: "hacker",
+        role: "admin",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      })
+    ).toString("base64url");
+    expect(await verifySessionToken(`${forgedPayload}.fakesig`, SECRET)).toBeNull();
+    expect(await verifySessionToken(forgedPayload, SECRET)).toBeNull();
+  });
 });
+

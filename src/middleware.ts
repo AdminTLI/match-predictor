@@ -1,19 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAuthConfig } from "@/lib/auth/config";
+import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { getSessionTokenFromRequest, verifySessionToken } from "@/lib/auth/session";
-
-function resolveCronSecret(): string | undefined {
-  return process.env.SYNC_CRON_SECRET?.trim() || process.env.CRON_SECRET?.trim() || undefined;
-}
-
-function isCronSecretAuthorized(request: NextRequest): boolean {
-  const secret = resolveCronSecret();
-  if (!secret) return false;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
-}
 
 const PUBLIC_EXACT_PATHS = new Set([
   "/",
@@ -26,6 +14,11 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/about",
   "/compare",
   "/sources",
+  "/performance",
+  "/glossary",
+  "/guides",
+  "/tools",
+  "/leagues",
   "/terms",
   "/privacy",
   "/disclaimer",
@@ -35,55 +28,84 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/robots.txt",
 ]);
 
-function isPublicPath(pathname: string): boolean {
-  if (PUBLIC_EXACT_PATHS.has(pathname)) {
+const PUBLIC_PREFIXES = ["/guides/", "/tools/", "/leagues/", "/api/cron/"] as const;
+
+/** Strip trailing slash except for root so `/home/` cannot bypass allowlists. */
+export function normalizePathname(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    return pathname.slice(0, -1);
+  }
+  return pathname;
+}
+
+export function isPublicPath(pathname: string): boolean {
+  const path = normalizePathname(pathname);
+  if (PUBLIC_EXACT_PATHS.has(path)) {
     return true;
   }
-  if (pathname.startsWith("/api/cron/")) {
-    return true;
-  }
-  return false;
+  // Prefix match against the original path so nested marketing pages stay public.
+  return PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 function isDataOpsPath(pathname: string): boolean {
   return pathname.startsWith("/api/soccerdata/");
 }
 
+function denyUnauthenticated(request: NextRequest, pathname: string): NextResponse {
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const loginUrl = new URL("/login", request.url);
+  if (pathname !== "/login") {
+    const next = `${pathname}${request.nextUrl.search}`;
+    loginUrl.searchParams.set("next", next);
+  }
+  return NextResponse.redirect(loginUrl);
+}
+
+function denyAuthNotConfigured(request: NextRequest, pathname: string): NextResponse {
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json(
+      { error: "Authentication is not configured" },
+      { status: 503 }
+    );
+  }
+
+  const loginUrl = new URL("/login", request.url);
+  return NextResponse.redirect(loginUrl);
+}
+
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const rawPathname = request.nextUrl.pathname;
+  const pathname = normalizePathname(rawPathname);
   const config = getAuthConfig();
 
+  // Public marketing / auth entry points never need a session.
+  if (isPublicPath(rawPathname)) {
+    return NextResponse.next();
+  }
+
+  // Fail closed: without AUTH_SECRET the product is locked, not open.
   if (!config) {
-    if (pathname.startsWith("/api/") && !isPublicPath(pathname)) {
-      return NextResponse.json({ error: "Authentication is not configured" }, { status: 503 });
+    if (
+      (pathname.startsWith("/api/cron/") || isDataOpsPath(pathname)) &&
+      isCronBearerAuthorized(request)
+    ) {
+      return NextResponse.next();
     }
-    return NextResponse.next();
+    return denyAuthNotConfigured(request, pathname);
   }
 
-  // Public routes never need a session check (avoids crypto work on login/marketing).
-  if (isPublicPath(pathname)) {
-    return NextResponse.next();
-  }
-
-  if (isDataOpsPath(pathname) && isCronSecretAuthorized(request)) {
+  if (isDataOpsPath(pathname) && isCronBearerAuthorized(request)) {
     return NextResponse.next();
   }
 
   const token = getSessionTokenFromRequest(request);
   const session = token ? await verifySessionToken(token, config.secret) : null;
-  const isAuthenticated = session !== null;
 
-  if (!isAuthenticated) {
-    if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const loginUrl = new URL("/login", request.url);
-    if (pathname !== "/login") {
-      const next = `${pathname}${request.nextUrl.search}`;
-      loginUrl.searchParams.set("next", next);
-    }
-    return NextResponse.redirect(loginUrl);
+  if (!session) {
+    return denyUnauthenticated(request, pathname);
   }
 
   return NextResponse.next();

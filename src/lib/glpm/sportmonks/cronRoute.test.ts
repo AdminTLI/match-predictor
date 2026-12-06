@@ -37,9 +37,9 @@ describe("isGlpmCronAuthorized", () => {
     expect(isGlpmCronAuthorized(req({ auth: "Bearer cron-secret" }))).toBe(true);
   });
 
-  it("accepts query secret as well as Bearer", () => {
+  it("rejects query-string secrets (Bearer only)", () => {
     process.env.SYNC_CRON_SECRET = "sync-secret";
-    expect(isGlpmCronAuthorized(req({ secret: "sync-secret" }))).toBe(true);
+    expect(isGlpmCronAuthorized(req({ secret: "sync-secret" }))).toBe(false);
     expect(isGlpmCronAuthorized(req({ secret: "nope" }))).toBe(false);
   });
 });

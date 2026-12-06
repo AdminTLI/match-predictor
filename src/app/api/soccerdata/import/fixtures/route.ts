@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireOpsAccess } from "@/lib/auth/require-ops-access";
 import { importFixturesFromFbref } from "@/lib/soccerdata/import-fixtures";
 import { UpstreamApiError } from "@/lib/types/prediction";
 
@@ -6,6 +7,9 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 export async function POST(request: Request) {
+  const auth = await requireOpsAccess(request);
+  if (!auth.ok) return auth.response;
+
   let body: unknown;
   try {
     body = await request.json();

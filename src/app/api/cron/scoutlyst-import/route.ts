@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSyncCronSecret } from "@/lib/config/data-source";
+import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { discoverPendingCsvFiles, summarizePendingByLeague } from "@/lib/scoutlyst/discover-import-files";
 import { SCOUTLYST_INCOMING_DIR } from "@/lib/scoutlyst/league-folder-config";
 import { runScoutlystFolderImport } from "@/lib/scoutlyst/run-folder-import";
@@ -8,12 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 800;
 
 function isAuthorized(request: NextRequest): boolean {
-  const secret = getSyncCronSecret() ?? process.env.CRON_SECRET?.trim();
-  if (!secret) return false;
-  const authHeader = request.headers.get("authorization");
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  const provided = authHeader?.replace(/^Bearer\s+/i, "") ?? querySecret;
-  return provided === secret;
+  return isCronBearerAuthorized(request);
 }
 
 /** Import all CSV files under data/imports/scoutlyst/incoming/ (including per-league subfolders). */

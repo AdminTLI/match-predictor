@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireOpsAccess } from "@/lib/auth/require-ops-access";
 import { fetchSoccerdata } from "@/lib/api/soccerdata/service";
 import type { SoccerdataFetchRequest } from "@/lib/api/soccerdata/types";
 import { SOCCERDATA_SOURCES } from "@/lib/api/soccerdata/types";
@@ -6,6 +7,9 @@ import { isSoccerdataEnabled } from "@/lib/config/soccerdata";
 import { UpstreamApiError } from "@/lib/types/prediction";
 
 export async function POST(request: Request) {
+  const auth = await requireOpsAccess(request);
+  if (!auth.ok) return auth.response;
+
   if (!isSoccerdataEnabled()) {
     return NextResponse.json(
       { ok: false, message: "SoccerData is disabled (SOCCERDATA_ENABLED=false)." },
