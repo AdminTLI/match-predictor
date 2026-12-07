@@ -1915,10 +1915,10 @@ body {
     gap: 1rem;
     overflow-x: auto;
     overflow-y: hidden;
-    /* Side padding lets the first/last card snap into the visual center. */
-    padding: 0.35rem max(0.5rem, calc((100% - var(--glpm-fixture-card-width)) / 2));
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: max(0.5rem, calc((100% - var(--glpm-fixture-card-width)) / 2));
+    /* Desktop: start flush left under the league tabs. */
+    padding: 0.35rem 0.15rem;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.5rem;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -1929,6 +1929,18 @@ body {
     .glpm-flip-scene,
     .glpm-flip-inner {
       --glpm-card-min-height: 30.6rem;
+    }
+
+    .glpm-fixtures-rail {
+      /* Mobile: side padding lets the focused card snap into center. */
+      padding: 0.35rem max(0.5rem, calc((100% - var(--glpm-fixture-card-width)) / 2));
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: max(0.5rem, calc((100% - var(--glpm-fixture-card-width)) / 2));
+    }
+
+    .glpm-fixtures-rail-slot {
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
     }
 
     .glpm-day-spine {
@@ -1945,8 +1957,7 @@ body {
     container-type: size;
     container-name: fixture-card;
     flex: 0 0 var(--glpm-fixture-card-width);
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
+    scroll-snap-align: start;
     height: var(--glpm-card-min-height);
     min-height: var(--glpm-card-min-height);
     max-width: 100%;

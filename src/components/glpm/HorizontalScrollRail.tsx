@@ -52,22 +52,39 @@ export function HorizontalScrollRail({
     const scroller = scrollerRef.current;
     if (!scroller) return;
 
-    const firstCenterTarget = scroller.querySelector<HTMLElement>(
-      '[data-hscroll-snap="center"]'
-    );
-    if (firstCenterTarget) {
-      const scrollerRect = scroller.getBoundingClientRect();
-      const targetRect = firstCenterTarget.getBoundingClientRect();
-      const delta =
-        targetRect.left +
-        targetRect.width / 2 -
-        (scrollerRect.left + scrollerRect.width / 2);
-      if (Math.abs(delta) >= 1) {
-        scroller.scrollLeft += delta;
-      }
-    }
+    const prefersCenterSnap =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 639px)").matches;
 
-    updateScrollState();
+    const syncInitialScroll = () => {
+      if (prefersCenterSnap) {
+        // Mobile: center the first fixture card in the viewport.
+        const firstCenterTarget = scroller.querySelector<HTMLElement>(
+          '[data-hscroll-snap="center"]'
+        );
+        if (firstCenterTarget) {
+          const scrollerRect = scroller.getBoundingClientRect();
+          const targetRect = firstCenterTarget.getBoundingClientRect();
+          const delta =
+            targetRect.left +
+            targetRect.width / 2 -
+            (scrollerRect.left + scrollerRect.width / 2);
+          if (Math.abs(delta) >= 1) {
+            scroller.scrollLeft += delta;
+          }
+        }
+      } else {
+        // Desktop: always start flush left (date spine + first cards).
+        scroller.scrollLeft = 0;
+      }
+      updateScrollState();
+    };
+
+    syncInitialScroll();
+    // Layout can settle after fonts/images; re-assert the start position once.
+    const raf = window.requestAnimationFrame(syncInitialScroll);
+
     scroller.addEventListener("scroll", updateScrollState, { passive: true });
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
@@ -77,6 +94,7 @@ export function HorizontalScrollRail({
     window.addEventListener("resize", updateScrollState);
 
     return () => {
+      window.cancelAnimationFrame(raf);
       scroller.removeEventListener("scroll", updateScrollState);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", updateScrollState);
