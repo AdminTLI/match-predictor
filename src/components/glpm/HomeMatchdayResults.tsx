@@ -136,7 +136,7 @@ export function HomeMatchdayResults({
       {finishedToday.length > 0 ? (
         <section aria-label="Today's finished matches">
           <div className="mb-3">
-            <h3 className="text-base font-bold text-foreground">Today&apos;s results</h3>
+            <h3 className="text-base font-bold text-foreground">Today&apos;s Results</h3>
             <p className="text-xs text-muted">{formatCalendarDateLongLocal(todayDate)}</p>
           </div>
           <HorizontalScrollRail
