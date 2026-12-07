@@ -44,7 +44,7 @@ function cacheKeyFor(opts: CachedValueBoardOpts): string {
     opts.leagueSmId != null && Number.isFinite(opts.leagueSmId)
       ? String(opts.leagueSmId)
       : "all";
-  return `value-board-v3:${windowHours}:${bankroll}:${leagueKey}`;
+  return `value-board-v4:${windowHours}:${bankroll}:${leagueKey}`;
 }
 
 async function loadValueBoardProcessCached(

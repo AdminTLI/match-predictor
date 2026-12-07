@@ -61,9 +61,28 @@ export type NamedSides = {
   commence_time?: string;
 };
 
+/** Reject odds events whose commence is farther than this from our kickoff. */
+export const ODDS_MATCH_MAX_KICKOFF_DELTA_HOURS = 36;
+
+/** True when book commence_time is close enough to the fixture kickoff. */
+export function oddsCommenceAlignsWithKickoff(
+  kickoffIso: string | null | undefined,
+  commenceIso: string | null | undefined,
+  maxDeltaHours: number = ODDS_MATCH_MAX_KICKOFF_DELTA_HOURS
+): boolean {
+  if (!kickoffIso || !commenceIso) return true;
+  const kickoffMs = Date.parse(kickoffIso);
+  const commenceMs = Date.parse(commenceIso);
+  if (!Number.isFinite(kickoffMs) || !Number.isFinite(commenceMs)) return true;
+  const deltaH = Math.abs(commenceMs - kickoffMs) / 3_600_000;
+  return deltaH <= maxDeltaHours;
+}
+
 /**
  * Pick the best Odds API event for a home/away pair.
  * Prefers high name similarity; ties broken by commence_time closeness.
+ * Events more than {@link ODDS_MATCH_MAX_KICKOFF_DELTA_HOURS} from kickoff are skipped
+ * so postponed fixtures cannot keep stale book markets.
  */
 export function findMatchingEvent<T extends NamedSides>(
   events: T[],
@@ -86,9 +105,12 @@ export function findMatchingEvent<T extends NamedSides>(
     let score = Math.max(straight, swapped);
 
     if (Number.isFinite(kickoffMs) && event.commence_time) {
-      const deltaH = Math.abs(Date.parse(event.commence_time) - kickoffMs) / 3_600_000;
+      const commenceMs = Date.parse(event.commence_time);
+      if (!Number.isFinite(commenceMs)) continue;
+      const deltaH = Math.abs(commenceMs - kickoffMs) / 3_600_000;
+      if (deltaH > ODDS_MATCH_MAX_KICKOFF_DELTA_HOURS) continue;
       if (deltaH <= 6) score += 0.05;
-      else if (deltaH > 48) score -= 0.15;
+      else if (deltaH > 18) score -= 0.08;
     }
 
     if (!best || score > best.score) {

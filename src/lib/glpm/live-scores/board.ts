@@ -76,13 +76,13 @@ export function kickoffYmd(row: ScoreboardRowRef, timeZone: string): string | nu
 export function finishedStatusLabel(row: Pick<ScoreboardRowRef, "state_id" | "status">): string {
   if (row.state_id === 7) return "AET";
   if (row.state_id === 8) return "Pens";
-  if (row.state_id === 11) return "Awarded";
-  if (row.state_id === 12) return "WO";
+  if (row.state_id === 17) return "Awarded";
+  if (row.state_id === 14) return "WO";
   const raw = row.status?.trim().toLowerCase();
   if (raw === "after extra time" || raw === "aet") return "AET";
   if (raw === "after penalties" || raw === "ap") return "Pens";
   if (raw === "awarded") return "Awarded";
-  if (raw === "walkover") return "WO";
+  if (raw === "walkover" || raw === "walk over") return "WO";
   return "FT";
 }
 

@@ -3,6 +3,10 @@
  *
  * Full schedule ingest only runs weekly, and morning sync only loads yesterday +
  * today, so TV-time moves (Sunday lunch -> Monday evening) stayed stale on home.
+ *
+ * Also reconciles DB fixtures that still sit inside the window but no longer
+ * appear in SportMonks `between` results (postponed out of the slate). Without
+ * that pass, phantom kickoffs keep feeding /value and odds matching.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -45,6 +49,8 @@ export type RefreshUpcomingTimesSummary = {
   fetched: number;
   updated: number;
   unchanged: number;
+  /** DB fixtures in-window missing from SportMonks between - re-fetched by id. */
+  reconciled: number;
   ingested: number;
   failed: number;
   errors: string[];
@@ -96,46 +102,68 @@ export async function refreshUpcomingFixtureTimes(
     fetched: list.length,
     updated: 0,
     unchanged: 0,
+    reconciled: 0,
     ingested: 0,
     failed: 0,
     errors: [],
   };
 
-  if (!list.length) return summary;
-
-  const ids = list.map((f) => f.id);
-  const { data: existingRows, error: existingErr } = await supabase
-    .from("glpm_matches")
-    .select("sm_id,match_date,kickoff_at,status,state_id")
-    .in("sm_id", ids);
-  if (existingErr) throw new Error(`load matches for kickoff refresh failed: ${existingErr.message}`);
-
-  const existing = new Map((existingRows ?? []).map((row) => [row.sm_id, row]));
-  const missing: SmFixture[] = [];
+  const smById = new Map(list.map((f) => [f.id, f]));
   const nowIso = new Date().toISOString();
 
-  for (const fixture of list) {
-    const kick = resolveSportmonksKickoff(fixture);
-    const prev = existing.get(fixture.id);
+  // DB fixtures that still claim a kickoff inside this window (including ghosts
+  // postponed out of SportMonks' between response).
+  const windowStartIso = `${startYmd}T00:00:00.000Z`;
+  const windowEndIso = `${addCalendarDays(endYmd, 1)}T00:00:00.000Z`;
+  const { data: dbWindowRows, error: dbWindowErr } = await supabase
+    .from("glpm_matches")
+    .select("sm_id,match_date,kickoff_at,status,state_id,league_sm_id")
+    .in("league_sm_id", leagueIds)
+    .gte("kickoff_at", windowStartIso)
+    .lt("kickoff_at", windowEndIso)
+    .limit(500);
+  if (dbWindowErr) {
+    throw new Error(`load window matches for kickoff refresh failed: ${dbWindowErr.message}`);
+  }
+
+  const existing = new Map((dbWindowRows ?? []).map((row) => [row.sm_id, row]));
+  const missing: SmFixture[] = [];
+
+  async function applyFixtureUpdate(
+    fixture: SmFixture,
+    prev:
+      | {
+          sm_id: number;
+          match_date: string | null;
+          kickoff_at: string | null;
+          status: string | null;
+          state_id: number | null;
+        }
+      | undefined,
+    asReconcile: boolean
+  ) {
     if (!prev) {
       missing.push(fixture);
-      continue;
+      return;
     }
 
+    const kick = resolveSportmonksKickoff(fixture);
     const nextStatus = statusFromFixture(fixture);
     const nextStateId = stateIdFromFixture(fixture);
-    const kickoffChanged = kickoffKey(prev.kickoff_at) !== kickoffKey(kick.kickoffAt);
+    const kickoffChanged =
+      kickoffKey(prev.kickoff_at) !== kickoffKey(kick.kickoffAt);
     const dateChanged = (prev.match_date ?? null) !== (kick.matchDate ?? null);
     const statusChanged = nextStatus != null && nextStatus !== prev.status;
     const stateChanged = nextStateId != null && nextStateId !== prev.state_id;
     if (!kickoffChanged && !dateChanged && !statusChanged && !stateChanged) {
       summary.unchanged += 1;
-      continue;
+      return;
     }
 
     if (dryRun) {
       summary.updated += 1;
-      continue;
+      if (asReconcile) summary.reconciled += 1;
+      return;
     }
 
     const { error } = await supabase
@@ -151,9 +179,45 @@ export async function refreshUpcomingFixtureTimes(
     if (error) {
       summary.failed += 1;
       summary.errors.push(`fixture ${fixture.id}: ${error.message}`);
-      continue;
+      return;
     }
     summary.updated += 1;
+    if (asReconcile) summary.reconciled += 1;
+  }
+
+  for (const fixture of list) {
+    await applyFixtureUpdate(fixture, existing.get(fixture.id), false);
+  }
+
+  // Ghosts: still in our window, absent from SportMonks between -> fetch by id.
+  const ghostIds = [...existing.keys()].filter((id) => !smById.has(id));
+  for (let i = 0; i < ghostIds.length; i += 50) {
+    const chunk = ghostIds.slice(i, i + 50);
+    try {
+      const res = await sm.getFixturesMulti(chunk, KICKOFF_INCLUDE);
+      const payloads = Array.isArray(res.data) ? res.data : [];
+      const got = new Map<number, SmFixture>();
+      for (const f of payloads) {
+        if (f && typeof f.id === "number") got.set(f.id, f);
+      }
+      for (const id of chunk) {
+        const fixture = got.get(id);
+        if (!fixture) {
+          summary.errors.push(
+            `fixture ${id}: missing from SportMonks multi refresh (stale window row)`
+          );
+          continue;
+        }
+        await applyFixtureUpdate(fixture, existing.get(id), true);
+      }
+    } catch (err) {
+      summary.failed += chunk.length;
+      summary.errors.push(
+        `reconcile multi ${chunk.join(",")}: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
+    }
   }
 
   if (missing.length) {

@@ -20,6 +20,7 @@ import {
   type MatchNameRow,
 } from "@/lib/propline/snapshots";
 import { DEFAULT_GLPM_SEASON_IDS_2026_27 } from "@/lib/sportmonks/constants";
+import { isNonPlayableFixture } from "@/lib/glpm/sportmonks/fixtureSchedule";
 
 /** Cover a full 8-league week of open fixtures when matching PropLine events. */
 const PROPLINE_WARM_MATCH_LIMIT = 80;
@@ -33,10 +34,10 @@ async function loadOpenMatchNames(
   const now = new Date();
   const to = new Date(now.getTime() + PROPLINE_LOOKAHEAD_HOURS * 3_600_000);
 
-  const { data: matches } = await supabase
+  const { data: matchRows } = await supabase
     .from("glpm_matches")
     .select(
-      "sm_id,home_team_sm_id,away_team_sm_id,kickoff_at,match_date,league_sm_id,season_id"
+      "sm_id,home_team_sm_id,away_team_sm_id,kickoff_at,match_date,league_sm_id,season_id,status,state_id"
     )
     .eq("league_sm_id", leagueSmId)
     .in("season_id", DEFAULT_GLPM_SEASON_IDS_2026_27)
@@ -45,7 +46,15 @@ async function loadOpenMatchNames(
     .lte("kickoff_at", to.toISOString())
     .limit(PROPLINE_WARM_MATCH_LIMIT);
 
-  if (!matches?.length) return [];
+  const matches = (matchRows ?? []).filter(
+    (m) =>
+      !isNonPlayableFixture({
+        id: m.sm_id,
+        stateId: m.state_id,
+        stateName: m.status,
+      })
+  );
+  if (!matches.length) return [];
 
   const teamIds = [
     ...new Set(

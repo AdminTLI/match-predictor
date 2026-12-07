@@ -14,8 +14,24 @@ export const SM_FIXTURE_STATE_FINISHED = new Set([
   5, // Full Time
   7, // After Extra Time
   8, // After Penalties / Full Time after penalties
-  11, // Awarded
-  12, // Walkover
+  14, // Walk Over
+  17, // Awarded
+]);
+
+/**
+ * States that must not appear on upcoming boards (value / warm / slate).
+ * Postponed fixtures often keep an old kickoff in our DB until reconcile moves them.
+ */
+export const SM_FIXTURE_STATE_NON_PLAYABLE = new Set([
+  10, // Postponed
+  11, // Suspended
+  12, // Cancelled
+  13, // TBA
+  15, // Abandoned
+  16, // Delayed
+  18, // Interrupted
+  19, // Awaiting Updates
+  20, // Deleted
 ]);
 
 const FINISHED_STATE_NAMES = new Set([
@@ -27,12 +43,44 @@ const FINISHED_STATE_NAMES = new Set([
   "ap",
   "awarded",
   "walkover",
+  "walk over",
+]);
+
+const NON_PLAYABLE_STATE_NAMES = new Set([
+  "postponed",
+  "post",
+  "suspended",
+  "susp",
+  "cancelled",
+  "canceled",
+  "canc",
+  "to be announced",
+  "tba",
+  "abandoned",
+  "aban",
+  "delayed",
+  "dela",
+  "interrupted",
+  "int",
+  "awaiting updates",
+  "au",
+  "deleted",
+  "del",
 ]);
 
 export function isFinishedFixture(ref: ScheduledFixtureRef): boolean {
   if (ref.stateId != null && SM_FIXTURE_STATE_FINISHED.has(ref.stateId)) return true;
   const name = ref.stateName?.trim().toLowerCase();
   return name != null && FINISHED_STATE_NAMES.has(name);
+}
+
+/** True when a fixture should be hidden from upcoming prediction / value boards. */
+export function isNonPlayableFixture(ref: ScheduledFixtureRef): boolean {
+  if (ref.stateId != null && SM_FIXTURE_STATE_NON_PLAYABLE.has(ref.stateId)) {
+    return true;
+  }
+  const name = ref.stateName?.trim().toLowerCase();
+  return name != null && NON_PLAYABLE_STATE_NAMES.has(name);
 }
 
 export function extractScheduledFixtures(payload: unknown): ScheduledFixtureRef[] {

@@ -36,6 +36,8 @@ import {
   loadPriorTotoPricesForMatches,
 } from "@/lib/propline/snapshots";
 import { PROPLINE_LOOKAHEAD_HOURS } from "@/lib/propline/config";
+import { oddsCommenceAlignsWithKickoff } from "@/lib/odds-api/match-teams";
+import { isNonPlayableFixture } from "@/lib/glpm/sportmonks/fixtureSchedule";
 
 /** Enough open fixtures for all eight GLPM leagues in a 7-day window. */
 const VALUE_BOARD_MATCH_LIMIT = 250;
@@ -253,7 +255,7 @@ export async function loadValueBoard(opts?: {
   let matchQuery = supabase
     .from("glpm_matches")
     .select(
-      "sm_id,home_team_sm_id,away_team_sm_id,kickoff_at,match_date,league_sm_id,season_id"
+      "sm_id,home_team_sm_id,away_team_sm_id,kickoff_at,match_date,league_sm_id,season_id,status,state_id"
     )
     .in("season_id", DEFAULT_GLPM_SEASON_IDS_2026_27)
     .or("home_score.is.null,away_score.is.null")
@@ -268,8 +270,16 @@ export async function loadValueBoard(opts?: {
     matchQuery = matchQuery.in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS);
   }
 
-  const { data: matches } = await matchQuery;
-  if (!matches?.length) return empty;
+  const { data: matchRows } = await matchQuery;
+  const matches = (matchRows ?? []).filter(
+    (m) =>
+      !isNonPlayableFixture({
+        id: m.sm_id,
+        stateId: m.state_id,
+        stateName: m.status,
+      })
+  );
+  if (!matches.length) return empty;
 
   const teamIds = [
     ...new Set(matches.flatMap((m) => [m.home_team_sm_id, m.away_team_sm_id])),
@@ -344,7 +354,14 @@ export async function loadValueBoard(opts?: {
       awayLabel: awayTeam,
     });
 
-    const bookBySel = latestOdds.get(match.sm_id) ?? {};
+    const rawBookBySel = latestOdds.get(match.sm_id) ?? {};
+    // Drop stale book rows whose PropLine commence no longer matches kickoff
+    // (common after postponements when old snapshots still point at match_sm_id).
+    const bookBySel = Object.fromEntries(
+      Object.entries(rawBookBySel).filter(([, price]) =>
+        oddsCommenceAlignsWithKickoff(match.kickoff_at, price.commence_time)
+      )
+    );
     const priorBySel = priorOdds.get(match.sm_id) ?? {};
     const confidenceLayer = confidenceByLeague.get(leagueSmId) ?? null;
     // When Toto/Pinnacle (or upload) has nothing for this fixture yet, still

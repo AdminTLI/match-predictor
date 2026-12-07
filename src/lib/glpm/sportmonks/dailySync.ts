@@ -167,7 +167,7 @@ export async function runMorningPhase(options: DailySyncOptions = {}): Promise<D
       supabase,
     });
     notes.push(
-      `Upcoming kickoffs ${kickoffRefresh.startYmd} -> ${kickoffRefresh.endYmd}: fetched ${kickoffRefresh.fetched}, updated ${kickoffRefresh.updated}, ingested ${kickoffRefresh.ingested}`
+      `Upcoming kickoffs ${kickoffRefresh.startYmd} -> ${kickoffRefresh.endYmd}: fetched ${kickoffRefresh.fetched}, updated ${kickoffRefresh.updated}, reconciled ${kickoffRefresh.reconciled}, ingested ${kickoffRefresh.ingested}`
     );
   } catch (error) {
     notes.push(
