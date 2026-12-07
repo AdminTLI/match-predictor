@@ -1915,10 +1915,10 @@ body {
     gap: 1rem;
     overflow-x: auto;
     overflow-y: hidden;
-    /* Desktop: start flush left under the league tabs. */
+    /* Desktop: no scroll-snap so the rail cannot jump past the date spine on load. */
     padding: 0.35rem 0.15rem;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 0.5rem;
+    scroll-snap-type: none;
+    scroll-padding-inline: 0;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -1957,7 +1957,7 @@ body {
     container-type: size;
     container-name: fixture-card;
     flex: 0 0 var(--glpm-fixture-card-width);
-    scroll-snap-align: start;
+    scroll-snap-align: none;
     height: var(--glpm-card-min-height);
     min-height: var(--glpm-card-min-height);
     max-width: 100%;

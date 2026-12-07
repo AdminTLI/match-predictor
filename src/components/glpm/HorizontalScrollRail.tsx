@@ -82,8 +82,13 @@ export function HorizontalScrollRail({
     };
 
     syncInitialScroll();
-    // Layout can settle after fonts/images; re-assert the start position once.
-    const raf = window.requestAnimationFrame(syncInitialScroll);
+    // Layout / image decode can shift scroll after first paint; re-assert start.
+    const raf = window.requestAnimationFrame(() => {
+      syncInitialScroll();
+      window.requestAnimationFrame(syncInitialScroll);
+    });
+    const t1 = window.setTimeout(syncInitialScroll, 50);
+    const t2 = window.setTimeout(syncInitialScroll, 200);
 
     scroller.addEventListener("scroll", updateScrollState, { passive: true });
     const resizeObserver =
@@ -95,6 +100,8 @@ export function HorizontalScrollRail({
 
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
       scroller.removeEventListener("scroll", updateScrollState);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", updateScrollState);
