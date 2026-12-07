@@ -2057,6 +2057,17 @@ body {
     background: color-mix(in srgb, var(--primary) 45%, transparent);
   }
 
+  /* Arrow-driven rails (e.g. Today's Results): hide the native scrollbar. */
+  .home-live-league-rail--arrows {
+    padding-bottom: 0.15rem;
+    scrollbar-width: none;
+  }
+
+  .home-live-league-rail--arrows::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
   .home-live-league-rail-card {
     scroll-snap-align: start;
     min-width: 0;

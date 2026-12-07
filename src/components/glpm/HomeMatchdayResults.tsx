@@ -142,9 +142,8 @@ export function HomeMatchdayResults({
           <HorizontalScrollRail
             as="ul"
             resetKey={finishedToday.length}
-            showArrows={false}
             dataOverflow={finishedToday.length > 4}
-            scrollerClassName="home-live-league-rail"
+            scrollerClassName="home-live-league-rail home-live-league-rail--arrows"
             leftAriaLabel="Scroll today's results left"
             rightAriaLabel="Scroll today's results right"
           >
