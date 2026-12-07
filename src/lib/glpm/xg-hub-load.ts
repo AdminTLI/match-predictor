@@ -14,6 +14,7 @@ import { buildSeasonStandingsFromMatches } from "@/lib/glpm/build-season-standin
 import { chunkIds } from "@/lib/sportmonks/constants";
 import {
   buildXgTableRows,
+  expectedPointsFromXg,
   leagueIsMostlyProxy,
   type SeasonXgAgg,
 } from "@/lib/glpm/xg-table";
@@ -23,6 +24,10 @@ import {
   shouldPreferUnderstatSeasonXg,
   understatRowsToSeasonXgAgg,
 } from "@/lib/glpm/understat-season-xg";
+import {
+  estimateShotBasedXgProxy,
+  LEGACY_SHOT_XG_PROXY_SCALE,
+} from "@/lib/sportmonks/statTypes";
 
 type Client = SupabaseClient<Database>;
 
@@ -39,11 +44,16 @@ type MatchTeamStatRow = {
   xg_conceded: number | null;
   xg_source: string | null;
   payload: unknown;
+  shots?: number | null;
+  shots_on_target?: number | null;
+  big_chances?: number | null;
 };
 
 type TeamMatchXg = {
   xgf: number;
   xga: number | null;
+  /** Poisson expected points for this match; null when xGA missing. */
+  xpts: number | null;
   isProxy: boolean;
 };
 
@@ -60,7 +70,202 @@ function isProxyRow(row: MatchTeamStatRow): boolean {
   return row.xg_source == null;
 }
 
-/** Sum season xGF / xGA from match team stats. Prefers provider rows per team. */
+/**
+ * Provider rows keep stored xG. Proxy rows are recomputed with the calibrated
+ * shot formula so season tables match public sources (legacy stored proxies
+ * ran ~1.6× high). Falls back to scaling persisted proxy xG when shot inputs
+ * are missing.
+ */
+export function resolveCalibratedMatchXg(row: MatchTeamStatRow): number | null {
+  const stored = row.xg != null ? Number(row.xg) : null;
+  if (stored == null || !Number.isFinite(stored)) return null;
+  if (!isProxyRow(row)) return stored;
+
+  const recomputed = estimateShotBasedXgProxy({
+    shots: row.shots ?? null,
+    shotsOnTarget: row.shots_on_target ?? null,
+    bigChances: row.big_chances ?? null,
+  });
+  if (recomputed != null) return recomputed;
+  return Math.round(stored * LEGACY_SHOT_XG_PROXY_SCALE * 1000) / 1000;
+}
+
+/**
+ * Build per-team season xGF / xGA from match rows.
+ * Sums every finished match with xG. Never drops proxy matches when a team
+ * also has a few provider rows (that truncated season totals before).
+ * xGA prefers calibrated opponent xG when either side is proxy (stored
+ * `xg_conceded` is usually a copy of the inflated proxy); otherwise uses
+ * provider `xg_conceded`, then opponent xG.
+ */
+export function aggregateSeasonXgFromMatchStats(
+  stats: MatchTeamStatRow[]
+): Map<number, SeasonXgAgg> {
+  const byTeam = new Map<number, SeasonXgAgg>();
+  if (!stats.length) return byTeam;
+
+  const byMatch = new Map<number, MatchTeamStatRow[]>();
+  for (const row of stats) {
+    const list = byMatch.get(row.match_sm_id) ?? [];
+    list.push(row);
+    byMatch.set(row.match_sm_id, list);
+  }
+
+  const teamMatches = new Map<number, TeamMatchXg[]>();
+
+  function pushTeam(teamSmId: number, entry: TeamMatchXg) {
+    const list = teamMatches.get(teamSmId) ?? [];
+    list.push(entry);
+    teamMatches.set(teamSmId, list);
+  }
+
+  for (const [, rows] of byMatch) {
+    if (rows.length < 2) {
+      for (const row of rows) {
+        const xgf = resolveCalibratedMatchXg(row);
+        if (xgf == null) continue;
+        const proxy = isProxyRow(row);
+        const conceded =
+          row.xg_conceded != null && Number.isFinite(Number(row.xg_conceded))
+            ? Number(row.xg_conceded)
+            : null;
+        const xga =
+          conceded == null
+            ? null
+            : proxy
+              ? Math.round(conceded * LEGACY_SHOT_XG_PROXY_SCALE * 1000) / 1000
+              : conceded;
+        pushTeam(row.team_sm_id, {
+          xgf,
+          xga,
+          xpts: xga != null ? expectedPointsFromXg(xgf, xga) : null,
+          isProxy: proxy,
+        });
+      }
+      continue;
+    }
+
+    const a = rows[0]!;
+    const b = rows[1]!;
+    const pair: Array<[MatchTeamStatRow, MatchTeamStatRow]> = [
+      [a, b],
+      [b, a],
+    ];
+    for (const [self, opp] of pair) {
+      const xgf = resolveCalibratedMatchXg(self);
+      if (xgf == null) continue;
+      const selfProxy = isProxyRow(self);
+      const oppProxy = isProxyRow(opp);
+      const oppXg = resolveCalibratedMatchXg(opp);
+      const conceded =
+        self.xg_conceded != null ? Number(self.xg_conceded) : null;
+      let xga: number | null = null;
+      if (selfProxy || oppProxy) {
+        // Conceded on proxy fixtures is usually the opponent's old proxy xG.
+        xga = oppXg;
+      } else if (conceded != null && Number.isFinite(conceded)) {
+        xga = conceded;
+      } else {
+        xga = oppXg;
+      }
+      pushTeam(self.team_sm_id, {
+        xgf,
+        xga,
+        xpts: xga != null ? expectedPointsFromXg(xgf, xga) : null,
+        isProxy: selfProxy,
+      });
+    }
+  }
+
+  for (const [teamSmId, matches] of teamMatches) {
+    let providerN = 0;
+    let proxyN = 0;
+    let providerXgf = 0;
+    let providerXga = 0;
+    let providerXgaN = 0;
+    let providerXpts = 0;
+    let providerXptsN = 0;
+    let allXgf = 0;
+    let allXga = 0;
+    let allXgaN = 0;
+    let allXpts = 0;
+    let allXptsN = 0;
+    for (const m of matches) {
+      allXgf += m.xgf;
+      if (m.xga != null) {
+        allXga += m.xga;
+        allXgaN += 1;
+      }
+      if (m.xpts != null) {
+        allXpts += m.xpts;
+        allXptsN += 1;
+      }
+      if (m.isProxy) {
+        proxyN += 1;
+      } else {
+        providerN += 1;
+        providerXgf += m.xgf;
+        if (m.xga != null) {
+          providerXga += m.xga;
+          providerXgaN += 1;
+        }
+        if (m.xpts != null) {
+          providerXpts += m.xpts;
+          providerXptsN += 1;
+        }
+      }
+    }
+
+    const totalN = providerN + proxyN;
+    // Shot proxies average ~2.5 xG/game vs ~1.5 for SportMonks Expected.
+    // When most of a team's matches are provider-grade, sum provider only and
+    // scale to full match count so leftover proxies do not inflate season totals.
+    const preferProvider =
+      providerN > 0 && totalN > 0 && providerN / totalN >= 0.6;
+
+    let xgf: number;
+    let xga: number;
+    let xpts: number;
+    if (preferProvider) {
+      const scale = totalN / providerN;
+      xgf = providerXgf * scale;
+      xga =
+        providerXgaN > 0
+          ? providerXga * (totalN / providerXgaN)
+          : allXgaN > 0
+            ? allXga
+            : 0;
+      xpts =
+        providerXptsN > 0
+          ? providerXpts * (totalN / providerXptsN)
+          : allXptsN > 0
+            ? allXpts
+            : 0;
+    } else {
+      xgf = allXgf;
+      xga = allXga;
+      xpts = allXpts;
+    }
+
+    byTeam.set(teamSmId, { teamSmId, xgf, xga, xpts, providerN, proxyN });
+  }
+
+  return byTeam;
+}
+
+/** Fraction of match-team xG rows that are provider-grade (0..1). */
+export function matchProviderCoverage(xgByTeam: Map<number, SeasonXgAgg>): number {
+  let providerRows = 0;
+  let totalRows = 0;
+  for (const agg of xgByTeam.values()) {
+    providerRows += agg.providerN;
+    totalRows += agg.providerN + agg.proxyN;
+  }
+  if (totalRows <= 0) return 0;
+  return providerRows / totalRows;
+}
+
+/** Sum season xGF / xGA from match team stats across all finished fixtures. */
 export async function loadSeasonXgAggregates(
   client: Client,
   seasonId: number
@@ -74,15 +279,16 @@ export async function loadSeasonXgAggregates(
     .limit(800);
 
   const matchIds = (finished ?? []).map((m) => m.sm_id).filter(Number.isFinite);
-  const byTeam = new Map<number, SeasonXgAgg>();
-  if (!matchIds.length) return byTeam;
+  if (!matchIds.length) return new Map();
 
   const stats: MatchTeamStatRow[] = [];
   const chunkResults = await Promise.all(
     chunkIds(matchIds, 100).map((chunk) =>
       client
         .from("glpm_match_team_stats")
-        .select("match_sm_id,team_sm_id,xg,xg_conceded,xg_source,payload")
+        .select(
+          "match_sm_id,team_sm_id,xg,xg_conceded,xg_source,payload,shots,shots_on_target,big_chances"
+        )
         .in("match_sm_id", chunk)
     )
   );
@@ -90,83 +296,7 @@ export async function loadSeasonXgAggregates(
     for (const row of data ?? []) stats.push(row as MatchTeamStatRow);
   }
 
-  const byMatch = new Map<number, MatchTeamStatRow[]>();
-  for (const row of stats) {
-    const list = byMatch.get(row.match_sm_id) ?? [];
-    list.push(row);
-    byMatch.set(row.match_sm_id, list);
-  }
-
-  /** Per-team list of per-match contributions (before provider preference). */
-  const teamMatches = new Map<number, TeamMatchXg[]>();
-
-  function pushTeam(teamSmId: number, entry: TeamMatchXg) {
-    const list = teamMatches.get(teamSmId) ?? [];
-    list.push(entry);
-    teamMatches.set(teamSmId, list);
-  }
-
-  for (const [, rows] of byMatch) {
-    if (rows.length < 2) {
-      for (const row of rows) {
-        const xgf = row.xg != null ? Number(row.xg) : null;
-        if (xgf == null || !Number.isFinite(xgf)) continue;
-        const xga =
-          row.xg_conceded != null && Number.isFinite(Number(row.xg_conceded))
-            ? Number(row.xg_conceded)
-            : null;
-        pushTeam(row.team_sm_id, {
-          xgf,
-          xga,
-          isProxy: isProxyRow(row),
-        });
-      }
-      continue;
-    }
-
-    const a = rows[0]!;
-    const b = rows[1]!;
-    const pair: Array<[MatchTeamStatRow, MatchTeamStatRow]> = [
-      [a, b],
-      [b, a],
-    ];
-    for (const [self, opp] of pair) {
-      const xgf = self.xg != null ? Number(self.xg) : null;
-      if (xgf == null || !Number.isFinite(xgf)) continue;
-      const conceded =
-        self.xg_conceded != null ? Number(self.xg_conceded) : null;
-      const oppXg = opp.xg != null ? Number(opp.xg) : null;
-      const xga =
-        conceded != null && Number.isFinite(conceded)
-          ? conceded
-          : oppXg != null && Number.isFinite(oppXg)
-            ? oppXg
-            : null;
-      pushTeam(self.team_sm_id, {
-        xgf,
-        xga,
-        isProxy: isProxyRow(self),
-      });
-    }
-  }
-
-  for (const [teamSmId, matches] of teamMatches) {
-    const provider = matches.filter((m) => !m.isProxy);
-    const use = provider.length > 0 ? provider : matches;
-    let xgf = 0;
-    let xga = 0;
-    let providerN = 0;
-    let proxyN = 0;
-    for (const m of use) {
-      xgf += m.xgf;
-      if (m.xga != null) xga += m.xga;
-      if (m.isProxy) proxyN += 1;
-      else providerN += 1;
-    }
-    byTeam.set(teamSmId, { teamSmId, xgf, xga, providerN, proxyN });
-  }
-
-  return byTeam;
+  return aggregateSeasonXgFromMatchStats(stats);
 }
 
 export async function loadGlpmXgHubPayload(
@@ -219,6 +349,7 @@ export async function loadGlpmXgHubPayload(
     played: r.played,
     goalsFor: r.goalsFor,
     goalsAgainst: r.goalsAgainst,
+    points: r.points,
     rank: r.rank,
   }));
 
@@ -228,17 +359,13 @@ export async function loadGlpmXgHubPayload(
     medianPlayed(standingInputs.map((s) => s.played))
   );
 
-  // Prefer provider match aggregates when the season has real SM xG; else Understat
-  // when deep enough; else fall back to whatever match stats we have (may be proxy).
+  // Prefer Understat season totals when they are deep enough and match-level
+  // SportMonks provider coverage is sparse (a few real rows must not block
+  // Understat, or force truncated provider-only sums).
   let xgByTeam = matchXg;
-  const providerTeams = [...matchXg.values()].filter((a) => a.providerN > 0).length;
-  const totalTeamsWithXg = [...matchXg.values()].filter(
-    (a) => a.providerN + a.proxyN > 0
-  ).length;
-  const matchProviderShare =
-    totalTeamsWithXg > 0 ? providerTeams / totalTeamsWithXg : 0;
+  const providerCoverage = matchProviderCoverage(matchXg);
 
-  if (preferUnderstat && matchProviderShare < 0.5) {
+  if (preferUnderstat && providerCoverage < 0.5) {
     xgByTeam = understatRowsToSeasonXgAgg(understatRows);
   }
 

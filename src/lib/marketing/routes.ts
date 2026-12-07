@@ -113,6 +113,7 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
   { href: "/predict", label: "Predict" },
   { href: "/league", label: "xG" },
   { href: "/value", label: "Value" },
+  { href: "/portfolio", label: "Portfolio" },
   {
     label: "Tournaments",
     children: [
@@ -120,7 +121,6 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
       { href: "/world-cup", label: "World Cup 2026" },
     ],
   },
-  { href: "/predictions", label: "History" },
 ] as const;
 
 export type FooterLink = { href: string; label: string };
@@ -138,6 +138,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: "/predict", label: "Predict" },
       { href: "/league", label: "xG" },
       { href: "/value", label: "Value board" },
+      { href: "/portfolio", label: "Portfolio" },
       { href: "/predictions", label: "History" },
       { href: "/reports", label: "Reports" },
     ],

@@ -6,7 +6,10 @@ import {
   SM_SEASON_2025_26,
   SM_SEASON_2026_27,
 } from "@/lib/sportmonks/constants";
-import type { SeasonXgAgg } from "@/lib/glpm/xg-table";
+import {
+  approximateSeasonXpts,
+  type SeasonXgAgg,
+} from "@/lib/glpm/xg-table";
 
 import epl2526 from "../../../data/understat/epl-2025-26/teams-normalized.json";
 import epl2627 from "../../../data/understat/epl-2026-27/teams-normalized.json";
@@ -81,11 +84,14 @@ export function understatRowsToSeasonXgAgg(
 ): Map<number, SeasonXgAgg> {
   const map = new Map<number, SeasonXgAgg>();
   for (const row of rows) {
+    const matches = Math.max(1, row.matches);
     map.set(row.teamSmId, {
       teamSmId: row.teamSmId,
       xgf: row.xgf,
       xga: row.xga,
-      providerN: Math.max(1, row.matches),
+      // No match pairs in the season JSON - approximate from rates.
+      xpts: approximateSeasonXpts(row.xgf, row.xga, matches),
+      providerN: matches,
       proxyN: 0,
     });
   }

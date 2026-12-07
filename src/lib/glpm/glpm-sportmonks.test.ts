@@ -279,14 +279,14 @@ describe("GLPM SportMonks primary mappers", () => {
     });
     const home = stats.find((s) => s.is_home)!;
     const away = stats.find((s) => !s.is_home)!;
-    // 0.06*14 + 0.22*6 + 0.28*3 = 0.84+1.32+0.84 = 3.0
-    expect(home.xg).toBeCloseTo(3.0);
-    // 0.06*9 + 0.22*4 + 0.28*1 = 0.54+0.88+0.28 = 1.7
-    expect(away.xg).toBeCloseTo(1.7);
+    // 0.037*14 + 0.13*6 + 0.17*3 = 0.518+0.78+0.51 = 1.808
+    expect(home.xg).toBeCloseTo(1.808);
+    // 0.037*9 + 0.13*4 + 0.17*1 = 0.333+0.52+0.17 = 1.023
+    expect(away.xg).toBeCloseTo(1.023);
     expect((home.payload as { xg_proxy?: boolean }).xg_proxy).toBe(true);
     expect((home.payload as { psxg_proxy?: boolean }).psxg_proxy).toBe(true);
-    expect(home.psxg_faced).toBeCloseTo(1.7 * 0.85);
-    expect(home.xg_conceded).toBeCloseTo(1.7);
+    expect(home.psxg_faced).toBeCloseTo(1.023 * 0.85);
+    expect(home.xg_conceded).toBeCloseTo(1.023);
   });
 
   it("maps discrete SportMonks events", () => {

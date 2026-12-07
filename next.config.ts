@@ -7,11 +7,20 @@ import type { NextConfig } from "next";
  * fallbacks (e.g. login form) hanging forever.
  *
  * Theme boot and Next flight scripts rely on 'unsafe-inline' until
- * nonce plumbing lands. No 'unsafe-eval'.
+ * nonce plumbing lands. Keep 'unsafe-eval' out of production; React
+ * needs it in development for debug callstack reconstruction.
  */
+const isDev = process.env.NODE_ENV === "development";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+  [
+    "script-src 'self' 'unsafe-inline'",
+    isDev ? "'unsafe-eval'" : null,
+    "https://va.vercel-scripts.com",
+  ]
+    .filter(Boolean)
+    .join(" "),
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",

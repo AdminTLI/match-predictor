@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Nav } from "@/components/Nav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { PortfolioProvider } from "@/components/portfolio/PortfolioProvider";
+import { BetSlipCart } from "@/components/portfolio/BetSlipCart";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import {
   getSiteUrl,
@@ -96,12 +98,15 @@ export default function RootLayout({
       <body className="relative flex min-h-full flex-col text-foreground">
         <JsonLd data={[organizationJsonLd(), softwareApplicationJsonLd(), websiteJsonLd()]} />
         <ThemeProvider>
-          <div className="app-bg pointer-events-none fixed inset-0 z-0 bg-background" aria-hidden="true">
-            <div className="app-bg-gradient absolute inset-0" />
-          </div>
-          <Nav />
-          <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden">{children}</main>
-          <SiteFooter />
+          <PortfolioProvider>
+            <div className="app-bg pointer-events-none fixed inset-0 z-0 bg-background" aria-hidden="true">
+              <div className="app-bg-gradient absolute inset-0" />
+            </div>
+            <Nav />
+            <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden">{children}</main>
+            <SiteFooter />
+            <BetSlipCart />
+          </PortfolioProvider>
         </ThemeProvider>
         <Analytics />
       </body>

@@ -18,12 +18,13 @@ describe("understat-season-xg", () => {
     );
   });
 
-  it("marks understat aggregates as provider-grade", () => {
+  it("marks understat aggregates as provider-grade with approximated xPTS", () => {
     const rows = loadUnderstatSeasonXgRows(SM_SEASON_2026_27.BUNDESLIGA);
     const map = understatRowsToSeasonXgAgg(rows.slice(0, 3));
     for (const agg of map.values()) {
       expect(agg.providerN).toBeGreaterThan(0);
       expect(agg.proxyN).toBe(0);
+      expect(agg.xpts).toBeGreaterThan(0);
     }
   });
 

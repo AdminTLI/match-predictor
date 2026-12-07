@@ -5,24 +5,77 @@ import Link from "next/link";
 import { WeatherForecastIcon } from "@/components/prediction-charts/WeatherForecastIcon";
 import type { GlpmHubUpcomingMatch, GlpmHubWeather } from "@/lib/glpm/hub-types";
 import { buildGlpmCompareHref, fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
-import { PromotedTeamWarningIcon } from "@/components/glpm/PromotedTeamWarningIcon";
+import { FollowMatchButton } from "@/components/portfolio/FollowMatchButton";
+import { MatchEventBadge } from "@/components/portfolio/EventChips";
+import { resolveTeamLogo } from "@/lib/data/team-logos";
 import { formatKickoffCardLocal } from "@/lib/utils/kickoff-display";
 
 function pctLabel(n: number): string {
   return `${(n * 100).toFixed(1)}%`;
 }
 
-function sourceChipLabel(
-  source: GlpmHubUpcomingMatch["predictionSource"]
-): string | null {
-  if (source === "cx") return "GLPM-CX";
-  if (source === "stored") return "Base";
-  if (source === "prior") return "Provisional";
-  if (source === "live") return "Live";
-  return null;
+function pctShort(n: number): string {
+  return `${Math.round(n * 100)}%`;
 }
 
-function WeatherStrip({ weather }: { weather: GlpmHubWeather }) {
+function teamInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter((part) => /[A-Za-zÀ-ÿ]/.test(part));
+  if (parts.length >= 2) {
+    const a = parts[0]!.match(/[A-Za-zÀ-ÿ]/)?.[0] ?? "";
+    const b = parts[1]!.match(/[A-Za-zÀ-ÿ]/)?.[0] ?? "";
+    return `${a}${b}`.toUpperCase() || "?";
+  }
+  const letters = name.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  return letters.slice(0, 2).toUpperCase() || "?";
+}
+
+function BriefCrest({
+  teamSmId,
+  name,
+  accent,
+}: {
+  teamSmId: number;
+  name: string;
+  accent: "home" | "away";
+}) {
+  const logoSrc = resolveTeamLogo({ id: teamSmId, name });
+  const [failed, setFailed] = useState(false);
+  const initials = teamInitials(name);
+  const fallbackBg =
+    accent === "home"
+      ? "from-cyan-600 to-teal-700"
+      : "from-violet-600 to-fuchsia-800";
+
+  if (!logoSrc || failed) {
+    return (
+      <div
+        className={`glpm-brief-crest glpm-brief-crest-fallback bg-gradient-to-br ${fallbackBg}`}
+        aria-hidden
+      >
+        {initials}
+      </div>
+    );
+  }
+
+  return (
+    <div className="glpm-brief-crest" aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element -- local /team-logos files */}
+      <img
+        src={logoSrc}
+        alt=""
+        width={48}
+        height={48}
+        className="glpm-brief-crest-img"
+        onError={() => setFailed(true)}
+      />
+    </div>
+  );
+}
+
+function WeatherMeta({ weather }: { weather: GlpmHubWeather }) {
   const place =
     weather.cityName || weather.venueName
       ? ` · ${weather.cityName ?? weather.venueName}`
@@ -30,42 +83,42 @@ function WeatherStrip({ weather }: { weather: GlpmHubWeather }) {
 
   if (weather.status === "tbc") {
     return (
-      <div
-        className="glpm-card-weather glpm-card-weather-tbc"
+      <span
+        className="glpm-brief-weather glpm-brief-weather-tbc"
         title={`Home venue kickoff weather${place} - forecast available closer to match day`}
       >
-        <span className="glpm-card-weather-tbc-label" aria-hidden>
+        <span className="glpm-brief-weather-tbc-label" aria-hidden>
           Wx
         </span>
-        <span className="glpm-card-weather-temp tabular-nums">TBC</span>
-        <span className="glpm-card-weather-condition">(forecast TBC)</span>
-      </div>
+        <span className="glpm-brief-weather-temp tabular-nums">TBC</span>
+        <span className="glpm-brief-weather-condition">forecast TBC</span>
+      </span>
     );
   }
 
   return (
-    <div
-      className="glpm-card-weather"
+    <span
+      className="glpm-brief-weather"
       title={`Home venue forecast via ${weather.source}${place}`}
     >
       <WeatherForecastIcon
         weatherCode={weather.weatherCode}
         condition={weather.condition ?? undefined}
       />
-      <span className="glpm-card-weather-temp tabular-nums">
+      <span className="glpm-brief-weather-temp tabular-nums">
         {weather.tempC != null ? `${weather.tempC}°C` : "TBC"}
       </span>
-      <span className="glpm-card-weather-condition">
-        ({weather.condition ?? "TBC"})
+      <span className="glpm-brief-weather-condition">
+        {weather.condition ?? "TBC"}
       </span>
-    </div>
+    </span>
   );
 }
 
-function MatchWeather({ weather }: { weather: GlpmHubWeather | null }) {
-  if (weather) return <WeatherStrip weather={weather} />;
+function MatchWeatherMeta({ weather }: { weather: GlpmHubWeather | null }) {
+  if (weather) return <WeatherMeta weather={weather} />;
   return (
-    <WeatherStrip
+    <WeatherMeta
       weather={{
         status: "tbc",
         condition: "TBC",
@@ -91,160 +144,258 @@ export function GlpmUpcomingFlipCard({
   const [flipped, setFlipped] = useState(false);
   const p = match.prediction;
   const kickoff = formatKickoffCardLocal(match.kickoffAt, match.date);
-  const favorite =
-    p == null
-      ? null
-      : p.homeWin >= p.draw && p.homeWin >= p.awayWin
-        ? "home"
-        : p.awayWin >= p.draw && p.awayWin >= p.homeWin
-          ? "away"
-          : "draw";
-  const chip = sourceChipLabel(match.predictionSource);
+  const timeDisplay = kickoff.timeLabel ?? kickoff.fullLabel;
+
+  const followButton = (
+    <div
+      className="glpm-brief-follow"
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <FollowMatchButton
+        compact
+        match={{
+          matchSmId: match.matchSmId,
+          homeTeamName: match.homeName,
+          awayTeamName: match.awayName,
+          kickoffAt: match.kickoffAt,
+        }}
+      />
+    </div>
+  );
+
+  const crestDuel = (
+    <div className="glpm-brief-duel">
+      <div className="glpm-brief-side">
+        <BriefCrest
+          teamSmId={match.homeTeamSmId}
+          name={match.homeName}
+          accent="home"
+        />
+        <p className="glpm-brief-team text-primary" title={match.homeName}>
+          <span className="glpm-brief-team-text">{match.homeName}</span>
+        </p>
+      </div>
+
+      <div className="glpm-brief-center">
+        <span className="glpm-brief-vs">VS</span>
+      </div>
+
+      <div className="glpm-brief-side">
+        <BriefCrest
+          teamSmId={match.awayTeamSmId}
+          name={match.awayName}
+          accent="away"
+        />
+        <p className="glpm-brief-team text-accent" title={match.awayName}>
+          <span className="glpm-brief-team-text">{match.awayName}</span>
+        </p>
+      </div>
+    </div>
+  );
 
   return (
     <div className={`glpm-flip-scene glpm-day-tone-${dayTone}`}>
       <div className={`glpm-flip-inner ${flipped ? "is-flipped" : ""}`}>
-        <button
-          type="button"
+        <div
+          className="glpm-flip-face glpm-flip-front liquid-glass-panel relative cursor-pointer text-left"
           onClick={() => setFlipped(true)}
-          className="glpm-flip-face glpm-flip-front liquid-glass-panel text-left"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setFlipped(true);
+            }
+          }}
+          role="button"
+          tabIndex={0}
           aria-label={`Flip for markets: ${match.homeName} vs ${match.awayName}`}
         >
-          <header className="glpm-card-header">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {match.gameweek != null ? (
-                  <span className="glpm-card-badge">GW {match.gameweek}</span>
-                ) : (
-                  <span className="glpm-card-badge">Upcoming</span>
-                )}
-                {chip ? <span className="glpm-card-badge">{chip}</span> : null}
-                <p className="glpm-card-kickoff truncate">{kickoff.fullLabel}</p>
-              </div>
-              {match.venue ? (
-                <p className="glpm-card-venue" title={match.venue}>
-                  {match.venue}
-                </p>
-              ) : null}
+          <header className="glpm-brief-meta">
+            <div className="glpm-brief-meta-chips">
+              {match.gameweek != null ? (
+                <span className="glpm-card-badge">GW {match.gameweek}</span>
+              ) : (
+                <span className="glpm-card-badge">Upcoming</span>
+              )}
+              <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
+            </div>
+            <div className="glpm-brief-meta-trailing">
+              <p className="glpm-brief-kickoff tabular-nums" title={kickoff.fullLabel}>
+                {timeDisplay}
+              </p>
+              {followButton}
             </div>
           </header>
 
-          <MatchWeather weather={match.weather} />
+          <div className="glpm-brief-body">
+            {crestDuel}
 
-          <div className="glpm-card-matchup">
-            <p className="glpm-team-name text-primary">
-              <span className="inline-flex max-w-full items-center justify-center gap-1">
-                <span className="min-w-0" title={match.homeName}>
-                  {match.homeName}
-                </span>
-                {match.homePromotedWarning ? (
-                  <PromotedTeamWarningIcon variant="title" />
-                ) : null}
-              </span>
-            </p>
-            <span className="glpm-card-vs">vs</span>
-            <p className="glpm-team-name text-accent">
-              <span className="inline-flex max-w-full items-center justify-center gap-1">
-                <span className="min-w-0" title={match.awayName}>
-                  {match.awayName}
-                </span>
-                {match.awayPromotedWarning ? (
-                  <PromotedTeamWarningIcon variant="title" />
-                ) : null}
-              </span>
-            </p>
+            {p ? (
+              <>
+                <div className="glpm-brief-shape">
+                  <div className="glpm-brief-xg">
+                    <span className="glpm-brief-xg-label">Pred xG</span>
+                    <span className="glpm-brief-xg-value tabular-nums">
+                      <span className="text-primary">{p.homeXg.toFixed(2)}</span>
+                      <span className="glpm-brief-xg-sep"> - </span>
+                      <span className="text-accent">{p.awayXg.toFixed(2)}</span>
+                    </span>
+                  </div>
+                  <div className="glpm-card-prob-bar" aria-hidden>
+                    <div
+                      style={{ width: `${p.homeWin * 100}%` }}
+                      className="bg-primary"
+                    />
+                    <div
+                      style={{ width: `${p.draw * 100}%` }}
+                      className="bg-slate-400/80 dark:bg-slate-500"
+                    />
+                    <div
+                      style={{ width: `${p.awayWin * 100}%` }}
+                      className="bg-accent"
+                    />
+                  </div>
+                  <div className="glpm-brief-1x2-labels" aria-hidden>
+                    <span className="text-primary">{pctShort(p.homeWin)}</span>
+                    <span className="text-muted">{pctShort(p.draw)}</span>
+                    <span className="text-accent">{pctShort(p.awayWin)}</span>
+                  </div>
+                </div>
+
+                <div className="glpm-brief-markets">
+                  <div className="glpm-brief-fair-row">
+                    <div className="glpm-brief-fair-cell">
+                      <span className="glpm-stat-label">Fair 1</span>
+                      <span className="glpm-stat-value tabular-nums text-primary">
+                        {fairOddsFromProb(p.homeWin)?.toFixed(2) ?? "-"}
+                      </span>
+                    </div>
+                    <div className="glpm-brief-fair-cell">
+                      <span className="glpm-stat-label">Fair X</span>
+                      <span className="glpm-stat-value tabular-nums">
+                        {fairOddsFromProb(p.draw)?.toFixed(2) ?? "-"}
+                      </span>
+                    </div>
+                    <div className="glpm-brief-fair-cell">
+                      <span className="glpm-stat-label">Fair 2</span>
+                      <span className="glpm-stat-value tabular-nums text-accent">
+                        {fairOddsFromProb(p.awayWin)?.toFixed(2) ?? "-"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="glpm-brief-goal-chips">
+                    <div className="glpm-brief-chip">
+                      <span className="glpm-stat-label">O2.5</span>
+                      <span className="glpm-stat-value tabular-nums">
+                        {pctShort(p.over25)}
+                      </span>
+                    </div>
+                    <div className="glpm-brief-chip">
+                      <span className="glpm-stat-label">BTTS</span>
+                      <span className="glpm-stat-value tabular-nums">
+                        {pctShort(p.bttsYes)}
+                      </span>
+                    </div>
+                    <div className="glpm-brief-chip glpm-brief-chip-highlight">
+                      <span className="glpm-stat-label">Σ xG</span>
+                      <span className="glpm-stat-value tabular-nums">
+                        {(p.homeXg + p.awayXg).toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <p className="glpm-card-empty">
+                Ratings not trained for this pair yet. Open compare once vectors
+                are available.
+              </p>
+            )}
+
+            <div className="glpm-brief-context">
+              {match.venue ? (
+                <p className="glpm-brief-venue" title={match.venue}>
+                  {match.venue}
+                </p>
+              ) : (
+                <span className="glpm-brief-venue glpm-brief-venue-empty" />
+              )}
+              <MatchWeatherMeta weather={match.weather} />
+            </div>
+          </div>
+
+          <span className="glpm-card-flip-btn" aria-hidden>
+            Markets →
+          </span>
+        </div>
+
+        <div
+          className="glpm-flip-face glpm-flip-back liquid-glass-panel relative"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <header className="glpm-brief-back-header">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                  Markets
+                </p>
+                {followButton}
+              </div>
+              <div className="glpm-brief-back-teams">
+                <BriefCrest
+                  teamSmId={match.homeTeamSmId}
+                  name={match.homeName}
+                  accent="home"
+                />
+                <p className="glpm-brief-back-names">
+                  <span className="inline-flex min-w-0 items-center gap-1 text-primary">
+                    <span className="truncate" title={match.homeName}>
+                      {match.homeName}
+                    </span>
+                  </span>
+                  <span className="text-muted">vs</span>
+                  <span className="inline-flex min-w-0 items-center gap-1 text-accent">
+                    <span className="truncate" title={match.awayName}>
+                      {match.awayName}
+                    </span>
+                  </span>
+                </p>
+                <BriefCrest
+                  teamSmId={match.awayTeamSmId}
+                  name={match.awayName}
+                  accent="away"
+                />
+              </div>
+            </div>
+          </header>
+
+          <div className="glpm-brief-context glpm-brief-context-back">
+            <MatchWeatherMeta weather={match.weather} />
           </div>
 
           {p ? (
-            <>
-              <div className="glpm-card-win-row">
-                <div className={`glpm-win-pct-cell ${favorite === "home" ? "is-fav" : ""}`}>
-                  <span className="glpm-win-pct-label">Home</span>
-                  <span className="glpm-win-pct-value text-primary">
-                    {pctLabel(p.homeWin)}
-                  </span>
-                </div>
-                <div
-                  className={`glpm-win-pct-cell glpm-win-pct-cell-muted ${favorite === "draw" ? "is-fav" : ""}`}
-                >
-                  <span className="glpm-win-pct-label">Draw</span>
-                  <span className="glpm-win-pct-value">{pctLabel(p.draw)}</span>
-                </div>
-                <div className={`glpm-win-pct-cell ${favorite === "away" ? "is-fav" : ""}`}>
-                  <span className="glpm-win-pct-label">Away</span>
-                  <span className="glpm-win-pct-value text-accent">
-                    {pctLabel(p.awayWin)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="glpm-card-prob-bar" aria-hidden>
-                <div style={{ width: `${p.homeWin * 100}%` }} className="bg-primary" />
-                <div style={{ width: `${p.draw * 100}%` }} className="bg-slate-400/80 dark:bg-slate-500" />
-                <div style={{ width: `${p.awayWin * 100}%` }} className="bg-accent" />
-              </div>
-
-              <div className="glpm-card-stats-grid">
-                <div className="glpm-stat-cell glpm-stat-cell-highlight">
-                  <span className="glpm-stat-label">Pred xG</span>
-                  <span className="glpm-stat-value">
-                    {p.homeXg.toFixed(2)} - {p.awayXg.toFixed(2)}
-                  </span>
-                </div>
-                <div className="glpm-stat-cell">
-                  <span className="glpm-stat-label">Over 2.5</span>
-                  <span className="glpm-stat-value">{pctLabel(p.over25)}</span>
-                </div>
-                <div className="glpm-stat-cell">
-                  <span className="glpm-stat-label">BTTS</span>
-                  <span className="glpm-stat-value">{pctLabel(p.bttsYes)}</span>
-                </div>
-                <div className="glpm-stat-cell">
-                  <span className="glpm-stat-label">Σ xG</span>
-                  <span className="glpm-stat-value">
-                    {(p.homeXg + p.awayXg).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="glpm-card-empty">
-              Ratings not trained for this pair yet. Open compare once vectors are available.
-            </p>
-          )}
-
-          <span className="glpm-card-flip-btn">Markets →</span>
-        </button>
-
-        <div className="glpm-flip-face glpm-flip-back liquid-glass-panel">
-          <header className="glpm-card-back-header">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-                GLPM markets
-              </p>
-              <p className="mt-1 text-sm font-semibold text-foreground">
-                <span className="inline-flex items-center gap-1 text-primary">
-                  {match.homeName}
-                  {match.homePromotedWarning ? (
-                    <PromotedTeamWarningIcon variant="title" />
-                  ) : null}
-                </span>
-                <span className="mx-1 text-muted">vs</span>
-                <span className="inline-flex items-center gap-1 text-accent">
-                  {match.awayName}
-                  {match.awayPromotedWarning ? (
-                    <PromotedTeamWarningIcon variant="title" />
-                  ) : null}
-                </span>
-              </p>
-            </div>
-            {chip ? <span className="glpm-card-badge">{chip}</span> : null}
-          </header>
-
-          <MatchWeather weather={match.weather} />
-
-          {p ? (
             <div className="glpm-card-back-metrics">
+              <div className="glpm-brief-fair-row glpm-brief-fair-row-back">
+                <div className="glpm-brief-fair-cell">
+                  <span className="glpm-stat-label">Fair 1</span>
+                  <span className="glpm-stat-value tabular-nums text-primary">
+                    {fairOddsFromProb(p.homeWin)?.toFixed(2) ?? "-"}
+                  </span>
+                </div>
+                <div className="glpm-brief-fair-cell">
+                  <span className="glpm-stat-label">Fair X</span>
+                  <span className="glpm-stat-value tabular-nums">
+                    {fairOddsFromProb(p.draw)?.toFixed(2) ?? "-"}
+                  </span>
+                </div>
+                <div className="glpm-brief-fair-cell">
+                  <span className="glpm-stat-label">Fair 2</span>
+                  <span className="glpm-stat-value tabular-nums text-accent">
+                    {fairOddsFromProb(p.awayWin)?.toFixed(2) ?? "-"}
+                  </span>
+                </div>
+              </div>
+
               <div className="glpm-stat-cell">
                 <span className="glpm-stat-label">Home xG</span>
                 <span className="glpm-stat-value text-primary">
@@ -265,40 +416,29 @@ export function GlpmUpcomingFlipCard({
                 <span className="glpm-stat-label">BTTS yes</span>
                 <span className="glpm-stat-value">{pctLabel(p.bttsYes)}</span>
               </div>
-              <div className="glpm-card-fair-row">
-                <div className="glpm-stat-cell glpm-stat-cell-compact">
-                  <span className="glpm-stat-label">Fair 1</span>
-                  <span className="glpm-stat-value tabular-nums">
-                    {fairOddsFromProb(p.homeWin)?.toFixed(2) ?? "-"}
-                  </span>
-                </div>
-                <div className="glpm-stat-cell glpm-stat-cell-compact">
-                  <span className="glpm-stat-label">Fair X</span>
-                  <span className="glpm-stat-value tabular-nums">
-                    {fairOddsFromProb(p.draw)?.toFixed(2) ?? "-"}
-                  </span>
-                </div>
-                <div className="glpm-stat-cell glpm-stat-cell-compact">
-                  <span className="glpm-stat-label">Fair 2</span>
-                  <span className="glpm-stat-value tabular-nums">
-                    {fairOddsFromProb(p.awayWin)?.toFixed(2) ?? "-"}
-                  </span>
-                </div>
-              </div>
               <div className="glpm-stat-cell glpm-stat-cell-highlight glpm-stat-cell-span">
                 <span className="glpm-stat-label">1X2</span>
                 <span className="glpm-stat-value text-[0.72rem]">
-                  {pctLabel(p.homeWin)} / {pctLabel(p.draw)} / {pctLabel(p.awayWin)}
+                  {pctLabel(p.homeWin)} / {pctLabel(p.draw)} /{" "}
+                  {pctLabel(p.awayWin)}
                 </span>
               </div>
+              <MatchEventBadge
+                matchSmId={match.matchSmId}
+                matchPhase="pre"
+                className="glpm-stat-cell-span justify-self-center"
+              />
             </div>
           ) : (
-            <p className="glpm-card-empty">
-              Prediction unavailable until both sides have rating vectors.
-            </p>
+            <>
+              <p className="glpm-card-empty">
+                Prediction unavailable until both sides have rating vectors.
+              </p>
+              <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
+            </>
           )}
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="mt-auto flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setFlipped(false)}
@@ -308,6 +448,8 @@ export function GlpmUpcomingFlipCard({
             </button>
             <Link
               href={buildGlpmCompareHref(match, seasonId, competitionId)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="rounded-full bg-slate-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-slate-950"
             >
               Open compare

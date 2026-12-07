@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: brandPageTitle("Value board"),
+  title: brandPageTitle("Value Board"),
   description:
     "Weekly GLPM model prices vs TOTO snapshots - filters, line movement, and research signals. Not betting advice.",
 };
@@ -26,7 +26,7 @@ export default function ValueBoardPage() {
     <PageShell>
       <PageHero
         eyebrow="GLPM · Research"
-        title="Value board"
+        title="Value Board"
         description="Model probabilities vs latest TOTO prices for upcoming fixtures. Filter by odds, edge, confidence, Kelly, and action. Research only - not betting advice."
       />
       <Suspense fallback={<ValueBoardSkeleton />}>

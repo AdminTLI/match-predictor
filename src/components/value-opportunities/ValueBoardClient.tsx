@@ -14,6 +14,8 @@ import {
   oddsReturnDotClass,
   oddsReturnTone,
 } from "@/components/value-opportunities/oddsReturnTone";
+import { AddToSlipButton } from "@/components/portfolio/AddToSlipButton";
+import { valueRowIdToMarketKey } from "@/lib/value-opportunities/confidence-layer";
 import {
   ValueBoardSearch,
   rowMatchesSearchToken,
@@ -175,6 +177,27 @@ function compareRows(a: ValueBoardRow, b: ValueBoardRow, key: SortKey, dir: Sort
   return a.rowId.localeCompare(b.rowId);
 }
 
+/**
+ * Sticky fills must be fully opaque. `var(--surface)` is translucent glass and
+ * lets scrolled header/body text bleed through Kickoff/Match/Selection.
+ */
+const STICKY_HEAD_BG = "bg-[var(--background)]";
+const STICKY_CELL_BG =
+  "bg-[var(--background)] group-hover:bg-[color-mix(in_srgb,#3a3a40_18%,var(--background))] dark:group-hover:bg-[color-mix(in_srgb,#3a3a40_22%,var(--background))]";
+const STICKY_EDGE =
+  "shadow-[4px_0_10px_-4px_rgba(0,0,0,0.35)] dark:shadow-[4px_0_12px_-4px_rgba(0,0,0,0.65)]";
+
+const stickyKickoffHead = `sticky left-0 z-30 w-[7.5rem] min-w-[7.5rem] max-w-[7.5rem] ${STICKY_HEAD_BG}`;
+const stickyMatchHead = `sticky left-[7.5rem] z-30 w-[12rem] min-w-[12rem] max-w-[12rem] ${STICKY_HEAD_BG}`;
+const stickySelectionHead = `sticky left-[19.5rem] z-30 w-[10rem] min-w-[10rem] max-w-[10rem] ${STICKY_EDGE} ${STICKY_HEAD_BG}`;
+
+const stickyKickoffCell = `sticky left-0 z-20 w-[7.5rem] min-w-[7.5rem] max-w-[7.5rem] ${STICKY_CELL_BG}`;
+const stickyMatchCell = `sticky left-[7.5rem] z-20 w-[12rem] min-w-[12rem] max-w-[12rem] ${STICKY_CELL_BG}`;
+const stickySelectionCell = `sticky left-[19.5rem] z-20 w-[10rem] min-w-[10rem] max-w-[10rem] ${STICKY_EDGE} ${STICKY_CELL_BG}`;
+
+/** Row separators live on cells - sticky opaque fills hide `tr` borders. */
+const ROW_CELL = "border-b border-glass-border px-3 py-2.5";
+
 function SortHeader({
   label,
   sortKey,
@@ -183,7 +206,9 @@ function SortHeader({
   dir,
   onSort,
   numeric = false,
+  align = "left",
   title,
+  className = "",
 }: {
   label: string;
   sortKey: SortKey;
@@ -193,7 +218,9 @@ function SortHeader({
   dir: SortDir;
   onSort: (key: SortKey) => void;
   numeric?: boolean;
+  align?: "left" | "center";
   title?: string;
+  className?: string;
 }) {
   const active = activeKey === sortKey || (altKey != null && activeKey === altKey);
   const indicator = active ? (dir === "asc" ? "↑" : "↓") : "";
@@ -207,7 +234,9 @@ function SortHeader({
       : "";
   return (
     <th
-      className={`px-3 py-2.5 font-semibold ${numeric ? "tabular-nums" : ""}`}
+      className={`bg-[var(--background)] px-3 py-2.5 font-semibold ${numeric ? "tabular-nums" : ""} ${
+        align === "center" ? "text-center" : "text-left"
+      } ${className}`}
       aria-sort={
         activeKey === sortKey || activeKey === altKey
           ? dir === "asc"
@@ -220,9 +249,9 @@ function SortHeader({
       <button
         type="button"
         onClick={(e) => onSort(e.shiftKey && altKey ? altKey : sortKey)}
-        className={`inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 text-left transition hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-          active ? "text-foreground" : "text-muted"
-        }`}
+        className={`inline-flex items-center gap-0.5 rounded-md px-1 py-0.5 transition hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+          align === "center" ? "mx-auto" : ""
+        } ${active ? "text-foreground" : "text-muted"}`}
       >
         <span>
           {label}
@@ -447,8 +476,8 @@ export function ValueBoardClient({
 
       {filtered.length > 0 ? (
         <div className="table-h-scroll rounded-2xl border border-glass-border">
-          <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
-            <thead className="border-b border-glass-border bg-surface/60 type-meta uppercase tracking-wide">
+          <table className="w-full min-w-[1100px] border-separate border-spacing-0 text-left text-sm">
+            <thead className="border-b border-glass-border type-meta uppercase tracking-wide">
               <tr>
                 <SortHeader
                   label="Kickoff"
@@ -456,6 +485,7 @@ export function ValueBoardClient({
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
+                  className={stickyKickoffHead}
                 />
                 <SortHeader
                   label="Match"
@@ -463,6 +493,7 @@ export function ValueBoardClient({
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
+                  className={stickyMatchHead}
                 />
                 <SortHeader
                   label="Selection"
@@ -470,6 +501,7 @@ export function ValueBoardClient({
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
+                  className={stickySelectionHead}
                 />
                 <SortHeader
                   label="Model"
@@ -479,6 +511,7 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
+                  align="center"
                   title="Odds first, then model %. Sort by fair odds; Shift+click sorts model %."
                 />
                 <SortHeader
@@ -489,6 +522,7 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
+                  align="center"
                   title="Odds first, then market %. Sort by market odds; Shift+click sorts market %."
                 />
                 <SortHeader
@@ -498,6 +532,7 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
+                  align="center"
                   title="Line movement vs prior market odds snapshot"
                 />
                 <SortHeader
@@ -508,16 +543,18 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
+                  align="center"
                   title="Sort by model edge %. Shift+click sorts hist edge."
                 />
                 <SortHeader
-                  label="OVR"
+                  label="Overall"
                   sortKey="ovr"
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
                   numeric
-                  title="Spreadsheet OVR: 50% capped Edge + 50% capped EV"
+                  align="center"
+                  title="Overall score: 50% capped Edge + 50% capped EV"
                 />
                 <SortHeader
                   label="Reliability"
@@ -526,14 +563,16 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
+                  align="center"
                   title="History-backed Reliability: Wilson lower hit rate + sample size (0 when no band history)"
                 />
                 <SortHeader
-                  label="Conf"
+                  label="Confidence"
                   sortKey="confidence"
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
+                  align="center"
                 />
                 <SortHeader
                   label="Stake"
@@ -542,6 +581,7 @@ export function ValueBoardClient({
                   dir={sortDir}
                   onSort={onSort}
                   numeric
+                  align="center"
                 />
                 <SortHeader
                   label="Action"
@@ -549,6 +589,7 @@ export function ValueBoardClient({
                   activeKey={sortKey}
                   dir={sortDir}
                   onSort={onSort}
+                  align="center"
                 />
               </tr>
             </thead>
@@ -595,43 +636,54 @@ function BoardRow({
   const tone = oddsReturnTone(row.bookOdds);
 
   return (
-    <tr className="border-b border-glass-border/70 last:border-0 hover:bg-surface/40">
-      <td className="px-3 py-2.5 align-top type-meta tabular-nums text-muted">
+    <tr className="group last:[&>td]:border-b-0 hover:bg-surface/40">
+      <td
+        className={`${ROW_CELL} align-top type-meta tabular-nums text-muted ${stickyKickoffCell}`}
+      >
         <div>{kickoffLabel(row.kickoffAt)}</div>
         <div className="text-[11px]">{leagueShort}</div>
       </td>
-      <td className="px-3 py-2.5 align-top">
+      <td className={`${ROW_CELL} align-top ${stickyMatchCell}`}>
         <Link
           href={href}
-          className="font-semibold text-foreground hover:text-primary hover:underline"
+          className="block truncate font-semibold text-foreground hover:text-primary hover:underline"
+          title={`${row.homeTeam} vs ${row.awayTeam}`}
         >
           {row.homeTeam}
           <span className="font-normal text-muted"> vs </span>
           {row.awayTeam}
         </Link>
       </td>
-      <td className="px-3 py-2.5 align-top">
-        <div className="font-medium">{row.market}</div>
-        <div className="type-meta text-muted">{row.family}</div>
-      </td>
-      <td className="px-3 py-2.5 align-top tabular-nums">
-        <div>{odds(row.fairOdds)}</div>
-        <div className="type-meta text-muted">{pct(row.modelProb)}</div>
-      </td>
-      <td className="px-3 py-2.5 align-top tabular-nums">
-        <div className="inline-flex items-center gap-1.5">
-          {tone !== "empty" ? (
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${oddsReturnDotClass(tone)}`}
-              aria-hidden
-            />
-          ) : null}
-          {odds(row.bookOdds)}
+      <td className={`${ROW_CELL} align-top ${stickySelectionCell}`}>
+        <div className="truncate font-medium" title={row.market}>
+          {row.market}
         </div>
-        <div className="type-meta text-muted">{pct(row.marketProb)}</div>
+        <div className="type-meta truncate text-muted" title={row.family}>
+          {row.family}
+        </div>
+      </td>
+      <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
+        <div className="flex flex-col items-center">
+          <div>{odds(row.fairOdds)}</div>
+          <div className="type-meta text-muted">{pct(row.modelProb)}</div>
+        </div>
+      </td>
+      <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
+        <div className="flex flex-col items-center">
+          <div className="inline-flex items-center gap-1.5">
+            {tone !== "empty" ? (
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${oddsReturnDotClass(tone)}`}
+                aria-hidden
+              />
+            ) : null}
+            {odds(row.bookOdds)}
+          </div>
+          <div className="type-meta text-muted">{pct(row.marketProb)}</div>
+        </div>
       </td>
       <td
-        className={`px-3 py-2.5 align-top tabular-nums ${
+        className={`${ROW_CELL} align-middle text-center tabular-nums ${
           row.oddsDelta != null && row.oddsDelta > 0
             ? "text-emerald-700 dark:text-emerald-300"
             : row.oddsDelta != null && row.oddsDelta < 0
@@ -643,42 +695,68 @@ function BoardRow({
           ? "-"
           : `${row.oddsDelta > 0 ? "+" : ""}${row.oddsDelta.toFixed(2)}`}
       </td>
-      <td className="px-3 py-2.5 align-top tabular-nums">
-        <div title="Model edge">{edge(row.modelEdgePct)}</div>
-        <div className="type-meta text-muted" title="Hist edge">
-          {edge(row.histEdgePct)}
+      <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
+        <div className="flex flex-col items-center">
+          <div title="Model edge">{edge(row.modelEdgePct)}</div>
+          <div className="type-meta text-muted" title="Hist edge">
+            {edge(row.histEdgePct)}
+          </div>
         </div>
       </td>
-      <td className="px-3 py-2.5 align-top tabular-nums">
+      <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
         {row.ovrScore == null ? "-" : row.ovrScore}
       </td>
-      <td className="px-3 py-2.5 align-top tabular-nums">
+      <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
         {row.reliabilityScore}
       </td>
-      <td className="px-3 py-2.5 align-top">
-        {row.confidence ? (
-          <ConfidenceCell lookup={row.confidence} compact />
-        ) : (
-          <span className="type-meta text-muted">
-            {formatConfidenceTier("none")}
-          </span>
-        )}
+      <td className={`${ROW_CELL} align-middle text-center`}>
+        <div className="flex justify-center">
+          {row.confidence ? (
+            <ConfidenceCell lookup={row.confidence} compact />
+          ) : (
+            <span className="type-meta text-muted">
+              {formatConfidenceTier("none")}
+            </span>
+          )}
+        </div>
       </td>
-      <td className="px-3 py-2.5 align-top">
-        <StakeCell
-          bookOdds={row.bookOdds}
-          kelly={row.kelly ?? undefined}
-          confidenceTier={row.confidence?.tier}
-          bankroll={bankroll}
-          compact
-        />
+      <td className={`${ROW_CELL} align-middle text-center`}>
+        <div className="flex justify-center">
+          <StakeCell
+            bookOdds={row.bookOdds}
+            kelly={row.kelly ?? undefined}
+            confidenceTier={row.confidence?.tier}
+            bankroll={bankroll}
+            compact
+          />
+        </div>
       </td>
-      <td className="px-3 py-2.5 align-top">
-        {row.action ? (
-          <ActionCell decision={row.action} />
-        ) : (
-          <span className="type-meta text-muted">{formatValueAction("pass")}</span>
-        )}
+      <td className={`${ROW_CELL} align-middle text-center`}>
+        <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+          {row.action ? (
+            <ActionCell decision={row.action} />
+          ) : (
+            <span className="type-meta text-muted">{formatValueAction("pass")}</span>
+          )}
+          {row.bookOdds != null && row.bookOdds > 1 ? (
+            <AddToSlipButton
+              item={{
+                matchSmId: row.matchSmId,
+                leagueSmId: row.leagueSmId,
+                homeTeamName: row.homeTeam,
+                awayTeamName: row.awayTeam,
+                kickoffAt: row.kickoffAt,
+                rowId: row.rowId,
+                marketLabel: row.market,
+                family: row.family,
+                marketKey: valueRowIdToMarketKey(row.rowId),
+                bookOdds: row.bookOdds,
+                modelProb: row.modelProb,
+                fairOdds: row.fairOdds,
+              }}
+            />
+          ) : null}
+        </div>
       </td>
     </tr>
   );

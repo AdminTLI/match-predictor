@@ -122,7 +122,7 @@ export function TimelineEventIcon({
       {glyph}
       {badge ? (
         <span
-          className={`absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[8px] font-bold leading-none text-white shadow-sm ring-1 ring-white dark:ring-slate-950 ${badgeTone}`}
+          className={`absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[9px] font-bold leading-none text-white shadow-sm ring-1 ring-white dark:ring-slate-950 ${badgeTone}`}
         >
           {badge}
         </span>

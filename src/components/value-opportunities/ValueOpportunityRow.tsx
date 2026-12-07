@@ -19,6 +19,8 @@ import type { OddsBookSource } from "@/lib/odds-api/types";
 import type { ConfidenceLookup } from "@/lib/value-opportunities/confidence-layer";
 import type { KellyStakeResult } from "@/lib/value-opportunities/kelly-stake";
 import type { ValueActionResult } from "@/lib/value-opportunities/value-action";
+import { AddToSlipButton } from "@/components/portfolio/AddToSlipButton";
+import { valueRowIdToMarketKey } from "@/lib/value-opportunities/confidence-layer";
 
 function pct(n: number): string {
   if (!Number.isFinite(n)) return "-";
@@ -47,6 +49,7 @@ export function ValueOpportunityRow({
   edgePct,
   bankroll,
   onBookChange,
+  matchContext,
 }: {
   row: ValueOpportunityRowData;
   bankroll?: number;
@@ -56,6 +59,14 @@ export function ValueOpportunityRow({
   showConfidence: boolean;
   edgePct: number | null;
   onBookChange: (id: string, value: string) => void;
+  matchContext?: {
+    matchSmId: number;
+    leagueSmId?: number | null;
+    homeTeamName?: string | null;
+    awayTeamName?: string | null;
+    kickoffAt?: string | null;
+    family?: string | null;
+  } | null;
 }) {
   const tone = oddsReturnTone(row.bookOdds);
   const inputToneClass = oddsReturnInputClass(tone);
@@ -69,6 +80,34 @@ export function ValueOpportunityRow({
     edgePct == null
       ? "-"
       : `${edgePct >= 0 ? "+" : ""}${edgePct.toFixed(1)}%`;
+
+  const parsedBook = Number(bookValue);
+  const slipOdds =
+    Number.isFinite(parsedBook) && parsedBook > 1
+      ? parsedBook
+      : row.bookOdds != null && row.bookOdds > 1
+        ? row.bookOdds
+        : null;
+
+  const addButton =
+    matchContext && slipOdds != null ? (
+      <AddToSlipButton
+        item={{
+          matchSmId: matchContext.matchSmId,
+          leagueSmId: matchContext.leagueSmId,
+          homeTeamName: matchContext.homeTeamName,
+          awayTeamName: matchContext.awayTeamName,
+          kickoffAt: matchContext.kickoffAt,
+          rowId: row.id,
+          marketLabel: row.market,
+          family: matchContext.family ?? null,
+          marketKey: valueRowIdToMarketKey(row.id),
+          bookOdds: slipOdds,
+          modelProb: row.modelProb,
+          fairOdds: row.fairOdds,
+        }}
+      />
+    ) : null;
 
   const bookControl = (
     <div className="flex min-w-0 items-center gap-1.5">
@@ -126,18 +165,22 @@ export function ValueOpportunityRow({
                 compact
               />
             </div>
-            <div className="justify-self-center">
+            <div className="flex items-center justify-center gap-1.5 whitespace-nowrap justify-self-center">
               {row.action ? (
                 <ActionCell decision={row.action} />
               ) : (
                 <span className="type-meta">-</span>
               )}
+              {addButton}
             </div>
           </>
         ) : (
-          <p className={`text-right text-sm font-semibold tabular-nums ${edgeClass}`}>
-            {edgeLabel}
-          </p>
+          <div className="flex items-center justify-end gap-1.5 whitespace-nowrap justify-self-end">
+            <p className={`text-sm font-semibold tabular-nums ${edgeClass}`}>
+              {edgeLabel}
+            </p>
+            {addButton}
+          </div>
         )}
       </div>
 
@@ -145,11 +188,16 @@ export function ValueOpportunityRow({
         <div className="flex items-start justify-between gap-2">
           <p className="type-label min-w-0 flex-1">{row.market}</p>
           {showConfidence ? (
-            row.action ? (
-              <ActionCell decision={row.action} />
-            ) : (
-              <span className="type-meta">-</span>
-            )
+            <div className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap">
+              {row.action ? (
+                <ActionCell decision={row.action} />
+              ) : (
+                <span className="type-meta">-</span>
+              )}
+              {addButton}
+            </div>
+          ) : addButton ? (
+            addButton
           ) : null}
         </div>
         <div className="mt-2 flex items-end justify-between gap-3">

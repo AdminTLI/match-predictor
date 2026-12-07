@@ -19,6 +19,17 @@ describe("team-logos", () => {
       { name: "Willem II", id: 9000669 },
       { name: "ADO Den Haag", id: 9001128 },
       { name: "Lincoln City", id: 9000305 },
+      { name: "FC Dordrecht", id: 9000822 },
+      { name: "Vitesse", id: 9000094 },
+      { name: "Jong AZ", id: 9003115 },
+      { name: "Śląsk Wrocław", id: 9003962 },
+      { name: "Wisła Płock", id: 9002778 },
+      { name: "Wisła Kraków", id: 9000331 },
+      { name: "Wieczysta Kraków", id: 9253056 },
+      { name: "Raków Częstochowa", id: 9003270 },
+      { name: "Wolverhampton Wanderers", id: 9000029 },
+      { name: "Atlético de Madrid", id: 9007980 },
+      { name: "Jong Ajax", id: 9002783 },
     ] as const;
     for (const c of cases) {
       const logo = resolveTeamLogo({ id: 1, name: c.name });
@@ -26,6 +37,18 @@ describe("team-logos", () => {
       const file = path.join(process.cwd(), "public", logo.replace(/^\//, ""));
       expect(fs.existsSync(file)).toBe(true);
     }
+  });
+
+  it("resolves Brighton with SportMonks id and ampersand display name", () => {
+    expect(
+      resolveTeamLogo({ id: 78, name: "Brighton & Hove Albion" })
+    ).toBe("/team-logos/30.png");
+  });
+
+  it("does not keep a mismatched SofaScore crest when SportMonks id collides", () => {
+    expect(
+      resolveLogoIdForTeam({ id: 29, name: "Wolverhampton Wanderers" })
+    ).toBe(9000029);
   });
 
   it("detects legally square national flags", () => {
@@ -79,9 +102,12 @@ describe("team-logos", () => {
     );
   });
 
-  it("resolves by canonical team id before name aliases", () => {
-    expect(resolveLogoIdForTeam({ id: 33, name: "Wrong Label" })).toBe(33);
+  it("resolves by canonical team id when the label matches", () => {
     expect(resolveLogoIdForTeam({ id: 33, name: "Tottenham Hotspur" })).toBe(33);
+  });
+
+  it("ignores mismatched crest ids when the display name does not match", () => {
+    expect(resolveLogoIdForTeam({ id: 33, name: "Wrong Label" })).toBeNull();
   });
 
   it("resolves common nicknames via extra aliases", () => {

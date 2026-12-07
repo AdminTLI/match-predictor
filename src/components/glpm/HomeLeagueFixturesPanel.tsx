@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { GlpmUpcomingFlipCard } from "@/components/glpm/GlpmUpcomingFixturesSection";
 import { HomeLeagueTabs } from "@/components/glpm/HomeLeagueTabs";
+import { HorizontalScrollRail } from "@/components/glpm/HorizontalScrollRail";
 import type { GlpmHubUpcomingMatch } from "@/lib/glpm/hub-types";
 import { matchLocalYmd, upcomingWeekWindow } from "@/lib/glpm/home-fixtures-window";
 import { DISPLAY_LOCALE, formatCalendarDateLongLocal } from "@/lib/utils/kickoff-display";
@@ -99,8 +100,16 @@ export function HomeLeagueFixturesPanel({
         }`
       : "/league";
 
+  const slotCount = useMemo(() => {
+    let count = 0;
+    for (const day of dayWindow) {
+      count += 1 + (byDay.get(day)?.length ?? 0);
+    }
+    return count;
+  }, [byDay, dayWindow]);
+
   return (
-    <div className="liquid-glass-panel min-w-0 overflow-hidden rounded-2xl p-4 sm:p-5">
+    <div className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-title">Upcoming Fixtures</h2>
         <Link href={hubHref} className="shrink-0 text-sm font-semibold text-primary hover:underline">
@@ -116,7 +125,7 @@ export function HomeLeagueFixturesPanel({
         />
       ) : null}
 
-      <div className="mt-4" role="tabpanel">
+      <div className="mt-4 min-w-0" role="tabpanel">
         {!active ? (
           <p className="text-sm text-muted">No leagues available yet.</p>
         ) : !active.competitionId ? (
@@ -126,12 +135,15 @@ export function HomeLeagueFixturesPanel({
         ) : dayWindow.length === 0 ? (
           <p className="text-sm text-muted">No upcoming fixtures for this league.</p>
         ) : (
-          <div
+          <HorizontalScrollRail
             // Remount on league change so horizontal scroll resets to the first matchday.
             key={active.leagueName}
-            className="glpm-fixtures-rail"
+            resetKey={`${active.leagueName}-${slotCount}`}
+            scrollerClassName="glpm-fixtures-rail"
             role="list"
-            aria-label="Upcoming fixtures by match day"
+            ariaLabel="Upcoming fixtures by match day"
+            leftAriaLabel="Scroll upcoming fixtures left"
+            rightAriaLabel="Scroll upcoming fixtures right"
           >
             {dayWindow.map((day, dayIndex) => {
               const matches = byDay.get(day) ?? [];
@@ -143,6 +155,7 @@ export function HomeLeagueFixturesPanel({
                     <div
                       key={m.matchSmId}
                       className="glpm-fixtures-rail-slot"
+                      data-hscroll-snap="center"
                       role="listitem"
                     >
                       <GlpmUpcomingFlipCard
@@ -156,7 +169,7 @@ export function HomeLeagueFixturesPanel({
                 </Fragment>
               );
             })}
-          </div>
+          </HorizontalScrollRail>
         )}
       </div>
     </div>

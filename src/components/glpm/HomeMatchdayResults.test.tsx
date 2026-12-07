@@ -16,7 +16,8 @@ describe("HomeMatchdayResults", () => {
     ).replaceAll("&#x27;", "'");
 
     expect(html).toContain("Today's results");
-    expect(html).toContain("View match details");
+    expect(html).toContain("home-live-league-rail");
+    expect(html).toContain("Liverpool");
     // Compact card: scoreline only - goalscorers open in the detail sheet
     expect(html).not.toContain("Salah");
     expect(html).not.toContain("18'");

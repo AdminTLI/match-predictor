@@ -27,7 +27,7 @@ export async function loadGlpmXgHubPayloadCached(
   const competitionKey =
     opts.competitionId != null ? String(opts.competitionId) : "auto";
 
-  const cacheKey = ["glpm-xg-hub-payload-v2", seasonKey, competitionKey];
+  const cacheKey = ["glpm-xg-hub-payload-v3", seasonKey, competitionKey];
 
   return unstable_cache(
     async (): Promise<GlpmXgHubPayload> => {

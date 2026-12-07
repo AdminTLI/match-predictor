@@ -366,7 +366,7 @@ export function GlpmClubPredictor({
 
       <form
         onSubmit={handleSubmit}
-        className="liquid-glass-panel min-w-0 space-y-4 rounded-2xl p-4 sm:p-5"
+        className="min-w-0 space-y-4"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -496,13 +496,13 @@ export function GlpmClubPredictor({
           </p>
         ) : null}
 
-        <div className="flex justify-center">
+        <div className="mt-4 flex justify-center sm:mt-6">
           <button
             type="submit"
             disabled={submitDisabled}
             className="w-full rounded-full bg-slate-950 px-6 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-950 sm:w-auto sm:min-w-[12rem]"
           >
-            {loading ? "Generating…" : "Generate insights"}
+            {loading ? "Generating…" : "Generate Insights"}
           </button>
         </div>
         {matchSmId ? (

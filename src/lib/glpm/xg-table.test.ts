@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  approximateSeasonXpts,
   buildXgTableRows,
   classifyXgSource,
+  expectedPointsFromXg,
   leagueIsMostlyProxy,
   perGame,
   xgDiffFromTotals,
@@ -30,6 +32,43 @@ describe("xgDiffFromTotals", () => {
     expect(
       xgDiffFromTotals({ gf: 10, ga: 10, xgf: 14, xga: 10 })
     ).toBeCloseTo(-4);
+  });
+});
+
+describe("expectedPointsFromXg", () => {
+  it("is about 1.35 when both sides have equal xG around 1.2", () => {
+    const xp = expectedPointsFromXg(1.2, 1.2);
+    expect(xp).toBeGreaterThan(1.2);
+    expect(xp).toBeLessThan(1.5);
+    expect(xp).toBeCloseTo(1.35, 1);
+  });
+
+  it("approaches 3 for a strong favorite", () => {
+    expect(expectedPointsFromXg(3.5, 0.3)).toBeGreaterThan(2.7);
+  });
+
+  it("approaches 0 for a heavy underdog", () => {
+    expect(expectedPointsFromXg(0.3, 3.5)).toBeLessThan(0.3);
+  });
+
+  it("mirrors for swapped rates (sum is 3 minus draw mass)", () => {
+    const a = expectedPointsFromXg(2.0, 1.0);
+    const b = expectedPointsFromXg(1.0, 2.0);
+    // Each side gets the draw point, so a+b = 3 - P(draw) < 3.
+    expect(a).toBeGreaterThan(b);
+    expect(a + b).toBeGreaterThan(2.5);
+    expect(a + b).toBeLessThan(3);
+  });
+});
+
+describe("approximateSeasonXpts", () => {
+  it("scales per-match xPTS by matches played", () => {
+    const per = expectedPointsFromXg(1.5, 1.0);
+    expect(approximateSeasonXpts(15, 10, 10)).toBeCloseTo(10 * per);
+  });
+
+  it("returns 0 for invalid matches", () => {
+    expect(approximateSeasonXpts(10, 8, 0)).toBe(0);
   });
 });
 
@@ -63,6 +102,7 @@ describe("buildXgTableRows", () => {
         played: 10,
         goalsFor: 18,
         goalsAgainst: 8,
+        points: 22,
         rank: 2,
       },
       {
@@ -71,6 +111,7 @@ describe("buildXgTableRows", () => {
         played: 10,
         goalsFor: 12,
         goalsAgainst: 10,
+        points: 18,
         rank: 1,
       },
       {
@@ -79,13 +120,14 @@ describe("buildXgTableRows", () => {
         played: 10,
         goalsFor: 9,
         goalsAgainst: 14,
+        points: 8,
         rank: 3,
       },
     ];
     const xgByTeam = new Map<number, SeasonXgAgg>([
-      [1, { teamSmId: 1, xgf: 14, xga: 10, providerN: 10, proxyN: 0 }],
-      [2, { teamSmId: 2, xgf: 16, xga: 8, providerN: 10, proxyN: 0 }],
-      [3, { teamSmId: 3, xgf: 8, xga: 15, providerN: 0, proxyN: 10 }],
+      [1, { teamSmId: 1, xgf: 14, xga: 10, xpts: 16.2, providerN: 10, proxyN: 0 }],
+      [2, { teamSmId: 2, xgf: 16, xga: 8, xpts: 19.5, providerN: 10, proxyN: 0 }],
+      [3, { teamSmId: 3, xgf: 8, xga: 15, xpts: 7.1, providerN: 0, proxyN: 10 }],
     ]);
 
     const rows = buildXgTableRows(standings, xgByTeam);
@@ -97,6 +139,9 @@ describe("buildXgTableRows", () => {
     // Alpha: GD 10, xG Score 4 => Diff 6
     expect(rows[1]!.diff).toBeCloseTo(6);
     expect(rows[2]!.xgSource).toBe("proxy");
+    expect(rows[0]!.xpts).toBeCloseTo(19.5);
+    expect(rows[0]!.pts).toBe(18);
+    expect(rows[0]!.ptsDiff).toBeCloseTo(18 - 19.5);
   });
 
   it("handles missing xG aggregates as none with zero totals", () => {
@@ -108,6 +153,7 @@ describe("buildXgTableRows", () => {
           played: 2,
           goalsFor: 1,
           goalsAgainst: 1,
+          points: 1,
           rank: 1,
         },
       ],
@@ -117,6 +163,9 @@ describe("buildXgTableRows", () => {
     expect(rows[0]!.xgSource).toBe("none");
     expect(rows[0]!.xgf).toBe(0);
     expect(rows[0]!.xgScore).toBe(0);
+    expect(rows[0]!.xpts).toBe(0);
+    expect(rows[0]!.pts).toBe(1);
+    expect(rows[0]!.ptsDiff).toBe(1);
   });
 });
 
@@ -133,6 +182,9 @@ describe("leagueIsMostlyProxy", () => {
         ga: 1,
         xgScore: 0,
         diff: 0,
+        xpts: 1.3,
+        pts: 1,
+        ptsDiff: -0.3,
         tablePos: 1,
         xgSource: "proxy",
       },
@@ -146,6 +198,9 @@ describe("leagueIsMostlyProxy", () => {
         ga: 1,
         xgScore: 0,
         diff: 0,
+        xpts: 1.3,
+        pts: 3,
+        ptsDiff: 1.7,
         tablePos: 2,
         xgSource: "proxy",
       },
@@ -159,6 +214,9 @@ describe("leagueIsMostlyProxy", () => {
         ga: 1,
         xgScore: 0,
         diff: 0,
+        xpts: 1.3,
+        pts: 0,
+        ptsDiff: -1.3,
         tablePos: 3,
         xgSource: "provider",
       },
@@ -178,6 +236,9 @@ describe("leagueIsMostlyProxy", () => {
         ga: 1,
         xgScore: 0,
         diff: 0,
+        xpts: 0,
+        pts: 1,
+        ptsDiff: 1,
         tablePos: 1,
         xgSource: "none",
       },
@@ -191,6 +252,9 @@ describe("leagueIsMostlyProxy", () => {
         ga: 1,
         xgScore: 0,
         diff: 0,
+        xpts: 1.3,
+        pts: 1,
+        ptsDiff: -0.3,
         tablePos: 2,
         xgSource: "provider",
       },

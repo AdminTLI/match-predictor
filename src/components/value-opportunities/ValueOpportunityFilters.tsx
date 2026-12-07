@@ -177,7 +177,7 @@ function summarizeFilters(value: ValueOpportunityFiltersState): string {
   ) {
     parts.push("Odds range");
   }
-  if (value.ovrMin || value.ovrMax) parts.push("OVR");
+  if (value.ovrMin || value.ovrMax) parts.push("Overall");
   if (value.reliabilityMin || value.reliabilityMax) parts.push("Reliability");
   return parts.length ? parts.join(" · ") : "No filters";
 }
@@ -445,7 +445,7 @@ export function ValueOpportunityFilters({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <OddsBoundInputs
-              label="OVR score"
+              label="Overall score"
               minValue={value.ovrMin}
               maxValue={value.ovrMax}
               min={0}

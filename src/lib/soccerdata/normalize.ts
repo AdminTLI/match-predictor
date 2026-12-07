@@ -48,6 +48,8 @@ export function normalizeText(input: string): string {
     .normalize("NFKD")
     .replace(DIACRITICS, "")
     .toLowerCase()
+    // SportMonks / display names use "&"; SofaScore logo keys use "and".
+    .replace(/&/g, " and ")
     .replace(PUNCTUATION, " ")
     .replace(WHITESPACE, " ")
     .trim();

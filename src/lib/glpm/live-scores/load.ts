@@ -92,12 +92,16 @@ function logoFromPayload(
   const fix = payload as {
     participants?: Array<{ id?: number; image_path?: string }>;
   } | null;
+  // Resolve by display name first so SportMonks ids cannot collide with SofaScore
+  // logo ids (e.g. SM Sassuolo 2714 vs local Napoli 2714).
+  const local = resolveTeamLogo({ id: 0, name: teamName });
+  if (local) return local;
+
   if (teamSmId != null) {
     const part = fix?.participants?.find((p) => p.id === teamSmId);
     if (part?.image_path) return part.image_path;
   }
-  const local = resolveTeamLogo({ id: teamSmId ?? 0, name: teamName });
-  return local || null;
+  return null;
 }
 
 function liveStatusLabel(row: MatchRow): string {

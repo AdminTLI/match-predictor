@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageHero } from "@/components/match-predictor/PageHero";
-import { WorldCupSectionHelp } from "@/components/world-cup/WorldCupSectionHelp";
 import { GlpmXgLeaguePicker } from "@/components/glpm/GlpmXgLeaguePicker";
 import { GlpmXgTable } from "@/components/glpm/GlpmXgTable";
 import { LeagueXgSkeleton } from "@/components/glpm/LeagueXgSkeleton";
@@ -70,29 +69,12 @@ async function LeagueXgBody({
       ) : null}
 
       <section className="space-y-4">
-        <div>
-          <h2 className="type-section-title mb-2">xG table</h2>
-          <WorldCupSectionHelp title="How to read the table">
-            <p>
-              Ranked by <strong>xG Score</strong> (xGF - xGA).{" "}
-              <strong>Pos</strong> is the live league table position.{" "}
-              <strong>Diff</strong> is actual goal difference minus xG Score -
-              positive means outperforming expected GD, negative means
-              underperforming.
-            </p>
-          </WorldCupSectionHelp>
-        </div>
-        <div className="liquid-glass-panel overflow-hidden rounded-2xl p-2 sm:p-3">
-          <GlpmXgTable
-            rows={payload.xgTable}
-            seasonId={payload.season?.smId ?? null}
-          />
-        </div>
+        <h2 className="type-section-title mb-2">xG Table</h2>
+        <GlpmXgTable
+          rows={payload.xgTable}
+          seasonId={payload.season?.smId ?? null}
+        />
       </section>
-
-      <p className="type-meta mt-8 text-center">
-        Updated {new Date(payload.updatedAt).toLocaleString()}
-      </p>
     </>
   );
 }

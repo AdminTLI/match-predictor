@@ -659,6 +659,25 @@ function ValueOpportunitiesPanel({
                           edgePct={edgePct}
                           bankroll={bankrollNum}
                           onBookChange={setBookOdds}
+                          matchContext={
+                            matchSmId != null && matchSmId > 0
+                              ? {
+                                  matchSmId,
+                                  leagueSmId: resolvedLeagueSmId,
+                                  homeTeamName: homeLabel,
+                                  awayTeamName: awayLabel,
+                                  kickoffAt: payload.context.matchDate
+                                    ? `${payload.context.matchDate}T15:00:00.000Z`
+                                    : null,
+                                  family: r.market.includes("BTTS")
+                                    ? "BTTS"
+                                    : r.market.includes("Over") ||
+                                        r.market.includes("Under")
+                                      ? "Goals O/U"
+                                      : null,
+                                }
+                              : null
+                          }
                         />
                       );
                     })}

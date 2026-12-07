@@ -80,6 +80,10 @@
     {
       "path": "/api/cron/odds-api-warm?run=true",
       "schedule": "40 16 * * *"
+    },
+    {
+      "path": "/api/cron/portfolio-settle?run=true",
+      "schedule": "30 3 * * *"
     }
   ]
 }

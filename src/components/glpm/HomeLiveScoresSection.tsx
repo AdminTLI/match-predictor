@@ -19,11 +19,11 @@ export async function HomeLiveScoresSection() {
 
 export function HomeLiveScoresFallback() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading live scores">
-      {Array.from({ length: 3 }).map((_, i) => (
+    <div className="space-y-2" aria-busy="true" aria-label="Loading live scores">
+      {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-40 animate-pulse rounded-2xl border border-glass-border bg-slate-100/80 dark:bg-slate-900/50"
+          className="h-14 animate-pulse rounded-xl border border-glass-border bg-slate-100/80 dark:bg-slate-900/50"
         />
       ))}
     </div>

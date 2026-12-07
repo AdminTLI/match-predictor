@@ -64,8 +64,23 @@ export const SM_TYPE_TO_GLPM_COLUMN: Record<number, string> = {
 
 /**
  * Shot-volume xG proxy when provider Expected Goals is unavailable.
- * Tuned to typical PL-scale conversion (~0.1 xG/shot, higher weight on SoT / big chances).
+ *
+ * Coefficients are fit so mean proxy ≈ SportMonks type 5304 on matched
+ * finished fixtures (~730 rows): previous 0.06/0.22/0.28 averaged ~1.65×
+ * provider xG; 0.037/0.13/0.17 brings the mean onto the provider scale.
  */
+export const SHOT_XG_PROXY_COEFFS = {
+  shots: 0.037,
+  shotsOnTarget: 0.13,
+  bigChances: 0.17,
+} as const;
+
+/**
+ * Shrink factor for already-persisted proxy xG that used the pre-calibration
+ * coefficients (0.06 / 0.22 / 0.28). Prefer recomputing from shot columns.
+ */
+export const LEGACY_SHOT_XG_PROXY_SCALE = 0.61;
+
 export function estimateShotBasedXgProxy(args: {
   shots: number | null;
   shotsOnTarget: number | null;
@@ -79,7 +94,10 @@ export function estimateShotBasedXgProxy(args: {
   const so = Math.max(0, sot ?? 0);
   const b = Math.max(0, bc ?? 0);
   if (s === 0 && so === 0 && b === 0) return 0;
-  const raw = 0.06 * s + 0.22 * so + 0.28 * b;
+  const raw =
+    SHOT_XG_PROXY_COEFFS.shots * s +
+    SHOT_XG_PROXY_COEFFS.shotsOnTarget * so +
+    SHOT_XG_PROXY_COEFFS.bigChances * b;
   return Math.round(Math.max(0.05, Math.min(6, raw)) * 1000) / 1000;
 }
 

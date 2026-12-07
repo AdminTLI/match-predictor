@@ -384,7 +384,24 @@ export async function runGlpmNightRefresh(
   }
 
   // Value Opportunities: score finished locks → rebuild per-league confidence layers.
+  // Also settle open user portfolio positions against final scores.
   if (!dryRun) {
+    try {
+      const { settleOpenPortfolioPositions, anonymizeExpiredArchivedPositions } =
+        await import("@/lib/portfolio/settle-open-positions");
+      const settle = await settleOpenPortfolioPositions();
+      const anonymize = await anonymizeExpiredArchivedPositions(30);
+      notes.push(
+        `portfolio settle scanned=${settle.settled}/${settle.scanned} anonymized=${anonymize.anonymized}`
+      );
+    } catch (err) {
+      notes.push(
+        `WARNING portfolio settle failed (non-fatal): ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
+    }
+
     const evalRun = await runNpm("glpm:evaluate-markets", [], cwd);
     trainLog.push({
       seasonId: 0,

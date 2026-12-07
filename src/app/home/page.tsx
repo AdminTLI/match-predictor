@@ -19,13 +19,11 @@ import {
   isGlpmHomeHubStale,
   loadGlpmHomeHubSnapshot,
 } from "@/lib/glpm/home-hub-snapshot";
-import { getGlpmLeagueStrength } from "@/lib/glpm/league-strength";
 import {
   loadGlpmStandingsForCompetition,
   type GlpmLeagueStandings,
 } from "@/lib/glpm/load-standings";
-import { loadPredictionHistoryFeed } from "@/lib/prediction/load-history-feed";
-import { pickFixtureSeasonId, pickRatingSeasonId } from "@/lib/glpm/season-ready";
+import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
 
 /** Live scores use request-time kickoff windows; do not prerender a stale board. */
 export const dynamic = "force-dynamic";
@@ -51,8 +49,6 @@ const HOME_UPCOMING_LIMIT = 48;
 type HomeLeagueBlock = {
   leagueName: string;
   payload: GlpmHubPayload | null;
-  /** Rating-ready season leaders (may differ from fixture season). */
-  ratingPayload: GlpmHubPayload | null;
 };
 
 function getClient() {
@@ -80,7 +76,7 @@ async function loadLeagueBlocks(): Promise<HomeLeagueBlock[]> {
         (item) => item.name.toLowerCase() === name.toLowerCase()
       );
       if (!competition) {
-        return { leagueName: name, payload: null, ratingPayload: null };
+        return { leagueName: name, payload: null };
       }
 
       const fixtureSeasonId = pickFixtureSeasonId(
@@ -88,14 +84,8 @@ async function loadLeagueBlocks(): Promise<HomeLeagueBlock[]> {
         catalog.readiness,
         competition.smId
       );
-      const ratingSeasonId = pickRatingSeasonId(
-        catalog.seasonList,
-        catalog.readiness,
-        competition.smId
-      );
 
       let payload: GlpmHubPayload | null = null;
-      let ratingPayload: GlpmHubPayload | null = null;
 
       if (fixtureSeasonId != null) {
         const snap = await loadGlpmHomeHubSnapshot(client, {
@@ -105,23 +95,6 @@ async function loadLeagueBlocks(): Promise<HomeLeagueBlock[]> {
         });
         if (snap?.payload) {
           payload = snap.payload;
-          if (isGlpmHomeHubStale(snap.computed_at)) anyStaleOrMissing = true;
-        } else {
-          anyStaleOrMissing = true;
-        }
-      }
-
-      if (
-        ratingSeasonId != null &&
-        ratingSeasonId !== fixtureSeasonId
-      ) {
-        const snap = await loadGlpmHomeHubSnapshot(client, {
-          competitionSmId: competition.smId,
-          seasonSmId: ratingSeasonId,
-          kind: "ratings",
-        });
-        if (snap?.payload) {
-          ratingPayload = snap.payload;
           if (isGlpmHomeHubStale(snap.computed_at)) anyStaleOrMissing = true;
         } else {
           anyStaleOrMissing = true;
@@ -140,26 +113,10 @@ async function loadLeagueBlocks(): Promise<HomeLeagueBlock[]> {
           preferStoredPredictions: true,
         });
       }
-      if (
-        !ratingPayload &&
-        ratingSeasonId != null &&
-        ratingSeasonId !== fixtureSeasonId
-      ) {
-        ratingPayload = await loadGlpmHubPayloadCached({
-          competitionId: competition.smId,
-          seasonId: ratingSeasonId,
-          preferFixtures: false,
-          upcomingLimit: 0,
-          includeWeather: false,
-          includeRecent: false,
-          preferStoredPredictions: true,
-        });
-      }
 
       return {
         leagueName: name,
         payload,
-        ratingPayload: ratingPayload ?? payload,
       };
     })
   );
@@ -208,7 +165,6 @@ async function loadStandingsBlocks(
 const EMPTY_LEAGUE_BLOCKS: HomeLeagueBlock[] = TARGET_LEAGUES.map((name) => ({
   leagueName: name,
   payload: null,
-  ratingPayload: null,
 }));
 
 const EMPTY_STANDINGS_BLOCKS: GlpmLeagueStandings[] = TARGET_LEAGUES.map((name) => ({
@@ -222,35 +178,21 @@ const EMPTY_STANDINGS_BLOCKS: GlpmLeagueStandings[] = TARGET_LEAGUES.map((name) 
 export default async function HomePage() {
   let leagueBlocks: HomeLeagueBlock[] = EMPTY_LEAGUE_BLOCKS;
   let standingsBlocks: GlpmLeagueStandings[] = EMPTY_STANDINGS_BLOCKS;
-  let history = [] as Awaited<ReturnType<typeof loadPredictionHistoryFeed>>;
-  let updatedAt: string | null = null;
 
   try {
     const client = getClient();
     // Live scores load in a separate Suspense child so their await graph does
-    // not merge with hub/history (Next.js visitAsyncNode stack overflows).
-    const [blocksResult, historyResult] = await Promise.allSettled([
-      loadLeagueBlocks(),
-      loadPredictionHistoryFeed(client, 6),
-    ]);
-
-    if (blocksResult.status === "fulfilled") {
-      leagueBlocks = blocksResult.value;
-      try {
-        standingsBlocks = await loadStandingsBlocks(client, leagueBlocks);
-      } catch (error) {
-        console.warn("[home] standings load failed", error);
-      }
-      updatedAt =
-        leagueBlocks.find((block) => block.payload?.updatedAt)?.payload?.updatedAt ?? null;
-    } else {
-      console.warn("[home] league blocks load failed", blocksResult.reason);
+    // not merge with hub (Next.js visitAsyncNode stack overflows).
+    try {
+      leagueBlocks = await loadLeagueBlocks();
+    } catch (error) {
+      console.warn("[home] league blocks load failed", error);
     }
 
-    if (historyResult.status === "fulfilled") {
-      history = historyResult.value;
-    } else {
-      console.warn("[home] history load failed", historyResult.reason);
+    try {
+      standingsBlocks = await loadStandingsBlocks(client, leagueBlocks);
+    } catch (error) {
+      console.warn("[home] standings load failed", error);
     }
   } catch (error) {
     console.warn("[home] load failed", error);
@@ -263,29 +205,9 @@ export default async function HomePage() {
     matches: block.payload?.upcoming ?? [],
   }));
 
-  const topTeamsSnapshot = leagueBlocks
-    .flatMap((block) => {
-      const rating = block.ratingPayload ?? block.payload;
-      const competitionId = rating?.competition?.smId ?? null;
-      const leagueOmega =
-        competitionId != null ? getGlpmLeagueStrength(competitionId) : 0.75;
-      return (rating?.ratingLeaders ?? []).map((leader) => ({
-        league: block.leagueName,
-        team: leader.teamName,
-        overall: leader.overall,
-        leagueOmega,
-        adjustedOverall: leader.overall * leagueOmega,
-        teamSmId: leader.teamSmId,
-        seasonId: rating?.season?.smId ?? null,
-        competitionId,
-      }));
-    })
-    .sort((a, b) => b.adjustedOverall - a.adjustedOverall)
-    .slice(0, 8);
-
   return (
     <PageShell>
-      <section className="space-y-4 border-b border-glass-border pb-8">
+      <section className="space-y-4 pb-8">
         <p className="page-hero-eyebrow type-meta font-bold uppercase text-indigo-600 dark:text-cyan-400">
           {BRAND_HERO_EYEBROW}
         </p>
@@ -309,97 +231,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-12">
         <Suspense fallback={<HomeLiveScoresFallback />}>
           <HomeLiveScoresSection />
         </Suspense>
       </section>
 
-      <section className="mt-8 grid gap-5 lg:grid-cols-2 lg:items-start">
+      <section className="mt-14">
         <HomeLeagueFixturesPanel leagues={fixturesLeagues} />
+      </section>
+
+      <section className="mt-14">
         <HomeLeagueStandingsPanel leagues={standingsBlocks} />
       </section>
-
-      <section className="mt-8 grid gap-5 lg:grid-cols-2">
-        <div className="liquid-glass-panel min-w-0 overflow-hidden rounded-2xl p-4 sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="type-section-title">Top Teams Snapshot</h2>
-              <p className="type-meta mt-1">
-                Ranked by overall × league strength (Ω vs PL). Uses completed
-                rating seasons when the fixture season is still early.
-              </p>
-            </div>
-            <Link
-              href="/league"
-              className="type-meta shrink-0 font-semibold text-primary hover:underline"
-            >
-              League xG →
-            </Link>
-          </div>
-          <div className="space-y-2">
-            {topTeamsSnapshot.map((item) => (
-              <div
-                key={`${item.league}-${item.teamSmId}`}
-                className="flex items-center justify-between rounded-xl border border-glass-border bg-surface/60 px-3 py-2"
-              >
-                <div className="min-w-0">
-                  <p className="type-label truncate">{item.team}</p>
-                  <p className="type-meta">
-                    {item.league} · Ω {item.leagueOmega.toFixed(2)}×
-                  </p>
-                </div>
-                <Link
-                  href={`/predict?entity=club&mode=compare&home=${item.teamSmId}${item.seasonId != null ? `&seasonId=${item.seasonId}` : ""}${item.competitionId != null ? `&competitionId=${item.competitionId}` : ""}`}
-                  className="shrink-0 text-right"
-                >
-                  <p className="type-meta font-semibold text-primary hover:underline">
-                    {item.adjustedOverall.toFixed(1)}
-                  </p>
-                  <p className="type-meta">
-                    {item.overall.toFixed(1)} raw
-                  </p>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="liquid-glass-panel min-w-0 overflow-hidden rounded-2xl p-4 sm:p-5">
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <h2 className="type-section-title min-w-0">Recent Community Predictions</h2>
-            <Link href="/predictions" className="type-meta shrink-0 font-semibold text-primary hover:underline">
-              Open history →
-            </Link>
-          </div>
-          {history.length ? (
-            <div className="space-y-2">
-              {history.map((item) => (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  className="block rounded-xl border border-glass-border bg-surface/60 px-3 py-2.5"
-                >
-                  <p className="type-label truncate">
-                    {item.homeTeamName} <span className="font-normal text-muted">vs</span> {item.awayTeamName}
-                  </p>
-                  <p className="type-meta mt-0.5 truncate">
-                    {item.homeWinPct}% / {item.drawPct}% / {item.awayWinPct}% · {item.kind.label}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="type-body-muted">No recent predictions yet. Be the first to generate one.</p>
-          )}
-        </div>
-      </section>
-
-      {updatedAt ? (
-        <p className="type-meta mt-8 text-center">
-          Model snapshot updated {new Date(updatedAt).toLocaleString()}
-        </p>
-      ) : null}
     </PageShell>
   );
 }
