@@ -230,13 +230,29 @@ function chunkIds(ids: number[], size: number): number[][] {
   return out;
 }
 
-function ingestLatestPriceRows(
+/**
+ * Keep only the newest capture wave per match×book.
+ * Rows must already be ordered by captured_at desc. Without wave scoping, a
+ * selection dropped in a later warm (e.g. bad duplicate Over 1.5) would still
+ * surface from an older snapshot.
+ */
+export function ingestLatestPriceRows(
   byMatchBook: Map<number, Map<string, Record<string, LatestTotoPrice>>>,
   rows: SnapshotPriceRow[]
 ) {
+  const waveAt = new Map<string, string>();
+
   for (const row of rows) {
     const matchId = row.match_sm_id;
     if (matchId == null) continue;
+    const waveKey = `${matchId}:${row.book}`;
+    const latestWave = waveAt.get(waveKey);
+    if (latestWave == null) {
+      waveAt.set(waveKey, row.captured_at);
+    } else if (row.captured_at !== latestWave) {
+      continue;
+    }
+
     const bookMap =
       byMatchBook.get(matchId) ??
       new Map<string, Record<string, LatestTotoPrice>>();

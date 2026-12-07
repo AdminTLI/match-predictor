@@ -167,7 +167,7 @@ function mapDoubleChance(
 
 /**
  * PropLine sometimes labels non-match (or corrupt) totals as point 0.5 with
- * near-even American prices. Real match Over 0.5 is almost always <= ~1.20.
+ * near-even American prices (~1.90). Real match Over 0.5 stays short.
  */
 function isPlausibleMatchTotalPrice(
   line: number,
@@ -176,10 +176,39 @@ function isPlausibleMatchTotalPrice(
 ): boolean {
   if (!(price > 1.01) || price >= 50) return false;
   if (line === 0.5) {
-    if (side === "over") return price <= 1.25;
-    return price >= 5;
+    // PropLine full-game Over 0.5 can print ~1.25-1.30; reject even-money junk.
+    if (side === "over") return price <= 1.35;
+    return price >= 3.5;
   }
   return true;
+}
+
+function ouPairVig(overPrice: number, underPrice: number): number {
+  return 1 / overPrice + 1 / underPrice;
+}
+
+function isSaneOuVig(vig: number): boolean {
+  return vig >= 1.001 && vig <= 1.2;
+}
+
+/**
+ * PropLine often returns several totals markets at the same point (full-game,
+ * 1H, and junk). First-seen mapping picks inverted Under-favorite 1.5 lines
+ * (~2.3 Over) instead of the real match Over (~1.2). Score pairs and keep the
+ * best full-game candidate.
+ */
+function scoreMatchTotalPair(
+  line: number,
+  overPrice: number,
+  underPrice: number
+): number | null {
+  if (!isPlausibleMatchTotalPrice(line, "over", overPrice)) return null;
+  if (!isPlausibleMatchTotalPrice(line, "under", underPrice)) return null;
+  if (!isSaneOuVig(ouPairVig(overPrice, underPrice))) return null;
+  // Low lines: full-game Over is the favorite. Inverted pairs are alt/junk.
+  if (line <= 1.5 && !(overPrice < underPrice)) return null;
+  // Prefer the shortest Over among sane pairs (main full-game line).
+  return 1 / overPrice;
 }
 
 function mapTotals(
@@ -187,26 +216,78 @@ function mapTotals(
   out: TotoSelectedOdds[],
   seen: Set<string>
 ) {
+  type OuPair = {
+    line: number;
+    over: PropLineOutcome;
+    under: PropLineOutcome;
+    overPrice: number;
+    underPrice: number;
+    score: number;
+  };
+  const candidatesByLine = new Map<number, OuPair[]>();
+
   for (const market of markets) {
     // Game totals only (team totals have team set).
     const isTeam = Boolean(market.outcomes?.some((o) => o.team));
     if (isTeam) continue;
+
     for (const line of PROPLINE_OU_LINES) {
+      let over: PropLineOutcome | null = null;
+      let under: PropLineOutcome | null = null;
       for (const o of market.outcomes ?? []) {
         if (!pointsClose(o.point, line)) continue;
         const n = norm(o.name);
-        const price = outcomeDecimalPrice(o);
-        if (price == null) continue;
-        if (n === "over") {
-          if (!isPlausibleMatchTotalPrice(line, "over", price)) continue;
-          push(out, seen, `ou-over-${line}`, o, o.name);
-        }
-        if (n === "under") {
-          if (!isPlausibleMatchTotalPrice(line, "under", price)) continue;
-          push(out, seen, `ou-under-${line}`, o, o.name);
-        }
+        if (n === "over") over = o;
+        else if (n === "under") under = o;
       }
+      if (!over || !under) continue;
+
+      const overPrice = outcomeDecimalPrice(over);
+      const underPrice = outcomeDecimalPrice(under);
+      if (overPrice == null || underPrice == null) continue;
+
+      const score = scoreMatchTotalPair(line, overPrice, underPrice);
+      if (score == null) continue;
+
+      const list = candidatesByLine.get(line) ?? [];
+      list.push({ line, over, under, overPrice, underPrice, score });
+      candidatesByLine.set(line, list);
     }
+  }
+
+  const bestByLine = new Map<number, OuPair>();
+  for (const line of PROPLINE_OU_LINES) {
+    const list = (candidatesByLine.get(line) ?? []).sort(
+      (a, b) => b.score - a.score
+    );
+    if (list[0]) bestByLine.set(line, list[0]);
+  }
+
+  // Enforce Over-price monotonicity across lines. PropLine often still leaves a
+  // "best" 1.5 longer than 2.5 when the true short 1.5 is missing; drop/replace.
+  for (let i = 0; i < PROPLINE_OU_LINES.length - 1; i++) {
+    const low = PROPLINE_OU_LINES[i]!;
+    const high = PROPLINE_OU_LINES[i + 1]!;
+    const lowPair = bestByLine.get(low);
+    const highPair = bestByLine.get(high);
+    if (!lowPair || !highPair) continue;
+    if (lowPair.overPrice < highPair.overPrice) continue;
+
+    const replacement = (candidatesByLine.get(low) ?? []).find(
+      (p) => p.overPrice < highPair.overPrice
+    );
+    if (replacement) {
+      bestByLine.set(low, replacement);
+    } else {
+      bestByLine.delete(low);
+    }
+  }
+
+  for (const line of PROPLINE_OU_LINES) {
+    const pair = bestByLine.get(line);
+    if (!pair) continue;
+    push(out, seen, `ou-over-${line}`, pair.over, pair.over.name);
+    push(out, seen, `ou-under-${line}`, pair.under, pair.under.name);
   }
 }
 

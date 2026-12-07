@@ -325,6 +325,11 @@ describe("mapPropLineEventToPinnacleCoreRows", () => {
               outcomes: [
                 { name: "Over", price: -110, point: 0.5 },
                 { name: "Under", price: 100, point: 0.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
                 { name: "Over", price: -130, point: 2.5, price_decimal: 1.77 },
                 { name: "Under", price: 110, point: 2.5, price_decimal: 2.1 },
               ],
@@ -349,5 +354,131 @@ describe("mapPropLineEventToPinnacleCoreRows", () => {
     expect(byId["btts-yes"]).toBeCloseTo(1.87, 2);
     expect(byId["ou-over-0.5"]).toBeUndefined();
     expect(byId["ou-over-2.5"]).toBeCloseTo(1.77, 2);
+  });
+
+  it("picks full-game Over 1.5 among PropLine duplicate totals", () => {
+    // Shape mirrored from PropLine Pinnacle for FC Dordrecht v Vitesse:
+    // inverted/junk 1.5 markets arrive first; real match Over ~1.27 last.
+    const event: PropLineEvent = {
+      id: "evt6",
+      sport_key: "soccer_netherlands_eerste_divisie",
+      commence_time: "2026-12-07T19:00:00Z",
+      home_team: "FC Dordrecht",
+      away_team: "Vitesse Arnhem",
+      bookmakers: [
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -110, point: 2.5 },
+                { name: "Under", price: -108, point: 2.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: 149, point: 1.5 },
+                { name: "Under", price: -187, point: 1.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: 133, point: 1.5 },
+                { name: "Under", price: -166, point: 1.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -364, point: 1.5 },
+                { name: "Under", price: 270, point: 1.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -350, point: 0.5 },
+                { name: "Under", price: 248, point: 0.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: -394, point: 0.5 },
+                { name: "Under", price: 275, point: 0.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price: 219, point: 3.5 },
+                { name: "Under", price: -287, point: 3.5 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const rows = mapPropLineEventToPinnacleCoreRows(event);
+    const byId = Object.fromEntries(rows.map((r) => [r.rowId, r.price]));
+
+    expect(byId["ou-over-1.5"]).toBeCloseTo(1.27, 2);
+    expect(byId["ou-under-1.5"]).toBeCloseTo(3.7, 2);
+    expect(byId["ou-over-0.5"]).toBeCloseTo(1.25, 2);
+    expect(byId["ou-over-2.5"]).toBeCloseTo(1.91, 2);
+    expect(byId["ou-over-3.5"]).toBeCloseTo(3.19, 2);
+    // Must stay monotone: Over 1.5 shorter than Over 2.5.
+    expect(byId["ou-over-1.5"]).toBeLessThan(byId["ou-over-2.5"]);
+  });
+
+  it("drops Over 1.5 when no monotone candidate exists vs Over 2.5", () => {
+    const event: PropLineEvent = {
+      id: "evt7",
+      sport_key: "soccer_netherlands_eerste_divisie",
+      commence_time: "2026-12-12T19:00:00Z",
+      home_team: "Jong PSV Eindhoven",
+      away_team: "De Graafschap",
+      bookmakers: [
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price_decimal: 1.51, price: -196, point: 1.5 },
+                { name: "Under", price_decimal: 2.57, price: 157, point: 1.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price_decimal: 2.02, price: 102, point: 1.5 },
+                { name: "Under", price_decimal: 1.79, price: -127, point: 1.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price_decimal: 1.34, price: -294, point: 2.5 },
+                { name: "Under", price_decimal: 3.26, price: 226, point: 2.5 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const byId = Object.fromEntries(
+      mapPropLineEventToPinnacleCoreRows(event).map((r) => [r.rowId, r.price])
+    );
+    expect(byId["ou-over-2.5"]).toBeCloseTo(1.34, 2);
+    expect(byId["ou-over-1.5"]).toBeUndefined();
+    expect(byId["ou-under-1.5"]).toBeUndefined();
   });
 });

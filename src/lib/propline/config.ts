@@ -30,7 +30,8 @@ export const PROPLINE_BOOKMAKER = PROPLINE_BOOK_TOTO;
 
 /**
  * One bulk call per league: Toto core markets + Pinnacle AH/EH (/ DC) fill.
- * Match totals stay Toto-only - PropLine Pinnacle 0.5 totals are unreliable.
+ * When Toto is absent (Eerste Divisie), Pinnacle core markets fill too; totals
+ * mapping de-dupes PropLine's multiple same-line markets.
  * Still a single PropLine credit per league.
  */
 export const PROPLINE_BOOKMAKERS = [
