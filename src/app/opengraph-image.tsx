@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_HERO_EYEBROW, BRAND_NAME } from "@/lib/brand";
 
-export const alt = `${BRAND_NAME} - Dynamic match intelligence`;
+export const alt = `${BRAND_NAME} - ${BRAND_HERO_EYEBROW}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -21,7 +21,7 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: 4, opacity: 0.85 }}>
-          DYNAMIC MATCH INTELLIGENCE
+          {BRAND_HERO_EYEBROW.toUpperCase()}
         </div>
         <div style={{ marginTop: 24, fontSize: 72, fontWeight: 700 }}>{BRAND_NAME}</div>
         <div style={{ marginTop: 20, maxWidth: 900, fontSize: 32, lineHeight: 1.35, opacity: 0.92 }}>

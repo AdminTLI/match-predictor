@@ -7,7 +7,6 @@ import { MarketingHero } from "@/components/marketing/MarketingHero";
 import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductPreview } from "@/components/marketing/ProductPreview";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
-import { BRAND_NAME } from "@/lib/brand";
 import {
   COVERAGE_LEAGUES,
   DATA_STACK_TEASER,
@@ -18,7 +17,7 @@ import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: `${BRAND_NAME} - Football match probabilities, xG, and fair odds`,
+  title: "Football match probabilities, expected goals, and fair odds",
   description:
     "Research win probabilities, expected goals, fair odds, and Value Opportunities across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa.",
   path: "/",

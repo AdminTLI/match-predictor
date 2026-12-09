@@ -27,7 +27,7 @@ select vault.create_secret('YOUR_SYNC_CRON_SECRET_OR_CRON_SECRET', 'cron_secret'
 ```
 
 Use the same value as `SYNC_CRON_SECRET` / `CRON_SECRET` on Vercel.
-Origin must be the production host (e.g. `https://dynamixg.vercel.app`).
+Origin must be the production host (e.g. `https://beyondxg.com`).
 
 5. Activate the job (required - migration leaves it off):
 

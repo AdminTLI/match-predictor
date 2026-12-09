@@ -6,7 +6,7 @@ This guide is for **anyone new to the project**. It explains what each command d
 
 ## How this app gets football data (big picture)
 
-DynamixG uses **two complementary data paths**:
+BeyondxG uses **two complementary data paths**:
 
 | Path | Technology | What it provides | When you run it |
 |------|------------|------------------|-----------------|
@@ -122,7 +122,7 @@ curl http://localhost:3000/api/soccerdata/status
 
 ## 1) Populate canonical SofaScore data (teams, events, ratings)
 
-**Goal:** Fill the **primary** tables from RapidAPI (SofaScore first, SportAPI7 as fallback). This is what DynamixG and the pickers rely on first.
+**Goal:** Fill the **primary** tables from RapidAPI (SofaScore first, SportAPI7 as fallback). This is what BeyondxG and the pickers rely on first.
 
 **What gets written:**
 

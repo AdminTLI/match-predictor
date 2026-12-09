@@ -10,7 +10,7 @@ import { PRICING_PLANS, PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
 import { buildMarketingMetadata, faqPageJsonLd } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "FAQ - fair odds, xG, accuracy, and beta access",
+  title: "Fair odds, xG, model accuracy, and beta access FAQ",
   description: `Common questions about ${BRAND_NAME}: fair odds, expected goals, model accuracy, leagues, pricing, and liability.`,
   path: "/faq",
 });
@@ -19,9 +19,9 @@ export const revalidate = 3600;
 
 const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
-    q: "Is DynamixG betting advice?",
+    q: "Is BeyondxG betting advice?",
     plain:
-      "No. DynamixG provides statistical estimates for entertainment and research only. We do not tell you what to stake.",
+      "No. BeyondxG provides statistical estimates for entertainment and research only. We do not tell you what to stake.",
     a: (
       <>
         No. {BRAND_NAME} provides statistical estimates for entertainment and research only. We do
@@ -74,10 +74,10 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "How does expected goals relate to match probabilities?",
     plain:
-      "Expected goals style estimates help ground team strength. DynamixG expands context into a score distribution so 1X2, BTTS, and totals share one story.",
+      "Expected goals style estimates help ground team strength. BeyondxG expands context into a score distribution so 1X2, BTTS, and totals share one story.",
     a: (
       <>
-        Expected goals style estimates help ground team strength. DynamixG expands context into a
+        Expected goals style estimates help ground team strength. BeyondxG expands context into a
         score distribution so related markets stay coherent. See the{" "}
         <Link href="/guides/expected-goals" className="font-semibold text-primary underline">
           expected goals guide

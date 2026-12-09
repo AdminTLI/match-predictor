@@ -12,9 +12,9 @@ import {
 } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football research glossary",
+  title: "Football research glossary for odds and expected goals",
   description:
-    "Definitions for 1X2, xG, fair odds, implied probability, edge, Value Opportunities, BTTS, O/U, calibration, and more - DynamixG research vocabulary.",
+    "Definitions for 1X2, xG, fair odds, implied probability, edge, Value Opportunities, BTTS, O/U, calibration, and more - football research vocabulary.",
   path: "/glossary",
 });
 
@@ -32,7 +32,7 @@ export default function GlossaryPage() {
         data={[
           breadcrumbListJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href }))),
           definedTermSetJsonLd({
-            name: "DynamixG football research glossary",
+            name: "Football research glossary",
             description:
               "Shared vocabulary for match probabilities, fair odds, and Value Opportunities research.",
             path: "/glossary",

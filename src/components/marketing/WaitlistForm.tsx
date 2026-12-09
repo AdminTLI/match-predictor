@@ -151,7 +151,7 @@ export function WaitlistForm({
         {status === "loading" ? "Submitting…" : "Notify me"}
       </button>
       <p className="text-[11px] leading-relaxed text-muted">
-        By submitting you agree we may contact you about DynamixG access. Estimates are not betting
+        By submitting you agree we may contact you about BeyondxG access. Estimates are not betting
         advice. 18+.{" "}
         <Link href="/privacy" className="underline underline-offset-2">
           Privacy

@@ -10,18 +10,24 @@ const sizeClass = {
 export function BrandLogo({
   size = "md",
   className = "",
+  prefix = "Beyond",
+  label = BRAND_NAME,
 }: {
   size?: keyof typeof sizeClass;
   className?: string;
+  /** Wordmark text before the styled xG suffix. */
+  prefix?: string;
+  /** Accessible name for the wordmark. */
+  label?: string;
 }) {
   const hero = size === "hero";
 
   return (
     <span
       className={`brand-wordmark inline font-extrabold tracking-tighter ${sizeClass[size]} ${hero ? "brand-wordmark-hero" : ""} ${className}`.trim()}
-      aria-label={BRAND_NAME}
+      aria-label={label}
     >
-      <span className="text-slate-950 dark:text-white">Dynami</span>
+      <span className="text-slate-950 dark:text-white">{prefix}</span>
       <span className="brand-wordmark-xg">xG</span>
     </span>
   );

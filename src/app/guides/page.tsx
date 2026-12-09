@@ -1,34 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingBreadcrumbs } from "@/components/marketing/MarketingBreadcrumbs";
 import { ResearchDisclaimer } from "@/components/marketing/ResearchDisclaimer";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { BRAND_NAME } from "@/lib/brand";
 import { GUIDE_PAGES } from "@/lib/marketing/guides";
-import { buildMarketingMetadata } from "@/lib/marketing/site";
+import { breadcrumbListJsonLd, buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football research guides",
+  title: "Football research guides on fair odds and xG",
   description:
-    "DynamixG guides on fair odds, expected goals, Value Opportunities, BTTS/totals, and model reliability - research literacy without tipster noise.",
+    "Guides on fair odds, expected goals, Value Opportunities, BTTS/totals, and model reliability - research literacy without tipster noise.",
   path: "/guides",
 });
 
 export const revalidate = 3600;
 
 export default function GuidesHubPage() {
+  const crumbs = [
+    { href: "/", label: "Home" },
+    { href: "/guides", label: "Guides" },
+  ];
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-      <MarketingBreadcrumbs
-        items={[
-          { href: "/", label: "Home" },
-          { href: "/guides", label: "Guides" },
-        ]}
+      <JsonLd
+        data={breadcrumbListJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href })))}
       />
+      <MarketingBreadcrumbs items={crumbs} />
       <div className="mt-6">
         <SectionHeading
           eyebrow="Guides"
-          title="Football research literacy for people who price fixtures."
-          description="Original DynamixG explainers on probabilities, fair odds, and model reliability. No live tip lists - just the framing behind the product."
+          title="Football research guides on fair odds and expected goals."
+          description={`Original ${BRAND_NAME} explainers on probabilities, fair odds, and model reliability. No live tip lists - just the framing behind the product.`}
           level="h1"
         />
       </div>

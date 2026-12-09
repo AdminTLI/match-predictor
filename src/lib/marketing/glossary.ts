@@ -7,7 +7,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     name: "1X2",
     description:
-      "The three-way match result market: home win (1), draw (X), or away win (2). DynamixG derives these probabilities from one score distribution so they sum coherently.",
+      "The three-way match result market: home win (1), draw (X), or away win (2). BeyondxG derives these probabilities from one score distribution so they sum coherently.",
   },
   {
     name: "BTTS",
@@ -22,7 +22,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     name: "xG",
     description:
-      "Expected goals style estimate of chance quality. DynamixG uses xG-style context to ground team strength reads before expanding into score probabilities.",
+      "Expected goals style estimate of chance quality. BeyondxG uses xG-style context to ground team strength reads before expanding into score probabilities.",
   },
   {
     name: "Fair odds",
@@ -42,7 +42,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     name: "Value Opportunities",
     description:
-      "DynamixG research layer that combines model prices, confidence context, and triage language (Bet / Watch / Pass) for entertainment and research only.",
+      "BeyondxG research layer that combines model prices, confidence context, and triage language (Bet / Watch / Pass) for entertainment and research only.",
   },
   {
     name: "Calibration",
@@ -62,6 +62,6 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     name: "CLV",
     description:
-      "Closing line value - whether your price beat the market's final pre-kickoff price. Mentioned in research literacy; DynamixG does not promise CLV.",
+      "Closing line value - whether your price beat the market's final pre-kickoff price. Mentioned in research literacy; BeyondxG does not promise CLV.",
   },
 ];

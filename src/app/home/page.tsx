@@ -11,7 +11,7 @@ import {
 } from "@/components/glpm/HomeLiveScoresSection";
 import { PageShell } from "@/components/layout/PageShell";
 import { createServerClient, tryCreateServiceClient } from "@/lib/supabase";
-import { BRAND_HERO_EYEBROW, BRAND_HERO_SUBTITLE, BRAND_NAME } from "@/lib/brand";
+import { BRAND_HERO_EYEBROW, BRAND_HERO_SUBTITLE } from "@/lib/brand";
 import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { loadGlpmHubPayloadCached } from "@/lib/glpm/hub-load-cached";
 import type { GlpmHubPayload } from "@/lib/glpm/hub-load";
@@ -30,7 +30,7 @@ import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Home | ${BRAND_NAME}`,
+  title: "Home",
 };
 
 const TARGET_LEAGUES = [

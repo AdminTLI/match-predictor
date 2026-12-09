@@ -8,7 +8,7 @@ import { PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: `${BRAND_NAME} pricing - Pulse, Edge, Oracle`,
+  title: "Pricing for Pulse, Edge, and Oracle plans",
   description: `${BRAND_NAME} plans: Pulse, Edge, and Oracle with monthly or annual billing and a ${PRICING_TRIAL_DAYS}-day trial after beta approval.`,
   path: "/pricing",
 });
@@ -20,8 +20,8 @@ export default function PricingPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Pricing"
-        title="DynamixG pricing - Pulse, Edge, and Oracle."
-        description={`Every plan includes a ${PRICING_TRIAL_DAYS}-day free trial after beta approval. Annual billing saves 2 months. Request access today - no payment collected on this page.`}
+        title="Pricing for Pulse, Edge, and Oracle plans."
+        description={`Every ${BRAND_NAME} plan includes a ${PRICING_TRIAL_DAYS}-day free trial after beta approval. Annual billing saves 2 months. Request access today - no payment collected on this page.`}
         align="center"
         level="h1"
       />

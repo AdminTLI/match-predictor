@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingBreadcrumbs } from "@/components/marketing/MarketingBreadcrumbs";
 import { ResearchDisclaimer } from "@/components/marketing/ResearchDisclaimer";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { BRAND_NAME } from "@/lib/brand";
 import { LEAGUE_PAGES, getLeagueBySlug } from "@/lib/marketing/leagues";
 import {
   breadcrumbListJsonLd,
@@ -26,8 +27,8 @@ export async function generateMetadata({
   const league = getLeagueBySlug(slug);
   if (!league) return {};
   return buildMarketingMetadata({
-    title: `${league.name} match intelligence`,
-    description: `${league.name} research with DynamixG: probabilities, expected goals style context, fair odds, and Value Opportunities framing. Not tipster picks.`,
+    title: `${league.name} probabilities, expected goals, and fair odds`,
+    description: `${league.name} research with probabilities, expected goals style context, fair odds, and Value Opportunities framing. Not tipster picks.`,
     path: `/leagues/${league.slug}`,
   });
 }
@@ -56,7 +57,7 @@ export default async function LeagueMarketingPage({
       <div className="mt-6">
         <SectionHeading
           eyebrow={league.region}
-          title={`${league.name} match intelligence`}
+          title={`${league.name} probabilities, expected goals, and fair odds`}
           description={league.summary}
           level="h1"
         />
@@ -97,7 +98,8 @@ export default async function LeagueMarketingPage({
       <section className="mt-10">
         <h2 className="text-xl font-bold text-foreground">Reliability context</h2>
         <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Where locked baselines exist, DynamixG publishes league hit rates for core markets on the{" "}
+          Where locked baselines exist, {BRAND_NAME} publishes league hit rates for core markets on
+          the{" "}
           <Link href="/performance" className="font-semibold text-primary underline">
             performance
           </Link>{" "}

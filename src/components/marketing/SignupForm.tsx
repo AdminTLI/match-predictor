@@ -302,7 +302,7 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
             <Link href="/disclaimer" className="font-semibold text-primary underline">
               Disclaimer
             </Link>{" "}
-            - DynamixG is entertainment / research only and not betting advice.
+            - BeyondxG is entertainment / research only and not betting advice.
           </span>
         </label>
         <label className="flex gap-3">

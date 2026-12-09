@@ -39,7 +39,7 @@ const LIMITATIONS: Record<string, string[]> = {
   "poisson-xg": [
     "Assumes independent Poisson goal counts - real matches have correlation, red cards, and tactical shifts.",
     "Your xG inputs drive everything. Weak inputs produce tidy but misleading probabilities.",
-    "This calculator is literacy, not DynamixG live league output.",
+    "This calculator is literacy, not live league model output.",
     "Fair odds here ignore bookmaker margin and liquidity.",
   ],
   "implied-probability": [
@@ -60,7 +60,7 @@ const WORKFLOWS: Record<string, string[]> = {
     "Enter illustrative home and away expected goals.",
     "Read 1X2 probabilities and fair decimal odds from the score matrix.",
     "Compare the shape of BTTS and over 2.5 with the match-odds story.",
-    "Move to DynamixG methodology and guides for the product framing.",
+    "Move to the methodology and guides pages for the product framing.",
   ],
   "implied-probability": [
     "Paste a decimal book price.",

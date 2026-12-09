@@ -21,8 +21,8 @@ export default function PrivacyPage() {
       updatedLabel="Updated for beta access launch - counsel review recommended before charging money."
     >
       <p>
-        This Privacy policy explains how DynamixG (&quot;we&quot;, &quot;us&quot;) handles personal
-        information when you use {BRAND_NAME}. Contact:{" "}
+        This Privacy policy explains how {BRAND_NAME} (&quot;we&quot;, &quot;us&quot;) handles personal
+        information when you use the Service. Contact:{" "}
         <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary">
           {CONTACT_EMAIL}
         </a>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND_NAME } from "@/lib/brand";
 import {
   createSignedReportUrl,
   getReportsServiceClient,
@@ -11,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Reports | ${BRAND_NAME}`,
+  title: "Reports",
 };
 
 function kindLabel(kind: ProductReportRow["kind"]): string {

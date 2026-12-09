@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { BRAND_CONTACT_EMAIL, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import {
+  BRAND_CONTACT_EMAIL,
+  BRAND_NAME,
+  BRAND_SITE_ORIGIN,
+  BRAND_TAGLINE,
+} from "@/lib/brand";
 
 /** Canonical site origin for SEO metadata. */
 export function getSiteUrl(): string {
@@ -9,8 +14,12 @@ export function getSiteUrl(): string {
   if (explicit) {
     return explicit.replace(/\/$/, "");
   }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/$/, "")}`;
+  // Production must not silently publish *.vercel.app in sitemap/canonicals.
+  if (
+    process.env.VERCEL_ENV === "production" ||
+    (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV !== "preview")
+  ) {
+    return BRAND_SITE_ORIGIN;
   }
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL.replace(/\/$/, "")}`;
@@ -31,7 +40,9 @@ type MarketingMetadataInput = {
   index?: boolean;
 };
 
-/** Unique title, description, canonical, and Open Graph for indexable marketing pages. */
+/** Unique title, description, canonical, and Open Graph for indexable marketing pages.
+ * `title` is the keyword segment only - layout template and OG/Twitter add `| ${BRAND_NAME}` once.
+ */
 export function buildMarketingMetadata({
   title,
   description,
@@ -39,12 +50,13 @@ export function buildMarketingMetadata({
   index = true,
 }: MarketingMetadataInput): Metadata {
   const url = absoluteUrl(path);
+  const titledOnce = `${title} | ${BRAND_NAME}`;
   return {
     title,
     description,
     alternates: { canonical: path === "/" ? "/" : path },
     openGraph: {
-      title,
+      title: titledOnce,
       description,
       url,
       siteName: BRAND_NAME,
@@ -53,7 +65,7 @@ export function buildMarketingMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: titledOnce,
       description,
     },
     robots: index

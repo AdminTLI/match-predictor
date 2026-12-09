@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  *
  * Skip automatically when RUN_LIVE_AUTH_PROBES is not set so CI stays offline-safe.
  */
-const BASE = process.env.LIVE_APP_URL?.replace(/\/$/, "") || "https://dynamixg.vercel.app";
+const BASE = process.env.LIVE_APP_URL?.replace(/\/$/, "") || "https://beyondxg.com";
 const runLive = process.env.RUN_LIVE_AUTH_PROBES === "1";
 
 const PAYLOADS: Array<{ username: unknown; password: unknown; label: string }> = [

@@ -37,7 +37,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     title: "Fair odds from model probabilities",
     h1: "How fair odds work in football research",
     description:
-      "Learn how DynamixG turns model probabilities into fair decimal odds and compares them with bookmaker prices. Research framing only - not betting advice.",
+      "Learn how BeyondxG turns model probabilities into fair decimal odds and compares them with bookmaker prices. Research framing only - not betting advice.",
     summary:
       "Fair odds are the decimal price implied by a probability. When you research fixtures, comparing fair odds to a bookmaker price is a clearer step than following a tipster pick list.",
     sections: [
@@ -52,7 +52,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         heading: "Why researchers compare model and book",
         paragraphs: [
           "A model probability alone does not tell you whether a price is interesting. A 55% home win can still look expensive if the book only offers 1.60. The same 55% can look informative if the book offers 2.05.",
-          "DynamixG frames that comparison as research: fair odds, edge language, and triage labels such as Bet / Watch / Pass. Those labels organise attention. They are not instructions to wager.",
+          "BeyondxG frames that comparison as research: fair odds, edge language, and triage labels such as Bet / Watch / Pass. Those labels organise attention. They are not instructions to wager.",
         ],
         bullets: [
           "Fair odds = 1 ÷ model probability",
@@ -61,9 +61,9 @@ export const GUIDE_PAGES: GuidePage[] = [
         ],
       },
       {
-        heading: "How DynamixG keeps markets coherent",
+        heading: "How BeyondxG keeps markets coherent",
         paragraphs: [
-          "Related markets should share one score story. If 1X2, BTTS, and totals contradict each other, the research card becomes noise. DynamixG derives market probabilities from one distribution so fair odds stay internally consistent.",
+          "Related markets should share one score story. If 1X2, BTTS, and totals contradict each other, the research card becomes noise. BeyondxG derives market probabilities from one distribution so fair odds stay internally consistent.",
           "Coefficients and calibration knobs stay private. What we publish are categories of inputs, outputs, and locked reliability metrics - not a claim that any line will beat a market sample after sample.",
         ],
       },
@@ -84,12 +84,12 @@ export const GUIDE_PAGES: GuidePage[] = [
       {
         q: "Does a positive edge mean I should bet?",
         plain:
-          "No. DynamixG edge language is informational. It does not consider bankroll, risk tolerance, limits, or whether the model is wrong on that match.",
+          "No. BeyondxG edge language is informational. It does not consider bankroll, risk tolerance, limits, or whether the model is wrong on that match.",
       },
       {
         q: "Can I calculate fair odds myself?",
         plain:
-          "Yes. Use fair odds = 1 ÷ probability, or try the free calculators on DynamixG tools pages for Poisson, implied probability, and expected value illustrations.",
+          "Yes. Use fair odds = 1 ÷ probability, or try the free calculators on BeyondxG tools pages for Poisson, implied probability, and expected value illustrations.",
       },
     ],
     howTo: {
@@ -123,7 +123,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     title: "Expected goals and match probabilities",
     h1: "Expected goals models for football match probabilities",
     description:
-      "How expected goals style estimates feed Poisson-style score distributions and DynamixG match probabilities. Education for researchers - not live tips.",
+      "How expected goals style estimates feed Poisson-style score distributions and BeyondxG match probabilities. Education for researchers - not live tips.",
     summary:
       "Expected goals summarise chance quality. Turning those estimates into 1X2, BTTS, and totals still requires a score distribution and honest limitations.",
     sections: [
@@ -131,21 +131,21 @@ export const GUIDE_PAGES: GuidePage[] = [
         heading: "What xG is trying to measure",
         paragraphs: [
           "Expected goals style metrics estimate how many goals a team might have scored from the quality of chances created, not only from the ball hitting the net. Over time that can be a stabler read of strength than raw goals alone.",
-          "DynamixG uses xG-style context where available alongside form, lineups, weather, and competition strength. The product then expands into market probabilities for research.",
+          "BeyondxG uses xG-style context where available alongside form, lineups, weather, and competition strength. The product then expands into market probabilities for research.",
         ],
       },
       {
         heading: "From two scoring rates to a score matrix",
         paragraphs: [
           "A common teaching model treats each team's goals as a count process around an expected scoring rate. Independent Poisson assumptions are a simplification, but they make the maths inspectable: every scoreline gets a probability, and markets are sums of those scorelines.",
-          "That is why a free Poisson calculator is useful literacy even when the live DynamixG card uses richer league models. The calculator shows the shape of the idea. The product applies league-native pipelines behind login.",
+          "That is why a free Poisson calculator is useful literacy even when the live BeyondxG card uses richer league models. The calculator shows the shape of the idea. The product applies league-native pipelines behind login.",
         ],
       },
       {
         heading: "Markets that should agree with each other",
         paragraphs: [
           "Once you have a score matrix, home win, draw, away win, both teams to score, and over/under lines are different slices of the same story. If those slices fight each other, the research workflow is broken.",
-          "DynamixG emphasises one coherent score story so fair odds across related markets remain comparable.",
+          "BeyondxG emphasises one coherent score story so fair odds across related markets remain comparable.",
         ],
         bullets: [
           "1X2 from all scorelines grouped by result",
@@ -163,9 +163,9 @@ export const GUIDE_PAGES: GuidePage[] = [
     ],
     faqs: [
       {
-        q: "Is DynamixG only an xG tipster?",
+        q: "Is BeyondxG only an xG tipster?",
         plain:
-          "No. DynamixG is research software that combines multiple context layers into probabilities and fair-odds tools. It is not a tipster feed.",
+          "No. BeyondxG is research software that combines multiple context layers into probabilities and fair-odds tools. It is not a tipster feed.",
       },
       {
         q: "Why show a simple Poisson calculator if the product model is richer?",
@@ -186,14 +186,14 @@ export const GUIDE_PAGES: GuidePage[] = [
     title: "Value Opportunities research framing",
     h1: "Value Opportunities vs tipster picks",
     description:
-      "How DynamixG Value Opportunities organise model edge, confidence, and triage language for football research without selling tipster certainty.",
+      "How BeyondxG Value Opportunities organise model edge, confidence, and triage language for football research without selling tipster certainty.",
     summary:
       "Value Opportunities are a research layer: confidence context, informational edge, and Bet / Watch / Pass triage - not guaranteed value and not stake orders.",
     sections: [
       {
         heading: "Research layer, not a lock list",
         paragraphs: [
-          "Tipster products often lead with a pick and a confidence badge. DynamixG leads with probabilities and then optionally surfaces Value Opportunities when model prices and book context diverge.",
+          "Tipster products often lead with a pick and a confidence badge. BeyondxG leads with probabilities and then optionally surfaces Value Opportunities when model prices and book context diverge.",
           "The point is triage. Strong, moderate, weak, or none style confidence language helps you decide what deserves more reading time. It does not tell you what to stake.",
         ],
       },
@@ -212,7 +212,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       {
         heading: "How this differs from tipsters",
         paragraphs: [
-          "Tipsters sell selections. DynamixG sells clearer model cards and compare tools. Accountability is framed through league reliability baselines on locked lines, not selective screenshots of winners.",
+          "Tipsters sell selections. BeyondxG sells clearer model cards and compare tools. Accountability is framed through league reliability baselines on locked lines, not selective screenshots of winners.",
           "If you want a side-by-side table of that contrast, use the compare page. If you want the maths literacy behind edge, use the fair odds and expected value guides and tools.",
         ],
       },
@@ -226,7 +226,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       {
         q: "Is Kelly staking advice?",
         plain:
-          "No. DynamixG may show Kelly-style sizing language as an educational scale. You decide whether any action is appropriate for your situation.",
+          "No. BeyondxG may show Kelly-style sizing language as an educational scale. You decide whether any action is appropriate for your situation.",
       },
     ],
     relatedTools: ["expected-value", "implied-probability"],
@@ -239,7 +239,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     description:
       "Why both teams to score and over/under 2.5 should come from the same football score distribution as 1X2 in a coherent research model.",
     summary:
-      "BTTS and totals are not separate tip machines. In DynamixG they are slices of one score matrix so related markets stay consistent.",
+      "BTTS and totals are not separate tip machines. In BeyondxG they are slices of one score matrix so related markets stay consistent.",
     sections: [
       {
         heading: "One matrix, many markets",
@@ -252,13 +252,13 @@ export const GUIDE_PAGES: GuidePage[] = [
         heading: "How researchers should read the card",
         paragraphs: [
           "Start with the score story and expected goals style estimates. Then check whether 1X2, BTTS, and totals agree with that story. Only after that does fair-odds compare against a book become useful.",
-          "DynamixG keeps that order intentional: coherent probabilities first, Value Opportunities second, tipster theatre never.",
+          "BeyondxG keeps that order intentional: coherent probabilities first, Value Opportunities second, tipster theatre never.",
         ],
       },
       {
         heading: "Reliability is market-specific",
         paragraphs: [
-          "A model can be better calibrated on totals than on 1X2 in a given league sample. That is why DynamixG publishes league reliability tables with separate columns for BTTS, O/U 2.5, 1X2, and double chance where baselines exist.",
+          "A model can be better calibrated on totals than on 1X2 in a given league sample. That is why BeyondxG publishes league reliability tables with separate columns for BTTS, O/U 2.5, 1X2, and double chance where baselines exist.",
           "Use those tables as research context, not as a promise that next weekend will match the historical hit rate.",
         ],
       },
@@ -270,7 +270,7 @@ export const GUIDE_PAGES: GuidePage[] = [
           "Because both are totals-adjacent markets that should inherit from the same score distribution as match odds.",
       },
       {
-        q: "Does DynamixG publish live BTTS tips?",
+        q: "Does BeyondxG publish live BTTS tips?",
         plain:
           "No public tip pages. Live model cards stay behind beta access. Public pages teach the research framing.",
       },
@@ -281,16 +281,16 @@ export const GUIDE_PAGES: GuidePage[] = [
   {
     slug: "reading-model-reliability",
     title: "Reading model reliability metrics",
-    h1: "How to read DynamixG model reliability",
+    h1: "How to read model reliability metrics",
     description:
-      "Hit rates, calibration, and sample size for DynamixG locked league baselines - research metrics, not subscriber betting P&L.",
+      "Hit rates, calibration, and sample size for locked league baselines - research metrics, not subscriber betting P&L.",
     summary:
       "Reliability tables show how locked model lines behaved historically by league and market. They are research metrics with variance, not a profit ledger.",
     sections: [
       {
         heading: "What the landing table is measuring",
         paragraphs: [
-          "DynamixG publishes league-level hit rates for defined primary lines such as BTTS, over/under 2.5, 1X2, and double chance from locked baselines. The sample sizes matter as much as the percentages.",
+          "BeyondxG publishes league-level hit rates for defined primary lines such as BTTS, over/under 2.5, 1X2, and double chance from locked baselines. The sample sizes matter as much as the percentages.",
           "These figures are not audited subscriber betting results. They are model reliability research. Past results are not indicative of future results.",
         ],
       },
@@ -305,7 +305,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         heading: "How to use reliability without overclaiming",
         paragraphs: [
           "Use reliability to decide where the research stack has more history, not to invent certainty. Pair it with methodology and sources so you know what went into the estimates.",
-          "If a tipster shows only winners, ask for the full sample. DynamixG's public posture is the opposite: locked baselines, explicit disclaimers, and no pick-of-the-day SEO pages.",
+          "If a tipster shows only winners, ask for the full sample. BeyondxG's public posture is the opposite: locked baselines, explicit disclaimers, and no pick-of-the-day SEO pages.",
         ],
       },
     ],
@@ -318,7 +318,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       {
         q: "Where can I see the numbers?",
         plain:
-          "On the DynamixG home page reliability table and the public performance page. Methodology explains the research framing.",
+          "On the BeyondxG home page reliability table and the public performance page. Methodology explains the research framing.",
       },
     ],
     relatedTools: ["expected-value"],

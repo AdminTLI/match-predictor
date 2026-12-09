@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
 import { PredictionForm } from "@/components/PredictionForm";
-import { BRAND_NAME } from "@/lib/brand";
 import { loadSameDayCxUiPayload } from "@/lib/glpm-cx/hydrate-cx-payload";
 import { loadGlpmPickerBootstrap } from "@/lib/glpm/load-teams-for-season";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
 
 export const metadata: Metadata = {
-  title: `Predict | ${BRAND_NAME}`,
+  title: "Predict",
 };
 
 export default async function PredictPage({

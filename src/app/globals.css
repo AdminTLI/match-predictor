@@ -563,7 +563,7 @@ body {
       0 4px 24px rgba(15, 23, 42, 0.08);
   }
 
-  /* xG: same font metrics as Dynami; gradient only on this span (one clip region). */
+  /* xG: same font metrics as Beyond; gradient only on this span (one clip region). */
   .brand-wordmark-xg {
     display: inline-block;
     vertical-align: baseline;

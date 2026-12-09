@@ -25,6 +25,12 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/")).toBe(true);
     expect(isPublicPath("/pricing")).toBe(true);
     expect(isPublicPath("/guides/foo")).toBe(true);
+    expect(isPublicPath("/opengraph-image")).toBe(true);
+    expect(isPublicPath("/twitter-image")).toBe(true);
+    expect(isPublicPath("/icon")).toBe(true);
+    expect(isPublicPath("/apple-icon")).toBe(true);
+    expect(isPublicPath("/manifest.webmanifest")).toBe(true);
+    expect(isPublicPath("/.well-known/security.txt")).toBe(true);
     expect(isPublicPath("/home")).toBe(false);
     expect(isPublicPath("/api/glpm/predict")).toBe(false);
   });

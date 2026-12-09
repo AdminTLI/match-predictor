@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Terms & conditions",
+  title: "Terms and conditions",
   description: `Terms governing use of ${BRAND_NAME}, including beta access and research-only outputs.`,
   path: "/terms",
 });
@@ -22,8 +22,8 @@ export default function TermsPage() {
     >
       <p>
         These Terms govern your use of {BRAND_NAME} websites, applications, and related services
-        (the &quot;Service&quot;) operated by DynamixG. By accessing or using the Service you agree
-        to these Terms. If you do not agree, do not use the Service.
+        (the &quot;Service&quot;). By accessing or using the Service you agree to these Terms. If you
+        do not agree, do not use the Service.
       </p>
 
       <h2 className="text-base font-bold text-foreground">1. Eligibility</h2>
@@ -44,10 +44,9 @@ export default function TermsPage() {
       <h2 className="text-base font-bold text-foreground">3. Beta access and accounts</h2>
       <p>
         Access is beta-gated. Requesting access creates a pending account. You may sign in only after
-        DynamixG sets your account status to accepted. We may refuse, suspend, reject, or terminate
-        access at our discretion, including for abuse or unlawful use. You agree to provide accurate
-        information and keep credentials confidential. Operator / internal credentials may exist
-        separately for platform administration.
+        {BRAND_NAME} sets your account status to accepted. We may refuse, suspend, reject, or
+        terminate access at our discretion, including for abuse or unlawful use. You agree to provide
+        accurate information and keep credentials confidential.
       </p>
 
       <h2 className="text-base font-bold text-foreground">4. Subscriptions and trials</h2>
@@ -68,7 +67,7 @@ export default function TermsPage() {
 
       <h2 className="text-base font-bold text-foreground">6. Intellectual property</h2>
       <p>
-        The Service, branding, models, and content are owned by DynamixG or its licensors. You
+        The Service, branding, models, and content are owned by {BRAND_NAME} or its licensors. You
         receive a limited, non-exclusive, non-transferable right to use the Service as permitted.
         Third-party data remains subject to provider terms.
       </p>
@@ -83,7 +82,7 @@ export default function TermsPage() {
 
       <h2 className="text-base font-bold text-foreground">8. Limitation of liability</h2>
       <p>
-        TO THE MAXIMUM EXTENT PERMITTED BY LAW, DYNAMIXG AND ITS OPERATORS ARE NOT LIABLE FOR ANY
+        TO THE MAXIMUM EXTENT PERMITTED BY LAW, BEYONDXG AND ITS OPERATORS ARE NOT LIABLE FOR ANY
         INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS,
         DATA, OR GOODWILL, ARISING FROM YOUR USE OF OR RELIANCE ON THE SERVICE - INCLUDING BETTING
         OR FINANCIAL LOSSES. OUR TOTAL LIABILITY FOR ANY CLAIM RELATING TO THE SERVICE IS LIMITED TO
@@ -93,8 +92,8 @@ export default function TermsPage() {
 
       <h2 className="text-base font-bold text-foreground">9. Indemnity</h2>
       <p>
-        You agree to indemnify and hold harmless DynamixG from claims arising out of your misuse of
-        the Service, your violation of these Terms, or your violation of any law or third-party
+        You agree to indemnify and hold harmless {BRAND_NAME} from claims arising out of your misuse
+        of the Service, your violation of these Terms, or your violation of any law or third-party
         right.
       </p>
 

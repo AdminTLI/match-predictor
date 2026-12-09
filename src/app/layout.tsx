@@ -46,6 +46,9 @@ export const metadata: Metadata = {
     "fair odds calculator",
     "value opportunities research",
     "tipster alternative",
+    "BTTS probability",
+    "over under 2.5",
+    "match win probability",
     "Premier League",
     "Eredivisie",
     "Serie A",
@@ -54,7 +57,7 @@ export const metadata: Metadata = {
     "La Liga",
     "Eerste Divisie",
     "Ekstraklasa",
-    "DynamixG",
+    BRAND_NAME,
   ],
   openGraph: {
     title: BRAND_NAME,

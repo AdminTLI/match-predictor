@@ -1,6 +1,7 @@
 import { BrandLogo } from "@/components/BrandLogo";
 import { DisclaimerBanner } from "@/components/marketing/DisclaimerBanner";
 import { MarketingCta } from "@/components/marketing/MarketingCta";
+import { BRAND_HERO_EYEBROW } from "@/lib/brand";
 import { LANDING_HEADLINE, LANDING_SUPPORT } from "@/lib/marketing/copy";
 
 export function MarketingHero() {
@@ -9,7 +10,7 @@ export function MarketingHero() {
       <div className="marketing-hero-glow pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-3xl text-center">
         <p className="page-hero-eyebrow text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-cyan-400">
-          Dynamic match intelligence
+          {BRAND_HERO_EYEBROW}
         </p>
         <div className="mt-4 flex justify-center" aria-hidden="true">
           <BrandLogo size="hero" />

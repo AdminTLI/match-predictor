@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/LoginForm";
 import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: `Sign in | ${BRAND_NAME}`,
+  title: "Sign in",
   description: `Sign in to ${BRAND_NAME} after beta approval. Member access for hubs, model lines, and research tools.`,
   robots: { index: false, follow: false },
 };

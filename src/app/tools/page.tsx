@@ -1,34 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingBreadcrumbs } from "@/components/marketing/MarketingBreadcrumbs";
 import { ResearchDisclaimer } from "@/components/marketing/ResearchDisclaimer";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
-import { buildMarketingMetadata } from "@/lib/marketing/site";
+import { BRAND_NAME } from "@/lib/brand";
+import { breadcrumbListJsonLd, buildMarketingMetadata } from "@/lib/marketing/site";
 import { TOOL_PAGES } from "@/lib/marketing/tools";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Free football probability calculators",
+  title: "Free football probability and expected value calculators",
   description:
-    "Free DynamixG research calculators for Poisson expected goals, implied probability, and expected value. Educational tools - not live tips.",
+    "Free research calculators for Poisson expected goals, implied probability, and expected value. Educational tools - not live tips.",
   path: "/tools",
 });
 
 export const revalidate = 3600;
 
 export default function ToolsHubPage() {
+  const crumbs = [
+    { href: "/", label: "Home" },
+    { href: "/tools", label: "Tools" },
+  ];
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-      <MarketingBreadcrumbs
-        items={[
-          { href: "/", label: "Home" },
-          { href: "/tools", label: "Tools" },
-        ]}
+      <JsonLd
+        data={breadcrumbListJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href })))}
       />
+      <MarketingBreadcrumbs items={crumbs} />
       <div className="mt-6">
         <SectionHeading
           eyebrow="Tools"
-          title="Free calculators for football probability research."
-          description="Inspect the maths in public. League auto-fill and live DynamixG cards stay behind beta access - these tools teach the language."
+          title="Free football probability and expected value calculators."
+          description={`Inspect the maths in public. League auto-fill and live ${BRAND_NAME} cards stay behind beta access - these tools teach the language.`}
           level="h1"
         />
       </div>

@@ -26,9 +26,21 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/api/waitlist",
   "/sitemap.xml",
   "/robots.txt",
+  "/opengraph-image",
+  "/twitter-image",
+  "/manifest.webmanifest",
+  "/icon",
+  "/apple-icon",
+  "/.well-known/security.txt",
 ]);
 
-const PUBLIC_PREFIXES = ["/guides/", "/tools/", "/leagues/", "/api/cron/"] as const;
+const PUBLIC_PREFIXES = [
+  "/guides/",
+  "/tools/",
+  "/leagues/",
+  "/api/cron/",
+  "/.well-known/",
+] as const;
 
 /** Strip trailing slash except for root so `/home/` cannot bypass allowlists. */
 export function normalizePathname(pathname: string): string {

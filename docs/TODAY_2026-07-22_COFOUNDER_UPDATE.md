@@ -23,7 +23,7 @@ Code is on `main` and deployed via Vercel production.
 
 ### Publish links (end of day)
 - **GitHub:** https://github.com/danishsamsudin/match-predictor (`main` @ `77845d4`)
-- **Production (the site you open):** https://dynamixg.vercel.app  
+- **Production (the site you open):** https://beyondxg.com  
   (Vercel project under **admintlis-projects**. GitHub also deploys a second copy under **danish-samsudins-projects**, which is not the public URL above.)
 - **This write-up:** [`docs/TODAY_2026-07-22_COFOUNDER_UPDATE.md`](./TODAY_2026-07-22_COFOUNDER_UPDATE.md)
 - Supabase migrations `041`–`044` are already applied on the production Match Predictor project.

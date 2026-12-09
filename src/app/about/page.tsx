@@ -9,7 +9,7 @@ import { COVERAGE_LEAGUES, CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: `About ${BRAND_NAME} - match intelligence for researchers`,
+  title: "About match intelligence for football researchers",
   description: `What ${BRAND_NAME} builds: league-first football research, transparent standards, and beta access for adults who price fixtures carefully.`,
   path: "/about",
 });
@@ -40,14 +40,14 @@ export default function AboutPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="About"
-        title={`About ${BRAND_NAME} - match intelligence for researchers.`}
-        description="We turn club match context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities - for adults who price games carefully."
+        title="About match intelligence for football researchers."
+        description={`${BRAND_NAME} turns club match context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities - for adults who price games carefully.`}
         level="h1"
       />
 
       <section className="mt-12 max-w-3xl space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
         <p>
-          DynamixG started as a serious research stack for club football: ingest match context,
+          {BRAND_NAME} started as a serious research stack for club football: ingest match context,
           rate teams, expand into score distributions, and surface market lines you can compare to
           books. The product is entertainment and research software - not a tipster service and not
           financial advice.

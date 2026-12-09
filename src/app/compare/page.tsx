@@ -6,7 +6,7 @@ import { BRAND_NAME } from "@/lib/brand";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "DynamixG vs football tipsters",
+  title: "Football tipster alternative for model research",
   description: `How ${BRAND_NAME} differs from tipster services: model probabilities, fair odds, and research tooling - not pick lists.`,
   path: "/compare",
 });
@@ -51,7 +51,7 @@ export default function ComparePage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Compare"
-        title="DynamixG vs football tipsters - model research, not pick lists."
+        title="Football tipster alternative for model research."
         description={`${BRAND_NAME} is a research platform. Tipsters sell picks. We surface model probabilities and tools so you can research fixtures yourself.`}
         level="h1"
       />

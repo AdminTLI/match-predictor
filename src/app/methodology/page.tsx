@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "How DynamixG models win probabilities and expected goals",
+  title: "How football models estimate win probability and expected goals",
   description: `How ${BRAND_NAME} league models turn club context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities.`,
   path: "/methodology",
 });
@@ -68,7 +68,7 @@ export default function MethodologyPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Methodology"
-        title="How DynamixG models win probabilities and expected goals."
+        title="How football models estimate win probability and expected goals."
         description={`${BRAND_NAME} club models turn league match context into probabilities. We describe categories of inputs and outputs - not weights, coefficients, or training recipes.`}
         level="h1"
       />

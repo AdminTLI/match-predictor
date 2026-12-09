@@ -7,7 +7,7 @@ import { CONTACT_EMAIL, COVERAGE_LEAGUES } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Disclaimer",
+  title: "Research disclaimer",
   description: `${BRAND_NAME} disclaimer: research estimates only, not betting advice. 18+.`,
   path: "/disclaimer",
 });
@@ -66,7 +66,7 @@ export default function DisclaimerPage() {
 
       <h2 className="text-base font-bold text-foreground">5. No responsibility for decisions</h2>
       <p>
-        DynamixG and its operators are not responsible for any decisions you make based on the
+        {BRAND_NAME} and its operators are not responsible for any decisions you make based on the
         Service, including any profits, losses, damages, or disputes with third parties such as
         bookmakers.
       </p>

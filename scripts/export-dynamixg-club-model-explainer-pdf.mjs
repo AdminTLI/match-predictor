@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Export the DynamixG club model explainer HTML to A4 PDF via Chrome headless.
+ * Export the BeyondxG club model explainer HTML to A4 PDF via Chrome headless.
  *
  *   node scripts/export-dynamixg-club-model-explainer-pdf.mjs
  */
@@ -16,7 +16,7 @@ const HTML_PATH = path.join(ROOT, "export", "dynamixg-club-model-explainer.html"
 const OUTPUT_PATH = path.join(
   ROOT,
   "export",
-  "DynamixG-How-We-Build-Our-Models.pdf"
+  "BeyondxG-How-We-Build-Our-Models.pdf"
 );
 
 const CHROME_PATHS = [
@@ -94,7 +94,7 @@ async function main() {
       footerTemplate: `
         <div style="width:100%;font-size:8pt;color:#666;font-family:Helvetica,Arial,sans-serif;
           padding:0 16mm;display:flex;justify-content:space-between;">
-          <span>DynamixG · How We Build Our Club Models</span>
+          <span>BeyondxG · How We Build Our Club Models</span>
           <span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>
         </div>`,
     });

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>DynamixG - How We Build Our Club Models</title>
+<title>BeyondxG - How We Build Our Club Models</title>
 <style>
 :root {
   --ink: #16181d;
@@ -294,9 +294,9 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
 <!-- ===================== COVER ===================== -->
 <section class="keep">
-  <div class="cover-brand">DynamixG</div>
+  <div class="cover-brand">BeyondxG</div>
   <h1>How We Build Our Club Models</h1>
-  <p class="subtitle">A plain-language guide to the data, design choices, experiments, and decision rules behind DynamixG’s club football predictions.</p>
+  <p class="subtitle">A plain-language guide to the data, design choices, experiments, and decision rules behind BeyondxG’s club football predictions.</p>
   <hr class="cover-rule"/>
   <p class="meta">Club football only · Teaching document for curious readers · December 2026</p>
 
@@ -323,7 +323,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 <section class="chapter-break">
   <h1 class="chapter">1. What the platform is trying to do</h1>
 
-  <p>DynamixG’s club product estimates what is likely to happen in a football match <em>before</em> kick-off. For leagues we support - including the English Premier League, the English Championship, Italy’s Serie A, Germany’s Bundesliga, the Netherlands’ Eredivisie, Spain’s La Liga, and related boards - the model produces probabilities for many familiar market questions:</p>
+  <p>BeyondxG’s club product estimates what is likely to happen in a football match <em>before</em> kick-off. For leagues we support - including the English Premier League, the English Championship, Italy’s Serie A, Germany’s Bundesliga, the Netherlands’ Eredivisie, Spain’s La Liga, and related boards - the model produces probabilities for many familiar market questions:</p>
   <ul>
     <li>Who is more likely to win, or is a draw likely?</li>
     <li>Will both teams score?</li>
@@ -332,7 +332,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   </ul>
 
   <h2>The core idea in one sentence</h2>
-  <p><strong>Goals are noisy. Chance quality is steadier.</strong> A team can create excellent chances and still lose 1-0 because of a deflection, a world-class save, or a soft penalty. If we only look at final scores, we learn slowly and often learn the wrong lesson. So DynamixG first estimates how many <em>quality chances</em> each side should create against this specific opponent, then converts those estimates into scoreline chances and market probabilities.</p>
+  <p><strong>Goals are noisy. Chance quality is steadier.</strong> A team can create excellent chances and still lose 1-0 because of a deflection, a world-class save, or a soft penalty. If we only look at final scores, we learn slowly and often learn the wrong lesson. So BeyondxG first estimates how many <em>quality chances</em> each side should create against this specific opponent, then converts those estimates into scoreline chances and market probabilities.</p>
 
   <div class="callout def">
     <span class="label">Definition · Expected goals</span>
@@ -341,7 +341,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 
   <h2>A short intuition example</h2>
   <p>Imagine Team A dominates a match, creates many clear chances, and somehow loses 1-0. The scoreboard says Team A was worse. The chance data says Team A was better and got unlucky. Next week, if we only trusted the scoreboard, we would underrate Team A. If we trusted chance quality, we would stay closer to the truth.</p>
-  <p>That is why DynamixG is built around expected goals rather than “who won last time.”</p>
+  <p>That is why BeyondxG is built around expected goals rather than “who won last time.”</p>
 
   <div class="figure keep">
     <h3>Figure 1 · End-to-end flow</h3>
@@ -423,7 +423,7 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 <section class="chapter-break">
   <h1 class="chapter">3. How the algorithm is built - and why</h1>
 
-  <p>Older club approaches often asked: “How strong is this team overall?” and compressed everything into one number. That hides important detail. A side can be elite in chance creation and mediocre in chance prevention. DynamixG asks a more specific question:</p>
+  <p>Older club approaches often asked: “How strong is this team overall?” and compressed everything into one number. That hides important detail. A side can be elite in chance creation and mediocre in chance prevention. BeyondxG asks a more specific question:</p>
   <p><em>How many quality chances will Team A create against Team B’s defence, goalkeeper, and pressing style - and vice versa?</em></p>
 
   <h2>3.1 Seven specialist ratings</h2>
@@ -936,11 +936,11 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
   <h2>Disclaimer</h2>
   <div class="callout warn">
     <span class="label">Important</span>
-    <p>DynamixG provides statistical estimates for entertainment and research. This document explains how the club models are built and how we evaluate them. It is not personalised betting advice, and it does not tell you what you must stake. Football outcomes are uncertain. Past walk-forward results - especially short odds pilots - do not guarantee future results. Please follow the laws and age restrictions that apply where you live.</p>
+    <p>BeyondxG provides statistical estimates for entertainment and research. This document explains how the club models are built and how we evaluate them. It is not personalised betting advice, and it does not tell you what you must stake. Football outcomes are uncertain. Past walk-forward results - especially short odds pilots - do not guarantee future results. Please follow the laws and age restrictions that apply where you live.</p>
   </div>
 
   <div class="footer-note">
-    <p><strong>DynamixG</strong> · Club model explainer · December 2026</p>
+    <p><strong>BeyondxG</strong> · Club model explainer · December 2026</p>
     <p>Primary sources for figures: internal walk-forward recompute and value-filter deep dive dated 6 December 2026 (seasons isolated; bankroll basis €1,000; PropLine board markets; form skipped in that batch).</p>
   </div>
 </section>

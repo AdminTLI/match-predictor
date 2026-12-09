@@ -15,7 +15,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "Premier League",
     region: "England",
     summary:
-      "High tempo, deep squads, and sharp book coverage make the Premier League a natural fit for probability research. DynamixG frames each card around one coherent score story so 1X2, BTTS, and totals stay consistent.",
+      "High tempo, deep squads, and sharp book coverage make the Premier League a natural fit for probability research. BeyondxG frames each card around one coherent score story so 1X2, BTTS, and totals stay consistent.",
     researchFocus: [
       "Form and historical scoring baselines across a long season",
       "Lineup and availability context when feeds provide it",
@@ -28,7 +28,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "Eredivisie",
     region: "Netherlands",
     summary:
-      "The Eredivisie often mixes open attacking patterns with volatile scorelines. DynamixG keeps club research inside one league hub so Dutch fixtures are priced with local strength context rather than a generic European prior.",
+      "The Eredivisie often mixes open attacking patterns with volatile scorelines. BeyondxG keeps club research inside one league hub so Dutch fixtures are priced with local strength context rather than a generic European prior.",
     researchFocus: [
       "Attacking volume and concession rates week to week",
       "Home advantage and mid-table variance",
@@ -41,7 +41,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "Serie A",
     region: "Italy",
     summary:
-      "Serie A rewards careful reading of chance quality and game state. DynamixG surfaces expected-goals style estimates and market probabilities so you can research Italian fixtures without tipster theatrics.",
+      "Serie A rewards careful reading of chance quality and game state. BeyondxG surfaces expected-goals style estimates and market probabilities so you can research Italian fixtures without tipster theatrics.",
     researchFocus: [
       "Chance creation versus finishing variance",
       "Defensive structure and low-block matchups",
@@ -54,7 +54,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "Bundesliga",
     region: "Germany",
     summary:
-      "Bundesliga matches frequently produce high event counts. DynamixG turns club context into win probabilities and totals research so German fixtures stay comparable across the slate.",
+      "Bundesliga matches frequently produce high event counts. BeyondxG turns club context into win probabilities and totals research so German fixtures stay comparable across the slate.",
     researchFocus: [
       "Transition speed and shot volume",
       "Home/away splits inside the season",
@@ -67,7 +67,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "Championship",
     region: "England",
     summary:
-      "The Championship is dense, physical, and schedule-heavy. DynamixG keeps English second-tier research league-native so model cards reflect competition strength instead of Premier League priors alone.",
+      "The Championship is dense, physical, and schedule-heavy. BeyondxG keeps English second-tier research league-native so model cards reflect competition strength instead of Premier League priors alone.",
     researchFocus: [
       "Fixture congestion and squad depth signals",
       "Promotion/relegation intensity in market prices",
@@ -80,7 +80,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "La Liga",
     region: "Spain",
     summary:
-      "La Liga blends possession sides with compact defensive blocks. DynamixG maps that context into expected goals style outputs and coherent market probabilities for Spanish club fixtures.",
+      "La Liga blends possession sides with compact defensive blocks. BeyondxG maps that context into expected goals style outputs and coherent market probabilities for Spanish club fixtures.",
     researchFocus: [
       "Territory control versus chance quality",
       "Away travel and weekend kickoff patterns",
@@ -106,7 +106,7 @@ export const LEAGUE_PAGES: LeagueMarketingPage[] = [
     name: "Ekstraklasa",
     region: "Poland",
     summary:
-      "Ekstraklasa research benefits from league-specific ratings rather than importing big-five assumptions. DynamixG publishes club probabilities and fair-odds style compare tools under the same research disclaimer.",
+      "Ekstraklasa research benefits from league-specific ratings rather than importing big-five assumptions. BeyondxG publishes club probabilities and fair-odds style compare tools under the same research disclaimer.",
     researchFocus: [
       "Local scoring baselines and seasonal form",
       "Weather and match-condition context when available",

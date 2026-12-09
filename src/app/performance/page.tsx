@@ -12,9 +12,9 @@ import {
 } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Model performance and reliability",
+  title: "Football model performance and reliability metrics",
   description:
-    "DynamixG locked league reliability metrics for BTTS, O/U 2.5, 1X2, and double chance. Research hit rates - not subscriber betting P&L.",
+    "Locked league reliability metrics for BTTS, O/U 2.5, 1X2, and double chance. Research hit rates - not subscriber betting P&L.",
   path: "/performance",
 });
 

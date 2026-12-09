@@ -6,7 +6,7 @@ import { BRAND_NAME } from "@/lib/brand";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football data sources behind DynamixG probabilities",
+  title: "Football data sources behind match probabilities",
   description: `Football data providers and platforms behind ${BRAND_NAME} match intelligence - fixtures, stats, odds, xG, and weather.`,
   path: "/sources",
 });
@@ -55,7 +55,7 @@ export default function SourcesPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
       <SectionHeading
         eyebrow="Transparency"
-        title="Football data sources behind DynamixG probabilities"
+        title="Football data sources behind match probabilities"
         description={`Where ${BRAND_NAME} gets the numbers behind fixtures, squads, odds, and predictions. Provider mixes can change as coverage expands.`}
         level="h1"
       />

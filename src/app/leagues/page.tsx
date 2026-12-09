@@ -1,34 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingBreadcrumbs } from "@/components/marketing/MarketingBreadcrumbs";
 import { ResearchDisclaimer } from "@/components/marketing/ResearchDisclaimer";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { BRAND_NAME } from "@/lib/brand";
 import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
-import { buildMarketingMetadata } from "@/lib/marketing/site";
+import { breadcrumbListJsonLd, buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football league coverage",
+  title: "Football league coverage for probability research",
   description:
-    "DynamixG club coverage across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa - research pages, not tip lists.",
+    "Club coverage across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa - research pages, not tip lists.",
   path: "/leagues",
 });
 
 export const revalidate = 3600;
 
 export default function LeaguesHubPage() {
+  const crumbs = [
+    { href: "/", label: "Home" },
+    { href: "/leagues", label: "Leagues" },
+  ];
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-      <MarketingBreadcrumbs
-        items={[
-          { href: "/", label: "Home" },
-          { href: "/leagues", label: "Leagues" },
-        ]}
+      <JsonLd
+        data={breadcrumbListJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href })))}
       />
+      <MarketingBreadcrumbs items={crumbs} />
       <div className="mt-6">
         <SectionHeading
           eyebrow="Coverage"
-          title="Eight club leagues for match intelligence research."
-          description="Educational coverage pages explain how DynamixG approaches each competition. Live fixtures and model cards stay inside the beta app."
+          title="Football league coverage for probability research."
+          description={`Educational coverage pages explain how ${BRAND_NAME} approaches each competition. Live fixtures and model cards stay inside the beta app.`}
           level="h1"
         />
       </div>
