@@ -27,7 +27,7 @@ export async function generateMetadata({
   const league = getLeagueBySlug(slug);
   if (!league) return {};
   return buildMarketingMetadata({
-    title: `${league.name} probabilities, expected goals, and fair odds`,
+    title: `${league.name} - Probabilities, expected goals, and fair odds`,
     description: `${league.name} research with probabilities, expected goals style context, fair odds, and Value Opportunities framing. Not tipster picks.`,
     path: `/leagues/${league.slug}`,
   });

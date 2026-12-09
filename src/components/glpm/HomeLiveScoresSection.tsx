@@ -6,7 +6,11 @@ import { emptyLiveScoresBoard, loadLiveScoresBoard } from "@/lib/glpm/live-score
  * Isolated async boundary so live-score enrichment await graphs do not share
  * a visitAsyncNode traversal with the rest of /home (Next.js dev stack overflow).
  */
-export async function HomeLiveScoresSection() {
+export async function HomeLiveScoresSection({
+  variant = "app",
+}: {
+  variant?: "app" | "marketing";
+} = {}) {
   const client = tryCreateServiceClient() ?? createServerClient();
   let board = emptyLiveScoresBoard();
   try {
@@ -14,7 +18,7 @@ export async function HomeLiveScoresSection() {
   } catch (error) {
     console.warn("[home] live scores load failed", error);
   }
-  return <HomeLiveScoresPanel board={board} />;
+  return <HomeLiveScoresPanel board={board} variant={variant} />;
 }
 
 export function HomeLiveScoresFallback() {

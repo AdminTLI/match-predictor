@@ -9,7 +9,7 @@ import { COVERAGE_LEAGUES, CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "About match intelligence for football researchers",
+  title: "About - Match intelligence for football researchers",
   description: `What ${BRAND_NAME} builds: league-first football research, transparent standards, and beta access for adults who price fixtures carefully.`,
   path: "/about",
 });

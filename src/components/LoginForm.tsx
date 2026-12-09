@@ -116,7 +116,7 @@ export function LoginForm() {
       <p className="mt-6 text-center text-sm text-muted">
         New here?{" "}
         <Link href="/signup" className="font-semibold text-primary hover:underline">
-          Request beta access
+          Create account
         </Link>
       </p>
       <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">

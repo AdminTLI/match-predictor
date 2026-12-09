@@ -31,6 +31,8 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/apple-icon")).toBe(true);
     expect(isPublicPath("/manifest.webmanifest")).toBe(true);
     expect(isPublicPath("/.well-known/security.txt")).toBe(true);
+    expect(isPublicPath("/api/glpm/live-scores")).toBe(true);
+    expect(isPublicPath("/api/waitlist")).toBe(true);
     expect(isPublicPath("/home")).toBe(false);
     expect(isPublicPath("/api/glpm/predict")).toBe(false);
   });

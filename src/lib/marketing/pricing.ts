@@ -43,9 +43,9 @@ export const PRICING_PLANS: PricingPlan[] = [
       "Limited league coverage",
       "1X2, BTTS, and O/U model lines",
       "Basic prediction history",
-      `${PRICING_TRIAL_DAYS}-day free trial after approval`,
+      `${PRICING_TRIAL_DAYS}-day free trial`,
     ],
-    cta: "Request beta access",
+    cta: "Create account",
   },
   {
     id: "edge",
@@ -62,9 +62,9 @@ export const PRICING_PLANS: PricingPlan[] = [
       "Handicaps and props where available",
       "Fair odds, +EV compare, and Value Opportunities",
       "Full prediction history",
-      `${PRICING_TRIAL_DAYS}-day free trial after approval`,
+      `${PRICING_TRIAL_DAYS}-day free trial`,
     ],
-    cta: "Request beta access",
+    cta: "Create account",
   },
   {
     id: "oracle",
@@ -79,9 +79,9 @@ export const PRICING_PLANS: PricingPlan[] = [
       "AI chat assistant for match Q&A and research prompts",
       "Priority model refresh language",
       "Recommendations framed as research-only estimates",
-      `${PRICING_TRIAL_DAYS}-day free trial after approval`,
+      `${PRICING_TRIAL_DAYS}-day free trial`,
     ],
-    cta: "Request beta access",
+    cta: "Create account",
   },
 ];
 

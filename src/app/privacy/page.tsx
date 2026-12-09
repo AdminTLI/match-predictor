@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Privacy policy",
+  title: "Privacy - Policy",
   description: `How ${BRAND_NAME} handles personal data for beta access, accounts, and analytics.`,
   path: "/privacy",
 });

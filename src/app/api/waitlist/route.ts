@@ -112,6 +112,7 @@ export async function POST(request: Request) {
       billing,
       source,
       role: "user",
+      status: "accepted",
       marketingOptIn: body.marketingOptIn,
       ageConfirmed: body.ageConfirmed,
       acceptTerms: body.acceptTerms,
@@ -145,8 +146,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      status: "pending",
-      message: "Beta request received. You can sign in after approval.",
+      status: "accepted",
+      message: "Account created. You can sign in now.",
     });
   }
 

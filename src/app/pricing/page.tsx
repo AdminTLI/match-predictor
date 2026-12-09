@@ -8,8 +8,8 @@ import { PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Pricing for Pulse, Edge, and Oracle plans",
-  description: `${BRAND_NAME} plans: Pulse, Edge, and Oracle with monthly or annual billing and a ${PRICING_TRIAL_DAYS}-day trial after beta approval.`,
+  title: "Pricing - Pulse, Edge, and Oracle plans",
+  description: `${BRAND_NAME} plans: Pulse, Edge, and Oracle with monthly or annual billing and a ${PRICING_TRIAL_DAYS}-day free trial.`,
   path: "/pricing",
 });
 
@@ -21,7 +21,7 @@ export default function PricingPage() {
       <SectionHeading
         eyebrow="Pricing"
         title="Pricing for Pulse, Edge, and Oracle plans."
-        description={`Every ${BRAND_NAME} plan includes a ${PRICING_TRIAL_DAYS}-day free trial after beta approval. Annual billing saves 2 months. Request access today - no payment collected on this page.`}
+        description={`Every ${BRAND_NAME} plan includes a ${PRICING_TRIAL_DAYS}-day free trial. Annual billing saves 2 months. Create an account today - no payment collected on this page.`}
         align="center"
         level="h1"
       />
@@ -31,9 +31,9 @@ export default function PricingPage() {
       </div>
 
       <DisclaimerBanner className="mx-auto mt-8 max-w-3xl">
-        Subscriptions are not charged on this beta request form. Model outputs remain entertainment
-        / research estimates - not betting advice. Past results are not indicative of future
-        results. 18+.
+        Subscriptions are not charged on this signup form. Model outputs remain entertainment /
+        research estimates - not betting advice. Past results are not indicative of future results.
+        18+.
       </DisclaimerBanner>
 
       <div className="mx-auto mt-12 max-w-xl">

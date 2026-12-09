@@ -6,7 +6,7 @@ import { BRAND_NAME } from "@/lib/brand";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football data sources behind match probabilities",
+  title: "Sources - Football data behind match probabilities",
   description: `Football data providers and platforms behind ${BRAND_NAME} match intelligence - fixtures, stats, odds, xG, and weather.`,
   path: "/sources",
 });

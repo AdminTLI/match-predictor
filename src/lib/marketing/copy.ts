@@ -8,11 +8,10 @@ export const FOOTER_DISCLAIMER =
 export const SHORT_DISCLAIMER =
   `${BRAND_NAME} provides statistical estimates for entertainment and research only. Outputs are not guaranteed, are not betting or financial advice, and you can lose money. Past results are not indicative of future results. 18+ only.`;
 
-export const LANDING_HEADLINE =
-  "Football match probabilities, xG, and fair odds - without tipster noise.";
+export const LANDING_HEADLINE = "Predict the game. Challenge the market. Find the value.";
 
 export const LANDING_SUPPORT =
-  "Win probabilities, expected goals, fair odds, and Value Opportunities across eight club leagues - built for entertainment and research, not advice.";
+  "BeyondxG uses advanced xG modelling and statistical analysis to evaluate team performance, predict match outcomes, calculate fair odds and identify potential value opportunities across football leagues.";
 
 export const LANDING_PROOF_PRIMARY =
   "Model reliability across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa.";
@@ -76,8 +75,8 @@ export const VALIDATION_METRICS: ValidationMetric[] = [
   },
   {
     label: "Access",
-    value: "Beta",
-    detail: "Signup, then approval before you can sign in",
+    value: "Sign up",
+    detail: "Create credentials and sign in - choose Pulse, Edge, or Oracle",
   },
 ];
 

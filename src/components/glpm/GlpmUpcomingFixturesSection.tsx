@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { WeatherForecastIcon } from "@/components/prediction-charts/WeatherForecastIcon";
 import type { GlpmHubUpcomingMatch, GlpmHubWeather } from "@/lib/glpm/hub-types";
 import { buildGlpmCompareHref, fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
@@ -134,14 +135,18 @@ export function GlpmUpcomingFlipCard({
   seasonId,
   competitionId,
   dayTone = 0,
+  variant = "app",
 }: {
   match: GlpmHubUpcomingMatch;
   seasonId?: number | null;
   competitionId?: number | null;
   /** 0 = first match day (primary), 1 = second (accent) - used for rail day accents. */
   dayTone?: 0 | 1;
+  /** Marketing home: front face only, unlock CTA to signup. */
+  variant?: "app" | "marketing";
 }) {
   const [flipped, setFlipped] = useState(false);
+  const isMarketing = variant === "marketing";
   const p = match.prediction;
   const kickoff = formatKickoffCardLocal(match.kickoffAt, match.date);
   const timeDisplay = kickoff.timeLabel ?? kickoff.fullLabel;
@@ -196,19 +201,29 @@ export function GlpmUpcomingFlipCard({
 
   return (
     <div className={`glpm-flip-scene glpm-day-tone-${dayTone}`}>
-      <div className={`glpm-flip-inner ${flipped ? "is-flipped" : ""}`}>
+      <div className={`glpm-flip-inner ${!isMarketing && flipped ? "is-flipped" : ""}`}>
         <div
-          className="glpm-flip-face glpm-flip-front liquid-glass-panel relative cursor-pointer text-left"
-          onClick={() => setFlipped(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              setFlipped(true);
-            }
-          }}
-          role="button"
-          tabIndex={0}
-          aria-label={`Flip for markets: ${match.homeName} vs ${match.awayName}`}
+          className={`glpm-flip-face glpm-flip-front liquid-glass-panel relative text-left ${
+            isMarketing ? "" : "cursor-pointer"
+          }`}
+          onClick={isMarketing ? undefined : () => setFlipped(true)}
+          onKeyDown={
+            isMarketing
+              ? undefined
+              : (e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setFlipped(true);
+                  }
+                }
+          }
+          role={isMarketing ? undefined : "button"}
+          tabIndex={isMarketing ? undefined : 0}
+          aria-label={
+            isMarketing
+              ? undefined
+              : `Flip for markets: ${match.homeName} vs ${match.awayName}`
+          }
         >
           <header className="glpm-brief-meta">
             <div className="glpm-brief-meta-chips">
@@ -324,11 +339,23 @@ export function GlpmUpcomingFlipCard({
             </div>
           </div>
 
-          <span className="glpm-card-flip-btn" aria-hidden>
-            Markets →
-          </span>
+          {isMarketing ? (
+            <Link
+              href="/signup"
+              className="glpm-card-flip-btn"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Lock aria-hidden />
+              Unlock All Markets
+            </Link>
+          ) : (
+            <span className="glpm-card-flip-btn" aria-hidden>
+              Markets →
+            </span>
+          )}
         </div>
 
+        {isMarketing ? null : (
         <div
           className="glpm-flip-face glpm-flip-back liquid-glass-panel relative"
           onClick={(e) => e.stopPropagation()}
@@ -456,6 +483,7 @@ export function GlpmUpcomingFlipCard({
             </Link>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

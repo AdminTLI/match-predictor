@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Terms and conditions",
+  title: "Terms - Conditions of use",
   description: `Terms governing use of ${BRAND_NAME}, including beta access and research-only outputs.`,
   path: "/terms",
 });

@@ -284,7 +284,7 @@ export function Nav() {
                     href="/signup"
                     className="shrink-0 rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
                   >
-                    Request beta
+                    Sign up
                   </Link>
                 </>
               ) : (
@@ -342,7 +342,7 @@ export function Nav() {
                       href="/signup"
                       className="flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-4 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
                     >
-                      Request beta
+                      Sign up
                     </Link>
                   </div>
                 ) : (
@@ -376,7 +376,7 @@ export function Nav() {
                 href="/signup"
                 className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
               >
-                Request beta
+                Sign up
               </Link>
             ) : (
               <Link

@@ -60,6 +60,8 @@ export type CreateBetaAccessInput = {
   billing?: string | null;
   source?: string;
   role?: AppUserRole;
+  /** Public credential signup is accepted immediately (no waitlist gate). */
+  status?: BetaAccessStatus;
   marketingOptIn?: boolean;
   ageConfirmed?: boolean | null;
   acceptTerms?: boolean | null;
@@ -89,7 +91,7 @@ export async function createBetaAccess(
     plan: input.plan ?? null,
     billing: input.billing ?? null,
     password_hash: hashPassword(input.password),
-    status: "pending",
+    status: input.status ?? "accepted",
     marketing_opt_in: Boolean(input.marketingOptIn),
     age_confirmed: input.ageConfirmed ?? null,
     accept_terms: input.acceptTerms ?? null,
@@ -113,13 +115,13 @@ export async function createBetaAccess(
         return { ok: false, error: "An account with that email or username already exists." };
       }
       console.error("[beta_access] insert failed", retry.error.message);
-      return { ok: false, error: "Unable to create beta request. Please try again." };
+      return { ok: false, error: "Unable to create account. Please try again." };
     }
     if (error.code === "23505" || /duplicate|unique/i.test(error.message)) {
       return { ok: false, error: "An account with that email or username already exists." };
     }
     console.error("[beta_access] insert failed", error.message);
-    return { ok: false, error: "Unable to create beta request. Please try again." };
+    return { ok: false, error: "Unable to create account. Please try again." };
   }
   return { ok: true };
 }

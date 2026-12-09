@@ -24,6 +24,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/disclaimer",
   "/api/auth/login",
   "/api/waitlist",
+  "/api/glpm/live-scores",
   "/sitemap.xml",
   "/robots.txt",
   "/opengraph-image",

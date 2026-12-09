@@ -12,7 +12,19 @@ export const BRAND_HERO_SUBTITLE =
 
 export const BRAND_CONTACT_EMAIL = "info@tradelinkinternational.nl";
 
-/** Page title segment only - root layout appends `| ${BRAND_NAME}` once. */
-export function brandPageTitle(page: string): string {
-  return page;
+/** Ensure the first visible word starts with a capital letter. */
+export function capitalizeTitle(title: string): string {
+  const trimmed = title.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+/**
+ * Page title segment only - root layout appends `| ${BRAND_NAME}` once.
+ * Use `section` for nested pages: `Tools - Poisson calculator | BeyondxG`.
+ */
+export function brandPageTitle(page: string, section?: string): string {
+  const pagePart = capitalizeTitle(page);
+  if (!section?.trim()) return pagePart;
+  return `${capitalizeTitle(section)} - ${pagePart}`;
 }

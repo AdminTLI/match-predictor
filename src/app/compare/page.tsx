@@ -6,7 +6,7 @@ import { BRAND_NAME } from "@/lib/brand";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football tipster alternative for model research",
+  title: "Compare - Football tipster alternative for model research",
   description: `How ${BRAND_NAME} differs from tipster services: model probabilities, fair odds, and research tooling - not pick lists.`,
   path: "/compare",
 });

@@ -10,7 +10,7 @@ import { PRICING_PLANS, PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
 import { buildMarketingMetadata, faqPageJsonLd } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Fair odds, xG, model accuracy, and beta access FAQ",
+  title: "FAQ - Fair odds, xG, model accuracy, and beta access",
   description: `Common questions about ${BRAND_NAME}: fair odds, expected goals, model accuracy, leagues, pricing, and liability.`,
   path: "/faq",
 });

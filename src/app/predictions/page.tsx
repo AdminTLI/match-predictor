@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PredictionHistoryCard } from "@/components/predictions/PredictionHistoryCard";
 import { PageHero } from "@/components/match-predictor/PageHero";
@@ -5,6 +6,10 @@ import { loadPredictionHistoryFeed } from "@/lib/prediction/load-history-feed";
 import { createServerClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Predictions - History",
+};
 
 export default async function PredictionsPage() {
   let items: Awaited<ReturnType<typeof loadPredictionHistoryFeed>> = [];

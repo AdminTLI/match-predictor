@@ -7,7 +7,7 @@ import { LeagueXgSkeleton } from "@/components/glpm/LeagueXgSkeleton";
 import { loadGlpmXgHubPayloadCached } from "@/lib/glpm/xg-hub-load-cached";
 
 export const metadata = {
-  title: "League xG · GLPM",
+  title: "League xG - GLPM",
   description:
     "Season expected goals table by league - xGF, xGA, xG Score, and live table position",
 };

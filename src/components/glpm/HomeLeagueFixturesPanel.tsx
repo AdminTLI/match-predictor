@@ -2,6 +2,7 @@
 
 import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { GlpmUpcomingFlipCard } from "@/components/glpm/GlpmUpcomingFixturesSection";
 import { HomeLeagueTabs } from "@/components/glpm/HomeLeagueTabs";
 import { HorizontalScrollRail } from "@/components/glpm/HorizontalScrollRail";
@@ -61,8 +62,11 @@ function MatchdaySpine({
 
 export function HomeLeagueFixturesPanel({
   leagues,
+  variant = "app",
 }: {
   leagues: HomeFixturesLeague[];
+  /** Marketing home: no hub link, non-flippable cards with unlock CTA. */
+  variant?: "app" | "marketing";
 }) {
   const tabs = leagues.map((l) => ({ id: l.leagueName, label: l.leagueName }));
   const [activeId, setActiveId] = useState(tabs[0]?.id ?? "");
@@ -108,13 +112,25 @@ export function HomeLeagueFixturesPanel({
     return count;
   }, [byDay, dayWindow]);
 
+  const isMarketing = variant === "marketing";
+
   return (
     <div className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="type-section-title">Upcoming Fixtures</h2>
-        <Link href={hubHref} className="shrink-0 text-sm font-semibold text-primary hover:underline">
-          League xG →
-        </Link>
+        {isMarketing ? (
+          <Link
+            href="/signup"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          >
+            <Lock className="h-3.5 w-3.5" aria-hidden />
+            Unlock All Markets
+          </Link>
+        ) : (
+          <Link href={hubHref} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+            League xG →
+          </Link>
+        )}
       </div>
       {tabs.length ? (
         <HomeLeagueTabs
@@ -163,6 +179,7 @@ export function HomeLeagueFixturesPanel({
                         seasonId={active.seasonId}
                         competitionId={active.competitionId}
                         dayTone={dayTone}
+                        variant={variant}
                       />
                     </div>
                   ))}

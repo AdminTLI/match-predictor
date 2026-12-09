@@ -24,7 +24,7 @@ function knockoutRoundLabel(matchId: string): string | null {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "World Cup 2026 Hub",
+  title: "World Cup 2026 - Hub",
   description: "Group tables and model predictions for FIFA World Cup 2026",
 };
 

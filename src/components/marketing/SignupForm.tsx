@@ -99,20 +99,17 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
 
   if (status === "success") {
     return (
-      <div className="glass-surface rounded-[2rem] p-8 text-center sm:p-10">
-        <h2 className="text-2xl font-bold text-foreground">Beta request received</h2>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          Your account is <span className="font-semibold text-foreground">pending approval</span>.
-          We&apos;ll review your request for{" "}
-          <span className="font-semibold text-foreground">{email}</span>. Once accepted, you can
-          sign in with the username and password you just created. No charge today.
+      <div className="space-y-4 py-6 text-center sm:py-8">
+        <h2 className="text-2xl font-bold text-foreground">Account created</h2>
+        <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          You can sign in now with the username and password you created for{" "}
+          <span className="font-semibold text-foreground">{email}</span>. Choose your plan on
+          this form - billing starts after your trial. No charge today.
         </p>
-        <p className="mt-4 text-sm text-muted">
-          Already approved?{" "}
+        <p className="text-sm text-muted">
           <Link href="/login" className="font-semibold text-primary hover:underline">
             Sign in
           </Link>
-          .
         </p>
       </div>
     );
@@ -122,11 +119,11 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
     "w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 
   return (
-    <form onSubmit={handleSubmit} className="glass-surface space-y-5 rounded-[2rem] p-6 sm:p-8">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Request beta access</h1>
+        <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Create your account</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Create credentials now. You can sign in after we set your status to accepted.
+          Pick a tier, create credentials, and sign in right away. No waitlist.
         </p>
       </div>
 
@@ -312,7 +309,7 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
             onChange={(e) => setMarketingOptIn(e.target.checked)}
             className="mt-1"
           />
-          <span>Send me product updates and beta emails (optional).</span>
+          <span>Send me product updates by email (optional).</span>
         </label>
       </div>
 
@@ -330,11 +327,11 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
         disabled={status === "loading"}
         className="chromatic-cta w-full rounded-full bg-slate-950 py-3.5 text-sm font-bold text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"
       >
-        {status === "loading" ? "Submitting…" : "Request beta access"}
+        {status === "loading" ? "Creating account…" : "Create account"}
       </button>
 
       <p className="text-center text-sm text-muted">
-        Already have access?{" "}
+        Already have an account?{" "}
         <Link href="/login" className="font-semibold text-primary hover:underline">
           Sign in
         </Link>

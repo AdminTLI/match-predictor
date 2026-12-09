@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "How football models estimate win probability and expected goals",
+  title: "Methodology - How models estimate win probability and expected goals",
   description: `How ${BRAND_NAME} league models turn club context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities.`,
   path: "/methodology",
 });

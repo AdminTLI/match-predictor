@@ -4,6 +4,7 @@ import {
   BRAND_NAME,
   BRAND_SITE_ORIGIN,
   BRAND_TAGLINE,
+  capitalizeTitle,
 } from "@/lib/brand";
 
 /** Canonical site origin for SEO metadata. */
@@ -42,6 +43,7 @@ type MarketingMetadataInput = {
 
 /** Unique title, description, canonical, and Open Graph for indexable marketing pages.
  * `title` is the keyword segment only - layout template and OG/Twitter add `| ${BRAND_NAME}` once.
+ * First word is always capitalised; use `Section - Detail` when nesting pages.
  */
 export function buildMarketingMetadata({
   title,
@@ -50,9 +52,10 @@ export function buildMarketingMetadata({
   index = true,
 }: MarketingMetadataInput): Metadata {
   const url = absoluteUrl(path);
-  const titledOnce = `${title} | ${BRAND_NAME}`;
+  const normalisedTitle = capitalizeTitle(title);
+  const titledOnce = `${normalisedTitle} | ${BRAND_NAME}`;
   return {
-    title,
+    title: normalisedTitle,
     description,
     alternates: { canonical: path === "/" ? "/" : path },
     openGraph: {

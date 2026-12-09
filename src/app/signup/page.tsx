@@ -5,8 +5,8 @@ import { BRAND_NAME } from "@/lib/brand";
 import { getPricingPlan } from "@/lib/marketing/pricing";
 
 export const metadata: Metadata = {
-  title: "Request beta access",
-  description: `Request ${BRAND_NAME} beta access. Approval required before sign-in.`,
+  title: "Create account",
+  description: `Create a ${BRAND_NAME} account, choose Pulse, Edge, or Oracle, and sign in right away.`,
   alternates: { canonical: "/signup" },
   robots: { index: false, follow: false },
 };

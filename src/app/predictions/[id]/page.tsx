@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PredictionResultDisplay } from "@/components/PredictionResult";
+import { brandPageTitle } from "@/lib/brand";
 import { resolvePredictionTeamNames } from "@/lib/prediction/resolve-team-names";
 import { createServerClient } from "@/lib/supabase";
 import { formatKickoffLocal } from "@/lib/utils/kickoff-display";
@@ -20,6 +22,33 @@ async function fetchPrediction(id: string) {
 
   if (error || !data) return null;
   return data;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const data = await fetchPrediction(id).catch(() => null);
+  if (!data) {
+    return { title: brandPageTitle("Not found", "Prediction") };
+  }
+
+  const supabase = createServerClient();
+  const { homeTeamName, awayTeamName } = await resolvePredictionTeamNames(supabase, {
+    id: data.id,
+    home_team_id: data.home_team_id,
+    away_team_id: data.away_team_id,
+    match_id: data.match_id,
+    inputs_snapshot: data.inputs_snapshot,
+    home_league_id: data.home_league_id,
+    away_league_id: data.away_league_id,
+  });
+
+  return {
+    title: brandPageTitle(`${homeTeamName} vs ${awayTeamName}`, "Prediction"),
+  };
 }
 
 export default async function PredictionDetailPage({

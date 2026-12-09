@@ -139,10 +139,17 @@ function useLiveScoresBoard(initialBoard: LiveScoresBoardPayload): LiveScoresBoa
   return board;
 }
 
-export function HomeLiveScoresPanel({ board: initialBoard }: { board: LiveScoresBoardPayload }) {
+export function HomeLiveScoresPanel({
+  board: initialBoard,
+  variant = "app",
+}: {
+  board: LiveScoresBoardPayload;
+  variant?: "app" | "marketing";
+}) {
   const board = useLiveScoresBoard(initialBoard);
   const portfolio = usePortfolioOptional();
   const isPreview = board.source === "placeholder";
+  const isMarketing = variant === "marketing";
   const followed = portfolio?.followedMatchIds;
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
 
@@ -174,17 +181,19 @@ export function HomeLiveScoresPanel({ board: initialBoard }: { board: LiveScores
   const hasLive = liveMatches.length > 0;
   const hasResults = finishedToday.length > 0 || yesterday.length > 0;
 
-  const intro = isPreview
-    ? "Preview layout. Tap a match for scorers, cards, and stats."
-    : hasLive
-      ? hasFollowed
-        ? "Followed matches first, then the rest by league. Tap a card for moments and stats."
-        : "Live matches grouped by league. Tap a match for moments and stats. This board refreshes about every minute while the tab is open."
-      : finishedToday.length > 0
-        ? "No matches in play. Tap a finished result for scorers and prediction vs outcome."
-        : hasResults
-          ? "No live matches right now. Tap a yesterday score below to compare prediction vs outcome."
-          : "No live matches right now. Check back around kickoff for scorers, cards, and live stats.";
+  const intro = isMarketing
+    ? null
+    : isPreview
+      ? "Preview layout. Tap a match for scorers, cards, and stats."
+      : hasLive
+        ? hasFollowed
+          ? "Followed matches first, then the rest by league. Tap a card for moments and stats."
+          : "Live matches grouped by league. Tap a match for moments and stats. This board refreshes about every minute while the tab is open."
+        : finishedToday.length > 0
+          ? "No matches in play. Tap a finished result for scorers and prediction vs outcome."
+          : hasResults
+            ? "No live matches right now. Tap a yesterday score below to compare prediction vs outcome."
+            : "No live matches right now. Check back around kickoff for scorers, cards, and live stats.";
 
   return (
     <div className="min-w-0">
@@ -205,7 +214,7 @@ export function HomeLiveScoresPanel({ board: initialBoard }: { board: LiveScores
           </span>
         ) : null}
       </div>
-      <p className="mb-4 text-sm text-muted">{intro}</p>
+      {intro ? <p className="mb-4 text-sm text-muted">{intro}</p> : null}
 
       {hasLive ? (
         <div className="space-y-5">
@@ -295,6 +304,7 @@ export function HomeLiveScoresPanel({ board: initialBoard }: { board: LiveScores
         yesterday={yesterday}
         todayDate={board.todayDate}
         yesterdayDate={board.yesterdayDate}
+        variant={variant}
       />
     </div>
   );

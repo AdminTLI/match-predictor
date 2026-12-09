@@ -12,7 +12,7 @@ import {
 } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football research glossary for odds and expected goals",
+  title: "Glossary - Football research terms for odds and expected goals",
   description:
     "Definitions for 1X2, xG, fair odds, implied probability, edge, Value Opportunities, BTTS, O/U, calibration, and more - football research vocabulary.",
   path: "/glossary",

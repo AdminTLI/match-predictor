@@ -19,7 +19,7 @@ export async function generateMetadata({
   const guide = getGuideBySlug(slug);
   if (!guide) return {};
   return buildMarketingMetadata({
-    title: guide.title,
+    title: `Guides - ${guide.title}`,
     description: guide.description,
     path: `/guides/${guide.slug}`,
   });

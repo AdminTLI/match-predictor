@@ -12,19 +12,17 @@ import {
 import { PageShell } from "@/components/layout/PageShell";
 import { createServerClient, tryCreateServiceClient } from "@/lib/supabase";
 import { BRAND_HERO_EYEBROW, BRAND_HERO_SUBTITLE } from "@/lib/brand";
-import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
-import { loadGlpmHubPayloadCached } from "@/lib/glpm/hub-load-cached";
-import type { GlpmHubPayload } from "@/lib/glpm/hub-load";
-import { refreshGlpmHomeHubPacks } from "@/lib/glpm/home-hub-refresh";
 import {
-  isGlpmHomeHubStale,
-  loadGlpmHomeHubSnapshot,
-} from "@/lib/glpm/home-hub-snapshot";
+  emptyHomeLeagueBlocks,
+  HOME_TARGET_LEAGUES,
+  loadHomeLeagueBlocks,
+  toFixturesLeagues,
+  type HomeLeagueBlock,
+} from "@/lib/glpm/home-league-blocks";
 import {
   loadGlpmStandingsForCompetition,
   type GlpmLeagueStandings,
 } from "@/lib/glpm/load-standings";
-import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
 
 /** Live scores use request-time kickoff windows; do not prerender a stale board. */
 export const dynamic = "force-dynamic";
@@ -33,97 +31,8 @@ export const metadata: Metadata = {
   title: "Home",
 };
 
-const TARGET_LEAGUES = [
-  "Premier League",
-  "Eredivisie",
-  "Serie A",
-  "Bundesliga",
-  "Championship",
-  "La Liga",
-  "Eerste Divisie",
-  "Ekstraklasa",
-] as const;
-
-/** Enough open fixtures to cover a full upcoming week on a 24-team Championship slate. */
-const HOME_UPCOMING_LIMIT = 48;
-
-type HomeLeagueBlock = {
-  leagueName: string;
-  payload: GlpmHubPayload | null;
-};
-
 function getClient() {
   return tryCreateServiceClient() ?? createServerClient();
-}
-
-let homePackRebuildScheduled = false;
-
-function scheduleHomePackRebuildIfNeeded(staleOrMissing: boolean): void {
-  if (!staleOrMissing || homePackRebuildScheduled) return;
-  homePackRebuildScheduled = true;
-  void refreshGlpmHomeHubPacks().catch((err) => {
-    console.warn("[home] background hub pack rebuild failed", err);
-  });
-}
-
-async function loadLeagueBlocks(): Promise<HomeLeagueBlock[]> {
-  const client = getClient();
-  const catalog = await loadGlpmHubCatalogCached();
-  let anyStaleOrMissing = false;
-
-  const blocks = await Promise.all(
-    TARGET_LEAGUES.map(async (name) => {
-      const competition = catalog.competitionList.find(
-        (item) => item.name.toLowerCase() === name.toLowerCase()
-      );
-      if (!competition) {
-        return { leagueName: name, payload: null };
-      }
-
-      const fixtureSeasonId = pickFixtureSeasonId(
-        catalog.seasonList,
-        catalog.readiness,
-        competition.smId
-      );
-
-      let payload: GlpmHubPayload | null = null;
-
-      if (fixtureSeasonId != null) {
-        const snap = await loadGlpmHomeHubSnapshot(client, {
-          competitionSmId: competition.smId,
-          seasonSmId: fixtureSeasonId,
-          kind: "fixtures",
-        });
-        if (snap?.payload) {
-          payload = snap.payload;
-          if (isGlpmHomeHubStale(snap.computed_at)) anyStaleOrMissing = true;
-        } else {
-          anyStaleOrMissing = true;
-        }
-      }
-
-      // Cold start / missing pack: fall back to live cached hub (stored preds).
-      if (!payload && fixtureSeasonId != null) {
-        payload = await loadGlpmHubPayloadCached({
-          competitionId: competition.smId,
-          seasonId: fixtureSeasonId,
-          preferFixtures: true,
-          upcomingLimit: HOME_UPCOMING_LIMIT,
-          includeWeather: true,
-          includeRecent: false,
-          preferStoredPredictions: true,
-        });
-      }
-
-      return {
-        leagueName: name,
-        payload,
-      };
-    })
-  );
-
-  scheduleHomePackRebuildIfNeeded(anyStaleOrMissing);
-  return blocks;
 }
 
 async function loadStandingsBlocks(
@@ -163,12 +72,7 @@ async function loadStandingsBlocks(
   );
 }
 
-const EMPTY_LEAGUE_BLOCKS: HomeLeagueBlock[] = TARGET_LEAGUES.map((name) => ({
-  leagueName: name,
-  payload: null,
-}));
-
-const EMPTY_STANDINGS_BLOCKS: GlpmLeagueStandings[] = TARGET_LEAGUES.map((name) => ({
+const EMPTY_STANDINGS_BLOCKS: GlpmLeagueStandings[] = HOME_TARGET_LEAGUES.map((name) => ({
   leagueName: name,
   competitionId: null,
   seasonId: null,
@@ -177,7 +81,7 @@ const EMPTY_STANDINGS_BLOCKS: GlpmLeagueStandings[] = TARGET_LEAGUES.map((name) 
 }));
 
 export default async function HomePage() {
-  let leagueBlocks: HomeLeagueBlock[] = EMPTY_LEAGUE_BLOCKS;
+  let leagueBlocks: HomeLeagueBlock[] = emptyHomeLeagueBlocks();
   let standingsBlocks: GlpmLeagueStandings[] = EMPTY_STANDINGS_BLOCKS;
 
   try {
@@ -185,7 +89,7 @@ export default async function HomePage() {
     // Live scores load in a separate Suspense child so their await graph does
     // not merge with hub (Next.js visitAsyncNode stack overflows).
     try {
-      leagueBlocks = await loadLeagueBlocks();
+      leagueBlocks = await loadHomeLeagueBlocks();
     } catch (error) {
       console.warn("[home] league blocks load failed", error);
     }
@@ -199,12 +103,7 @@ export default async function HomePage() {
     console.warn("[home] load failed", error);
   }
 
-  const fixturesLeagues = leagueBlocks.map((block) => ({
-    leagueName: block.leagueName,
-    competitionId: block.payload?.competition?.smId ?? null,
-    seasonId: block.payload?.season?.smId ?? null,
-    matches: block.payload?.upcoming ?? [],
-  }));
+  const fixturesLeagues = toFixturesLeagues(leagueBlocks);
 
   return (
     <PageShell>

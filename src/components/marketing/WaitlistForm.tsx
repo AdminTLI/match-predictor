@@ -45,7 +45,7 @@ export function WaitlistForm({
         return;
       }
       setStatus("success");
-      setMessage("Thanks - we recorded your interest. For full beta credentials, use Request beta access.");
+      setMessage("Thanks - we recorded your interest. Ready to use the app? Create an account.");
       setEmail("");
       setName("");
     } catch {
@@ -59,9 +59,9 @@ export function WaitlistForm({
       <div className="glass-surface rounded-2xl p-6 text-sm text-foreground">
         <p className="font-semibold">{message}</p>
         <p className="mt-2 text-muted">
-          Ready for credentials?{" "}
+          Ready to start?{" "}
           <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Request beta access
+            Create account
           </Link>{" "}
           or{" "}
           <Link href="/login" className="font-semibold text-primary hover:underline">
@@ -84,7 +84,7 @@ export function WaitlistForm({
           <p className="mt-1 text-sm text-muted">
             Leave your email for updates, or{" "}
             <Link href="/signup" className="font-semibold text-primary hover:underline">
-              request beta access
+              create an account
             </Link>{" "}
             with credentials. No payment today.
           </p>

@@ -9,7 +9,7 @@ import { GUIDE_PAGES } from "@/lib/marketing/guides";
 import { breadcrumbListJsonLd, buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football research guides on fair odds and xG",
+  title: "Guides - Football research on fair odds and xG",
   description:
     "Guides on fair odds, expected goals, Value Opportunities, BTTS/totals, and model reliability - research literacy without tipster noise.",
   path: "/guides",

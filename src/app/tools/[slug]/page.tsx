@@ -29,7 +29,7 @@ export async function generateMetadata({
   const tool = getToolBySlug(slug);
   if (!tool) return {};
   return buildMarketingMetadata({
-    title: tool.title,
+    title: `Tools - ${tool.title}`,
     description: tool.description,
     path: `/tools/${tool.slug}`,
   });

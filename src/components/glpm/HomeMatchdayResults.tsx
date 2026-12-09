@@ -117,21 +117,32 @@ export function HomeMatchdayResults({
   yesterday,
   todayDate,
   yesterdayDate,
+  variant = "app",
 }: {
   finishedToday: LiveScoreMatch[];
   yesterday: LiveScoreMatch[];
   todayDate: string;
   yesterdayDate: string;
+  variant?: "app" | "marketing";
 }) {
   const [selectedYesterdayId, setSelectedYesterdayId] = useState<number | null>(null);
   const selectedYesterday =
     yesterday.find((m) => m.matchSmId === selectedYesterdayId) ?? null;
+  const isMarketing = variant === "marketing";
 
   if (finishedToday.length === 0 && yesterday.length === 0) return null;
 
   return (
-    <div className="mt-12 space-y-6 border-t border-glass-border/80 pt-10">
-      <p className="text-xs text-muted">Tap a result for scorers and prediction vs outcome.</p>
+    <div
+      className={
+        isMarketing
+          ? "mt-10 space-y-6"
+          : "mt-12 space-y-6 border-t border-glass-border/80 pt-10"
+      }
+    >
+      {isMarketing ? null : (
+        <p className="text-xs text-muted">Tap a result for scorers and prediction vs outcome.</p>
+      )}
 
       {finishedToday.length > 0 ? (
         <section aria-label="Today's finished matches">

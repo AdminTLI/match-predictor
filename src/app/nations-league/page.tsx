@@ -13,7 +13,7 @@ import { resolveNlMatchPhase } from "@/lib/nations-league/nl-match-phase";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Nations League 2026/27 Hub",
+  title: "Nations League 2026/27 - Hub",
   description:
     "League A–D tables and NL Graham model predictions for UEFA Nations League 2026/27",
 };

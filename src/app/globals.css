@@ -2779,23 +2779,35 @@ body {
   }
 
   .glpm-card-flip-btn {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
     flex-shrink: 0;
     width: 100%;
     margin-top: auto;
     border: 0;
     border-radius: 0.55rem;
     background: color-mix(in srgb, var(--primary) 20%, transparent);
-    padding: 0.55rem 0.45rem;
+    padding: 0.66rem 0.45rem;
     text-align: center;
+    text-decoration: none;
     font-family: inherit;
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    line-height: 1;
     color: var(--foreground);
     cursor: pointer;
     transition: background 200ms ease;
+  }
+
+  .glpm-card-flip-btn > svg {
+    display: block;
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   .glpm-flip-front:hover .glpm-card-flip-btn {
@@ -2873,6 +2885,38 @@ body {
 }
 
 /* Marketing pages */
+@keyframes league-logo-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.league-logo-carousel-track {
+  animation: league-logo-marquee 42s linear infinite;
+  will-change: transform;
+}
+
+.league-logo-carousel:hover .league-logo-carousel-track {
+  animation-play-state: paused;
+}
+
+/* Logos are authored white-on-transparent; invert only on light theme. */
+.league-logo-img {
+  filter: none;
+}
+
+[data-theme="light"] .league-logo-img,
+:root:not([data-theme]) .league-logo-img {
+  filter: invert(1);
+}
+
+[data-theme="dark"] .league-logo-img {
+  filter: none;
+}
+
 @keyframes marketing-fade-up {
   from {
     opacity: 0;
@@ -2950,6 +2994,7 @@ body {
   .marketing-hero,
   .marketing-hero-glow,
   .marketing-reveal,
+  .league-logo-carousel-track,
   .pricing-card:hover,
   .metric-tile:hover {
     animation: none;

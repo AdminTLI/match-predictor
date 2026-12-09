@@ -5,7 +5,7 @@ import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: `Sign in to ${BRAND_NAME} after beta approval. Member access for hubs, model lines, and research tools.`,
+  description: `Sign in to ${BRAND_NAME}. Member access for hubs, model lines, and research tools.`,
   robots: { index: false, follow: false },
 };
 
@@ -22,8 +22,8 @@ export default function LoginPage() {
             Back to the fixtures, lines, and hubs.
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Sign in to open the app home, League Hub, and prediction tools. Still waiting on access?
-            Join the waitlist - multi-user accounts are next.
+            Sign in to open the app home, League Hub, Portfolio, and prediction tools. New here?
+            Create an account and choose a tier - no waitlist.
           </p>
           <ul className="mt-8 space-y-3 text-sm text-slate-700 dark:text-slate-300">
             <li className="flex gap-2">

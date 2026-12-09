@@ -9,7 +9,7 @@ import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
 import { breadcrumbListJsonLd, buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football league coverage for probability research",
+  title: "Leagues - Football coverage for probability research",
   description:
     "Club coverage across Premier League, Eredivisie, Serie A, Bundesliga, Championship, La Liga, Eerste Divisie, and Ekstraklasa - research pages, not tip lists.",
   path: "/leagues",

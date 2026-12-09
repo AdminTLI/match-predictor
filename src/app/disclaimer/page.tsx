@@ -7,7 +7,7 @@ import { CONTACT_EMAIL, COVERAGE_LEAGUES } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Research disclaimer",
+  title: "Disclaimer - Research only",
   description: `${BRAND_NAME} disclaimer: research estimates only, not betting advice. 18+.`,
   path: "/disclaimer",
 });

@@ -8,7 +8,7 @@ import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Football prediction software features",
+  title: "Features - Football prediction software",
   description: `League-first football prediction software from ${BRAND_NAME}: hubs, market probabilities, fair odds, and Value Opportunities for research.`,
   path: "/features",
 });
