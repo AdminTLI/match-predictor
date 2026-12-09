@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Check, Pencil, X } from "lucide-react";
+import { PlatformBenchmarkCompare } from "@/components/benchmark/PlatformBenchmarkCompare";
+import { PortfolioInsightsPanel } from "@/components/portfolio/PortfolioInsightsPanel";
 import { usePortfolio } from "@/components/portfolio/PortfolioProvider";
 import type { PortfolioBookmaker, PortfolioPosition } from "@/components/portfolio/types";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
@@ -84,24 +87,98 @@ function statusClass(pos: PortfolioPosition): string {
   return "text-rose-700 dark:text-rose-300";
 }
 
+type PositionPatch = Partial<
+  Pick<PortfolioPosition, "bookOdds" | "stake" | "bookmakerKey">
+>;
+
+type DraftEdit = {
+  bookmakerKey: string;
+  bookOdds: string;
+  stake: string;
+};
+
+const editInputClass =
+  "min-h-10 w-full min-w-[4.5rem] rounded-xl border border-glass-border bg-surface px-2.5 text-sm font-semibold tabular-nums text-foreground";
+
+const actionPillClass =
+  "inline-flex h-9 items-center justify-center rounded-full border border-glass-border text-xs font-semibold text-muted transition hover:bg-surface-hover hover:text-foreground";
+
 function PositionsTable({
   rows,
   bookmakers,
   onArchive,
+  onUpdate,
   empty,
 }: {
   rows: PortfolioPosition[];
   bookmakers: PortfolioBookmaker[];
   onArchive: (id: string) => void;
+  onUpdate: (id: string, patch: PositionPatch) => Promise<boolean>;
   empty: string;
 }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<DraftEdit | null>(null);
+  const [saving, setSaving] = useState(false);
+
   if (!rows.length) {
     return <p className="text-sm text-muted">{empty}</p>;
   }
 
+  const bookOptions = bookmakers.length
+    ? bookmakers
+    : NL_BOOKMAKER_PRESETS.map((b) => ({
+        id: b.key,
+        key: b.key,
+        label: b.label,
+        isCustom: false,
+        isEnabled: true,
+        sortOrder: 0,
+      }));
+
+  const startEdit = (pos: PortfolioPosition) => {
+    setEditingId(pos.id);
+    setDraft({
+      bookmakerKey: pos.bookmakerKey,
+      bookOdds: String(pos.bookOdds),
+      stake: String(pos.stake),
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setDraft(null);
+    setSaving(false);
+  };
+
+  const saveEdit = async (pos: PortfolioPosition) => {
+    if (!draft || saving) return;
+    const odds = Number(draft.bookOdds);
+    const stake = Number(draft.stake);
+    if (!Number.isFinite(odds) || odds <= 1) return;
+    if (!Number.isFinite(stake) || stake <= 0) return;
+
+    const patch: PositionPatch = {};
+    if (draft.bookmakerKey !== pos.bookmakerKey) patch.bookmakerKey = draft.bookmakerKey;
+    if (odds !== pos.bookOdds) patch.bookOdds = odds;
+    if (stake !== pos.stake) patch.stake = stake;
+
+    if (!Object.keys(patch).length) {
+      cancelEdit();
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const ok = await onUpdate(pos.id, patch);
+      if (ok) cancelEdit();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="table-h-scroll rounded-2xl border border-glass-border">
-      <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left text-sm">
+      <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left text-sm">
         <thead className="type-meta uppercase tracking-wide">
           <tr>
             {[
@@ -124,44 +201,141 @@ function PositionsTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((pos) => (
-            <tr key={pos.id} className="hover:bg-surface/40">
-              <td className="border-b border-glass-border px-3 py-2.5">
-                <p className="font-semibold text-foreground">
-                  {pos.homeTeamName ?? "Home"} - {pos.awayTeamName ?? "Away"}
-                </p>
-              </td>
-              <td className="border-b border-glass-border px-3 py-2.5 text-muted">
-                {pos.marketLabel}
-              </td>
-              <td className="border-b border-glass-border px-3 py-2.5 font-medium">
-                {bookmakerDisplayLabel(pos.bookmakerKey, bookmakers)}
-              </td>
-              <td className="border-b border-glass-border px-3 py-2.5 tabular-nums">
-                {pos.bookOdds.toFixed(2)}
-              </td>
-              <td className="border-b border-glass-border px-3 py-2.5 tabular-nums">
-                €{pos.stake.toFixed(2)}
-              </td>
-              <td className="border-b border-glass-border px-3 py-2.5 font-medium tabular-nums">
-                {money(pos.pnl)}
-              </td>
-              <td
-                className={`border-b border-glass-border px-3 py-2.5 font-semibold ${statusClass(pos)}`}
-              >
-                {statusLabel(pos)}
-              </td>
-              <td className="border-b border-glass-border px-3 py-2.5">
-                <button
-                  type="button"
-                  className="rounded-full border border-glass-border px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-surface-hover hover:text-foreground"
-                  onClick={() => onArchive(pos.id)}
+          {rows.map((pos) => {
+            const editing = editingId === pos.id && draft != null;
+            const bookKeys = new Set(bookOptions.map((b) => b.key));
+            const activeBookKey = editing ? draft.bookmakerKey : pos.bookmakerKey;
+            const missingBook =
+              activeBookKey && !bookKeys.has(activeBookKey) ? activeBookKey : null;
+
+            return (
+              <tr key={pos.id} className="hover:bg-surface/40">
+                <td className="border-b border-glass-border px-3 py-2.5">
+                  <p className="font-semibold text-foreground">
+                    {pos.homeTeamName ?? "Home"} - {pos.awayTeamName ?? "Away"}
+                  </p>
+                </td>
+                <td className="border-b border-glass-border px-3 py-2.5 text-muted">
+                  {pos.marketLabel}
+                </td>
+                <td className="border-b border-glass-border px-3 py-2.5">
+                  {editing ? (
+                    <select
+                      className={`${editInputClass} min-w-[7rem]`}
+                      aria-label="Bookmaker"
+                      value={draft.bookmakerKey}
+                      onChange={(e) =>
+                        setDraft((prev) =>
+                          prev ? { ...prev, bookmakerKey: e.target.value } : prev
+                        )
+                      }
+                    >
+                      {missingBook ? (
+                        <option value={missingBook}>
+                          {bookmakerDisplayLabel(missingBook, bookmakers)}
+                        </option>
+                      ) : null}
+                      {bookOptions.map((b) => (
+                        <option key={b.key} value={b.key}>
+                          {b.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="font-medium">
+                      {bookmakerDisplayLabel(pos.bookmakerKey, bookmakers)}
+                    </span>
+                  )}
+                </td>
+                <td className="border-b border-glass-border px-3 py-2.5">
+                  {editing ? (
+                    <input
+                      inputMode="decimal"
+                      className={editInputClass}
+                      aria-label="Odds"
+                      value={draft.bookOdds}
+                      onChange={(e) =>
+                        setDraft((prev) =>
+                          prev ? { ...prev, bookOdds: e.target.value } : prev
+                        )
+                      }
+                    />
+                  ) : (
+                    <span className="tabular-nums">{pos.bookOdds.toFixed(2)}</span>
+                  )}
+                </td>
+                <td className="border-b border-glass-border px-3 py-2.5">
+                  {editing ? (
+                    <input
+                      inputMode="decimal"
+                      className={editInputClass}
+                      aria-label="Stake"
+                      value={draft.stake}
+                      onChange={(e) =>
+                        setDraft((prev) =>
+                          prev ? { ...prev, stake: e.target.value } : prev
+                        )
+                      }
+                    />
+                  ) : (
+                    <span className="tabular-nums">€{pos.stake.toFixed(2)}</span>
+                  )}
+                </td>
+                <td className="border-b border-glass-border px-3 py-2.5 font-medium tabular-nums">
+                  {money(pos.pnl)}
+                </td>
+                <td
+                  className={`border-b border-glass-border px-3 py-2.5 font-semibold ${statusClass(pos)}`}
                 >
-                  Archive
-                </button>
-              </td>
-            </tr>
-          ))}
+                  {statusLabel(pos)}
+                </td>
+                <td className="border-b border-glass-border px-3 py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    {editing ? (
+                      <>
+                        <button
+                          type="button"
+                          className={`${actionPillClass} w-9`}
+                          aria-label="Save changes"
+                          disabled={saving}
+                          onClick={() => void saveEdit(pos)}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          className={`${actionPillClass} w-9`}
+                          aria-label="Cancel editing"
+                          disabled={saving}
+                          onClick={cancelEdit}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className={`${actionPillClass} px-3`}
+                          onClick={() => onArchive(pos.id)}
+                        >
+                          Archive
+                        </button>
+                        <button
+                          type="button"
+                          className={`${actionPillClass} w-9`}
+                          aria-label="Edit position"
+                          onClick={() => startEdit(pos)}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -174,6 +348,7 @@ export function PortfolioDashboardClient() {
     addCustomBookmaker,
     patchBookmaker,
     deleteCustomBookmaker,
+    updatePosition,
     archivePosition,
     restorePosition,
     error,
@@ -225,6 +400,13 @@ export function PortfolioDashboardClient() {
         </p>
       )}
 
+      <PlatformBenchmarkCompare showLinks={false} title="Compare" />
+
+      <PortfolioInsightsPanel
+        positions={[...open, ...history]}
+        summary={s ?? null}
+      />
+
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { label: "Open stakes", value: money(s?.openStake ?? 0).replace("+", "") },
@@ -268,11 +450,18 @@ export function PortfolioDashboardClient() {
 
       {tab === "open" || tab === "history" ? (
         <PositionsTable
+          key={tab}
           rows={tab === "open" ? open : history}
           bookmakers={bookmakers}
           onArchive={async (id) => {
             await archivePosition(id);
             await reload();
+          }}
+          onUpdate={async (id, patch) => {
+            const updated = await updatePosition(id, patch);
+            if (!updated) return false;
+            await reload();
+            return true;
           }}
           empty={
             tab === "open"

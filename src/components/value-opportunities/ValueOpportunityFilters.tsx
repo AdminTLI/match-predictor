@@ -167,6 +167,7 @@ function summarizeFilters(value: ValueOpportunityFiltersState): string {
   }
   if (value.signals.length) parts.push(`${value.signals.length} signal`);
   if (value.requireBookOdds) parts.push("Has odds");
+  if (value.hideInPortfolio) parts.push("Hide portfolio");
   if (
     value.modelOddsMin ||
     value.modelOddsMax ||
@@ -186,12 +187,15 @@ export function ValueOpportunityFilters({
   value,
   onChange,
   showConfidence,
+  showPortfolioFilter = false,
   shownCount,
   totalCount,
 }: {
   value: ValueOpportunityFiltersState;
   onChange: (next: ValueOpportunityFiltersState) => void;
   showConfidence: boolean;
+  /** Value board: hide bets already committed to portfolio. */
+  showPortfolioFilter?: boolean;
   shownCount?: number;
   totalCount?: number;
 }) {
@@ -372,6 +376,16 @@ export function ValueOpportunityFilters({
               >
                 Has market odds
               </Chip>
+              {showPortfolioFilter ? (
+                <Chip
+                  active={value.hideInPortfolio}
+                  onClick={() =>
+                    patch({ hideInPortfolio: !value.hideInPortfolio })
+                  }
+                >
+                  Hide in portfolio
+                </Chip>
+              ) : null}
             </div>
           </div>
 

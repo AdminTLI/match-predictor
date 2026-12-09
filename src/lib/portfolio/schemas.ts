@@ -11,7 +11,8 @@ function asRecord(body: unknown): Record<string, unknown> | null {
 function readNumber(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim()) {
-    const n = Number(value);
+    // Accept EU-style decimals ("2,50") as well as "2.50".
+    const n = Number(value.trim().replace(",", "."));
     if (Number.isFinite(n)) return n;
   }
   return null;
@@ -204,20 +205,68 @@ export function parsePatchBookmaker(
   return { ok: true, data: out };
 }
 
-export function parseCommitSlip(
-  body: unknown
-): ParseOk<{ itemIds?: string[] }> | ParseErr {
+export type CommitSlipLineOverride = {
+  id: string;
+  stake?: number;
+  bookOdds?: number;
+  bookmakerKey?: string;
+};
+
+export type CommitSlipInput = {
+  itemIds?: string[];
+  /** Final stake/odds/book from the bet slip UI - applied atomically at commit. */
+  lines?: CommitSlipLineOverride[];
+};
+
+export function parseCommitSlip(body: unknown): ParseOk<CommitSlipInput> | ParseErr {
   if (body == null) return { ok: true, data: {} };
   const r = asRecord(body);
   if (!r) return { ok: false, error: "Invalid body" };
-  if (r.itemIds === undefined) return { ok: true, data: {} };
-  if (!Array.isArray(r.itemIds)) return { ok: false, error: "itemIds invalid" };
-  const itemIds: string[] = [];
-  for (const id of r.itemIds) {
-    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) {
-      return { ok: false, error: "itemIds invalid" };
+
+  const out: CommitSlipInput = {};
+
+  if (r.itemIds !== undefined) {
+    if (!Array.isArray(r.itemIds)) return { ok: false, error: "itemIds invalid" };
+    const itemIds: string[] = [];
+    for (const id of r.itemIds) {
+      if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) {
+        return { ok: false, error: "itemIds invalid" };
+      }
+      itemIds.push(id);
     }
-    itemIds.push(id);
+    out.itemIds = itemIds;
   }
-  return { ok: true, data: { itemIds } };
+
+  if (r.lines !== undefined) {
+    if (!Array.isArray(r.lines)) return { ok: false, error: "lines invalid" };
+    const lines: CommitSlipLineOverride[] = [];
+    for (const raw of r.lines) {
+      const line = asRecord(raw);
+      if (!line) return { ok: false, error: "lines invalid" };
+      const id = readString(line.id);
+      if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+        return { ok: false, error: "lines invalid" };
+      }
+      const entry: CommitSlipLineOverride = { id };
+      if (line.stake !== undefined) {
+        const stake = parsePositiveStake(line.stake);
+        if (stake == null) return { ok: false, error: "stake must be > 0" };
+        entry.stake = stake;
+      }
+      if (line.bookOdds !== undefined) {
+        const bookOdds = parsePositiveOdds(line.bookOdds);
+        if (bookOdds == null) return { ok: false, error: "bookOdds must be > 1" };
+        entry.bookOdds = bookOdds;
+      }
+      if (line.bookmakerKey !== undefined) {
+        const bookmakerKey = readString(line.bookmakerKey)?.slice(0, 80);
+        if (!bookmakerKey) return { ok: false, error: "bookmakerKey invalid" };
+        entry.bookmakerKey = bookmakerKey;
+      }
+      lines.push(entry);
+    }
+    out.lines = lines;
+  }
+
+  return { ok: true, data: out };
 }

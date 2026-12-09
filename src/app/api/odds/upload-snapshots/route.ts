@@ -116,6 +116,26 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: result.error }, { status: 500 });
     }
 
+    if (result.inserted > 0) {
+      try {
+        const { syncPlatformBenchmarkPicks } = await import(
+          "@/lib/benchmark/sync-qualifying-picks"
+        );
+        const sync = await syncPlatformBenchmarkPicks();
+        if (sync.errors.length) {
+          console.warn(
+            "[odds/upload-snapshots] platform benchmark sync warnings:",
+            sync.errors.join("; ")
+          );
+        }
+      } catch (err) {
+        console.warn(
+          "[odds/upload-snapshots] platform benchmark sync failed",
+          err
+        );
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       inserted: result.inserted,

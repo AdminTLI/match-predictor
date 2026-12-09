@@ -15,6 +15,7 @@ import {
   oddsReturnTone,
 } from "@/components/value-opportunities/oddsReturnTone";
 import { AddToSlipButton } from "@/components/portfolio/AddToSlipButton";
+import { usePortfolioOptional } from "@/components/portfolio/PortfolioProvider";
 import { valueRowIdToMarketKey } from "@/lib/value-opportunities/confidence-layer";
 import {
   ValueBoardSearch,
@@ -286,6 +287,7 @@ export function ValueBoardClient({
   const [sortKey, setSortKey] = useState<SortKey>("modelEdge");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [searchTokens, setSearchTokens] = useState<BoardSearchToken[]>([]);
+  const portfolio = usePortfolioOptional();
 
   // SSR already loaded the default board (all leagues, 168h). Skip that remount
   // refetch so navigation does not pay for the same payload twice.
@@ -361,6 +363,16 @@ export function ValueBoardClient({
     setSortDir(descDefault.includes(key) ? "desc" : "asc");
   };
 
+  const portfolioKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (!portfolio?.ready) return keys;
+    for (const p of portfolio.positions) {
+      if (p.status === "archived") continue;
+      keys.add(`${p.matchSmId}:${p.rowId}`);
+    }
+    return keys;
+  }, [portfolio?.ready, portfolio?.positions]);
+
   const filtered = useMemo(() => {
     const rows = payload.rows.filter((row) => {
       if (
@@ -384,11 +396,17 @@ export function ValueBoardClient({
       ) {
         return false;
       }
+      if (
+        filters.hideInPortfolio &&
+        portfolioKeys.has(`${row.matchSmId}:${row.rowId}`)
+      ) {
+        return false;
+      }
       if (!searchTokens.length) return true;
       return searchTokens.every((token) => rowMatchesSearchToken(row, token));
     });
     return [...rows].sort((a, b) => compareRows(a, b, sortKey, sortDir));
-  }, [payload.rows, filters, searchTokens, sortKey, sortDir]);
+  }, [payload.rows, filters, portfolioKeys, searchTokens, sortKey, sortDir]);
 
   return (
     <div className="space-y-6">
@@ -451,6 +469,7 @@ export function ValueBoardClient({
         value={filters}
         onChange={setFilters}
         showConfidence
+        showPortfolioFilter
         shownCount={filtered.length}
         totalCount={payload.rowCount}
       />

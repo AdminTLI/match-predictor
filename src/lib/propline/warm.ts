@@ -189,6 +189,24 @@ export async function runProplineTotoWarm(opts?: {
   }
 
   const anyError = leagues.some((l) => l.error);
+
+  // After odds land, append-only sync qualifying Value Board rows into the
+  // platform benchmark ledger. Non-fatal so warm success is not blocked.
+  try {
+    const { syncPlatformBenchmarkPicks } = await import(
+      "@/lib/benchmark/sync-qualifying-picks"
+    );
+    const sync = await syncPlatformBenchmarkPicks();
+    if (sync.errors.length) {
+      console.warn(
+        "[propline/warm] platform benchmark sync warnings:",
+        sync.errors.join("; ")
+      );
+    }
+  } catch (err) {
+    console.warn("[propline/warm] platform benchmark sync failed", err);
+  }
+
   return {
     ok: !anyError,
     skipped: false,

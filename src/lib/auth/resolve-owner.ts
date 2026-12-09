@@ -6,6 +6,8 @@ export type PortfolioOwner = {
   userId: string;
   username: string;
   role: string;
+  /** Pricing plan from beta_access (`pulse` | `edge` | `oracle`), if set. */
+  plan: string | null;
 };
 
 export type OwnerOk = { ok: true; owner: PortfolioOwner };
@@ -15,6 +17,7 @@ type BetaLookup = {
   id: string;
   username: string;
   status: string;
+  plan: string | null;
 };
 
 /**
@@ -63,7 +66,7 @@ export async function resolvePortfolioOwner(
     };
   })
     .from("beta_access")
-    .select("id,username,status")
+    .select("id,username,status,plan")
     .ilike("username", username)
     .maybeSingle();
 
@@ -93,6 +96,7 @@ export async function resolvePortfolioOwner(
       userId: data.id,
       username: data.username,
       role: auth.session.role,
+      plan: data.plan ?? null,
     },
   };
 }

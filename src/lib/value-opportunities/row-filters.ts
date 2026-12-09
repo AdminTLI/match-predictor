@@ -42,6 +42,8 @@ export type ValueOpportunityFiltersState = {
    */
   bankroll: string;
   requireBookOdds: boolean;
+  /** Hide rows already committed to the portfolio (open/settled/void). */
+  hideInPortfolio: boolean;
   /** Empty = no signal constraint. OR within selection (row must match at least one). */
   signals: ValueSignalPreset[];
 };
@@ -68,6 +70,7 @@ export const DEFAULT_VALUE_FILTERS: ValueOpportunityFiltersState = {
   reliabilityMax: "",
   bankroll: "100",
   requireBookOdds: false,
+  hideInPortfolio: false,
   signals: [],
 };
 
@@ -229,6 +232,7 @@ export function valueFiltersActive(filters: ValueOpportunityFiltersState): boole
     Boolean(filters.reliabilityMin.trim()) ||
     Boolean(filters.reliabilityMax.trim()) ||
     filters.requireBookOdds ||
+    filters.hideInPortfolio ||
     filters.signals.length > 0
   );
 }

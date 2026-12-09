@@ -1,6 +1,27 @@
+import { settledAtInWindow } from "@/lib/benchmark/windows";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
 import { NL_BOOKMAKER_PRESETS } from "@/lib/portfolio/bookmakers";
 import type { PortfolioPositionRow } from "@/lib/portfolio/db";
+
+export type PortfolioSummaryWindowOpts = {
+  settledFromIso: string;
+  settledToIso: string;
+};
+
+/** Keep opens/void/archived; keep settled only when settled_at is in the window. */
+export function filterPortfolioRowsForSettledWindow(
+  rows: PortfolioPositionRow[],
+  opts: PortfolioSummaryWindowOpts
+): PortfolioPositionRow[] {
+  return rows.filter((r) => {
+    if (r.status !== "settled") return true;
+    return settledAtInWindow(
+      r.settled_at,
+      opts.settledFromIso,
+      opts.settledToIso
+    );
+  });
+}
 
 export type PortfolioBucketStat = {
   key: string;

@@ -3,10 +3,13 @@ import { resolvePortfolioOwner } from "@/lib/auth/resolve-owner";
 import { portfolioServiceClient, type PortfolioPositionRow } from "@/lib/portfolio/db";
 import { mapPosition } from "@/lib/portfolio/mappers";
 import { parsePositiveOdds, parsePositiveStake } from "@/lib/portfolio/schemas";
+import { positionPnl } from "@/lib/portfolio/settle-value-board-row";
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
+
+const EDITABLE_STATUSES = ["open", "settled", "void"] as const;
 
 export async function PATCH(request: NextRequest, ctx: Ctx) {
   const owner = await resolvePortfolioOwner(request);
@@ -54,12 +57,43 @@ export async function PATCH(request: NextRequest, ctx: Ctx) {
   }
 
   try {
+    const { data: existing, error: fetchErr } = await client
+      .from("user_portfolio_positions")
+      .select("*")
+      .eq("user_id", owner.owner.userId)
+      .eq("id", id)
+      .in("status", [...EDITABLE_STATUSES])
+      .is("anonymized_at", null)
+      .maybeSingle();
+
+    if (fetchErr) throw new Error(fetchErr.message);
+    if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    const row = existing as PortfolioPositionRow;
+    const nextOdds =
+      patch.book_odds !== undefined ? Number(patch.book_odds) : Number(row.book_odds);
+    const nextStake =
+      patch.stake !== undefined ? Number(patch.stake) : Number(row.stake);
+
+    if (
+      (patch.book_odds !== undefined || patch.stake !== undefined) &&
+      row.status === "settled" &&
+      row.hit != null
+    ) {
+      patch.pnl = positionPnl(Boolean(row.hit), nextStake, nextOdds);
+    } else if (
+      (patch.book_odds !== undefined || patch.stake !== undefined) &&
+      row.status === "void"
+    ) {
+      patch.pnl = 0;
+    }
+
     const { data, error } = await client
       .from("user_portfolio_positions")
       .update(patch)
       .eq("user_id", owner.owner.userId)
       .eq("id", id)
-      .eq("status", "open")
+      .in("status", [...EDITABLE_STATUSES])
       .is("anonymized_at", null)
       .select("*")
       .maybeSingle();

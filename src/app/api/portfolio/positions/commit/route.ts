@@ -51,28 +51,36 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Slip is empty" }, { status: 400 });
     }
 
+    const overrides = new Map(
+      (parsed.data.lines ?? []).map((line) => [line.id, line] as const)
+    );
+
     const now = new Date().toISOString();
-    const inserts = items.map((item) => ({
-      user_id: owner.owner.userId,
-      match_sm_id: item.match_sm_id,
-      league_sm_id: item.league_sm_id,
-      home_team_name: item.home_team_name,
-      away_team_name: item.away_team_name,
-      kickoff_at: item.kickoff_at,
-      row_id: item.row_id,
-      market_label: item.market_label,
-      family: item.family,
-      market_key: item.market_key,
-      bookmaker_key: item.bookmaker_key,
-      book_odds: item.book_odds,
-      stake: item.stake,
-      model_prob: item.model_prob,
-      fair_odds: item.fair_odds,
-      status: "open",
-      source: item.source,
-      created_at: now,
-      updated_at: now,
-    }));
+    const inserts = items.map((item) => {
+      const line = overrides.get(item.id);
+      return {
+        user_id: owner.owner.userId,
+        match_sm_id: item.match_sm_id,
+        league_sm_id: item.league_sm_id,
+        home_team_name: item.home_team_name,
+        away_team_name: item.away_team_name,
+        kickoff_at: item.kickoff_at,
+        row_id: item.row_id,
+        market_label: item.market_label,
+        family: item.family,
+        market_key: item.market_key,
+        bookmaker_key: line?.bookmakerKey ?? item.bookmaker_key,
+        book_odds: line?.bookOdds ?? item.book_odds,
+        // Prefer the stake typed in the bet slip over the DB default (€1).
+        stake: line?.stake ?? item.stake,
+        model_prob: item.model_prob,
+        fair_odds: item.fair_odds,
+        status: "open",
+        source: item.source,
+        created_at: now,
+        updated_at: now,
+      };
+    });
 
     const { data: created, error: insertError } = await client
       .from("user_portfolio_positions")

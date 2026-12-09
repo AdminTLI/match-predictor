@@ -358,7 +358,7 @@ export function ValueBoardSearch({
   };
 
   return (
-    <div ref={rootRef} className="relative space-y-2">
+    <div ref={rootRef} className="relative z-40 space-y-2">
       <label className="type-meta font-semibold uppercase tracking-wide text-muted">
         Search board
       </label>
@@ -421,7 +421,7 @@ export function ValueBoardSearch({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-2xl border border-glass-border bg-background py-1 shadow-lg"
+          className="absolute z-50 mt-1 max-h-72 w-full overflow-auto rounded-2xl border border-glass-border bg-background py-1 shadow-lg"
         >
           {suggestions.map((s, idx) => {
             const active = idx === activeIndex;

@@ -384,7 +384,7 @@ export async function runGlpmNightRefresh(
   }
 
   // Value Opportunities: score finished locks → rebuild per-league confidence layers.
-  // Also settle open user portfolio positions against final scores.
+  // Also settle open user portfolio positions and platform benchmark picks.
   if (!dryRun) {
     try {
       const { settleOpenPortfolioPositions, anonymizeExpiredArchivedPositions } =
@@ -397,6 +397,36 @@ export async function runGlpmNightRefresh(
     } catch (err) {
       notes.push(
         `WARNING portfolio settle failed (non-fatal): ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
+    }
+
+    try {
+      const { syncPlatformBenchmarkPicks } = await import(
+        "@/lib/benchmark/sync-qualifying-picks"
+      );
+      const { syncOpenPlatformPicksFromOddsHistory } = await import(
+        "@/lib/benchmark/sync-open-from-odds-history"
+      );
+      const { backfillSettledPlatformBenchmarkPicks } = await import(
+        "@/lib/benchmark/backfill-settled-picks"
+      );
+      const { settleOpenPlatformPicks } = await import(
+        "@/lib/benchmark/settle-open-picks"
+      );
+      const sync = await syncPlatformBenchmarkPicks();
+      const hist = await syncOpenPlatformPicksFromOddsHistory();
+      const backfill = await backfillSettledPlatformBenchmarkPicks({
+        lookbackDays: 14,
+      });
+      const platform = await settleOpenPlatformPicks();
+      notes.push(
+        `platform benchmark sync inserted=${sync.inserted} hist inserted=${hist.inserted} backfill upserted=${backfill.upserted} settle=${platform.settled}/${platform.scanned}`
+      );
+    } catch (err) {
+      notes.push(
+        `WARNING platform benchmark settle failed (non-fatal): ${
           err instanceof Error ? err.message : String(err)
         }`
       );

@@ -42,7 +42,18 @@ type PortfolioContextValue = {
   ) => Promise<boolean>;
   removeSlipItem: (id: string) => Promise<boolean>;
   clearSlip: () => Promise<boolean>;
-  commitSlip: () => Promise<boolean>;
+  commitSlip: (
+    lines?: Array<{
+      id: string;
+      stake?: number;
+      bookOdds?: number;
+      bookmakerKey?: string;
+    }>
+  ) => Promise<boolean>;
+  updatePosition: (
+    id: string,
+    patch: Partial<Pick<PortfolioPosition, "bookOdds" | "stake" | "bookmakerKey">>
+  ) => Promise<PortfolioPosition | null>;
   archivePosition: (id: string) => Promise<boolean>;
   restorePosition: (id: string) => Promise<boolean>;
   addCustomBookmaker: (label: string) => Promise<boolean>;
@@ -221,30 +232,19 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       id: string,
       patch: Partial<Pick<PortfolioSlipItem, "bookOdds" | "stake" | "bookmakerKey">>
     ) => {
-      const current = slipItems.find((i) => i.id === id);
-      if (!current) return false;
-      const res = await fetch("/api/portfolio/slip/items", {
-        method: "PUT",
+      // Patch by id only. A full match/row upsert can recreate a slip line after
+      // commit deleted it, which then becomes a second portfolio position.
+      const res = await fetch(`/api/portfolio/slip/items/${id}`, {
+        method: "PATCH",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          matchSmId: current.matchSmId,
-          leagueSmId: current.leagueSmId,
-          homeTeamName: current.homeTeamName,
-          awayTeamName: current.awayTeamName,
-          kickoffAt: current.kickoffAt,
-          rowId: current.rowId,
-          marketLabel: current.marketLabel,
-          family: current.family,
-          marketKey: current.marketKey,
-          bookmakerKey: patch.bookmakerKey ?? current.bookmakerKey,
-          bookOdds: patch.bookOdds ?? current.bookOdds,
-          stake: patch.stake ?? current.stake,
-          modelProb: current.modelProb,
-          fairOdds: current.fairOdds,
-          source: current.source,
-        }),
+        body: JSON.stringify(patch),
       });
+      if (res.status === 404) {
+        // Already committed/removed - ignore late blur saves.
+        setSlipItems((prev) => prev.filter((i) => i.id !== id));
+        return true;
+      }
       const body = await readJson(res);
       if (!res.ok) {
         setError(body?.error || "Failed to update slip");
@@ -253,7 +253,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       setSlipItems((prev) => prev.map((i) => (i.id === id ? body.item : i)));
       return true;
     },
-    [slipItems]
+    []
   );
 
   const removeSlipItem = useCallback(async (id: string) => {
@@ -284,24 +284,57 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     return true;
   }, []);
 
-  const commitSlip = useCallback(async () => {
-    const res = await fetch("/api/portfolio/positions/commit", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    const body = await readJson(res);
-    if (!res.ok) {
-      setError(body?.error || "Failed to commit slip");
-      return false;
-    }
-    setSlipItems([]);
-    setPositions((prev) => [...(body.positions ?? []), ...prev]);
-    await refresh();
-    setCartOpen(false);
-    return true;
-  }, [refresh]);
+  const commitSlip = useCallback(
+    async (
+      lines?: Array<{
+        id: string;
+        stake?: number;
+        bookOdds?: number;
+        bookmakerKey?: string;
+      }>
+    ) => {
+      const res = await fetch("/api/portfolio/positions/commit", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(lines?.length ? { lines } : {}),
+      });
+      const body = await readJson(res);
+      if (!res.ok) {
+        setError(body?.error || "Failed to commit slip");
+        return false;
+      }
+      setSlipItems([]);
+      setPositions((prev) => [...(body.positions ?? []), ...prev]);
+      await refresh();
+      setCartOpen(false);
+      return true;
+    },
+    [refresh]
+  );
+
+  const updatePosition = useCallback(
+    async (
+      id: string,
+      patch: Partial<Pick<PortfolioPosition, "bookOdds" | "stake" | "bookmakerKey">>
+    ) => {
+      const res = await fetch(`/api/portfolio/positions/${id}`, {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const body = await readJson(res);
+      if (!res.ok) {
+        setError(body?.error || "Failed to update position");
+        return null;
+      }
+      const position = body.position as PortfolioPosition;
+      setPositions((prev) => prev.map((p) => (p.id === id ? position : p)));
+      return position;
+    },
+    []
+  );
 
   const archivePosition = useCallback(async (id: string) => {
     const res = await fetch(`/api/portfolio/positions/${id}`, {
@@ -417,6 +450,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       removeSlipItem,
       clearSlip,
       commitSlip,
+      updatePosition,
       archivePosition,
       restorePosition,
       addCustomBookmaker,
@@ -442,6 +476,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       removeSlipItem,
       clearSlip,
       commitSlip,
+      updatePosition,
       archivePosition,
       restorePosition,
       addCustomBookmaker,

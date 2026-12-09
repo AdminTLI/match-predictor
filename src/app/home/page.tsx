@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { PlatformBenchmarkCompare } from "@/components/benchmark/PlatformBenchmarkCompare";
 import { HomeLeagueFixturesPanel } from "@/components/glpm/HomeLeagueFixturesPanel";
 import { HomeLeagueStandingsPanel } from "@/components/glpm/HomeLeagueStandingsPanel";
 import {
@@ -229,6 +230,10 @@ export default async function HomePage() {
             Explore League xG
           </Link>
         </div>
+      </section>
+
+      <section className="mt-12">
+        <PlatformBenchmarkCompare />
       </section>
 
       <section className="mt-12">

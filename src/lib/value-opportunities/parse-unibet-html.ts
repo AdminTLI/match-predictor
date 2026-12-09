@@ -106,6 +106,16 @@ export function extractHtmlFromMhtml(raw: string): string {
   return best ?? raw;
 }
 
+/**
+ * Toto Vue markup wraps outcome labels/prices in HTML comments
+ * (`<!--[-->Gelijkspel<!--]-->`). Strip comments so label/value regexes can
+ * read the text nodes; otherwise Toto extraction returns zero pairs and the
+ * generic fallback invents draw prices from form aria-labels.
+ */
+export function stripHtmlComments(html: string): string {
+  return html.replace(/<!--[\s\S]*?-->/g, "");
+}
+
 function stripWeddenPrefix(title: string): string {
   return title.replace(/^wedden\s+op\s+/i, "").trim();
 }
@@ -196,10 +206,11 @@ export type TotoMarketSection = {
 
 /** Toto renders outcome name and decimal in sibling label/value spans. */
 export function extractTotoLabelPrices(html: string): TotoLabelPrice[] {
+  const cleaned = stripHtmlComments(html);
   const out: TotoLabelPrice[] = [];
   const re = new RegExp(TOTO_LABEL_VALUE_RE.source, "gi");
   let m: RegExpExecArray | null;
-  while ((m = re.exec(html))) {
+  while ((m = re.exec(cleaned))) {
     const label = m[1].replace(/\s+/g, " ").trim();
     const price = toDecimal(m[2]);
     if (!label || price == null) continue;
@@ -210,24 +221,25 @@ export function extractTotoLabelPrices(html: string): TotoLabelPrice[] {
 
 /** Split Toto page into accordion sections with their label/price pairs. */
 export function extractTotoSections(html: string): TotoMarketSection[] {
+  const cleaned = stripHtmlComments(html);
   const nameRe =
     /_name_1blp5_\d+[^>]*>\s*(?:<!---->)?\s*([^<]+?)\s*<\/span>/gi;
   const names: { name: string; index: number }[] = [];
   let m: RegExpExecArray | null;
-  while ((m = nameRe.exec(html))) {
+  while ((m = nameRe.exec(cleaned))) {
     names.push({ name: m[1].replace(/\s+/g, " ").trim(), index: m.index });
   }
   if (!names.length) {
-    const pairs = extractTotoLabelPrices(html);
+    const pairs = extractTotoLabelPrices(cleaned);
     return pairs.length ? [{ name: "", pairs }] : [];
   }
   const sections: TotoMarketSection[] = [];
   for (let i = 0; i < names.length; i++) {
     const start = names[i].index;
-    const end = i + 1 < names.length ? names[i + 1].index : html.length;
+    const end = i + 1 < names.length ? names[i + 1].index : cleaned.length;
     sections.push({
       name: names[i].name,
-      pairs: extractTotoLabelPrices(html.slice(start, end)),
+      pairs: extractTotoLabelPrices(cleaned.slice(start, end)),
     });
   }
   return sections;
@@ -246,7 +258,13 @@ function teamTokenMatch(label: string, team: string | null | undefined): boolean
 
 function isDrawLabel(label: string): boolean {
   const n = norm(label);
-  return n === "x" || n === "draw" || n === "gelijkspel" || n === "gelijk";
+  return (
+    n === "x" ||
+    n === "draw" ||
+    n === "gelijkspel" ||
+    n === "gelijk" ||
+    n === "remis"
+  );
 }
 
 function parseSignedLine(label: string): number | null {
@@ -520,7 +538,8 @@ export function mapTotoSectionsToOdds(
     if (!section.pairs.length) continue;
     const name = section.name;
 
-    if (/^resultaat\s*-\s*vroege uitbetaling$/i.test(name)) {
+    // Newer Toto pages use "Resultaat"; older saves used "Resultaat - Vroege uitbetaling".
+    if (/^resultaat(?:\s*-\s*vroege uitbetaling)?$/i.test(name)) {
       mapResultSection(section.pairs, home, away, odds, seen);
       continue;
     }
@@ -620,7 +639,9 @@ function parseGenericBlocks(
         continue;
       }
     }
-    if (n === "x" || n === "draw" || n.includes("gelijk")) {
+    // Exact draw labels only - `includes("gelijk")` matched form blurbs like
+    // "Recente vorm: Gewonnen, Gelijkspel, ..." and filled 20/99 garbage prices.
+    if (n === "x" || n === "draw" || n === "gelijkspel" || n === "gelijk" || n === "remis") {
       pushOdds(odds, seen, "1x2-draw", price, block);
       continue;
     }

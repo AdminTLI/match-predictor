@@ -110,7 +110,9 @@ export function buildValueBoardCandidates(input: {
   bttsNo: number;
   overUnder: Record<string, { over?: number; under?: number }>;
   scoreMatrix: number[][];
+  /** Kept for call-site compatibility; Selection uses Home/Away labels. */
   homeLabel: string;
+  /** Kept for call-site compatibility; Selection uses Home/Away labels. */
   awayLabel: string;
 }): Cand[] {
   const overUnderFull: Record<string, { over: number; under: number }> = {};
@@ -179,13 +181,14 @@ export function buildValueBoardCandidates(input: {
 
   for (const line of derived.europeanHandicap ?? []) {
     // Home-perspective line; away/draw labels use each side's own signed handicap
-    // (away mirrors home so "Sunderland EH +2.0" means Sunderland starts +2).
+    // (away mirrors home so "Away EH +2.0" means away starts +2). Use Home/Away
+    // (not club names) so the Selection column stays readable on /value.
     const homeTag = formatSignedHandicap(line.line);
     const awayTag = formatSignedHandicap(-line.line);
     cands.push(
       {
         id: `eh-${line.line}-h`,
-        market: `${input.homeLabel} EH ${homeTag}`,
+        market: `Home EH ${homeTag}`,
         family: "European handicap",
         modelProb: line.home,
       },
@@ -197,7 +200,7 @@ export function buildValueBoardCandidates(input: {
       },
       {
         id: `eh-${line.line}-a`,
-        market: `${input.awayLabel} EH ${awayTag}`,
+        market: `Away EH ${awayTag}`,
         family: "European handicap",
         modelProb: line.away,
       }
@@ -210,13 +213,13 @@ export function buildValueBoardCandidates(input: {
     cands.push(
       {
         id: `ah-home-${line.line}`,
-        market: `${input.homeLabel} AH ${homeTag}`,
+        market: `Home AH ${homeTag}`,
         family: "Asian handicap",
         modelProb: line.homeCover,
       },
       {
         id: `ah-away-${line.line}`,
-        market: `${input.awayLabel} AH ${awayTag}`,
+        market: `Away AH ${awayTag}`,
         family: "Asian handicap",
         modelProb: line.awayCover,
       }
