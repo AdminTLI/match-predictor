@@ -23,6 +23,7 @@ import {
 import { upsertProviderPayload } from "../upsertPayload";
 import { currentGoalsFromScores } from "@/lib/glpm/live-scores/score-from-payload";
 import { resolveSportmonksKickoff } from "@/lib/glpm/sportmonks/matchday";
+import type { GlpmMetricSource } from "../../types";
 
 type Client = SupabaseClient<Database>;
 type StatsInsert = Database["public"]["Tables"]["glpm_match_team_stats"]["Insert"];
@@ -34,6 +35,18 @@ const UNDERSTAT_OVERLAY_KEYS = [
   "set_piece_xg",
   "field_tilt",
 ] as const;
+
+const METRIC_SOURCES = new Set<string>([
+  "sportmonks",
+  "wyscout",
+  "understat",
+  "xgscore",
+]);
+
+function asMetricSource(value: string | null | undefined): GlpmMetricSource | null {
+  if (!value || !METRIC_SOURCES.has(value)) return null;
+  return value as GlpmMetricSource;
+}
 
 type UnderstatOverlayRow = {
   team_sm_id: number;
@@ -144,7 +157,7 @@ export function preserveUnderstatOverlays(
       next.xg = prev.xg;
       // Keep explicit source when set. xGscore may live in payload only until
       // migration 071 widens the xg_source check constraint.
-      next.xg_source = prev.xg_source ?? null;
+      next.xg_source = asMetricSource(prev.xg_source);
       nextPayload.xg_proxy = false;
       if (typeof prevPayload.xg_provider === "string") {
         nextPayload.xg_provider = prevPayload.xg_provider;
@@ -172,7 +185,7 @@ export function preserveUnderstatOverlays(
       prev.psxg_faced != null
     ) {
       next.psxg_faced = prev.psxg_faced;
-      next.psxg_source = prev.psxg_source ?? "sportmonks";
+      next.psxg_source = asMetricSource(prev.psxg_source) ?? "sportmonks";
       nextPayload.psxg_proxy = false;
       if (prev.goals_prevented != null) {
         next.goals_prevented = prev.goals_prevented;
