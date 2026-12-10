@@ -1,0 +1,216 @@
+{
+  "key": "la_liga-2026-sm-xg",
+  "season_sm_id": 27965,
+  "competition_sm_id": 564,
+  "as_of_date": "2026-12-02",
+  "model_version": "sm_xg_season_v1",
+  "teams_imported": 20,
+  "max_matches": 16,
+  "provider_fill_rate": 0.993421052631579,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "FC Barcelona",
+      "quality_overall": 92.0,
+      "r_attack": 92.0,
+      "r_defence": 92.0,
+      "r_finishing": 92.0,
+      "xg": 50.65,
+      "xga": 16.87
+    },
+    {
+      "rank": 2,
+      "team": "Real Madrid",
+      "quality_overall": 79.7,
+      "r_attack": 83.86,
+      "r_defence": 83.86,
+      "r_finishing": 71.37,
+      "xg": 38.64,
+      "xga": 17.26
+    },
+    {
+      "rank": 3,
+      "team": "Atl\u00e9tico de Madrid",
+      "quality_overall": 79.23,
+      "r_attack": 81.06,
+      "r_defence": 75.58,
+      "r_finishing": 81.06,
+      "xg": 31.69,
+      "xga": 19.38
+    },
+    {
+      "rank": 4,
+      "team": "Sevilla",
+      "quality_overall": 73.24,
+      "r_attack": 64.74,
+      "r_defence": 72.63,
+      "r_finishing": 82.36,
+      "xg": 20.28,
+      "xga": 19.44
+    },
+    {
+      "rank": 5,
+      "team": "Real Betis",
+      "quality_overall": 67.55,
+      "r_attack": 72.63,
+      "r_defence": 52.9,
+      "r_finishing": 77.11,
+      "xg": 24.73,
+      "xga": 26.84
+    },
+    {
+      "rank": 6,
+      "team": "Deportivo Alav\u00e9s",
+      "quality_overall": 66.05,
+      "r_attack": 66.71,
+      "r_defence": 68.69,
+      "r_finishing": 62.76,
+      "xg": 22.41,
+      "xga": 21.21
+    },
+    {
+      "rank": 7,
+      "team": "Athletic Club",
+      "quality_overall": 65.65,
+      "r_attack": 69.95,
+      "r_defence": 78.42,
+      "r_finishing": 48.58,
+      "xg": 24.21,
+      "xga": 17.36
+    },
+    {
+      "rank": 8,
+      "team": "Real Sociedad",
+      "quality_overall": 65.33,
+      "r_attack": 75.58,
+      "r_defence": 46.94,
+      "r_finishing": 73.47,
+      "xg": 25.24,
+      "xga": 29.4
+    },
+    {
+      "rank": 9,
+      "team": "Deportivo A Coru\u00f1a",
+      "quality_overall": 63.42,
+      "r_attack": 56.84,
+      "r_defence": 58.81,
+      "r_finishing": 74.6,
+      "xg": 18.16,
+      "xga": 23.14
+    },
+    {
+      "rank": 10,
+      "team": "Espanyol",
+      "quality_overall": 61.93,
+      "r_attack": 50.39,
+      "r_defence": 70.66,
+      "r_finishing": 64.74,
+      "xg": 16.21,
+      "xga": 20.67
+    },
+    {
+      "rank": 11,
+      "team": "Villarreal",
+      "quality_overall": 61.41,
+      "r_attack": 77.11,
+      "r_defence": 77.11,
+      "r_finishing": 30.0,
+      "xg": 28.83,
+      "xga": 19.03
+    },
+    {
+      "rank": 12,
+      "team": "Rayo Vallecano",
+      "quality_overall": 61.35,
+      "r_attack": 62.58,
+      "r_defence": 66.27,
+      "r_finishing": 55.21,
+      "xg": 20.28,
+      "xga": 21.46
+    },
+    {
+      "rank": 13,
+      "team": "Osasuna",
+      "quality_overall": 58.82,
+      "r_attack": 60.79,
+      "r_defence": 62.76,
+      "r_finishing": 52.9,
+      "xg": 20.06,
+      "xga": 21.91
+    },
+    {
+      "rank": 14,
+      "team": "Levante",
+      "quality_overall": 56.88,
+      "r_attack": 58.81,
+      "r_defence": 45.13,
+      "r_finishing": 66.71,
+      "xg": 19.13,
+      "xga": 29.68
+    },
+    {
+      "rank": 15,
+      "team": "Elche",
+      "quality_overall": 56.84,
+      "r_attack": 54.87,
+      "r_defence": 54.87,
+      "r_finishing": 60.79,
+      "xg": 17.44,
+      "xga": 26.07
+    },
+    {
+      "rank": 16,
+      "team": "Racing Santander",
+      "quality_overall": 55.79,
+      "r_attack": 68.69,
+      "r_defence": 30.0,
+      "r_finishing": 68.69,
+      "xg": 23.76,
+      "xga": 32.69
+    },
+    {
+      "rank": 17,
+      "team": "Valencia",
+      "quality_overall": 55.13,
+      "r_attack": 47.76,
+      "r_defence": 60.79,
+      "r_finishing": 56.84,
+      "xg": 15.28,
+      "xga": 22.89
+    },
+    {
+      "rank": 18,
+      "team": "Celta de Vigo",
+      "quality_overall": 54.26,
+      "r_attack": 52.9,
+      "r_defence": 64.74,
+      "r_finishing": 45.13,
+      "xg": 17.41,
+      "xga": 21.65
+    },
+    {
+      "rank": 19,
+      "team": "M\u00e1laga",
+      "quality_overall": 51.44,
+      "r_attack": 45.13,
+      "r_defence": 50.39,
+      "r_finishing": 58.81,
+      "xg": 15.11,
+      "xga": 29.1
+    },
+    {
+      "rank": 20,
+      "team": "Getafe",
+      "quality_overall": 45.74,
+      "r_attack": 30.0,
+      "r_defence": 56.84,
+      "r_finishing": 50.39,
+      "xg": 12.08,
+      "xga": 25.55
+    }
+  ],
+  "dry_run": false,
+  "finished_matches": 152,
+  "matches_with_provider_xg": 151,
+  "matches_with_proxy_only": 1
+}

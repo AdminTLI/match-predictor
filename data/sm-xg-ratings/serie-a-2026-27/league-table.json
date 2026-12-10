@@ -1,0 +1,222 @@
+[
+  {
+    "team_sm_id": 2930,
+    "team": "Inter",
+    "matches": 11,
+    "goals": 32.0,
+    "ga": 18.0,
+    "xG": 28.253700000000002,
+    "xGA": 11.935200000000002,
+    "goals_minus_xg": 3.746299999999998,
+    "number": 1
+  },
+  {
+    "team_sm_id": 37,
+    "team": "Roma",
+    "matches": 11,
+    "goals": 30.0,
+    "ga": 11.0,
+    "xG": 24.464199999999998,
+    "xGA": 15.4319,
+    "goals_minus_xg": 5.535800000000002,
+    "number": 2
+  },
+  {
+    "team_sm_id": 708,
+    "team": "Atalanta",
+    "matches": 11,
+    "goals": 21.0,
+    "ga": 24.0,
+    "xG": 22.5958,
+    "xGA": 19.2638,
+    "goals_minus_xg": -1.5958000000000006,
+    "number": 3
+  },
+  {
+    "team_sm_id": 597,
+    "team": "Napoli",
+    "matches": 11,
+    "goals": 14.0,
+    "ga": 10.0,
+    "xG": 21.093200000000003,
+    "xGA": 11.496,
+    "goals_minus_xg": -7.093200000000003,
+    "number": 4
+  },
+  {
+    "team_sm_id": 4070,
+    "team": "Frosinone",
+    "matches": 10,
+    "goals": 25.0,
+    "ga": 20.0,
+    "xG": 20.9047,
+    "xGA": 20.196299999999997,
+    "goals_minus_xg": 4.095300000000002,
+    "number": 5
+  },
+  {
+    "team_sm_id": 43,
+    "team": "Lazio",
+    "matches": 11,
+    "goals": 28.0,
+    "ga": 11.0,
+    "xG": 17.8559,
+    "xGA": 14.205499999999999,
+    "goals_minus_xg": 10.144100000000002,
+    "number": 6
+  },
+  {
+    "team_sm_id": 1628,
+    "team": "Monza",
+    "matches": 11,
+    "goals": 18.0,
+    "ga": 21.0,
+    "xG": 17.3479,
+    "xGA": 18.995,
+    "goals_minus_xg": 0.6521000000000008,
+    "number": 7
+  },
+  {
+    "team_sm_id": 8513,
+    "team": "Bologna",
+    "matches": 11,
+    "goals": 16.0,
+    "ga": 11.0,
+    "xG": 17.262100000000004,
+    "xGA": 16.2747,
+    "goals_minus_xg": -1.2621000000000038,
+    "number": 8
+  },
+  {
+    "team_sm_id": 113,
+    "team": "AC Milan",
+    "matches": 11,
+    "goals": 25.0,
+    "ga": 12.0,
+    "xG": 17.0051,
+    "xGA": 11.136,
+    "goals_minus_xg": 7.994900000000001,
+    "number": 9
+  },
+  {
+    "team_sm_id": 268,
+    "team": "Como",
+    "matches": 11,
+    "goals": 16.0,
+    "ga": 9.0,
+    "xG": 16.9219,
+    "xGA": 13.025799999999998,
+    "goals_minus_xg": -0.9219000000000008,
+    "number": 10
+  },
+  {
+    "team_sm_id": 109,
+    "team": "Fiorentina",
+    "matches": 10,
+    "goals": 15.0,
+    "ga": 19.0,
+    "xG": 16.3554,
+    "xGA": 14.9963,
+    "goals_minus_xg": -1.3553999999999995,
+    "number": 11
+  },
+  {
+    "team_sm_id": 267,
+    "team": "Venezia",
+    "matches": 10,
+    "goals": 6.0,
+    "ga": 15.0,
+    "xG": 15.934099999999997,
+    "xGA": 15.6991,
+    "goals_minus_xg": -9.934099999999997,
+    "number": 12
+  },
+  {
+    "team_sm_id": 625,
+    "team": "Juventus",
+    "matches": 11,
+    "goals": 19.0,
+    "ga": 14.0,
+    "xG": 15.174700000000001,
+    "xGA": 11.646099999999999,
+    "goals_minus_xg": 3.8252999999999986,
+    "number": 13
+  },
+  {
+    "team_sm_id": 7790,
+    "team": "Lecce",
+    "matches": 11,
+    "goals": 12.0,
+    "ga": 22.0,
+    "xG": 12.6794,
+    "xGA": 18.8,
+    "goals_minus_xg": -0.6793999999999993,
+    "number": 14
+  },
+  {
+    "team_sm_id": 613,
+    "team": "Torino",
+    "matches": 11,
+    "goals": 14.0,
+    "ga": 17.0,
+    "xG": 12.329900000000002,
+    "xGA": 15.224899999999998,
+    "goals_minus_xg": 1.670099999999998,
+    "number": 15
+  },
+  {
+    "team_sm_id": 585,
+    "team": "Cagliari",
+    "matches": 11,
+    "goals": 9.0,
+    "ga": 20.0,
+    "xG": 11.568999999999999,
+    "xGA": 20.0206,
+    "goals_minus_xg": -2.568999999999999,
+    "number": 16
+  },
+  {
+    "team_sm_id": 346,
+    "team": "Udinese",
+    "matches": 11,
+    "goals": 9.0,
+    "ga": 25.0,
+    "xG": 11.0776,
+    "xGA": 19.5324,
+    "goals_minus_xg": -2.0776000000000003,
+    "number": 17
+  },
+  {
+    "team_sm_id": 2714,
+    "team": "Sassuolo",
+    "matches": 11,
+    "goals": 12.0,
+    "ga": 28.0,
+    "xG": 11.044,
+    "xGA": 24.3357,
+    "goals_minus_xg": 0.9559999999999995,
+    "number": 18
+  },
+  {
+    "team_sm_id": 398,
+    "team": "Parma",
+    "matches": 11,
+    "goals": 9.0,
+    "ga": 22.0,
+    "xG": 10.972000000000001,
+    "xGA": 23.630599999999998,
+    "goals_minus_xg": -1.9720000000000013,
+    "number": 19
+  },
+  {
+    "team_sm_id": 102,
+    "team": "Genoa",
+    "matches": 10,
+    "goals": 13.0,
+    "ga": 14.0,
+    "xG": 9.479700000000001,
+    "xGA": 14.4744,
+    "goals_minus_xg": 3.520299999999999,
+    "number": 20
+  }
+]

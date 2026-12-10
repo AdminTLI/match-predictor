@@ -1,0 +1,174 @@
+{
+  "key": "ekstraklasa-2026",
+  "season_sm_id": 27919,
+  "competition_sm_id": 453,
+  "as_of_date": "2026-12-07",
+  "model_version": "standings_goals_season_v1",
+  "teams_imported": 18,
+  "max_matches": 17,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Lech Pozna\u0144",
+      "quality_overall": 89.89,
+      "r_attack": 94.0,
+      "r_defence": 81.67,
+      "r_finishing": 94.0,
+      "points": 37
+    },
+    {
+      "rank": 2,
+      "team": "Legia Warszawa",
+      "quality_overall": 84.67,
+      "r_attack": 80.0,
+      "r_defence": 89.0,
+      "r_finishing": 85.0,
+      "points": 31
+    },
+    {
+      "rank": 3,
+      "team": "G\u00f3rnik Zabrze",
+      "quality_overall": 81.64,
+      "r_attack": 74.25,
+      "r_defence": 89.0,
+      "r_finishing": 81.67,
+      "points": 37
+    },
+    {
+      "rank": 4,
+      "team": "Katowice",
+      "quality_overall": 75.44,
+      "r_attack": 80.0,
+      "r_defence": 68.0,
+      "r_finishing": 78.33,
+      "points": 25
+    },
+    {
+      "rank": 5,
+      "team": "Piast Gliwice",
+      "quality_overall": 72.58,
+      "r_attack": 74.25,
+      "r_defence": 68.0,
+      "r_finishing": 75.5,
+      "points": 28
+    },
+    {
+      "rank": 6,
+      "team": "Pogo\u0144 Szczecin",
+      "quality_overall": 72.17,
+      "r_attack": 66.75,
+      "r_defence": 76.75,
+      "r_finishing": 73.0,
+      "points": 28
+    },
+    {
+      "rank": 7,
+      "team": "Wis\u0142a Krak\u00f3w",
+      "quality_overall": 68.0,
+      "r_attack": 61.75,
+      "r_defence": 73.0,
+      "r_finishing": 69.25,
+      "points": 26
+    },
+    {
+      "rank": 8,
+      "team": "Zag\u0142\u0119bie Lubin",
+      "quality_overall": 66.33,
+      "r_attack": 53.0,
+      "r_defence": 76.75,
+      "r_finishing": 69.25,
+      "points": 29
+    },
+    {
+      "rank": 9,
+      "team": "Jagiellonia Bia\u0142ystok",
+      "quality_overall": 63.42,
+      "r_attack": 56.75,
+      "r_defence": 68.0,
+      "r_finishing": 65.5,
+      "points": 28
+    },
+    {
+      "rank": 10,
+      "team": "Widzew Lodz",
+      "quality_overall": 63.42,
+      "r_attack": 66.75,
+      "r_defence": 60.5,
+      "r_finishing": 63.0,
+      "points": 17
+    },
+    {
+      "rank": 11,
+      "team": "Rak\u00f3w Cz\u0119stochowa",
+      "quality_overall": 63.14,
+      "r_attack": 85.0,
+      "r_defence": 45.17,
+      "r_finishing": 59.25,
+      "points": 18
+    },
+    {
+      "rank": 12,
+      "team": "Cracovia Krak\u00f3w",
+      "quality_overall": 60.5,
+      "r_attack": 61.75,
+      "r_defence": 60.5,
+      "r_finishing": 59.25,
+      "points": 21
+    },
+    {
+      "rank": 13,
+      "team": "Motor Lublin",
+      "quality_overall": 59.67,
+      "r_attack": 70.5,
+      "r_defence": 53.0,
+      "r_finishing": 55.5,
+      "points": 21
+    },
+    {
+      "rank": 14,
+      "team": "Wis\u0142a P\u0142ock",
+      "quality_overall": 49.83,
+      "r_attack": 36.0,
+      "r_defence": 60.5,
+      "r_finishing": 53.0,
+      "points": 19
+    },
+    {
+      "rank": 15,
+      "team": "\u015al\u0105sk Wroc\u0142aw",
+      "quality_overall": 49.06,
+      "r_attack": 50.17,
+      "r_defence": 50.17,
+      "r_finishing": 46.83,
+      "points": 13
+    },
+    {
+      "rank": 16,
+      "team": "Wieczysta Krak\u00f3w",
+      "quality_overall": 48.47,
+      "r_attack": 56.75,
+      "r_defence": 45.17,
+      "r_finishing": 43.5,
+      "points": 11
+    },
+    {
+      "rank": 17,
+      "team": "Korona Kielce",
+      "quality_overall": 47.22,
+      "r_attack": 36.0,
+      "r_defence": 55.5,
+      "r_finishing": 50.17,
+      "points": 21
+    },
+    {
+      "rank": 18,
+      "team": "Radomiak Radom",
+      "quality_overall": 32.94,
+      "r_attack": 46.83,
+      "r_defence": 26.0,
+      "r_finishing": 26.0,
+      "points": 15
+    }
+  ],
+  "dry_run": false
+}

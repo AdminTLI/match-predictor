@@ -1,0 +1,216 @@
+{
+  "key": "serie_a-2026-sm-xg",
+  "season_sm_id": 27895,
+  "competition_sm_id": 384,
+  "as_of_date": "2026-12-07",
+  "model_version": "sm_xg_season_v1",
+  "teams_imported": 20,
+  "max_matches": 11,
+  "provider_fill_rate": 0.7714285714285715,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Inter",
+      "quality_overall": 74.6,
+      "r_attack": 82.0,
+      "r_defence": 72.55,
+      "r_finishing": 69.26,
+      "xg": 28.25,
+      "xga": 11.94
+    },
+    {
+      "rank": 2,
+      "team": "AC Milan",
+      "quality_overall": 74.44,
+      "r_attack": 64.92,
+      "r_defence": 82.0,
+      "r_finishing": 76.4,
+      "xg": 17.01,
+      "xga": 11.14
+    },
+    {
+      "rank": 3,
+      "team": "Lazio",
+      "quality_overall": 73.51,
+      "r_attack": 69.26,
+      "r_defence": 69.26,
+      "r_finishing": 82.0,
+      "xg": 17.86,
+      "xga": 14.21
+    },
+    {
+      "rank": 4,
+      "team": "Roma",
+      "quality_overall": 71.45,
+      "r_attack": 76.4,
+      "r_defence": 63.48,
+      "r_finishing": 74.48,
+      "xg": 24.46,
+      "xga": 15.43
+    },
+    {
+      "rank": 5,
+      "team": "Juventus",
+      "quality_overall": 68.11,
+      "r_attack": 59.13,
+      "r_defence": 74.48,
+      "r_finishing": 70.71,
+      "xg": 15.17,
+      "xga": 11.65
+    },
+    {
+      "rank": 6,
+      "team": "Napoli",
+      "quality_overall": 66.02,
+      "r_attack": 72.55,
+      "r_defence": 76.4,
+      "r_finishing": 49.1,
+      "xg": 21.09,
+      "xga": 11.5
+    },
+    {
+      "rank": 7,
+      "team": "Como",
+      "quality_overall": 64.92,
+      "r_attack": 63.48,
+      "r_defence": 70.71,
+      "r_finishing": 60.58,
+      "xg": 16.92,
+      "xga": 13.03
+    },
+    {
+      "rank": 8,
+      "team": "Frosinone",
+      "quality_overall": 64.33,
+      "r_attack": 69.73,
+      "r_defence": 51.84,
+      "r_finishing": 71.41,
+      "xg": 20.9,
+      "xga": 20.2
+    },
+    {
+      "rank": 9,
+      "team": "Monza",
+      "quality_overall": 62.99,
+      "r_attack": 67.82,
+      "r_defence": 57.68,
+      "r_finishing": 63.48,
+      "xg": 17.35,
+      "xga": 19.0
+    },
+    {
+      "rank": 10,
+      "team": "Torino",
+      "quality_overall": 62.51,
+      "r_attack": 56.24,
+      "r_defence": 64.92,
+      "r_finishing": 66.37,
+      "xg": 12.33,
+      "xga": 15.22
+    },
+    {
+      "rank": 11,
+      "team": "Atalanta",
+      "quality_overall": 62.32,
+      "r_attack": 74.48,
+      "r_defence": 56.24,
+      "r_finishing": 56.24,
+      "xg": 22.6,
+      "xga": 19.26
+    },
+    {
+      "rank": 12,
+      "team": "Bologna",
+      "quality_overall": 62.03,
+      "r_attack": 66.37,
+      "r_defence": 60.58,
+      "r_finishing": 59.13,
+      "xg": 17.26,
+      "xga": 16.27
+    },
+    {
+      "rank": 13,
+      "team": "Fiorentina",
+      "quality_overall": 61.84,
+      "r_attack": 61.84,
+      "r_defence": 65.79,
+      "r_finishing": 57.89,
+      "xg": 16.36,
+      "xga": 15.0
+    },
+    {
+      "rank": 14,
+      "team": "Lecce",
+      "quality_overall": 59.61,
+      "r_attack": 57.68,
+      "r_defence": 59.13,
+      "r_finishing": 62.02,
+      "xg": 12.68,
+      "xga": 18.8
+    },
+    {
+      "rank": 15,
+      "team": "Genoa",
+      "quality_overall": 58.07,
+      "r_attack": 40.0,
+      "r_defence": 67.1,
+      "r_finishing": 67.1,
+      "xg": 9.48,
+      "xga": 14.47
+    },
+    {
+      "rank": 16,
+      "team": "Venezia",
+      "quality_overall": 54.12,
+      "r_attack": 60.52,
+      "r_defence": 61.84,
+      "r_finishing": 40.0,
+      "xg": 15.93,
+      "xga": 15.7
+    },
+    {
+      "rank": 17,
+      "team": "Udinese",
+      "quality_overall": 53.56,
+      "r_attack": 52.95,
+      "r_defence": 54.79,
+      "r_finishing": 52.95,
+      "xg": 11.08,
+      "xga": 19.53
+    },
+    {
+      "rank": 18,
+      "team": "Cagliari",
+      "quality_overall": 52.92,
+      "r_attack": 54.79,
+      "r_defence": 52.95,
+      "r_finishing": 51.02,
+      "xg": 11.57,
+      "xga": 20.02
+    },
+    {
+      "rank": 19,
+      "team": "Sassuolo",
+      "quality_overall": 51.31,
+      "r_attack": 51.02,
+      "r_defence": 38.0,
+      "r_finishing": 64.92,
+      "xg": 11.04,
+      "xga": 24.34
+    },
+    {
+      "rank": 20,
+      "team": "Parma",
+      "quality_overall": 51.0,
+      "r_attack": 49.1,
+      "r_defence": 49.1,
+      "r_finishing": 54.79,
+      "xg": 10.97,
+      "xga": 23.63
+    }
+  ],
+  "dry_run": false,
+  "finished_matches": 140,
+  "matches_with_provider_xg": 108,
+  "matches_with_proxy_only": 32
+}

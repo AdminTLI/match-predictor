@@ -40,6 +40,12 @@ type UnderstatOverlayRow = {
   open_play_xg?: number | null;
   set_piece_xg?: number | null;
   field_tilt?: number | null;
+  xg?: number | null;
+  xg_conceded?: number | null;
+  xg_source?: string | null;
+  psxg_faced?: number | null;
+  psxg_source?: string | null;
+  goals_prevented?: number | null;
   payload?: unknown;
 };
 
@@ -52,20 +58,62 @@ function overlaySource(
   return typeof raw === "string" ? raw : null;
 }
 
-/** Keep Understat/Wyscout overlays when SportMonks re-ingest would overwrite with proxies. */
+function payloadRecord(payload: unknown): Record<string, unknown> {
+  return payload && typeof payload === "object"
+    ? (payload as Record<string, unknown>)
+    : {};
+}
+
+const PROVIDER_XG_SOURCES = new Set([
+  "sportmonks",
+  "understat",
+  "xgscore",
+  "wyscout",
+]);
+
+/** True when stored team xG came from a provider (not shot proxy). */
+export function isProviderXgRow(row: {
+  xg_source?: string | null;
+  payload?: unknown;
+}): boolean {
+  if (row.xg_source && PROVIDER_XG_SOURCES.has(row.xg_source)) {
+    return true;
+  }
+  const payload = payloadRecord(row.payload);
+  if (payload.xg_proxy === false) return true;
+  const provider = payload.xg_provider;
+  return typeof provider === "string" && PROVIDER_XG_SOURCES.has(provider);
+}
+
+/** True when stored PSxG faced came from SportMonks xGoT (5305), not opp-xG×0.85. */
+export function isProviderPsxgRow(row: {
+  psxg_source?: string | null;
+  payload?: unknown;
+}): boolean {
+  if (row.psxg_source === "sportmonks") return true;
+  const proxyFlag = payloadRecord(row.payload).psxg_proxy;
+  return proxyFlag === false;
+}
+
+/**
+ * Keep Understat/Wyscout overlays and SportMonks provider Expected metrics
+ * when re-ingest would overwrite with proxies (e.g. schedules cron with
+ * skipExpectedXg).
+ */
 export function preserveUnderstatOverlays(
   incoming: StatsInsert[],
   existing: UnderstatOverlayRow[]
 ): StatsInsert[] {
-  const byTeam = new Map(existing.map((row) => [row.team_sm_id, row]));
+  // Normalize IDs — PostgREST may return bigint team_sm_id as string.
+  const byTeam = new Map(
+    existing.map((row) => [Number(row.team_sm_id), row] as const)
+  );
   return incoming.map((row) => {
-    const prev = byTeam.get(row.team_sm_id);
+    const prev = byTeam.get(Number(row.team_sm_id));
     if (!prev) return row;
     const next = { ...row };
-    const nextPayload =
-      next.payload && typeof next.payload === "object"
-        ? (next.payload as Record<string, unknown>)
-        : {};
+    const nextPayload = { ...payloadRecord(next.payload) };
+    const prevPayload = payloadRecord(prev.payload);
     for (const key of UNDERSTAT_OVERLAY_KEYS) {
       if (prev[key] == null) continue;
       const prevSource = overlaySource(prev.payload, key);
@@ -75,8 +123,66 @@ export function preserveUnderstatOverlays(
       const prevIsProtected = prevSource !== "sportmonks_proxy";
       if (nextIsProxy && prevIsProtected) {
         next[key] = prev[key];
+        const sourceKey = `${key}_source`;
+        if (typeof prevPayload[sourceKey] === "string") {
+          nextPayload[sourceKey] = prevPayload[sourceKey];
+        }
+        if (key === "set_piece_xg" || key === "open_play_xg") {
+          nextPayload.set_piece_xg_proxy = false;
+        }
+        if (key === "field_tilt") {
+          nextPayload.field_tilt_proxy = false;
+        }
       }
     }
+
+    // Preserve provider Expected Goals when incoming row is proxy-only.
+    const nextIsProxyXg =
+      nextPayload.xg_proxy === true ||
+      (next.xg_source == null && next.xg != null);
+    if (isProviderXgRow(prev) && nextIsProxyXg && prev.xg != null) {
+      next.xg = prev.xg;
+      // Keep explicit source when set. xGscore may live in payload only until
+      // migration 071 widens the xg_source check constraint.
+      next.xg_source = prev.xg_source ?? null;
+      nextPayload.xg_proxy = false;
+      if (typeof prevPayload.xg_provider === "string") {
+        nextPayload.xg_provider = prevPayload.xg_provider;
+      } else if (prev.xg_source) {
+        nextPayload.xg_provider = prev.xg_source;
+      }
+      if (prevPayload.xg_from_xgscore != null) {
+        nextPayload.xg_from_xgscore = prevPayload.xg_from_xgscore;
+      }
+      if (prev.xg_conceded != null) {
+        next.xg_conceded = prev.xg_conceded;
+      }
+      if (prevPayload.xg_from_xgfixture != null) {
+        nextPayload.xg_from_xgfixture = prevPayload.xg_from_xgfixture;
+      }
+    }
+
+    // Preserve provider xGoT / PSxG when incoming is the opp-xG×0.85 proxy.
+    const nextIsProxyPsxg =
+      nextPayload.psxg_proxy === true ||
+      (next.psxg_source == null && next.psxg_faced != null);
+    if (
+      isProviderPsxgRow(prev) &&
+      nextIsProxyPsxg &&
+      prev.psxg_faced != null
+    ) {
+      next.psxg_faced = prev.psxg_faced;
+      next.psxg_source = prev.psxg_source ?? "sportmonks";
+      nextPayload.psxg_proxy = false;
+      if (prev.goals_prevented != null) {
+        next.goals_prevented = prev.goals_prevented;
+      }
+      if (prevPayload.psxg_from_xgfixture != null) {
+        nextPayload.psxg_from_xgfixture = prevPayload.psxg_from_xgfixture;
+      }
+    }
+
+    next.payload = nextPayload as unknown;
     return next;
   });
 }
@@ -422,10 +528,17 @@ export async function upsertSportmonksFixtureBundle(
     homeId: home.id,
     awayId: away.id,
   });
-  const { data: existingStats } = await supabase
+  const { data: existingStats, error: existingErr } = await supabase
     .from("glpm_match_team_stats")
-    .select("team_sm_id, open_play_xg, set_piece_xg, field_tilt, payload")
+    .select(
+      "team_sm_id, open_play_xg, set_piece_xg, field_tilt, xg, xg_conceded, xg_source, psxg_faced, psxg_source, goals_prevented, payload"
+    )
     .eq("match_sm_id", fixture.id);
+  if (existingErr) {
+    throw new Error(
+      `load existing team stats failed for fixture ${fixture.id}: ${existingErr.message}`
+    );
+  }
   const stats = preserveUnderstatOverlays(mapped, existingStats ?? []);
   const { error: statsErr } = await supabase
     .from("glpm_match_team_stats")

@@ -1,0 +1,174 @@
+{
+  "key": "bundesliga-2026",
+  "season_sm_id": 28321,
+  "competition_sm_id": 82,
+  "as_of_date": "2026-12-06",
+  "model_version": "standings_goals_season_v1",
+  "teams_imported": 18,
+  "max_matches": 12,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "FC Bayern M\u00fcnchen",
+      "quality_overall": 79.77,
+      "r_attack": 77.65,
+      "r_defence": 77.65,
+      "r_finishing": 84.0,
+      "points": 26
+    },
+    {
+      "rank": 2,
+      "team": "RB Leipzig",
+      "quality_overall": 76.65,
+      "r_attack": 84.0,
+      "r_defence": 68.29,
+      "r_finishing": 77.65,
+      "points": 22
+    },
+    {
+      "rank": 3,
+      "team": "SC Freiburg",
+      "quality_overall": 72.96,
+      "r_attack": 68.29,
+      "r_defence": 75.29,
+      "r_finishing": 75.29,
+      "points": 24
+    },
+    {
+      "rank": 4,
+      "team": "Borussia Dortmund",
+      "quality_overall": 72.36,
+      "r_attack": 61.24,
+      "r_defence": 84.0,
+      "r_finishing": 71.83,
+      "points": 27
+    },
+    {
+      "rank": 5,
+      "team": "Bayer 04 Leverkusen",
+      "quality_overall": 71.41,
+      "r_attack": 74.12,
+      "r_defence": 68.29,
+      "r_finishing": 71.83,
+      "points": 25
+    },
+    {
+      "rank": 6,
+      "team": "FC Augsburg",
+      "quality_overall": 68.47,
+      "r_attack": 74.12,
+      "r_defence": 62.12,
+      "r_finishing": 69.17,
+      "points": 18
+    },
+    {
+      "rank": 7,
+      "team": "Werder Bremen",
+      "quality_overall": 67.7,
+      "r_attack": 70.94,
+      "r_defence": 64.76,
+      "r_finishing": 67.41,
+      "points": 19
+    },
+    {
+      "rank": 8,
+      "team": "Paderborn",
+      "quality_overall": 63.3,
+      "r_attack": 55.06,
+      "r_defence": 71.83,
+      "r_finishing": 63.0,
+      "points": 13
+    },
+    {
+      "rank": 9,
+      "team": "FC K\u00f6ln",
+      "quality_overall": 63.3,
+      "r_attack": 55.06,
+      "r_defence": 71.83,
+      "r_finishing": 63.0,
+      "points": 13
+    },
+    {
+      "rank": 10,
+      "team": "FSV Mainz 05",
+      "quality_overall": 63.0,
+      "r_attack": 68.29,
+      "r_defence": 55.06,
+      "r_finishing": 65.65,
+      "points": 16
+    },
+    {
+      "rank": 11,
+      "team": "Eintracht Frankfurt",
+      "quality_overall": 60.35,
+      "r_attack": 63.88,
+      "r_defence": 57.71,
+      "r_finishing": 59.47,
+      "points": 19
+    },
+    {
+      "rank": 12,
+      "team": "VfB Stuttgart",
+      "quality_overall": 60.35,
+      "r_attack": 61.24,
+      "r_defence": 60.35,
+      "r_finishing": 59.47,
+      "points": 14
+    },
+    {
+      "rank": 13,
+      "team": "Elversberg",
+      "quality_overall": 57.73,
+      "r_attack": 65.65,
+      "r_defence": 50.71,
+      "r_finishing": 56.83,
+      "points": 16
+    },
+    {
+      "rank": 14,
+      "team": "TSG Hoffenheim",
+      "quality_overall": 57.12,
+      "r_attack": 58.59,
+      "r_defence": 57.71,
+      "r_finishing": 55.06,
+      "points": 13
+    },
+    {
+      "rank": 15,
+      "team": "Hamburger SV",
+      "quality_overall": 52.28,
+      "r_attack": 50.71,
+      "r_defence": 53.06,
+      "r_finishing": 53.06,
+      "points": 16
+    },
+    {
+      "rank": 16,
+      "team": "Schalke 04",
+      "quality_overall": 50.49,
+      "r_attack": 36.0,
+      "r_defence": 64.76,
+      "r_finishing": 50.71,
+      "points": 7
+    },
+    {
+      "rank": 17,
+      "team": "Borussia M\u00f6nchengladbach",
+      "quality_overall": 46.47,
+      "r_attack": 55.06,
+      "r_defence": 36.0,
+      "r_finishing": 48.35,
+      "points": 5
+    },
+    {
+      "rank": 18,
+      "team": "FC Union Berlin",
+      "quality_overall": 44.23,
+      "r_attack": 48.35,
+      "r_defence": 48.35,
+      "r_finishing": 36.0,
+      "points": 7
+    }
+  ],
+  "dry_run": false
+}

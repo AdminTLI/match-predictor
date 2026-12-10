@@ -38,7 +38,24 @@ function isProxyStat(row: {
   xg_source: string | null;
   payload: unknown;
 }): boolean {
-  if (row.xg_source === "sportmonks" || row.xg_source === "understat") {
+  if (
+    row.xg_source === "sportmonks" ||
+    row.xg_source === "understat" ||
+    row.xg_source === "xgscore" ||
+    row.xg_source === "wyscout"
+  ) {
+    return false;
+  }
+  const provider =
+    row.payload && typeof row.payload === "object"
+      ? (row.payload as { xg_provider?: string }).xg_provider
+      : undefined;
+  if (
+    provider === "sportmonks" ||
+    provider === "understat" ||
+    provider === "xgscore" ||
+    provider === "wyscout"
+  ) {
     return false;
   }
   if (!row.payload || typeof row.payload !== "object") return true;

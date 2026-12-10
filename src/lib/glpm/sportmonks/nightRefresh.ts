@@ -21,6 +21,8 @@ import { formatDateInTimeZone, resolveMatchdayTimeZone } from "./matchday";
 import { loadDailySyncWindow, patchDailySyncWindow } from "./dailySyncWindow";
 import { runGlpmUpcomingPredictionSnapshots } from "../run-upcoming-prediction-snapshots";
 import { reapplySeasonRatingOverlay } from "../understat-season-overlay";
+import { enrichRecentExpectedXg } from "./enrichRecentExpectedXg";
+import { createSportmonksClient } from "../../sportmonks/client";
 
 export { resolveTrainSeasonId };
 
@@ -173,6 +175,26 @@ export async function runGlpmNightRefresh(
     };
   }
 
+  // Before train: pull SportMonks team xG for recent finished proxy-only rows
+  // across all product leagues so Champ / Eerste / Ekstraklasa (and others)
+  // permanently store type 5304 once SM publishes after FT.
+  try {
+    const enrich = await enrichRecentExpectedXg({
+      supabase,
+      client: createSportmonksClient({ bulkMode: true }),
+      asOf: matchDate,
+      sinceDays: 5,
+      dryRun,
+      limit: 80,
+      buildFeatures: false,
+    });
+    notes.push(...enrich.notes);
+  } catch (error) {
+    notes.push(
+      `SM expected-xG enrich failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
   const preferredByLeague = Object.values(SM_SEASON_2026_27);
 
   let playedSeasonIds =
@@ -306,7 +328,7 @@ export async function runGlpmNightRefresh(
       // Bayesian failure is non-fatal (same as league-run).
 
       // Proxy-only SportMonks xG trains invert A/D/FR. Re-apply season overlays
-      // (Understat Big-5; SM provider xG for Champ/Ere 26/27; GF/GA standings fallback).
+      // (SM provider xG for all product leagues 26/27; GF/GA standings fallback).
       const overlay = await reapplySeasonRatingOverlay(seasonId, cwd);
       if (overlay.attempted) {
         trainLog.push({
@@ -403,6 +425,13 @@ export async function runGlpmNightRefresh(
     }
 
     try {
+      const { loadTopValuePicksCached, revalidateValueTopPicksCaches } =
+        await import("@/lib/benchmark/top-value-picks");
+      const { invalidateValueBoardProcessCache } = await import(
+        "@/lib/value-opportunities/board-load-cached"
+      );
+      invalidateValueBoardProcessCache();
+
       const { syncPlatformBenchmarkPicks } = await import(
         "@/lib/benchmark/sync-qualifying-picks"
       );
@@ -421,6 +450,8 @@ export async function runGlpmNightRefresh(
         lookbackDays: 14,
       });
       const platform = await settleOpenPlatformPicks();
+      revalidateValueTopPicksCaches({ clearProcess: false });
+      await loadTopValuePicksCached(5);
       notes.push(
         `platform benchmark sync inserted=${sync.inserted} hist inserted=${hist.inserted} backfill upserted=${backfill.upserted} settle=${platform.settled}/${platform.scanned}`
       );

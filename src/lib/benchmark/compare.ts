@@ -13,7 +13,7 @@ import { syncOpenPlatformPicksFromOddsHistory } from "@/lib/benchmark/sync-open-
 import { syncPlatformBenchmarkPicks } from "@/lib/benchmark/sync-qualifying-picks";
 import {
   isOraclePlanAccess,
-  loadTopPlatformValuePicks,
+  loadTopValuePicksCached,
   type PlatformTopValuePick,
 } from "@/lib/benchmark/top-value-picks";
 import {
@@ -106,7 +106,7 @@ export async function loadBenchmarkCompare(input: {
         .eq("user_id", input.userId)
         .is("anonymized_at", null)
         .in("status", ["open", "settled", "void"]),
-      loadTopPlatformValuePicks(5),
+      loadTopValuePicksCached(5),
     ]);
 
   if (platformSettledRes.error) throw new Error(platformSettledRes.error.message);

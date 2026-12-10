@@ -131,6 +131,12 @@ export type SportmonksClientOptions = {
   maxRetries?: number;
   /** Per-request fetch timeout (ms). Default 60s; override with SPORTMONKS_FETCH_TIMEOUT_MS. */
   fetchTimeoutMs?: number;
+  /**
+   * Bulk backfills: on 429 wait for Retry-After / resets_in_seconds up to 1h
+   * instead of capping at 30s (avoids thrashing a ~2000 entities/hour budget).
+   * Also enabled via SPORTMONKS_BULK_MODE=1.
+   */
+  bulkMode?: boolean;
 };
 
 const DEFAULT_FETCH_TIMEOUT_MS = 60_000;
@@ -169,6 +175,8 @@ export class SportmonksClient {
   private readonly minIntervalMs: number;
   private readonly maxRetries: number;
   private readonly fetchTimeoutMs: number;
+  /** When true, honor SportMonks resets_in_seconds on 429 up to 1h (bulk backfills). */
+  private readonly bulkMode: boolean;
   private lastRequestAt = 0;
 
   constructor(opts: SportmonksClientOptions = {}) {
@@ -181,6 +189,10 @@ export class SportmonksClient {
     this.minIntervalMs = opts.minIntervalMs ?? 150;
     this.maxRetries = opts.maxRetries ?? 3;
     this.fetchTimeoutMs = resolveFetchTimeoutMs(opts);
+    this.bulkMode =
+      opts.bulkMode === true ||
+      process.env.SPORTMONKS_BULK_MODE === "1" ||
+      process.env.SPORTMONKS_BULK_MODE === "true";
   }
 
   private async throttle(): Promise<void> {
@@ -234,11 +246,18 @@ export class SportmonksClient {
 
       if (res.status === 429 && attempt < this.maxRetries) {
         const retryAfterRaw = Number(res.headers.get("retry-after") ?? "2");
-        // Cap wait so a large Retry-After cannot stall season backfills for hours.
+        const maxWaitSec = this.bulkMode ? 3600 : 30;
+        // Interactive paths cap at 30s so Pro maxDuration is not burned.
+        // Bulk mode honors up to 1h for the ~2000 entities/hour SportMonks budget.
         const retryAfterSec = Math.min(
-          30,
+          maxWaitSec,
           Math.max(1, Number.isFinite(retryAfterRaw) ? retryAfterRaw : 2)
         );
+        if (this.bulkMode) {
+          console.warn(
+            `[sportmonks] 429 on ${path}; waiting ${retryAfterSec}s (bulk mode, attempt ${attempt + 1}/${this.maxRetries})`
+          );
+        }
         await new Promise((r) => setTimeout(r, retryAfterSec * 1000));
         attempt += 1;
         continue;

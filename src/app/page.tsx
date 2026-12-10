@@ -7,7 +7,7 @@ import {
   HomeLiveScoresFallback,
   HomeLiveScoresSection,
 } from "@/components/glpm/HomeLiveScoresSection";
-import { loadTopPlatformValuePicks } from "@/lib/benchmark/top-value-picks";
+import { loadTopValuePicksCached } from "@/lib/benchmark/top-value-picks";
 import {
   emptyHomeLeagueBlocks,
   loadHomeLeagueBlocks,
@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 
 export default async function LandingPage() {
   let fixturesLeagues = toFixturesLeagues(emptyHomeLeagueBlocks());
-  let valuePicks: Awaited<ReturnType<typeof loadTopPlatformValuePicks>> = [];
+  let valuePicks: Awaited<ReturnType<typeof loadTopValuePicksCached>> = [];
 
   try {
     const [leagueBlocks, picks] = await Promise.all([
@@ -36,7 +36,7 @@ export default async function LandingPage() {
         console.warn("[landing] league blocks load failed", error);
         return emptyHomeLeagueBlocks();
       }),
-      loadTopPlatformValuePicks(5).catch((error) => {
+      loadTopValuePicksCached(5).catch((error) => {
         console.warn("[landing] value picks load failed", error);
         return [];
       }),

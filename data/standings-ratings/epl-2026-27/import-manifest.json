@@ -1,0 +1,192 @@
+{
+  "key": "epl-2026",
+  "season_sm_id": 28083,
+  "competition_sm_id": 8,
+  "as_of_date": "2026-12-06",
+  "model_version": "standings_goals_season_v1",
+  "teams_imported": 20,
+  "max_matches": 14,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Brighton & Hove Albion",
+      "quality_overall": 84.4,
+      "r_attack": 77.19,
+      "r_defence": 88.0,
+      "r_finishing": 88.0,
+      "points": 24
+    },
+    {
+      "rank": 2,
+      "team": "Brentford",
+      "quality_overall": 77.6,
+      "r_attack": 77.19,
+      "r_defence": 74.73,
+      "r_finishing": 80.87,
+      "points": 22
+    },
+    {
+      "rank": 3,
+      "team": "Arsenal",
+      "quality_overall": 76.62,
+      "r_attack": 71.79,
+      "r_defence": 80.87,
+      "r_finishing": 77.19,
+      "points": 31
+    },
+    {
+      "rank": 4,
+      "team": "Manchester City",
+      "quality_overall": 76.23,
+      "r_attack": 84.32,
+      "r_defence": 67.18,
+      "r_finishing": 77.19,
+      "points": 27
+    },
+    {
+      "rank": 5,
+      "team": "Leeds United",
+      "quality_overall": 72.46,
+      "r_attack": 65.34,
+      "r_defence": 78.42,
+      "r_finishing": 73.63,
+      "points": 23
+    },
+    {
+      "rank": 6,
+      "team": "Liverpool",
+      "quality_overall": 71.18,
+      "r_attack": 71.79,
+      "r_defence": 69.95,
+      "r_finishing": 71.79,
+      "points": 25
+    },
+    {
+      "rank": 7,
+      "team": "Hull City",
+      "quality_overall": 69.03,
+      "r_attack": 65.34,
+      "r_defence": 71.79,
+      "r_finishing": 69.95,
+      "points": 21
+    },
+    {
+      "rank": 8,
+      "team": "Chelsea",
+      "quality_overall": 67.99,
+      "r_attack": 84.32,
+      "r_defence": 53.37,
+      "r_finishing": 66.27,
+      "points": 22
+    },
+    {
+      "rank": 9,
+      "team": "AFC Bournemouth",
+      "quality_overall": 67.19,
+      "r_attack": 68.11,
+      "r_defence": 67.18,
+      "r_finishing": 66.27,
+      "points": 22
+    },
+    {
+      "rank": 10,
+      "team": "Tottenham Hotspur",
+      "quality_overall": 64.79,
+      "r_attack": 53.37,
+      "r_defence": 74.73,
+      "r_finishing": 66.27,
+      "points": 20
+    },
+    {
+      "rank": 11,
+      "team": "Aston Villa",
+      "quality_overall": 62.89,
+      "r_attack": 71.79,
+      "r_defence": 55.21,
+      "r_finishing": 61.66,
+      "points": 19
+    },
+    {
+      "rank": 12,
+      "team": "Newcastle United",
+      "quality_overall": 60.12,
+      "r_attack": 59.82,
+      "r_defence": 58.89,
+      "r_finishing": 61.66,
+      "points": 19
+    },
+    {
+      "rank": 13,
+      "team": "Everton",
+      "quality_overall": 57.36,
+      "r_attack": 53.37,
+      "r_defence": 60.73,
+      "r_finishing": 57.98,
+      "points": 18
+    },
+    {
+      "rank": 14,
+      "team": "Fulham",
+      "quality_overall": 56.69,
+      "r_attack": 48.58,
+      "r_defence": 63.5,
+      "r_finishing": 57.98,
+      "points": 13
+    },
+    {
+      "rank": 15,
+      "team": "Nottingham Forest",
+      "quality_overall": 54.95,
+      "r_attack": 46.13,
+      "r_defence": 63.5,
+      "r_finishing": 55.21,
+      "points": 14
+    },
+    {
+      "rank": 16,
+      "team": "Ipswich Town",
+      "quality_overall": 53.92,
+      "r_attack": 59.82,
+      "r_defence": 48.58,
+      "r_finishing": 53.37,
+      "points": 12
+    },
+    {
+      "rank": 17,
+      "team": "Coventry City",
+      "quality_overall": 51.4,
+      "r_attack": 53.37,
+      "r_defence": 51.03,
+      "r_finishing": 49.81,
+      "points": 15
+    },
+    {
+      "rank": 18,
+      "team": "Manchester United",
+      "quality_overall": 50.69,
+      "r_attack": 59.82,
+      "r_defence": 46.13,
+      "r_finishing": 46.13,
+      "points": 11
+    },
+    {
+      "rank": 19,
+      "team": "Sunderland",
+      "quality_overall": 46.29,
+      "r_attack": 32.0,
+      "r_defence": 57.05,
+      "r_finishing": 49.81,
+      "points": 12
+    },
+    {
+      "rank": 20,
+      "team": "Crystal Palace",
+      "quality_overall": 41.27,
+      "r_attack": 59.82,
+      "r_defence": 32.0,
+      "r_finishing": 32.0,
+      "points": 8
+    }
+  ],
+  "dry_run": false
+}

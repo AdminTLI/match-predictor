@@ -1,57 +1,27 @@
 {
-  "computedAt": "2026-10-23T20:30:57.539Z",
+  "computedAt": "2026-12-10T08:10:01.252Z",
   "passBar": 0.7,
-  "overallPass": true,
-  "note": "PASS: SportMonks provider xG sufficient for Champ/Eredivisie overlays.",
+  "overallPass": false,
+  "note": "PARTIAL/FAIL: some leagues below 70% provider fill — pace glpm:backfill-sm-expected-xg league-by-league (~2000 entities/hour) or use standings fallback.",
   "freeFallbacksIfFail": [
-    "FBref via soccerdata (Champ FBref 40 / Eredivisie 88)",
-    "SM shot-volume proxy (continuity only)",
-    "ClubElo/SPI strength priors only"
+    "standings GF/GA season overlay (automatic fallback)",
+    "SM shot-volume proxy (training continuity only)"
   ],
   "results": [
     {
-      "leagueSmId": 9,
-      "name": "Championship",
-      "seasonId": 25648,
-      "finishedMatches": 558,
-      "matchesWithAnyXg": 558,
-      "matchesWithProviderXg": 0,
-      "matchesWithProxyXg": 558,
-      "providerFillRate": 0,
+      "leagueSmId": 453,
+      "name": "Ekstraklasa",
+      "seasonId": 27919,
+      "finishedMatches": 153,
+      "matchesWithAnyXg": 151,
+      "matchesWithProviderXg": 90,
+      "matchesWithProxyXg": 61,
+      "matchesWithProviderPsxg": 90,
+      "matchesWithProviderSetPiece": 90,
+      "providerFillRate": 0.5882352941176471,
+      "psxgProviderFillRate": 0.5882352941176471,
+      "setPieceProviderFillRate": 0.5882352941176471,
       "pass": false
-    },
-    {
-      "leagueSmId": 9,
-      "name": "Championship",
-      "seasonId": 27903,
-      "finishedMatches": 133,
-      "matchesWithAnyXg": 133,
-      "matchesWithProviderXg": 132,
-      "matchesWithProxyXg": 1,
-      "providerFillRate": 0.9924812030075187,
-      "pass": true
-    },
-    {
-      "leagueSmId": 72,
-      "name": "Eredivisie",
-      "seasonId": 25597,
-      "finishedMatches": 309,
-      "matchesWithAnyXg": 309,
-      "matchesWithProviderXg": 0,
-      "matchesWithProxyXg": 309,
-      "providerFillRate": 0,
-      "pass": false
-    },
-    {
-      "leagueSmId": 72,
-      "name": "Eredivisie",
-      "seasonId": 27958,
-      "finishedMatches": 82,
-      "matchesWithAnyXg": 82,
-      "matchesWithProviderXg": 82,
-      "matchesWithProxyXg": 0,
-      "providerFillRate": 1,
-      "pass": true
     }
   ]
 }

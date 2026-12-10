@@ -1,0 +1,192 @@
+{
+  "key": "eerste-2026",
+  "season_sm_id": 28037,
+  "competition_sm_id": 74,
+  "as_of_date": "2026-12-08",
+  "model_version": "standings_goals_season_v1",
+  "teams_imported": 20,
+  "max_matches": 18,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Heracles Almelo",
+      "quality_overall": 96.0,
+      "r_attack": 96.0,
+      "r_defence": 96.0,
+      "r_finishing": 96.0,
+      "points": 45
+    },
+    {
+      "rank": 2,
+      "team": "Almere City",
+      "quality_overall": 82.63,
+      "r_attack": 80.53,
+      "r_defence": 80.53,
+      "r_finishing": 86.84,
+      "points": 31
+    },
+    {
+      "rank": 3,
+      "team": "NAC Breda",
+      "quality_overall": 80.32,
+      "r_attack": 83.69,
+      "r_defence": 75.16,
+      "r_finishing": 82.1,
+      "points": 34
+    },
+    {
+      "rank": 4,
+      "team": "RKC Waalwijk",
+      "quality_overall": 79.92,
+      "r_attack": 73.98,
+      "r_defence": 83.69,
+      "r_finishing": 82.1,
+      "points": 26
+    },
+    {
+      "rank": 5,
+      "team": "VVV-Venlo",
+      "quality_overall": 77.08,
+      "r_attack": 86.84,
+      "r_defence": 66.87,
+      "r_finishing": 77.52,
+      "points": 32
+    },
+    {
+      "rank": 6,
+      "team": "FC Volendam",
+      "quality_overall": 72.82,
+      "r_attack": 73.2,
+      "r_defence": 70.96,
+      "r_finishing": 74.31,
+      "points": 25
+    },
+    {
+      "rank": 7,
+      "team": "TOP Oss",
+      "quality_overall": 68.05,
+      "r_attack": 55.02,
+      "r_defence": 77.52,
+      "r_finishing": 71.6,
+      "points": 23
+    },
+    {
+      "rank": 8,
+      "team": "Roda JC Kerkrade",
+      "quality_overall": 66.87,
+      "r_attack": 42.16,
+      "r_defence": 86.84,
+      "r_finishing": 71.6,
+      "points": 28
+    },
+    {
+      "rank": 9,
+      "team": "Jong AZ",
+      "quality_overall": 65.21,
+      "r_attack": 77.52,
+      "r_defence": 50.06,
+      "r_finishing": 68.06,
+      "points": 23
+    },
+    {
+      "rank": 10,
+      "team": "Jong PSV",
+      "quality_overall": 63.71,
+      "r_attack": 58.58,
+      "r_defence": 66.87,
+      "r_finishing": 65.69,
+      "points": 23
+    },
+    {
+      "rank": 11,
+      "team": "Jong Ajax",
+      "quality_overall": 62.13,
+      "r_attack": 68.06,
+      "r_defence": 55.02,
+      "r_finishing": 63.31,
+      "points": 24
+    },
+    {
+      "rank": 12,
+      "team": "FC Den Bosch",
+      "quality_overall": 60.95,
+      "r_attack": 63.31,
+      "r_defence": 59.77,
+      "r_finishing": 59.77,
+      "points": 23
+    },
+    {
+      "rank": 13,
+      "team": "Helmond Sport",
+      "quality_overall": 58.58,
+      "r_attack": 69.84,
+      "r_defence": 46.13,
+      "r_finishing": 59.78,
+      "points": 18
+    },
+    {
+      "rank": 14,
+      "team": "De Graafschap",
+      "quality_overall": 57.78,
+      "r_attack": 55.02,
+      "r_defence": 63.31,
+      "r_finishing": 55.02,
+      "points": 24
+    },
+    {
+      "rank": 15,
+      "team": "FC Emmen",
+      "quality_overall": 54.04,
+      "r_attack": 60.89,
+      "r_defence": 50.61,
+      "r_finishing": 50.61,
+      "points": 25
+    },
+    {
+      "rank": 16,
+      "team": "FC Eindhoven",
+      "quality_overall": 53.17,
+      "r_attack": 49.11,
+      "r_defence": 59.78,
+      "r_finishing": 50.61,
+      "points": 20
+    },
+    {
+      "rank": 17,
+      "team": "Jong FC Utrecht",
+      "quality_overall": 51.05,
+      "r_attack": 65.69,
+      "r_defence": 42.16,
+      "r_finishing": 45.31,
+      "points": 17
+    },
+    {
+      "rank": 18,
+      "team": "Vitesse",
+      "quality_overall": 50.21,
+      "r_attack": 24.0,
+      "r_defence": 71.6,
+      "r_finishing": 55.02,
+      "points": 18
+    },
+    {
+      "rank": 19,
+      "team": "MVV Maastricht",
+      "quality_overall": 48.55,
+      "r_attack": 48.47,
+      "r_defence": 55.02,
+      "r_finishing": 42.16,
+      "points": 26
+    },
+    {
+      "rank": 20,
+      "team": "FC Dordrecht",
+      "quality_overall": 32.16,
+      "r_attack": 48.47,
+      "r_defence": 24.0,
+      "r_finishing": 24.0,
+      "points": 18
+    }
+  ],
+  "dry_run": false
+}

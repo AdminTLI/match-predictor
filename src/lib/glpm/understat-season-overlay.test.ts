@@ -11,43 +11,45 @@ import {
 import { SM_SEASON_2025_26, SM_SEASON_2026_27 } from "@/lib/sportmonks/constants";
 
 describe("season rating overlays", () => {
-  it("covers Understat Big-3 seasons for 25/26 and 26/27", () => {
-    expect(UNDERSTAT_SEASON_OVERLAY_IDS.has(SM_SEASON_2025_26.PREMIER_LEAGUE)).toBe(
-      true
+  it("demotes Understat for A/D/FR routing", () => {
+    expect(UNDERSTAT_SEASON_OVERLAY_IDS.size).toBe(0);
+    expect(understatSeasonOverlayAvailable(SM_SEASON_2026_27.PREMIER_LEAGUE)).toBe(
+      false
     );
-    expect(UNDERSTAT_SEASON_OVERLAY_IDS.has(SM_SEASON_2025_26.SERIE_A)).toBe(true);
-    expect(UNDERSTAT_SEASON_OVERLAY_IDS.has(SM_SEASON_2025_26.BUNDESLIGA)).toBe(
-      true
-    );
-    expect(UNDERSTAT_SEASON_OVERLAY_IDS.has(SM_SEASON_2026_27.PREMIER_LEAGUE)).toBe(
-      true
+    expect(understatSeasonOverlayAvailable(SM_SEASON_2025_26.PREMIER_LEAGUE)).toBe(
+      false
     );
   });
 
-  it("prefers SM provider xG overlays for Champ/Ere 26/27", () => {
-    expect(SM_XG_SEASON_OVERLAY_IDS.has(SM_SEASON_2026_27.CHAMPIONSHIP)).toBe(true);
-    expect(SM_XG_SEASON_OVERLAY_IDS.has(SM_SEASON_2026_27.EREDIVISIE)).toBe(true);
+  it("covers SM provider xG overlays for all 26/27 product leagues", () => {
+    for (const seasonId of Object.values(SM_SEASON_2026_27)) {
+      expect(SM_XG_SEASON_OVERLAY_IDS.has(seasonId)).toBe(true);
+      expect(smXgSeasonOverlayAvailable(seasonId)).toBe(true);
+    }
     expect(smXgSeasonOverlayAvailable(SM_SEASON_2025_26.CHAMPIONSHIP)).toBe(false);
-    expect(smXgSeasonOverlayAvailable(SM_SEASON_2026_27.CHAMPIONSHIP)).toBe(true);
   });
 
-  it("covers standings overlays for Championship and Eredivisie", () => {
+  it("covers standings fallback for all 26/27 product leagues plus prior Champ/Ere", () => {
+    for (const seasonId of Object.values(SM_SEASON_2026_27)) {
+      expect(STANDINGS_SEASON_OVERLAY_IDS.has(seasonId)).toBe(true);
+      expect(standingsSeasonOverlayAvailable(seasonId)).toBe(true);
+    }
     expect(STANDINGS_SEASON_OVERLAY_IDS.has(SM_SEASON_2025_26.CHAMPIONSHIP)).toBe(
       true
     );
     expect(STANDINGS_SEASON_OVERLAY_IDS.has(SM_SEASON_2025_26.EREDIVISIE)).toBe(
       true
     );
-    expect(standingsSeasonOverlayAvailable(SM_SEASON_2026_27.CHAMPIONSHIP)).toBe(
-      true
-    );
   });
 
-  it("routes seasonRatingOverlayAvailable correctly", () => {
-    expect(understatSeasonOverlayAvailable(25583)).toBe(true);
-    expect(standingsSeasonOverlayAvailable(25583)).toBe(false);
-    expect(seasonRatingOverlayAvailable(25597)).toBe(true);
-    expect(seasonRatingOverlayAvailable(SM_SEASON_2026_27.CHAMPIONSHIP)).toBe(true);
+  it("routes seasonRatingOverlayAvailable via SM-xG / standings", () => {
+    expect(seasonRatingOverlayAvailable(SM_SEASON_2026_27.PREMIER_LEAGUE)).toBe(true);
+    expect(seasonRatingOverlayAvailable(SM_SEASON_2026_27.LA_LIGA)).toBe(true);
+    expect(seasonRatingOverlayAvailable(SM_SEASON_2026_27.EKSTRAKLASA)).toBe(true);
+    expect(seasonRatingOverlayAvailable(SM_SEASON_2026_27.EERSTE_DIVISIE)).toBe(
+      true
+    );
+    expect(seasonRatingOverlayAvailable(SM_SEASON_2025_26.EREDIVISIE)).toBe(true);
     expect(seasonRatingOverlayAvailable(99999)).toBe(false);
   });
 });

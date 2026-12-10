@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-Patch Attack / Defence / Finishing from finished-match GF/GA for leagues
-Understat does not cover (Championship, Eredivisie).
+Patch Attack / Defence / Finishing from finished-match GF/GA.
 
-Uses season goal percentiles (not true xG). Better than SportMonks shot-proxy
-ML when real xG coverage is zero.
+Fallback when SportMonks provider-xG fill is below the overlay gate for any
+GLPM product league. Uses season goal percentiles (not true xG).
 
 Usage:
   python3 scripts/glpm_import_standings_season_ratings.py
-  python3 scripts/glpm_import_standings_season_ratings.py --season-id 25597
+  python3 scripts/glpm_import_standings_season_ratings.py --season-id 28083
 """
 
 from __future__ import annotations
@@ -51,13 +50,13 @@ SEASONS = [
         "data_dir": ROOT / "data" / "standings-ratings" / "championship-2025-26",
     },
     {
-        "key": "eredivisie-2026",
-        "label": "Eredivisie",
-        "season_sm_id": 27958,
-        "competition_sm_id": 72,
+        "key": "epl-2026",
+        "label": "Premier League",
+        "season_sm_id": 28083,
+        "competition_sm_id": 8,
         "as_of_date": "2026-09-07",
-        "expected_teams": 18,
-        "data_dir": ROOT / "data" / "standings-ratings" / "eredivisie-2026-27",
+        "expected_teams": 20,
+        "data_dir": ROOT / "data" / "standings-ratings" / "epl-2026-27",
         "min_matches": 6,
     },
     {
@@ -68,6 +67,66 @@ SEASONS = [
         "as_of_date": "2026-09-07",
         "expected_teams": 24,
         "data_dir": ROOT / "data" / "standings-ratings" / "championship-2026-27",
+        "min_matches": 6,
+    },
+    {
+        "key": "eredivisie-2026",
+        "label": "Eredivisie",
+        "season_sm_id": 27958,
+        "competition_sm_id": 72,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 18,
+        "data_dir": ROOT / "data" / "standings-ratings" / "eredivisie-2026-27",
+        "min_matches": 6,
+    },
+    {
+        "key": "serie_a-2026",
+        "label": "Serie A",
+        "season_sm_id": 27895,
+        "competition_sm_id": 384,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 20,
+        "data_dir": ROOT / "data" / "standings-ratings" / "serie-a-2026-27",
+        "min_matches": 6,
+    },
+    {
+        "key": "bundesliga-2026",
+        "label": "Bundesliga",
+        "season_sm_id": 28321,
+        "competition_sm_id": 82,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 18,
+        "data_dir": ROOT / "data" / "standings-ratings" / "bundesliga-2026-27",
+        "min_matches": 6,
+    },
+    {
+        "key": "la_liga-2026",
+        "label": "La Liga",
+        "season_sm_id": 27965,
+        "competition_sm_id": 564,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 20,
+        "data_dir": ROOT / "data" / "standings-ratings" / "la-liga-2026-27",
+        "min_matches": 6,
+    },
+    {
+        "key": "eerste-2026",
+        "label": "Eerste Divisie",
+        "season_sm_id": 28037,
+        "competition_sm_id": 74,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 20,
+        "data_dir": ROOT / "data" / "standings-ratings" / "eerste-divisie-2026-27",
+        "min_matches": 6,
+    },
+    {
+        "key": "ekstraklasa-2026",
+        "label": "Ekstraklasa",
+        "season_sm_id": 27919,
+        "competition_sm_id": 453,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 18,
+        "data_dir": ROOT / "data" / "standings-ratings" / "ekstraklasa-2026-27",
         "min_matches": 6,
     },
 ]

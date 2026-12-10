@@ -118,6 +118,13 @@ export async function POST(req: Request) {
 
     if (result.inserted > 0) {
       try {
+        const { invalidateValueBoardProcessCache } = await import(
+          "@/lib/value-opportunities/board-load-cached"
+        );
+        const { loadTopValuePicksCached, revalidateValueTopPicksCaches } =
+          await import("@/lib/benchmark/top-value-picks");
+        invalidateValueBoardProcessCache();
+
         const { syncPlatformBenchmarkPicks } = await import(
           "@/lib/benchmark/sync-qualifying-picks"
         );
@@ -128,6 +135,8 @@ export async function POST(req: Request) {
             sync.errors.join("; ")
           );
         }
+        revalidateValueTopPicksCaches({ clearProcess: false });
+        await loadTopValuePicksCached(5);
       } catch (err) {
         console.warn(
           "[odds/upload-snapshots] platform benchmark sync failed",

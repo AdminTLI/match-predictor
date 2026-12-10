@@ -1,0 +1,192 @@
+{
+  "key": "serie_a-2026",
+  "season_sm_id": 27895,
+  "competition_sm_id": 384,
+  "as_of_date": "2026-12-07",
+  "model_version": "standings_goals_season_v1",
+  "teams_imported": 20,
+  "max_matches": 14,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Roma",
+      "quality_overall": 84.4,
+      "r_attack": 84.32,
+      "r_defence": 80.87,
+      "r_finishing": 88.0,
+      "points": 33
+    },
+    {
+      "rank": 2,
+      "team": "Lazio",
+      "quality_overall": 79.64,
+      "r_attack": 77.19,
+      "r_defence": 80.87,
+      "r_finishing": 80.87,
+      "points": 36
+    },
+    {
+      "rank": 3,
+      "team": "Inter",
+      "quality_overall": 76.64,
+      "r_attack": 84.32,
+      "r_defence": 67.18,
+      "r_finishing": 78.42,
+      "points": 33
+    },
+    {
+      "rank": 4,
+      "team": "AC Milan",
+      "quality_overall": 75.19,
+      "r_attack": 73.63,
+      "r_defence": 75.97,
+      "r_finishing": 75.97,
+      "points": 33
+    },
+    {
+      "rank": 5,
+      "team": "Como",
+      "quality_overall": 74.51,
+      "r_attack": 69.02,
+      "r_defence": 80.87,
+      "r_finishing": 73.63,
+      "points": 29
+    },
+    {
+      "rank": 6,
+      "team": "Juventus",
+      "quality_overall": 70.56,
+      "r_attack": 69.02,
+      "r_defence": 71.79,
+      "r_finishing": 70.87,
+      "points": 24
+    },
+    {
+      "rank": 7,
+      "team": "Frosinone",
+      "quality_overall": 69.6,
+      "r_attack": 77.19,
+      "r_defence": 60.73,
+      "r_finishing": 70.87,
+      "points": 24
+    },
+    {
+      "rank": 8,
+      "team": "Napoli",
+      "quality_overall": 67.49,
+      "r_attack": 62.58,
+      "r_defence": 71.79,
+      "r_finishing": 68.11,
+      "points": 19
+    },
+    {
+      "rank": 9,
+      "team": "Bologna",
+      "quality_overall": 65.96,
+      "r_attack": 59.82,
+      "r_defence": 71.79,
+      "r_finishing": 66.27,
+      "points": 22
+    },
+    {
+      "rank": 10,
+      "team": "Atalanta",
+      "quality_overall": 63.5,
+      "r_attack": 71.79,
+      "r_defence": 54.29,
+      "r_finishing": 64.42,
+      "points": 19
+    },
+    {
+      "rank": 11,
+      "team": "Torino",
+      "quality_overall": 61.97,
+      "r_attack": 59.82,
+      "r_defence": 63.5,
+      "r_finishing": 62.58,
+      "points": 15
+    },
+    {
+      "rank": 12,
+      "team": "Genoa",
+      "quality_overall": 59.51,
+      "r_attack": 55.21,
+      "r_defence": 63.5,
+      "r_finishing": 59.82,
+      "points": 17
+    },
+    {
+      "rank": 13,
+      "team": "Monza",
+      "quality_overall": 59.04,
+      "r_attack": 66.27,
+      "r_defence": 51.03,
+      "r_finishing": 59.82,
+      "points": 13
+    },
+    {
+      "rank": 14,
+      "team": "Cagliari",
+      "quality_overall": 57.3,
+      "r_attack": 48.58,
+      "r_defence": 67.18,
+      "r_finishing": 56.13,
+      "points": 16
+    },
+    {
+      "rank": 15,
+      "team": "Fiorentina",
+      "quality_overall": 55.97,
+      "r_attack": 64.42,
+      "r_defence": 47.35,
+      "r_finishing": 56.13,
+      "points": 12
+    },
+    {
+      "rank": 16,
+      "team": "Lecce",
+      "quality_overall": 53.31,
+      "r_attack": 52.27,
+      "r_defence": 54.29,
+      "r_finishing": 53.37,
+      "points": 13
+    },
+    {
+      "rank": 17,
+      "team": "Udinese",
+      "quality_overall": 48.99,
+      "r_attack": 52.27,
+      "r_defence": 47.35,
+      "r_finishing": 47.35,
+      "points": 9
+    },
+    {
+      "rank": 18,
+      "team": "Venezia",
+      "quality_overall": 48.23,
+      "r_attack": 39.37,
+      "r_defence": 57.98,
+      "r_finishing": 47.35,
+      "points": 10
+    },
+    {
+      "rank": 19,
+      "team": "Parma",
+      "quality_overall": 48.23,
+      "r_attack": 39.37,
+      "r_defence": 57.98,
+      "r_finishing": 47.35,
+      "points": 8
+    },
+    {
+      "rank": 20,
+      "team": "Sassuolo",
+      "quality_overall": 45.47,
+      "r_attack": 57.05,
+      "r_defence": 32.0,
+      "r_finishing": 47.35,
+      "points": 9
+    }
+  ],
+  "dry_run": false
+}

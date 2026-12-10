@@ -163,7 +163,9 @@ export async function refreshSportmonksSchedules(
             forceFeatures: Boolean(options.buildFeatures && options.forceFeatures),
             skipFeatures: !options.buildFeatures,
             // Schedules cron is score/status catch-up; skip /expected/fixtures so
-            // SportMonks 429 retries cannot burn the full Pro maxDuration.
+            // SportMonks 429 retries cannot burn the hourly entity budget.
+            // upsertSportmonksFixtureBundle preserves existing provider xG when
+            // this path would otherwise write a shot proxy.
             skipExpectedXg: true,
           });
           ingested += 1;

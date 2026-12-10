@@ -2,226 +2,226 @@
   "key": "championship-2026",
   "season_sm_id": 27903,
   "competition_sm_id": 9,
-  "as_of_date": "2026-12-04",
+  "as_of_date": "2026-12-08",
   "model_version": "standings_goals_season_v1",
   "teams_imported": 24,
-  "max_matches": 19,
+  "max_matches": 20,
   "leaderboard_preview": [
     {
       "rank": 1,
-      "team": "Southampton",
-      "quality_overall": 91.83,
-      "r_attack": 83.48,
-      "r_defence": 96.0,
-      "r_finishing": 96.0,
-      "points": 35
+      "team": "Wolverhampton Wanderers",
+      "quality_overall": 91.01,
+      "r_attack": 81.74,
+      "r_defence": 91.3,
+      "r_finishing": 100.0,
+      "points": 41
     },
     {
       "rank": 2,
-      "team": "West Ham United",
-      "quality_overall": 83.47,
-      "r_attack": 98.0,
-      "r_defence": 62.69,
-      "r_finishing": 89.73,
-      "points": 28
+      "team": "Southampton",
+      "quality_overall": 86.86,
+      "r_attack": 81.74,
+      "r_defence": 87.54,
+      "r_finishing": 91.3,
+      "points": 36
     },
     {
       "rank": 3,
-      "team": "Birmingham City",
-      "quality_overall": 82.61,
-      "r_attack": 79.57,
-      "r_defence": 83.48,
-      "r_finishing": 84.79,
-      "points": 32
+      "team": "West Bromwich Albion",
+      "quality_overall": 86.11,
+      "r_attack": 73.7,
+      "r_defence": 100.0,
+      "r_finishing": 84.64,
+      "points": 39
     },
     {
       "rank": 4,
-      "team": "Wolverhampton Wanderers",
-      "quality_overall": 80.96,
-      "r_attack": 77.22,
-      "r_defence": 83.48,
-      "r_finishing": 82.18,
-      "points": 35
+      "team": "Middlesbrough",
+      "quality_overall": 83.29,
+      "r_attack": 87.54,
+      "r_defence": 74.78,
+      "r_finishing": 87.54,
+      "points": 39
     },
     {
       "rank": 5,
-      "team": "West Bromwich Albion",
-      "quality_overall": 80.24,
-      "r_attack": 74.28,
-      "r_defence": 88.17,
-      "r_finishing": 78.26,
-      "points": 35
+      "team": "West Ham United",
+      "quality_overall": 82.13,
+      "r_attack": 100.0,
+      "r_defence": 66.09,
+      "r_finishing": 80.29,
+      "points": 28
     },
     {
       "rank": 6,
-      "team": "Middlesbrough",
-      "quality_overall": 77.65,
-      "r_attack": 84.79,
-      "r_defence": 68.88,
-      "r_finishing": 79.28,
-      "points": 35
+      "team": "Birmingham City",
+      "quality_overall": 77.85,
+      "r_attack": 81.74,
+      "r_defence": 71.52,
+      "r_finishing": 80.29,
+      "points": 33
     },
     {
       "rank": 7,
       "team": "Norwich City",
-      "quality_overall": 74.35,
-      "r_attack": 88.17,
-      "r_defence": 59.61,
-      "r_finishing": 75.26,
-      "points": 26
-    },
-    {
-      "rank": 8,
-      "team": "Stoke City",
-      "quality_overall": 72.0,
-      "r_attack": 66.45,
-      "r_defence": 77.22,
-      "r_finishing": 72.33,
-      "points": 35
-    },
-    {
-      "rank": 9,
-      "team": "Queens Park Rangers",
-      "quality_overall": 72.0,
-      "r_attack": 66.45,
-      "r_defence": 77.22,
-      "r_finishing": 72.33,
-      "points": 29
-    },
-    {
-      "rank": 10,
-      "team": "Swansea City",
-      "quality_overall": 70.95,
-      "r_attack": 75.08,
-      "r_defence": 68.88,
-      "r_finishing": 68.88,
-      "points": 31
-    },
-    {
-      "rank": 11,
-      "team": "Sheffield United",
-      "quality_overall": 70.6,
-      "r_attack": 70.94,
-      "r_defence": 71.98,
-      "r_finishing": 68.88,
+      "quality_overall": 76.3,
+      "r_attack": 91.3,
+      "r_defence": 60.65,
+      "r_finishing": 76.96,
       "points": 28
     },
     {
+      "rank": 8,
+      "team": "Swansea City",
+      "quality_overall": 73.33,
+      "r_attack": 76.96,
+      "r_defence": 68.26,
+      "r_finishing": 74.78,
+      "points": 33
+    },
+    {
+      "rank": 9,
+      "team": "Stoke City",
+      "quality_overall": 71.55,
+      "r_attack": 62.83,
+      "r_defence": 80.29,
+      "r_finishing": 71.52,
+      "points": 38
+    },
+    {
+      "rank": 10,
+      "team": "Sheffield United",
+      "quality_overall": 70.43,
+      "r_attack": 68.26,
+      "r_defence": 71.52,
+      "r_finishing": 71.52,
+      "points": 29
+    },
+    {
+      "rank": 11,
+      "team": "Queens Park Rangers",
+      "quality_overall": 69.01,
+      "r_attack": 58.48,
+      "r_defence": 80.29,
+      "r_finishing": 68.26,
+      "points": 29
+    },
+    {
       "rank": 12,
-      "team": "Portsmouth",
-      "quality_overall": 66.13,
-      "r_attack": 55.7,
-      "r_defence": 77.22,
-      "r_finishing": 65.48,
-      "points": 26
+      "team": "Wrexham",
+      "quality_overall": 67.2,
+      "r_attack": 55.22,
+      "r_defence": 80.29,
+      "r_finishing": 66.09,
+      "points": 29
     },
     {
       "rank": 13,
-      "team": "Blackburn Rovers",
-      "quality_overall": 64.06,
-      "r_attack": 62.69,
-      "r_defence": 65.79,
-      "r_finishing": 63.71,
+      "team": "Portsmouth",
+      "quality_overall": 65.75,
+      "r_attack": 53.04,
+      "r_defence": 80.29,
+      "r_finishing": 63.91,
       "points": 29
     },
     {
       "rank": 14,
-      "team": "Wrexham",
-      "quality_overall": 62.87,
-      "r_attack": 53.74,
-      "r_defence": 73.3,
-      "r_finishing": 61.57,
-      "points": 25
+      "team": "Blackburn Rovers",
+      "quality_overall": 62.83,
+      "r_attack": 66.09,
+      "r_defence": 60.65,
+      "r_finishing": 61.74,
+      "points": 29
     },
     {
       "rank": 15,
-      "team": "Charlton Athletic",
-      "quality_overall": 56.11,
-      "r_attack": 48.13,
-      "r_defence": 62.55,
-      "r_finishing": 57.65,
-      "points": 20
-    },
-    {
-      "rank": 16,
       "team": "Millwall",
-      "quality_overall": 55.09,
-      "r_attack": 57.52,
-      "r_defence": 50.22,
-      "r_finishing": 57.52,
-      "points": 18
-    },
-    {
-      "rank": 17,
-      "team": "Bolton Wanderers",
-      "quality_overall": 53.14,
-      "r_attack": 62.69,
-      "r_defence": 43.34,
-      "r_finishing": 53.39,
+      "quality_overall": 58.12,
+      "r_attack": 62.83,
+      "r_defence": 53.04,
+      "r_finishing": 58.48,
       "points": 22
     },
     {
+      "rank": 16,
+      "team": "Bolton Wanderers",
+      "quality_overall": 56.64,
+      "r_attack": 70.43,
+      "r_defence": 41.01,
+      "r_finishing": 58.48,
+      "points": 27
+    },
+    {
+      "rank": 17,
+      "team": "Charlton Athletic",
+      "quality_overall": 55.55,
+      "r_attack": 49.71,
+      "r_defence": 63.91,
+      "r_finishing": 53.04,
+      "points": 23
+    },
+    {
       "rank": 18,
-      "team": "Burnley",
-      "quality_overall": 51.87,
-      "r_attack": 59.61,
-      "r_defence": 44.21,
-      "r_finishing": 51.78,
+      "team": "Preston North End",
+      "quality_overall": 50.34,
+      "r_attack": 49.71,
+      "r_defence": 53.04,
+      "r_finishing": 48.26,
       "points": 14
     },
     {
       "rank": 19,
-      "team": "Cardiff City",
-      "quality_overall": 50.67,
-      "r_attack": 70.37,
-      "r_defence": 24.0,
-      "r_finishing": 57.65,
-      "points": 18
+      "team": "Burnley",
+      "quality_overall": 50.12,
+      "r_attack": 58.48,
+      "r_defence": 41.01,
+      "r_finishing": 50.87,
+      "points": 16
     },
     {
       "rank": 20,
-      "team": "Bristol City",
-      "quality_overall": 50.59,
-      "r_attack": 47.47,
-      "r_defence": 55.46,
-      "r_finishing": 48.85,
-      "points": 20
+      "team": "Cardiff City",
+      "quality_overall": 49.64,
+      "r_attack": 73.7,
+      "r_defence": 20.0,
+      "r_finishing": 55.22,
+      "points": 22
     },
     {
       "rank": 21,
-      "team": "Preston North End",
-      "quality_overall": 49.78,
-      "r_attack": 51.78,
-      "r_defence": 50.74,
-      "r_finishing": 46.82,
-      "points": 13
+      "team": "Lincoln City",
+      "quality_overall": 47.44,
+      "r_attack": 43.91,
+      "r_defence": 53.04,
+      "r_finishing": 45.36,
+      "points": 19
     },
     {
       "rank": 22,
-      "team": "Lincoln City",
-      "quality_overall": 45.43,
-      "r_attack": 42.91,
-      "r_defence": 53.74,
-      "r_finishing": 39.65,
-      "points": 16
+      "team": "Bristol City",
+      "quality_overall": 44.39,
+      "r_attack": 43.91,
+      "r_defence": 48.26,
+      "r_finishing": 41.01,
+      "points": 19
     },
     {
       "rank": 23,
       "team": "Watford",
-      "quality_overall": 40.95,
-      "r_attack": 22.0,
-      "r_defence": 57.52,
-      "r_finishing": 43.34,
-      "points": 19
+      "quality_overall": 39.47,
+      "r_attack": 20.0,
+      "r_defence": 57.39,
+      "r_finishing": 41.01,
+      "points": 17
     },
     {
       "rank": 24,
       "team": "Derby County",
-      "quality_overall": 35.77,
-      "r_attack": 41.96,
-      "r_defence": 43.34,
-      "r_finishing": 22.0,
-      "points": 14
+      "quality_overall": 34.25,
+      "r_attack": 37.39,
+      "r_defence": 45.36,
+      "r_finishing": 20.0,
+      "points": 15
     }
   ],
   "dry_run": false

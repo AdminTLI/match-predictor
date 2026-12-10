@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<title>Value Filter P&L Deep Dive - 10 Dec 2026</title>
+<style>
+:root{--ink:#16181d;--muted:#5a6572;--line:#d7dde5;--soft:#f3f5f7;--ok:#0f6e56;--ok2:#2f9a78;--warn:#9a6700;--bad:#a12828;--chip:#e7f4ef;--orange:#c45c26}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);font-size:9.5pt;line-height:1.35;background:#fff}
+.page{width:210mm;height:297mm;padding:11mm 12mm 9mm;overflow:hidden;page-break-after:always}
+.page:last-child{page-break-after:auto}
+h1{font-size:17pt;margin:0 0 2px;letter-spacing:-.02em}
+h2{font-size:10.5pt;margin:8px 0 4px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+h3{font-size:9pt;margin:5px 0 3px}
+p{margin:0 0 4px}
+.meta{color:var(--muted);font-size:8pt;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
+.chip{padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--ok);font-size:7.5pt;font-weight:700}
+.chip.warn{background:#fff3d6;color:var(--warn)}.chip.bad{background:#fdeceb;color:var(--bad)}.chip.neutral{background:var(--soft);color:var(--muted)}
+.callout{background:#fff8e6;border-left:3px solid var(--warn);padding:6px 8px;margin:0 0 6px;font-size:8pt}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 6px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.stat .v{font-size:12pt;font-weight:700}.stat .l{font-size:7pt;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.card{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+.card.primary{border-color:var(--ok);background:#f2faf7}
+.card .tag{font-size:6.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ok);margin-bottom:1px}
+.card h3{margin:0 0 2px}.card p{font-size:7.5pt;color:var(--muted);margin:0}
+table{width:100%;border-collapse:collapse;font-size:7.8pt;margin:3px 0 5px}
+th,td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:6.8pt;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.caption{font-size:6.5pt;color:var(--muted);margin-top:1px}
+.footer{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-size:7pt;color:var(--muted)}
+ul{margin:2px 0 4px 14px;padding:0}li{margin:1px 0;font-size:8pt}
+.chart{border:1px solid var(--line);border-radius:6px;padding:5px 6px 3px;background:#fff}
+.chart h3{margin:0 0 2px;font-size:8.5pt}
+small.k{color:var(--muted)}
+@page{size:A4;margin:0}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.compare td.up{color:var(--ok);font-weight:700}
+.compare td.down{color:var(--bad);font-weight:700}
+</style></head><body>
+
+<section class="page">
+  <h1>Value Filter P&amp;L Deep Dive</h1>
+  <div class="meta">Match Predictor · GLPM-CX walk-forward (current / filled-xG primaries) · Bankroll €1,000 · 10 Dec 2026 · Form skipped · Same methodology as 6 Dec pack</div>
+  <div class="chips">
+    <span class="chip">Primary: Balanced</span>
+    <span class="chip neutral">Safety gate: OVR≥70 + Rel≥70</span>
+    <span class="chip warn">Odds window: 1–9 Dec 2026</span>
+    <span class="chip bad">Not a full-season proof</span>
+  </div>
+  <div class="callout"><strong>Same methodology as the 6 Dec PDF.</strong> As-of CX walk-forward + expanding-day confidence + Value filters + pre-match odds only.
+  This refresh uses filled season xG / retrained primaries and a longer odds archive. Multi-pick matches still inflate bet-count <em>n</em>.</div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">961</div><div class="l">WF matches predicted</div></div>
+    <div class="stat"><div class="v">40,362</div><div class="l">Board market lines</div></div>
+    <div class="stat"><div class="v">2,299</div><div class="l">Lines with book odds</div></div>
+    <div class="stat"><div class="v">1–9 Dec</div><div class="l">Odds P&amp;L date span</div></div>
+  </div>
+
+  <h2>Old (6 Dec) vs new (10 Dec)</h2>
+  <table class="compare">
+    <thead><tr><th>Profile</th><th class="n">OLD n</th><th class="n">NEW n</th><th class="n">OLD hit%</th><th class="n">NEW hit%</th><th class="n">OLD live ROI%</th><th class="n">NEW live ROI%</th><th class="n">OLD live P&amp;L</th><th class="n">NEW live P&amp;L</th></tr></thead>
+    <tbody>
+      <tr><td>Conservative</td>
+        <td class="n">31</td><td class="n">64</td>
+        <td class="n">96.8</td><td class="n">81.2</td>
+        <td class="n">51.2</td><td class="n">27.6</td>
+        <td class="n">+500.54</td><td class="n">+640.42</td></tr>
+      <tr><td>Balanced</td>
+        <td class="n">91</td><td class="n">153</td>
+        <td class="n">80.2</td><td class="n">77.1</td>
+        <td class="n">35.8</td><td class="n">23.6</td>
+        <td class="n">+1,395.03</td><td class="n">+1,731.15</td></tr>
+    </tbody>
+  </table>
+  <p class="caption">Conservative cooled as sample grew past the tiny 31-bet streak. Balanced hit rate stayed near 77–80% with more volume and still profitable ROI.</p>
+
+  <h2>Roles (recommendation unchanged)</h2>
+  <div class="grid3">
+    <div class="card"><div class="tag">Safety gate</div><h3>Conservative</h3>
+      <p>OVR≥70 + Rel≥70 + Bet · Flat→¼ Kelly · n=64 · hit 81.2% · live ROI 27.6% · DD €162 · 29 matches</p></div>
+    <div class="card primary"><div class="tag">Day-to-day primary</div><h3>Balanced</h3>
+      <p>Bet + Mod/Strong + Edge≥5% · Half Kelly · n=153 · hit 77.1% · live ROI 23.6% · DD €290 · 52 matches</p></div>
+    <div class="card"><div class="tag">Do not default</div><h3>Aggressive</h3>
+      <p>OVR≥70 alone · Live/5% Kelly · hit 47.4% · paper +6,053.19 but DD €1767</p></div>
+  </div>
+  <div class="footer">Page 1 / 4 · Current algorithm refresh · Compared to value-filter-pnl-2026-12-06.pdf · Not betting advice</div>
+</section>
+
+<section class="page">
+  <h1 style="font-size:15pt">Conservative &amp; Balanced ladders</h1>
+  <div class="meta">Safety gate vs primary operating filter · Odds window 2026-12-01 → 2026-12-09</div>
+  <h2>Conservative stake ladder (OVR≥70 + Rel≥70)</h2>
+  <table>
+    <thead><tr><th>Stake mode</th><th class="n">n</th><th class="n">Hit%</th><th class="n">ROI%</th><th class="n">P&amp;L €</th><th class="n">Max DD €</th><th class="n">Final €</th></tr></thead>
+    <tbody><tr><td>Flat €2.50</td><td class='n'>64</td><td class='n'>81.2</td><td class='n'>31.8</td><td class='n'>+50.87</td><td class='n'>9.90</td><td class='n'>1,051</td></tr>
+<tr><td>Quarter Kelly</td><td class='n'>64</td><td class='n'>81.2</td><td class='n'>30.7</td><td class='n'>+134.18</td><td class='n'>28.06</td><td class='n'>1,134</td></tr>
+<tr><td>Half Kelly</td><td class='n'>64</td><td class='n'>81.2</td><td class='n'>29.6</td><td class='n'>+284.49</td><td class='n'>63.56</td><td class='n'>1,284</td></tr>
+<tr><td>Live Kelly (2.5% cap)</td><td class='n'>64</td><td class='n'>81.2</td><td class='n'>27.6</td><td class='n'>+640.42</td><td class='n'>162.47</td><td class='n'>1,640</td></tr>
+<tr><td>Aggressive Kelly (5% cap)</td><td class='n'>64</td><td class='n'>81.2</td><td class='n'>24.1</td><td class='n'>+1,629.96</td><td class='n'>523.20</td><td class='n'>2,630</td></tr></tbody>
+  </table>
+  <p class="caption">All Strong · EH/AH only · avg 2.46 picks when multi-selected · was 96.8% hit on n=31 in 6 Dec pack</p>
+  <h2>Balanced stake ladder (PRIMARY)</h2>
+  <table>
+    <thead><tr><th>Stake mode</th><th class="n">n</th><th class="n">Hit%</th><th class="n">ROI%</th><th class="n">P&amp;L €</th><th class="n">Max DD €</th><th class="n">Final €</th></tr></thead>
+    <tbody><tr><td>Flat €2.50</td><td class='n'>153</td><td class='n'>77.1</td><td class='n'>28.4</td><td class='n'>+108.45</td><td class='n'>12.50</td><td class='n'>1,108</td></tr>
+<tr><td>Quarter Kelly</td><td class='n'>153</td><td class='n'>77.1</td><td class='n'>27.4</td><td class='n'>+292.62</td><td class='n'>38.49</td><td class='n'>1,293</td></tr>
+<tr><td>Half Kelly</td><td class='n'>153</td><td class='n'>77.1</td><td class='n'>26.0</td><td class='n'>+664.74</td><td class='n'>95.36</td><td class='n'>1,665</td></tr>
+<tr><td>Live Kelly (2.5% cap)</td><td class='n'>153</td><td class='n'>77.1</td><td class='n'>23.6</td><td class='n'>+1,731.15</td><td class='n'>290.33</td><td class='n'>2,731</td></tr>
+<tr><td>Aggressive Kelly (5% cap)</td><td class='n'>153</td><td class='n'>77.1</td><td class='n'>19.9</td><td class='n'>+6,039.35</td><td class='n'>1304.32</td><td class='n'>7,039</td></tr></tbody>
+  </table>
+  <p class="caption">Recommended scale: Flat → ¼ → ½ Kelly. Soft alert if half-Kelly DD &gt; €100.</p>
+  <div class="grid2">
+    <div>
+      <h2>Daily P&amp;L (Conservative, live Kelly)</h2>
+      <table><thead><tr><th>Date</th><th class="n">Bets</th><th class="n">Hits</th><th class="n">Hit%</th><th class="n">Day P&amp;L €</th></tr></thead>
+      <tbody><tr><td>2026-12-02</td><td class='n'>5</td><td class='n'>5</td><td class='n'>100.0</td><td class='n'>+87.82</td></tr>
+<tr><td>2026-12-04</td><td class='n'>3</td><td class='n'>3</td><td class='n'>100.0</td><td class='n'>+120.94</td></tr>
+<tr><td>2026-12-05</td><td class='n'>25</td><td class='n'>22</td><td class='n'>88.0</td><td class='n'>+317.27</td></tr>
+<tr><td>2026-12-06</td><td class='n'>19</td><td class='n'>15</td><td class='n'>78.9</td><td class='n'>+169.05</td></tr>
+<tr><td>2026-12-07</td><td class='n'>7</td><td class='n'>2</td><td class='n'>28.6</td><td class='n'>-162.47</td></tr>
+<tr><td>2026-12-08</td><td class='n'>5</td><td class='n'>5</td><td class='n'>100.0</td><td class='n'>+107.82</td></tr></tbody></table>
+    </div>
+    <div>
+      <h2>Daily P&amp;L (Balanced, live Kelly)</h2>
+      <table><thead><tr><th>Date</th><th class="n">Bets</th><th class="n">Hits</th><th class="n">Hit%</th><th class="n">Day P&amp;L €</th></tr></thead>
+      <tbody><tr><td>2026-12-02</td><td class='n'>14</td><td class='n'>14</td><td class='n'>100.0</td><td class='n'>+224.09</td></tr>
+<tr><td>2026-12-04</td><td class='n'>9</td><td class='n'>9</td><td class='n'>100.0</td><td class='n'>+282.09</td></tr>
+<tr><td>2026-12-05</td><td class='n'>65</td><td class='n'>48</td><td class='n'>73.8</td><td class='n'>+660.48</td></tr>
+<tr><td>2026-12-06</td><td class='n'>42</td><td class='n'>31</td><td class='n'>73.8</td><td class='n'>+556.33</td></tr>
+<tr><td>2026-12-07</td><td class='n'>8</td><td class='n'>3</td><td class='n'>37.5</td><td class='n'>-248.06</td></tr>
+<tr><td>2026-12-08</td><td class='n'>10</td><td class='n'>8</td><td class='n'>80.0</td><td class='n'>+118.93</td></tr>
+<tr><td>2026-12-09</td><td class='n'>5</td><td class='n'>5</td><td class='n'>100.0</td><td class='n'>+137.30</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="footer">Page 2 / 4 · Same stake modes as 6 Dec PDF · Not betting advice</div>
+</section>
+
+<section class="page">
+  <h1 style="font-size:15pt">Markets, leagues &amp; filter board</h1>
+  <div class="meta">Balanced selected bets unless noted</div>
+  <div class="grid2">
+    <div>
+      <h2>Markets (Balanced)</h2>
+      <table><thead><tr><th>Market / line</th><th class="n">n</th><th class="n">Hits</th><th class="n">Hit%</th></tr></thead>
+      <tbody><tr><td>european_handicap:-2_away</td><td class='n'>25</td><td class='n'>17</td><td class='n'>68.0</td></tr>
+<tr><td>asian_handicap:away_-1.5</td><td class='n'>25</td><td class='n'>17</td><td class='n'>68.0</td></tr>
+<tr><td>european_handicap:-3_away</td><td class='n'>18</td><td class='n'>13</td><td class='n'>72.2</td></tr>
+<tr><td>european_handicap:+2_home</td><td class='n'>18</td><td class='n'>17</td><td class='n'>94.4</td></tr>
+<tr><td>european_handicap:+1_home</td><td class='n'>14</td><td class='n'>11</td><td class='n'>78.6</td></tr>
+<tr><td>asian_handicap:home_1.5</td><td class='n'>14</td><td class='n'>13</td><td class='n'>92.9</td></tr>
+<tr><td>asian_handicap:home_0.5</td><td class='n'>13</td><td class='n'>10</td><td class='n'>76.9</td></tr>
+<tr><td>double_chance:1x</td><td class='n'>11</td><td class='n'>10</td><td class='n'>90.9</td></tr>
+<tr><td>european_handicap:+3_home</td><td class='n'>7</td><td class='n'>7</td><td class='n'>100</td></tr>
+<tr><td>goals_over_under:under_3.5</td><td class='n'>3</td><td class='n'>2</td><td class='n'>66.7</td></tr>
+<tr><td>goals_over_under:over_2.5</td><td class='n'>2</td><td class='n'>0</td><td class='n'>0</td></tr>
+<tr><td>goals_over_under:over_1.5</td><td class='n'>2</td><td class='n'>1</td><td class='n'>50.0</td></tr></tbody></table>
+    </div>
+    <div>
+      <h2>Leagues (Balanced)</h2>
+      <table><thead><tr><th>League</th><th class="n">n</th><th class="n">Hit%</th><th class="n">Avg odds</th></tr></thead>
+      <tbody><tr><td>Premier League</td><td class='n'>37</td><td class='n'>89.2</td><td class='n'>1.61</td></tr>
+<tr><td>Serie A</td><td class='n'>28</td><td class='n'>78.6</td><td class='n'>1.80</td></tr>
+<tr><td>Championship</td><td class='n'>26</td><td class='n'>80.8</td><td class='n'>1.54</td></tr>
+<tr><td>Bundesliga</td><td class='n'>18</td><td class='n'>88.9</td><td class='n'>1.73</td></tr>
+<tr><td>Eredivisie</td><td class='n'>18</td><td class='n'>50.0</td><td class='n'>1.76</td></tr>
+<tr><td>La Liga</td><td class='n'>16</td><td class='n'>62.5</td><td class='n'>1.74</td></tr>
+<tr><td>Eerste Divisie</td><td class='n'>10</td><td class='n'>70.0</td><td class='n'>1.61</td></tr></tbody></table>
+      <h2>Filter snapshot (flat €2.50)</h2>
+      <table><thead><tr><th>Filter</th><th class="n">n</th><th class="n">Hit%</th><th class="n">ROI%</th><th class="n">DD €</th></tr></thead>
+      <tbody>
+        <tr><td>OVR≥70+Rel≥70</td><td class="n">65</td><td class="n">81.5</td><td class="n">31.8</td><td class="n">9.9</td></tr>
+        <tr><td>Balanced</td><td class="n">153</td><td class="n">77.1</td><td class="n">28.4</td><td class="n">12.5</td></tr>
+        <tr><td>Bet+Strong+Hist≥3</td><td class="n">128</td><td class="n">78.1</td><td class="n">24.0</td><td class="n">11.2</td></tr>
+        <tr><td>Rel≥70</td><td class="n">282</td><td class="n">81.2</td><td class="n">7.5</td><td class="n">10.9</td></tr>
+        <tr><td>Action=Bet</td><td class="n">165</td><td class="n">77.6</td><td class="n">27.5</td><td class="n">13.7</td></tr>
+        <tr><td>OVR≥70 alone</td><td class="n">391</td><td class="n">44.5</td><td class="n">30.0</td><td class="n">103.3</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="callout"><strong>Prefer:</strong> EH/AH covers that clear Bet+edge, DC 1X when Strong/Moderate.
+  <strong>Deprioritise:</strong> raw OVR without Rel, naked Away 1X2, BTTS without tier, blocked Unders.</div>
+  <div class="footer">Page 3 / 4 · Market mix still EH/AH dominated · Not betting advice</div>
+</section>
+
+<section class="page">
+  <h1 style="font-size:15pt">Next weeks &amp; reproduce</h1>
+  <div class="meta">Positioning card · unchanged operating plan from 6 Dec, numbers refreshed</div>
+  <h2>Next 4 weeks - positioning card</h2>
+  <div class="grid2">
+    <div class="card primary"><div class="tag">Week 1–2</div><h3>Probe / confirm</h3>
+      <p>Filters: Balanced on /value (Bet + Mod/Strong + edge≥5%). Safety gate OVR≥70 + Rel≥70 when you want maximum hit rate.
+      Stake: €2.50 flat · max 4 selections/match · EH/AH/DC focus.</p></div>
+    <div class="card"><div class="tag">Weeks 3–4</div><h3>Scale if tracking</h3>
+      <p>If rolling 20+ live bets stay within ~15pp of backtest hit rate and P&amp;L≥0: move to quarter then half Kelly.
+      Keep 2.5% live Kelly cap · do not enable 5% yet.</p></div>
+  </div>
+  <h2>Soft alerts</h2>
+  <ul>
+    <li>Half-Kelly peak-to-trough DD &gt; €100 → drop to flat €2.50 for a week</li>
+    <li>Two consecutive losing weeks under Conservative → pause Aggressive ideas; recalibrate confidence</li>
+    <li>This week (from 7 Dec) was soft across filters - expect thinner live board days</li>
+  </ul>
+  <h2>How to reproduce</h2>
+  <p style="font-family:Menlo,monospace;font-size:7.5pt;background:var(--soft);padding:8px;border-radius:6px">
+  npx tsx scripts/glpm-cx-walkforward-recompute.ts --season 26/27 --skip-form<br/>
+  npx tsx scripts/value-filter-pnl-grid.ts --bankroll 1000<br/>
+  npx tsx scripts/value-filter-pnl-deep.ts
+  </p>
+  <h2>Artifacts</h2>
+  <ul>
+    <li>Markdown: data/reports/value-filter-pnl-2026-12-10.md</li>
+    <li>Deep JSON: data/glpm/backtests/value-filter-pnl-deep.json</li>
+    <li>Grid JSON: data/glpm/backtests/value-filter-pnl-latest.json</li>
+    <li>Prior pack: ~/Downloads/value-filter-pnl-2026-12-06.pdf</li>
+  </ul>
+  <div class="footer">Page 4 / 4 · Methodology matched to 6 Dec PDF · Not betting advice</div>
+</section>
+</body></html>

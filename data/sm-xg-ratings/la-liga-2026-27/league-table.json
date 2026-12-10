@@ -1,0 +1,222 @@
+[
+  {
+    "team_sm_id": 83,
+    "team": "FC Barcelona",
+    "matches": 16,
+    "goals": 62.0,
+    "ga": 18.0,
+    "xG": 50.64769999999999,
+    "xGA": 16.8716,
+    "goals_minus_xg": 11.352300000000007,
+    "number": 1
+  },
+  {
+    "team_sm_id": 3468,
+    "team": "Real Madrid",
+    "matches": 16,
+    "goals": 39.0,
+    "ga": 14.0,
+    "xG": 38.6414,
+    "xGA": 17.2617,
+    "goals_minus_xg": 0.3586000000000027,
+    "number": 2
+  },
+  {
+    "team_sm_id": 7980,
+    "team": "Atl\u00e9tico de Madrid",
+    "matches": 16,
+    "goals": 35.0,
+    "ga": 20.0,
+    "xG": 31.689999999999998,
+    "xGA": 19.383199999999995,
+    "goals_minus_xg": 3.3100000000000023,
+    "number": 3
+  },
+  {
+    "team_sm_id": 3477,
+    "team": "Villarreal",
+    "matches": 15,
+    "goals": 24.0,
+    "ga": 20.0,
+    "xG": 28.829900000000002,
+    "xGA": 19.0322,
+    "goals_minus_xg": -4.829900000000002,
+    "number": 4
+  },
+  {
+    "team_sm_id": 594,
+    "team": "Real Sociedad",
+    "matches": 16,
+    "goals": 26.0,
+    "ga": 34.0,
+    "xG": 25.241800000000005,
+    "xGA": 29.402499999999993,
+    "goals_minus_xg": 0.7581999999999951,
+    "number": 5
+  },
+  {
+    "team_sm_id": 485,
+    "team": "Real Betis",
+    "matches": 15,
+    "goals": 27.0,
+    "ga": 22.0,
+    "xG": 24.73,
+    "xGA": 26.84,
+    "goals_minus_xg": 2.2699999999999996,
+    "number": 6
+  },
+  {
+    "team_sm_id": 13258,
+    "team": "Athletic Club",
+    "matches": 14,
+    "goals": 20.0,
+    "ga": 16.0,
+    "xG": 24.21,
+    "xGA": 17.360000000000003,
+    "goals_minus_xg": -4.210000000000001,
+    "number": 7
+  },
+  {
+    "team_sm_id": 9818,
+    "team": "Racing Santander",
+    "matches": 15,
+    "goals": 24.0,
+    "ga": 35.0,
+    "xG": 23.759999999999994,
+    "xGA": 32.69,
+    "goals_minus_xg": 0.24000000000000554,
+    "number": 8
+  },
+  {
+    "team_sm_id": 2975,
+    "team": "Deportivo Alav\u00e9s",
+    "matches": 15,
+    "goals": 22.0,
+    "ga": 21.0,
+    "xG": 22.411699999999996,
+    "xGA": 21.2114,
+    "goals_minus_xg": -0.4116999999999962,
+    "number": 9
+  },
+  {
+    "team_sm_id": 676,
+    "team": "Sevilla",
+    "matches": 15,
+    "goals": 28.0,
+    "ga": 23.0,
+    "xG": 20.282500000000002,
+    "xGA": 19.441800000000004,
+    "goals_minus_xg": 7.717499999999998,
+    "number": 10
+  },
+  {
+    "team_sm_id": 377,
+    "team": "Rayo Vallecano",
+    "matches": 14,
+    "goals": 18.0,
+    "ga": 23.0,
+    "xG": 20.28,
+    "xGA": 21.460000000000004,
+    "goals_minus_xg": -2.280000000000001,
+    "number": 11
+  },
+  {
+    "team_sm_id": 459,
+    "team": "Osasuna",
+    "matches": 15,
+    "goals": 16.0,
+    "ga": 24.0,
+    "xG": 20.0605,
+    "xGA": 21.908500000000004,
+    "goals_minus_xg": -4.060500000000001,
+    "number": 12
+  },
+  {
+    "team_sm_id": 3457,
+    "team": "Levante",
+    "matches": 15,
+    "goals": 19.0,
+    "ga": 27.0,
+    "xG": 19.130000000000003,
+    "xGA": 29.679999999999996,
+    "goals_minus_xg": -0.13000000000000256,
+    "number": 13
+  },
+  {
+    "team_sm_id": 429,
+    "team": "Deportivo A Coru\u00f1a",
+    "matches": 15,
+    "goals": 19.0,
+    "ga": 23.0,
+    "xG": 18.1616,
+    "xGA": 23.137699999999995,
+    "goals_minus_xg": 0.8384,
+    "number": 14
+  },
+  {
+    "team_sm_id": 1099,
+    "team": "Elche",
+    "matches": 15,
+    "goals": 17.0,
+    "ga": 26.0,
+    "xG": 17.4432,
+    "xGA": 26.07,
+    "goals_minus_xg": -0.4432000000000009,
+    "number": 15
+  },
+  {
+    "team_sm_id": 36,
+    "team": "Celta de Vigo",
+    "matches": 15,
+    "goals": 13.0,
+    "ga": 18.0,
+    "xG": 17.4122,
+    "xGA": 21.649900000000002,
+    "goals_minus_xg": -4.412199999999999,
+    "number": 16
+  },
+  {
+    "team_sm_id": 528,
+    "team": "Espanyol",
+    "matches": 15,
+    "goals": 16.0,
+    "ga": 16.0,
+    "xG": 16.21,
+    "xGA": 20.67,
+    "goals_minus_xg": -0.21000000000000085,
+    "number": 17
+  },
+  {
+    "team_sm_id": 214,
+    "team": "Valencia",
+    "matches": 15,
+    "goals": 13.0,
+    "ga": 21.0,
+    "xG": 15.2785,
+    "xGA": 22.890499999999996,
+    "goals_minus_xg": -2.2784999999999993,
+    "number": 18
+  },
+  {
+    "team_sm_id": 126,
+    "team": "M\u00e1laga",
+    "matches": 15,
+    "goals": 13.0,
+    "ga": 34.0,
+    "xG": 15.11,
+    "xGA": 29.1,
+    "goals_minus_xg": -2.1099999999999994,
+    "number": 19
+  },
+  {
+    "team_sm_id": 106,
+    "team": "Getafe",
+    "matches": 15,
+    "goals": 8.0,
+    "ga": 24.0,
+    "xG": 12.079999999999998,
+    "xGA": 25.55,
+    "goals_minus_xg": -4.079999999999998,
+    "number": 20
+  }
+]

@@ -190,9 +190,18 @@ export async function runProplineTotoWarm(opts?: {
 
   const anyError = leagues.some((l) => l.error);
 
-  // After odds land, append-only sync qualifying Value Board rows into the
-  // platform benchmark ledger. Non-fatal so warm success is not blocked.
+  // After odds land, drop stale board caches, append-only sync qualifying
+  // Value Board rows, then refresh home / marketing top-5 teasers.
   try {
+    const {
+      loadTopValuePicksCached,
+      revalidateValueTopPicksCaches,
+    } = await import("@/lib/benchmark/top-value-picks");
+    const { invalidateValueBoardProcessCache } = await import(
+      "@/lib/value-opportunities/board-load-cached"
+    );
+    invalidateValueBoardProcessCache();
+
     const { syncPlatformBenchmarkPicks } = await import(
       "@/lib/benchmark/sync-qualifying-picks"
     );
@@ -203,6 +212,10 @@ export async function runProplineTotoWarm(opts?: {
         sync.errors.join("; ")
       );
     }
+
+    // Keep the fresh process board from sync while busting Next page caches.
+    revalidateValueTopPicksCaches({ clearProcess: false });
+    await loadTopValuePicksCached(5);
   } catch (err) {
     console.warn("[propline/warm] platform benchmark sync failed", err);
   }

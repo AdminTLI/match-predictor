@@ -1,0 +1,222 @@
+[
+  {
+    "team_sm_id": 78,
+    "team": "Brighton & Hove Albion",
+    "matches": 11,
+    "goals": 18.0,
+    "ga": 5.0,
+    "xG": 20.192100000000003,
+    "xGA": 14.6438,
+    "goals_minus_xg": -2.1921000000000035,
+    "number": 1
+  },
+  {
+    "team_sm_id": 19,
+    "team": "Arsenal",
+    "matches": 11,
+    "goals": 15.0,
+    "ga": 10.0,
+    "xG": 20.1738,
+    "xGA": 14.186,
+    "goals_minus_xg": -5.1738,
+    "number": 2
+  },
+  {
+    "team_sm_id": 9,
+    "team": "Manchester City",
+    "matches": 11,
+    "goals": 20.0,
+    "ga": 15.0,
+    "xG": 19.515,
+    "xGA": 14.2625,
+    "goals_minus_xg": 0.48499999999999943,
+    "number": 3
+  },
+  {
+    "team_sm_id": 8,
+    "team": "Liverpool",
+    "matches": 10,
+    "goals": 15.0,
+    "ga": 11.0,
+    "xG": 19.490399999999998,
+    "xGA": 14.449300000000001,
+    "goals_minus_xg": -4.4903999999999975,
+    "number": 4
+  },
+  {
+    "team_sm_id": 6,
+    "team": "Tottenham Hotspur",
+    "matches": 11,
+    "goals": 16.0,
+    "ga": 8.0,
+    "xG": 17.8507,
+    "xGA": 10.486200000000002,
+    "goals_minus_xg": -1.8506999999999998,
+    "number": 5
+  },
+  {
+    "team_sm_id": 52,
+    "team": "AFC Bournemouth",
+    "matches": 10,
+    "goals": 14.0,
+    "ga": 10.0,
+    "xG": 17.2782,
+    "xGA": 12.454499999999998,
+    "goals_minus_xg": -3.2781999999999982,
+    "number": 6
+  },
+  {
+    "team_sm_id": 15,
+    "team": "Aston Villa",
+    "matches": 10,
+    "goals": 20.0,
+    "ga": 16.0,
+    "xG": 17.0487,
+    "xGA": 16.278299999999998,
+    "goals_minus_xg": 2.9513,
+    "number": 7
+  },
+  {
+    "team_sm_id": 14,
+    "team": "Manchester United",
+    "matches": 11,
+    "goals": 11.0,
+    "ga": 24.0,
+    "xG": 17.0079,
+    "xGA": 21.363300000000002,
+    "goals_minus_xg": -6.007899999999999,
+    "number": 8
+  },
+  {
+    "team_sm_id": 71,
+    "team": "Leeds United",
+    "matches": 11,
+    "goals": 16.0,
+    "ga": 10.0,
+    "xG": 16.1192,
+    "xGA": 10.347,
+    "goals_minus_xg": -0.1191999999999993,
+    "number": 9
+  },
+  {
+    "team_sm_id": 236,
+    "team": "Brentford",
+    "matches": 10,
+    "goals": 19.0,
+    "ga": 9.0,
+    "xG": 16.0757,
+    "xGA": 19.2581,
+    "goals_minus_xg": 2.924299999999999,
+    "number": 10
+  },
+  {
+    "team_sm_id": 20,
+    "team": "Newcastle United",
+    "matches": 11,
+    "goals": 12.0,
+    "ga": 16.0,
+    "xG": 15.979299999999995,
+    "xGA": 17.9673,
+    "goals_minus_xg": -3.979299999999995,
+    "number": 11
+  },
+  {
+    "team_sm_id": 13,
+    "team": "Everton",
+    "matches": 11,
+    "goals": 11.0,
+    "ga": 16.0,
+    "xG": 15.653099999999998,
+    "xGA": 17.9482,
+    "goals_minus_xg": -4.6530999999999985,
+    "number": 12
+  },
+  {
+    "team_sm_id": 63,
+    "team": "Nottingham Forest",
+    "matches": 10,
+    "goals": 9.0,
+    "ga": 14.0,
+    "xG": 15.6267,
+    "xGA": 14.020199999999999,
+    "goals_minus_xg": -6.6267,
+    "number": 13
+  },
+  {
+    "team_sm_id": 3,
+    "team": "Sunderland",
+    "matches": 11,
+    "goals": 7.0,
+    "ga": 18.0,
+    "xG": 14.3416,
+    "xGA": 17.6152,
+    "goals_minus_xg": -7.3416,
+    "number": 14
+  },
+  {
+    "team_sm_id": 11,
+    "team": "Fulham",
+    "matches": 10,
+    "goals": 11.0,
+    "ga": 11.0,
+    "xG": 14.260200000000001,
+    "xGA": 14.054000000000002,
+    "goals_minus_xg": -3.260200000000001,
+    "number": 15
+  },
+  {
+    "team_sm_id": 117,
+    "team": "Coventry City",
+    "matches": 11,
+    "goals": 16.0,
+    "ga": 22.0,
+    "xG": 13.711799999999998,
+    "xGA": 19.621499999999997,
+    "goals_minus_xg": 2.2882000000000016,
+    "number": 16
+  },
+  {
+    "team_sm_id": 18,
+    "team": "Chelsea",
+    "matches": 10,
+    "goals": 17.0,
+    "ga": 15.0,
+    "xG": 13.5366,
+    "xGA": 14.269,
+    "goals_minus_xg": 3.4634,
+    "number": 17
+  },
+  {
+    "team_sm_id": 51,
+    "team": "Crystal Palace",
+    "matches": 10,
+    "goals": 12.0,
+    "ga": 24.0,
+    "xG": 12.859000000000002,
+    "xGA": 20.766,
+    "goals_minus_xg": -0.8590000000000018,
+    "number": 18
+  },
+  {
+    "team_sm_id": 22,
+    "team": "Hull City",
+    "matches": 10,
+    "goals": 14.0,
+    "ga": 12.0,
+    "xG": 11.665399999999998,
+    "xGA": 15.033800000000001,
+    "goals_minus_xg": 2.334600000000002,
+    "number": 19
+  },
+  {
+    "team_sm_id": 116,
+    "team": "Ipswich Town",
+    "matches": 10,
+    "goals": 11.0,
+    "ga": 18.0,
+    "xG": 10.1336,
+    "xGA": 19.494799999999998,
+    "goals_minus_xg": 0.8664000000000005,
+    "number": 20
+  }
+]

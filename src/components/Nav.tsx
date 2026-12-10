@@ -29,6 +29,7 @@ export function Nav() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenuLabel, setOpenMenuLabel] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const menuTitleId = useId();
   const marketing = isMarketingPath(pathname);
   const minimalAuthChrome = pathname === "/login" || pathname === "/signup";
@@ -37,6 +38,31 @@ export function Nav() {
     setMenuOpen(false);
     setOpenMenuLabel(null);
   }, [pathname]);
+
+  useEffect(() => {
+    if (marketing || minimalAuthChrome) {
+      setIsAdmin(false);
+      return;
+    }
+    let cancelled = false;
+    async function loadRole() {
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "same-origin" });
+        if (!res.ok) {
+          if (!cancelled) setIsAdmin(false);
+          return;
+        }
+        const body = (await res.json()) as { role?: string };
+        if (!cancelled) setIsAdmin(body.role === "admin");
+      } catch {
+        if (!cancelled) setIsAdmin(false);
+      }
+    }
+    void loadRole();
+    return () => {
+      cancelled = true;
+    };
+  }, [marketing, minimalAuthChrome]);
 
   // Marketing pages are static/ISR - safe to warm. App routes are mostly
   // force-dynamic with heavy Supabase work; eager prefetch storms serverless
@@ -225,9 +251,14 @@ export function Nav() {
   }
 
   function renderLinks(links: readonly AppNavLink[], logoHref: string) {
+    const withAdmin: readonly AppNavLink[] =
+      !marketing && isAdmin
+        ? [...links, { href: "/admin", label: "Admin" }]
+        : links;
+
     const desktopNavLinks = (
       <nav className="flex w-auto shrink-0 items-stretch justify-center gap-1.5">
-        {links.map((link) => renderNavItem(link))}
+        {withAdmin.map((link) => renderNavItem(link))}
       </nav>
     );
 
@@ -326,7 +357,7 @@ export function Nav() {
               </div>
 
               <nav className="mt-3 flex flex-col gap-1" aria-label="Primary">
-                {links.map((link) => renderNavItem(link, true))}
+                {withAdmin.map((link) => renderNavItem(link, true))}
               </nav>
 
               <div className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700">

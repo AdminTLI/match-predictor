@@ -1,9 +1,12 @@
 /**
  * Re-apply season A/D/FR overlays after ML assemble.
  *
- * - Understat: EPL, Serie A, Bundesliga
- * - SportMonks provider xG: Championship / Eredivisie current season (when fill ≥70%)
- * - Standings GF/GA: Champ/Ere fallback when SM xG unavailable
+ * Unified path for all GLPM product leagues (2026/27):
+ *   1. SportMonks provider xG percentiles (when fill ≥70%)
+ *   2. Standings GF/GA percentiles (fallback)
+ *
+ * Understat is no longer used for rating-vector A/D/FR (kept only for
+ * unrelated hub/PPDA tooling elsewhere).
  */
 
 import { spawn } from "node:child_process";
@@ -12,26 +15,19 @@ import {
   SM_SEASON_2026_27,
 } from "@/lib/sportmonks/constants";
 
-export const UNDERSTAT_SEASON_OVERLAY_IDS = new Set<number>([
-  SM_SEASON_2025_26.PREMIER_LEAGUE,
-  SM_SEASON_2025_26.SERIE_A,
-  SM_SEASON_2025_26.BUNDESLIGA,
-  SM_SEASON_2026_27.PREMIER_LEAGUE,
-  SM_SEASON_2026_27.SERIE_A,
-  SM_SEASON_2026_27.BUNDESLIGA,
-]);
+/** @deprecated Understat is demoted for A/D/FR; left empty so router never selects it. */
+export const UNDERSTAT_SEASON_OVERLAY_IDS = new Set<number>([]);
 
-/** Current-season Champ/Ere where provider xG audit can unlock SM overlays. */
-export const SM_XG_SEASON_OVERLAY_IDS = new Set<number>([
-  SM_SEASON_2026_27.EREDIVISIE,
-  SM_SEASON_2026_27.CHAMPIONSHIP,
-]);
+/** All current-season product leagues: SM provider xG when fill is high enough. */
+export const SM_XG_SEASON_OVERLAY_IDS = new Set<number>(
+  Object.values(SM_SEASON_2026_27)
+);
 
+/** Standings GF/GA fallback for every current product season (+ prior Champ/Ere). */
 export const STANDINGS_SEASON_OVERLAY_IDS = new Set<number>([
+  ...Object.values(SM_SEASON_2026_27),
   SM_SEASON_2025_26.EREDIVISIE,
   SM_SEASON_2025_26.CHAMPIONSHIP,
-  SM_SEASON_2026_27.EREDIVISIE,
-  SM_SEASON_2026_27.CHAMPIONSHIP,
 ]);
 
 export function understatSeasonOverlayAvailable(seasonId: number): boolean {
@@ -48,9 +44,9 @@ export function standingsSeasonOverlayAvailable(seasonId: number): boolean {
 
 export function seasonRatingOverlayAvailable(seasonId: number): boolean {
   return (
-    understatSeasonOverlayAvailable(seasonId) ||
     smXgSeasonOverlayAvailable(seasonId) ||
-    standingsSeasonOverlayAvailable(seasonId)
+    standingsSeasonOverlayAvailable(seasonId) ||
+    understatSeasonOverlayAvailable(seasonId)
   );
 }
 
@@ -141,17 +137,14 @@ export function reapplyStandingsSeasonOverlay(
 }
 
 /**
- * Apply whichever season rating overlay exists for this SportMonks season.
- * Champ/Ere 26/27: prefer SM provider xG; fall back to standings GF/GA if fill is low.
+ * Apply season A/D/FR overlay for this SportMonks season.
+ * All product leagues 26/27: SM provider xG first; standings GF/GA if fill is low.
  */
 export async function reapplySeasonRatingOverlay(
   seasonId: number,
   cwd: string,
-  opts?: { fromCache?: boolean; minMatches?: number }
+  _opts?: { fromCache?: boolean; minMatches?: number }
 ): Promise<SeasonOverlayResult> {
-  if (understatSeasonOverlayAvailable(seasonId)) {
-    return reapplyUnderstatSeasonOverlay(seasonId, cwd, opts);
-  }
   if (smXgSeasonOverlayAvailable(seasonId)) {
     const sm = await reapplySmXgSeasonOverlay(seasonId, cwd);
     if (sm.ok) return sm;
@@ -169,6 +162,9 @@ export async function reapplySeasonRatingOverlay(
   }
   if (standingsSeasonOverlayAvailable(seasonId)) {
     return reapplyStandingsSeasonOverlay(seasonId, cwd);
+  }
+  if (understatSeasonOverlayAvailable(seasonId)) {
+    return reapplyUnderstatSeasonOverlay(seasonId, cwd, _opts);
   }
   return { attempted: false, ok: true };
 }

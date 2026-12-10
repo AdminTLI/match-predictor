@@ -93,6 +93,11 @@ async function loadValueBoardProcessCached(
   return inflight;
 }
 
+/** Drop process-local board entries after odds/prediction crons write fresh data. */
+export function invalidateValueBoardProcessCache(): void {
+  cacheStore().clear();
+}
+
 export async function loadValueBoardCached(
   opts: CachedValueBoardOpts = {}
 ): Promise<ValueBoardPayload> {

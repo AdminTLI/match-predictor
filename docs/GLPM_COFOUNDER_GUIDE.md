@@ -395,6 +395,30 @@ npm run glpm:league-run -- --season-id 28083
 
 This runs SportMonks backfill, trains all seven engines, assembles vectors, optional Bayesian smoothing, a sample prediction, and writes a plain-English report to `data/reports/glpm-league-run-<season>-<timestamp>.md` plus a compact PDF of the same name.
 
+### Season A/D/FR overlays (all product leagues)
+
+After assemble, Attack / Defence / Finishing are overwritten so rankings track real chance quality (or goals if xG fill is thin):
+
+1. **SportMonks provider xG** (`sm_xg_season_v1`) when ≥70% of finished matches have non-proxy Expected Goals
+2. **Standings GF/GA** (`standings_goals_season_v1`) as automatic fallback
+
+This applies to **all eight** 2026/27 product leagues (EPL, Championship, Eredivisie, Serie A, Bundesliga, La Liga, Eerste Divisie, Ekstraklasa). Understat is not used for rating-vector A/D/FR.
+
+**Forward SportMonks team xG (all leagues):** daily sync morning / results / night-refresh call `enrichRecentExpectedXg` so finished matches permanently store Expected Goals type **5304** once SportMonks publishes them. Preserve-on-reingest keeps provider xG when schedules skip `/expected/fixtures`. Championship, Eerste Divisie, and Ekstraklasa keep historical shot-proxy until SM returns data for those fixtures; new finishes are collected going forward.
+
+SportMonks budgets ~**2000 entities/hour**. Recover provider fill with paced backfills (do not crawl all leagues in one hour):
+
+```bash
+npm run glpm:audit-sm-xg
+npm run glpm:backfill-sm-expected-xg -- --season=28083 --proxy-only --limit=40 --chunk-size=20
+npm run glpm:backfill-sm-expected-xg -- --since-days=5 --proxy-only --chunk-size=20
+npm run glpm:import-sm-xg-season-ratings -- --season-id 28083
+npm run glpm:import-standings-season-ratings -- --all   # fallback / instant coherence
+npm run glpm:upcoming-predictions -- --force
+```
+
+See `data/glpm/calibration/baselines/SM_XG_AUDIT_NOTE.md`.
+
 **La Liga / Eerste Divisie / Ekstraklasa (added 2026-12):**
 
 | League | SportMonks league | 2025/26 season | 2026/27 season | Odds |

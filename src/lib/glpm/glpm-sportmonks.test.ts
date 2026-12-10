@@ -124,6 +124,70 @@ describe("GLPM SportMonks primary mappers", () => {
     expect(home.field_tilt).toBeCloseTo(62.5);
   });
 
+  it("keeps SportMonks provider xG when re-ingest would write a shot proxy", () => {
+    const noProviderFixture: SmFixture = {
+      ...fixture,
+      xGFixture: [],
+      statistics: (fixture.statistics ?? []).filter(
+        (s) => s.type_id !== 5304 && s.type_id !== 5305 && s.type_id !== 9687
+      ),
+    };
+    const incoming = mapSportmonksTeamStats({
+      fixture: noProviderFixture,
+      homeId: 19,
+      awayId: 18,
+    });
+    expect((incoming.find((s) => s.is_home)!.payload as { xg_proxy?: boolean }).xg_proxy).toBe(
+      true
+    );
+    const preserved = preserveUnderstatOverlays(incoming, [
+      {
+        team_sm_id: 19,
+        xg: 1.87,
+        xg_conceded: 0.91,
+        xg_source: "sportmonks",
+        payload: { xg_proxy: false, xg_from_xgfixture: true },
+      },
+    ]);
+    const home = preserved.find((s) => s.is_home)!;
+    expect(home.xg).toBeCloseTo(1.87);
+    expect(home.xg_conceded).toBeCloseTo(0.91);
+    expect(home.xg_source).toBe("sportmonks");
+    expect((home.payload as { xg_proxy?: boolean }).xg_proxy).toBe(false);
+  });
+
+  it("keeps SportMonks provider PSxG when re-ingest would write opp-xG proxy", () => {
+    const noProviderFixture: SmFixture = {
+      ...fixture,
+      xGFixture: [],
+      statistics: (fixture.statistics ?? []).filter(
+        (s) => s.type_id !== 5304 && s.type_id !== 5305 && s.type_id !== 9687
+      ),
+    };
+    const incoming = mapSportmonksTeamStats({
+      fixture: noProviderFixture,
+      homeId: 19,
+      awayId: 18,
+    });
+    expect(
+      (incoming.find((s) => s.is_home)!.payload as { psxg_proxy?: boolean }).psxg_proxy
+    ).toBe(true);
+    const preserved = preserveUnderstatOverlays(incoming, [
+      {
+        team_sm_id: 19,
+        psxg_faced: 1.12,
+        psxg_source: "sportmonks",
+        goals_prevented: 0.12,
+        payload: { psxg_proxy: false, psxg_from_xgfixture: true },
+      },
+    ]);
+    const home = preserved.find((s) => s.is_home)!;
+    expect(home.psxg_faced).toBeCloseTo(1.12);
+    expect(home.psxg_source).toBe("sportmonks");
+    expect(home.goals_prevented).toBeCloseTo(0.12);
+    expect((home.payload as { psxg_proxy?: boolean }).psxg_proxy).toBe(false);
+  });
+
   it("computes field_tilt and set_piece proxies from SportMonks team stats", () => {
     const withExtras: SmFixture = {
       ...fixture,

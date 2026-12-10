@@ -1,0 +1,216 @@
+{
+  "key": "epl-2026-sm-xg",
+  "season_sm_id": 28083,
+  "competition_sm_id": 8,
+  "as_of_date": "2026-12-06",
+  "model_version": "sm_xg_season_v1",
+  "teams_imported": 20,
+  "max_matches": 11,
+  "provider_fill_rate": 0.75,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Leeds United",
+      "quality_overall": 71.1,
+      "r_attack": 64.92,
+      "r_defence": 82.0,
+      "r_finishing": 66.37,
+      "xg": 16.12,
+      "xga": 10.35
+    },
+    {
+      "rank": 2,
+      "team": "Tottenham Hotspur",
+      "quality_overall": 70.2,
+      "r_attack": 70.71,
+      "r_defence": 76.4,
+      "r_finishing": 63.48,
+      "xg": 17.85,
+      "xga": 10.49
+    },
+    {
+      "rank": 3,
+      "team": "Manchester City",
+      "quality_overall": 70.04,
+      "r_attack": 74.48,
+      "r_defence": 67.82,
+      "r_finishing": 67.82,
+      "xg": 19.52,
+      "xga": 14.26
+    },
+    {
+      "rank": 4,
+      "team": "Brighton & Hove Albion",
+      "quality_overall": 69.17,
+      "r_attack": 82.0,
+      "r_defence": 63.48,
+      "r_finishing": 62.02,
+      "xg": 20.19,
+      "xga": 14.64
+    },
+    {
+      "rank": 5,
+      "team": "Aston Villa",
+      "quality_overall": 67.51,
+      "r_attack": 67.1,
+      "r_defence": 60.52,
+      "r_finishing": 74.91,
+      "xg": 17.05,
+      "xga": 16.28
+    },
+    {
+      "rank": 6,
+      "team": "AFC Bournemouth",
+      "quality_overall": 66.93,
+      "r_attack": 68.42,
+      "r_defence": 73.16,
+      "r_finishing": 59.21,
+      "xg": 17.28,
+      "xga": 12.45
+    },
+    {
+      "rank": 7,
+      "team": "Chelsea",
+      "quality_overall": 66.46,
+      "r_attack": 53.59,
+      "r_defence": 65.79,
+      "r_finishing": 80.0,
+      "xg": 13.54,
+      "xga": 14.27
+    },
+    {
+      "rank": 8,
+      "team": "Arsenal",
+      "quality_overall": 66.2,
+      "r_attack": 76.4,
+      "r_defence": 69.26,
+      "r_finishing": 52.95,
+      "xg": 20.17,
+      "xga": 14.19
+    },
+    {
+      "rank": 9,
+      "team": "Liverpool",
+      "quality_overall": 64.15,
+      "r_attack": 71.41,
+      "r_defence": 64.47,
+      "r_finishing": 56.58,
+      "xg": 19.49,
+      "xga": 14.45
+    },
+    {
+      "rank": 10,
+      "team": "Brentford",
+      "quality_overall": 63.86,
+      "r_attack": 63.16,
+      "r_defence": 55.27,
+      "r_finishing": 73.16,
+      "xg": 16.08,
+      "xga": 19.26
+    },
+    {
+      "rank": 11,
+      "team": "Fulham",
+      "quality_overall": 62.28,
+      "r_attack": 56.58,
+      "r_defence": 69.73,
+      "r_finishing": 60.52,
+      "xg": 14.26,
+      "xga": 14.05
+    },
+    {
+      "rank": 12,
+      "team": "Hull City",
+      "quality_overall": 61.11,
+      "r_attack": 50.09,
+      "r_defence": 61.84,
+      "r_finishing": 71.41,
+      "xg": 11.67,
+      "xga": 15.03
+    },
+    {
+      "rank": 13,
+      "team": "Nottingham Forest",
+      "quality_overall": 60.24,
+      "r_attack": 59.21,
+      "r_defence": 71.41,
+      "r_finishing": 50.09,
+      "xg": 15.63,
+      "xga": 14.02
+    },
+    {
+      "rank": 14,
+      "team": "Coventry City",
+      "quality_overall": 58.84,
+      "r_attack": 54.79,
+      "r_defence": 51.02,
+      "r_finishing": 70.71,
+      "xg": 13.71,
+      "xga": 19.62
+    },
+    {
+      "rank": 15,
+      "team": "Newcastle United",
+      "quality_overall": 58.65,
+      "r_attack": 62.02,
+      "r_defence": 56.24,
+      "r_finishing": 57.68,
+      "xg": 15.98,
+      "xga": 17.97
+    },
+    {
+      "rank": 16,
+      "team": "Everton",
+      "quality_overall": 57.68,
+      "r_attack": 60.58,
+      "r_defence": 57.68,
+      "r_finishing": 54.79,
+      "xg": 15.65,
+      "xga": 17.95
+    },
+    {
+      "rank": 17,
+      "team": "Crystal Palace",
+      "quality_overall": 55.47,
+      "r_attack": 51.84,
+      "r_defence": 50.09,
+      "r_finishing": 64.47,
+      "xg": 12.86,
+      "xga": 20.77
+    },
+    {
+      "rank": 18,
+      "team": "Ipswich Town",
+      "quality_overall": 54.0,
+      "r_attack": 40.0,
+      "r_defence": 53.59,
+      "r_finishing": 68.42,
+      "xg": 10.13,
+      "xga": 19.49
+    },
+    {
+      "rank": 19,
+      "team": "Manchester United",
+      "quality_overall": 51.8,
+      "r_attack": 66.37,
+      "r_defence": 38.0,
+      "r_finishing": 51.02,
+      "xg": 17.01,
+      "xga": 21.36
+    },
+    {
+      "rank": 20,
+      "team": "Sunderland",
+      "quality_overall": 51.6,
+      "r_attack": 57.68,
+      "r_defence": 59.13,
+      "r_finishing": 38.0,
+      "xg": 14.34,
+      "xga": 17.62
+    }
+  ],
+  "dry_run": false,
+  "finished_matches": 140,
+  "matches_with_provider_xg": 105,
+  "matches_with_proxy_only": 35
+}

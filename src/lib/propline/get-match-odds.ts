@@ -1,7 +1,8 @@
 /**
  * Resolve Toto (primary) + Pinnacle handicap (secondary) odds for one fixture.
- * Uses the same PropLine board cache as /value warm cron, then archives into
- * glpm_odds_snapshots so repeat /predict opens cost 0 credits.
+ * Uses the same PropLine board cache as the /value warm cron. Snapshot writes
+ * stay on the warm cron (and HTML upload) so /value OVR does not jump when
+ * someone opens /predict between cron slots.
  */
 
 import { cachedFetch, TTL } from "@/lib/cache/api-cache";
@@ -26,10 +27,6 @@ import {
   mapPropLineEventToPinnacleBoardRows,
   mapPropLineEventToTotoVoRows,
 } from "@/lib/propline/map-toto-to-vo";
-import {
-  archiveProplineLeagueEvents,
-  type MatchNameRow,
-} from "@/lib/propline/snapshots";
 import type { PropLineEvent } from "@/lib/propline/types";
 
 type CachedLeagueOdds = {
@@ -233,8 +230,8 @@ export type GetMatchProplineOddsInput = {
 };
 
 /**
- * Fetch (or reuse cached) PropLine board odds, archive Toto + Pinnacle into
- * glpm_odds_snapshots, and return VO autofill maps for the matched fixture.
+ * Fetch (or reuse cached) PropLine board odds and return VO autofill maps for
+ * the matched fixture. Does not write glpm_odds_snapshots.
  */
 export async function getMatchProplineOdds(
   input: GetMatchProplineOddsInput
@@ -269,49 +266,12 @@ export async function getMatchProplineOdds(
 
   const league = await loadProplineLeagueBoardOdds(sportKey);
 
-  const matchNames: MatchNameRow[] = [
-    {
-      sm_id:
-        input.matchSmId != null &&
-        Number.isFinite(input.matchSmId) &&
-        input.matchSmId > 0
-          ? input.matchSmId
-          : 0,
-      home_name: input.homeTeamName,
-      away_name: input.awayTeamName,
-      kickoff_at: input.kickoffIso ?? null,
-    },
-  ].filter((m) => m.sm_id > 0);
-
   const match = findMatchingEvent(
     league.payload.events,
     input.homeTeamName,
     input.awayTeamName,
     input.kickoffIso
   );
-
-  // Persist into glpm_odds_snapshots so later /predict and /value reads are
-  // DB-only (0 PropLine credits). Fresh pulls archive the full slate; when
-  // matchSmId is known we also stamp that fixture for getStoredTotoMatchOdds.
-  try {
-    if (!league.fromCache) {
-      await archiveProplineLeagueEvents({
-        sportKey,
-        events: league.payload.events,
-        leagueSmId,
-        matches: matchNames.length ? matchNames : undefined,
-      });
-    } else if (match && matchNames.length) {
-      await archiveProplineLeagueEvents({
-        sportKey,
-        events: [match.event],
-        leagueSmId,
-        matches: matchNames,
-      });
-    }
-  } catch {
-    // Best-effort persistence; still return live-mapped prices below.
-  }
 
   if (!match) {
     return emptyResult({

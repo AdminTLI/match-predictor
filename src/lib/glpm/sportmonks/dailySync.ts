@@ -41,6 +41,7 @@ import { refreshGlpmStandings } from "../refresh-standings";
 import { runGlpmFetchPpda, type FetchPpdaSummary } from "../fetchPpda";
 import { runGlpmFetchUnderstatShots, type FetchUnderstatShotsSummary } from "../fetchUnderstatShots";
 import { runGlpmNightRefresh, type NightRefreshSummary } from "./nightRefresh";
+import { enrichRecentExpectedXg } from "./enrichRecentExpectedXg";
 
 type Client = SupabaseClient<Database>;
 
@@ -194,6 +195,25 @@ export async function runMorningPhase(options: DailySyncOptions = {}): Promise<D
     : await upsertMorningWindow(supabase, plan, morningSummary);
 
   if (plan.emptyMatchday) notes.push("Empty matchday — lineup/results/refresh marked done");
+
+  // Catch delayed SportMonks Expected Goals (type 5304) for recent proxy-only
+  // finished matches across all product leagues (incl. Champ / Eerste / Ekstraklasa).
+  try {
+    const enrich = await enrichRecentExpectedXg({
+      supabase,
+      client: sm,
+      asOf: matchDate,
+      sinceDays: 5,
+      leagueIds,
+      dryRun,
+      limit: 80,
+    });
+    notes.push(...enrich.notes);
+  } catch (error) {
+    notes.push(
+      `SM expected-xG enrich failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 
   return {
     phase: "morning",
@@ -351,6 +371,8 @@ export async function runResultsPhase(options: DailySyncOptions = {}): Promise<D
     buildFeatures: true,
     forceFeatures: true,
     dryRun,
+    // Larger scan so same-day FT Expected Goals (5304) land for every league.
+    expectedXgMaxScanPages: 160,
   });
 
   // Also catch any finished fixtures from yesterday still missing scores in DB.
@@ -371,8 +393,29 @@ export async function runResultsPhase(options: DailySyncOptions = {}): Promise<D
     forceFeatures: true,
     dryRun,
     client: sm,
+    expectedXgMaxScanPages: 160,
   });
   const merged = mergeSummaries(ingest, catchUp);
+
+  // Persist SportMonks team xG for any recent finished rows still on shot proxy
+  // (SM often publishes 5304 hours after FT). Covers all product leagues.
+  try {
+    const enrich = await enrichRecentExpectedXg({
+      supabase,
+      client: sm,
+      asOf: matchDate,
+      sinceDays: 3,
+      leagueIds: options.leagueIds ?? DEFAULT_GLPM_LEAGUE_IDS,
+      dryRun,
+      limit: 60,
+      buildFeatures: true,
+    });
+    notes.push(...enrich.notes);
+  } catch (error) {
+    notes.push(
+      `SM expected-xG enrich failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 
   let standings: unknown = null;
   let ppda: FetchPpdaSummary | undefined;

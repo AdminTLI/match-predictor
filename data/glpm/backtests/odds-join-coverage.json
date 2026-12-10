@@ -1,52 +1,43 @@
 {
-  "generatedAt": "2026-12-06T00:07:21.785Z",
-  "finishedMatches": 4201,
-  "snapshotRows": 34969,
-  "distinctEvents": 221,
-  "linkedById": 94,
-  "linkedByFuzzy": 95,
-  "unresolvedEvents": 32,
-  "indexEntries": 2170,
-  "matchesWithOdds": 96,
-  "bySeason": {
+  "finishedMatches": null,
+  "matchesWithOdds": 115,
+  "indexEntries": 2960,
+  "linkedById": 109,
+  "linkedByFuzzy": 47,
+  "seasonSplit": {
     "27895": {
-      "matches": 4,
-      "selections": 113
+      "matches": 10,
+      "selections": 277
     },
     "27903": {
-      "matches": 11,
-      "selections": 268
+      "matches": 24,
+      "selections": 591
     },
     "27958": {
-      "matches": 5,
-      "selections": 129
+      "matches": 9,
+      "selections": 234
     },
     "27965": {
-      "matches": 4,
-      "selections": 110
+      "matches": 9,
+      "selections": 243
+    },
+    "28037": {
+      "matches": 9,
+      "selections": 150
     },
     "28083": {
-      "matches": 17,
-      "selections": 481
+      "matches": 20,
+      "selections": 569
     },
     "28321": {
-      "matches": 7,
-      "selections": 184
+      "matches": 9,
+      "selections": 235
     },
     "unknown": {
-      "matches": 48,
-      "selections": 885
+      "matches": 25,
+      "selections": 661
     }
   },
-  "seasonSplit": {
-    "25/26": {
-      "matchesWithOdds": 0,
-      "selections": 0
-    },
-    "26/27": {
-      "matchesWithOdds": 48,
-      "selections": 1285
-    }
-  },
-  "indexSize": 2170
+  "fromWalkforwardSummary": true,
+  "generatedAt": "2026-12-10T10:11:56.511Z"
 }

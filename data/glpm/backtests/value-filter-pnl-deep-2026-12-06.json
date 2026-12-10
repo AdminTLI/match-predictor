@@ -1,0 +1,6839 @@
+{
+  "generatedAt": "2026-12-06T00:28:41.431Z",
+  "bankrollStart": 1000,
+  "methodology": {
+    "algorithm": "GLPM-CX current calibration (walkforward-predict)",
+    "form": "skipped (--skip-form) for runtime",
+    "confidence": "within-season expanding day window",
+    "seasonsIsolated": true,
+    "markets": "1X2, BTTS, O/U 0.5-3.5, DC, AH, EH only (PropLine board markets)",
+    "oddsBooks": "Toto preferred; Pinnacle AH/EH/DC fill; pre-match only"
+  },
+  "coverage": {
+    "walkforward": {
+      "generatedAt": "2026-12-06T00:09:11.726Z",
+      "seasonIds": [
+        25583,
+        25597,
+        25648,
+        25533,
+        25646,
+        25659,
+        25637,
+        28083,
+        27958,
+        27903,
+        27895,
+        28321,
+        27965,
+        28037
+      ],
+      "totalLines": 54642,
+      "matches": 1301,
+      "withOdds": 1285,
+      "bySeasonLabel": {
+        "25/26": 19866,
+        "26/27": 34776
+      },
+      "byFamily": {
+        "win_probability": 3903,
+        "btts": 2602,
+        "goals_over_under": 10408,
+        "double_chance": 3903,
+        "european_handicap": 23418,
+        "asian_handicap": 10408
+      },
+      "byLeague": {
+        "Premier League": 7518,
+        "Championship": 16716,
+        "Eredivisie": 9114,
+        "Eerste Divisie": 3738,
+        "Bundesliga": 5124,
+        "Serie A": 9912,
+        "La Liga": 2520
+      },
+      "oddsCoverage": {
+        "snapshotRows": 34969,
+        "distinctEvents": 221,
+        "linkedById": 94,
+        "linkedByFuzzy": 95,
+        "unresolvedEvents": 32,
+        "indexEntries": 2170,
+        "matchesWithOdds": 96,
+        "bySeason": {
+          "27895": {
+            "matches": 4,
+            "selections": 113
+          },
+          "27903": {
+            "matches": 11,
+            "selections": 268
+          },
+          "27958": {
+            "matches": 5,
+            "selections": 129
+          },
+          "27965": {
+            "matches": 4,
+            "selections": 110
+          },
+          "28083": {
+            "matches": 17,
+            "selections": 481
+          },
+          "28321": {
+            "matches": 7,
+            "selections": 184
+          },
+          "unknown": {
+            "matches": 48,
+            "selections": 885
+          }
+        }
+      },
+      "skipForm": true
+    },
+    "oddsJoin": {
+      "finishedMatches": 4201,
+      "matchesWithOdds": 96,
+      "indexEntries": 2170,
+      "seasonSplit": {
+        "25/26": {
+          "matchesWithOdds": 0,
+          "selections": 0
+        },
+        "26/27": {
+          "matchesWithOdds": 48,
+          "selections": 1285
+        }
+      },
+      "linkedById": 94,
+      "linkedByFuzzy": 95
+    },
+    "lines2526": 19866,
+    "lines2627": 34776,
+    "oddsLines2627": 1285,
+    "uniqueOddsMatches2627": 48,
+    "oddsDateRange2627": [
+      "2026-12-01",
+      "2026-12-05"
+    ]
+  },
+  "noOdds2526": {
+    "byThreshold": {
+      "p_ge_0.55": {
+        "n": 8144,
+        "hits": 6040,
+        "hitRate": 0.7416502946954814
+      },
+      "p_ge_0.6": {
+        "n": 6245,
+        "hits": 4964,
+        "hitRate": 0.7948759007205765
+      },
+      "p_ge_0.65": {
+        "n": 5920,
+        "hits": 4745,
+        "hitRate": 0.8015202702702703
+      },
+      "p_ge_0.7": {
+        "n": 4452,
+        "hits": 3734,
+        "hitRate": 0.8387241689128482
+      },
+      "p_ge_0.75": {
+        "n": 3904,
+        "hits": 3323,
+        "hitRate": 0.8511782786885246
+      },
+      "p_ge_0.8": {
+        "n": 2530,
+        "hits": 2282,
+        "hitRate": 0.9019762845849802
+      }
+    },
+    "byFam_p65": {
+      "goals_over_under": {
+        "n": 1408,
+        "hits": 1143,
+        "hitRate": 0.8117897727272727
+      },
+      "double_chance": {
+        "n": 868,
+        "hits": 609,
+        "hitRate": 0.7016129032258065
+      },
+      "european_handicap": {
+        "n": 2295,
+        "hits": 1935,
+        "hitRate": 0.8431372549019608
+      },
+      "asian_handicap": {
+        "n": 1349,
+        "hits": 1058,
+        "hitRate": 0.7842846553002224
+      }
+    },
+    "byLeagueAll": {
+      "Premier League": {
+        "lines": 2058,
+        "hits": 882,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 49
+      },
+      "Eredivisie": {
+        "lines": 4074,
+        "hits": 1746,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 97
+      },
+      "Championship": {
+        "lines": 8190,
+        "hits": 3510,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 195
+      },
+      "Serie A": {
+        "lines": 4620,
+        "hits": 1980,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 110
+      },
+      "Bundesliga": {
+        "lines": 924,
+        "hits": 396,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 22
+      }
+    }
+  },
+  "noOdds2627": {
+    "byThreshold": {
+      "p_ge_0.55": {
+        "n": 12961,
+        "hits": 9632,
+        "hitRate": 0.7431525345266569
+      },
+      "p_ge_0.6": {
+        "n": 11402,
+        "hits": 8758,
+        "hitRate": 0.7681108577442554
+      },
+      "p_ge_0.65": {
+        "n": 10108,
+        "hits": 7943,
+        "hitRate": 0.7858132172536605
+      },
+      "p_ge_0.7": {
+        "n": 8623,
+        "hits": 6966,
+        "hitRate": 0.8078394990142642
+      },
+      "p_ge_0.75": {
+        "n": 7073,
+        "hits": 5870,
+        "hitRate": 0.8299165841934115
+      },
+      "p_ge_0.8": {
+        "n": 5087,
+        "hits": 4411,
+        "hitRate": 0.8671122469038726
+      }
+    },
+    "byFam_p65": {
+      "goals_over_under": {
+        "n": 2317,
+        "hits": 1855,
+        "hitRate": 0.8006042296072508
+      },
+      "double_chance": {
+        "n": 1498,
+        "hits": 1075,
+        "hitRate": 0.7176234979973297
+      },
+      "european_handicap": {
+        "n": 3899,
+        "hits": 3211,
+        "hitRate": 0.823544498589382
+      },
+      "asian_handicap": {
+        "n": 2276,
+        "hits": 1732,
+        "hitRate": 0.7609841827768014
+      },
+      "win_probability": {
+        "n": 53,
+        "hits": 23,
+        "hitRate": 0.4339622641509434
+      },
+      "btts": {
+        "n": 65,
+        "hits": 47,
+        "hitRate": 0.7230769230769231
+      }
+    },
+    "byLeagueAll": {
+      "Premier League": {
+        "lines": 5460,
+        "hits": 2340,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 130
+      },
+      "Eredivisie": {
+        "lines": 5040,
+        "hits": 2160,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 120
+      },
+      "Championship": {
+        "lines": 8526,
+        "hits": 3654,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 203
+      },
+      "Serie A": {
+        "lines": 5292,
+        "hits": 2268,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 126
+      },
+      "Bundesliga": {
+        "lines": 4200,
+        "hits": 1800,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 100
+      },
+      "La Liga": {
+        "lines": 2520,
+        "hits": 1080,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 60
+      },
+      "Eerste Divisie": {
+        "lines": 3738,
+        "hits": 1602,
+        "lineHitRate": 0.42857142857142855,
+        "matches": 89
+      }
+    }
+  },
+  "filters": {
+    "conservative": {
+      "label": "conservative",
+      "nPicks": 31,
+      "stakeModes": {
+        "flat": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 77.5,
+          "pnl": 40.97,
+          "roi": 0.5287096774193547,
+          "maxDd": 2.5,
+          "finalBankroll": 1040.98,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 16.389999999999993,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 8.5
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 1.9
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 30.574999999999996
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1000.93,
+              "pnl": 0.93
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1003.43,
+              "pnl": 3.43
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1005.97,
+              "pnl": 5.98
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1007.22,
+              "pnl": 7.23
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1008.5,
+              "pnl": 8.5
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1010.4,
+              "pnl": 10.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1011.25,
+              "pnl": 11.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1013.47,
+              "pnl": 13.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1015.77,
+              "pnl": 15.77
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1017.47,
+              "pnl": 17.47
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1018.12,
+              "pnl": 18.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1019.85,
+              "pnl": 19.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1021.72,
+              "pnl": 21.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1022.5,
+              "pnl": 22.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1024.4,
+              "pnl": 24.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1025.68,
+              "pnl": 25.67
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1026.33,
+              "pnl": 26.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1028.1,
+              "pnl": 28.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1029.9,
+              "pnl": 29.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1030.75,
+              "pnl": 30.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1031.6,
+              "pnl": 31.6
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1032.35,
+              "pnl": 32.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1034.35,
+              "pnl": 34.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1036.38,
+              "pnl": 36.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1037.5,
+              "pnl": 37.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1038.53,
+              "pnl": 38.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1039.55,
+              "pnl": 39.55
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1037.05,
+              "pnl": 37.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1037.7,
+              "pnl": 37.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1039.33,
+              "pnl": 39.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1040.98,
+              "pnl": 40.97
+            }
+          ]
+        },
+        "quarter": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 205.17,
+          "pnl": 107.59,
+          "roi": 0.5244086472923075,
+          "maxDd": 6.9,
+          "finalBankroll": 1107.59,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 15.597634064014601,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 21.423970978244757
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 4.851763862146663
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 81.31839160993607
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1002.31,
+              "pnl": 2.31
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1008.58,
+              "pnl": 8.58
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1015.01,
+              "pnl": 15.01
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1018.18,
+              "pnl": 18.18
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1021.42,
+              "pnl": 21.42
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1026.28,
+              "pnl": 26.28
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1028.46,
+              "pnl": 28.46
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1034.18,
+              "pnl": 34.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1040.12,
+              "pnl": 40.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1044.54,
+              "pnl": 44.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1046.24,
+              "pnl": 46.24
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1050.75,
+              "pnl": 50.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1055.68,
+              "pnl": 55.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1057.72,
+              "pnl": 57.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1062.75,
+              "pnl": 62.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1066.14,
+              "pnl": 66.14
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1067.87,
+              "pnl": 67.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1072.61,
+              "pnl": 72.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1077.43,
+              "pnl": 77.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1079.72,
+              "pnl": 79.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1082.02,
+              "pnl": 82.02
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1084.05,
+              "pnl": 84.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1089.47,
+              "pnl": 89.47
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1094.98,
+              "pnl": 94.98
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1098.06,
+              "pnl": 98.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1100.88,
+              "pnl": 100.88
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1103.7,
+              "pnl": 103.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1096.8,
+              "pnl": 96.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1098.58,
+              "pnl": 98.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1103.04,
+              "pnl": 103.04
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1107.59,
+              "pnl": 107.59
+            }
+          ]
+        },
+        "half": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 434.82,
+          "pnl": 226.16,
+          "roi": 0.5201209346901161,
+          "maxDd": 15.22,
+          "finalBankroll": 1226.16,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 14.858994028705608,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 43.19860612753815
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 9.910386758211612
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 173.05220881018818
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1004.63,
+              "pnl": 4.63
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1017.18,
+              "pnl": 17.18
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1030.15,
+              "pnl": 30.15
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1036.59,
+              "pnl": 36.59
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1043.2,
+              "pnl": 43.2
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1053.11,
+              "pnl": 53.11
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1057.58,
+              "pnl": 57.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1069.35,
+              "pnl": 69.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1081.65,
+              "pnl": 81.65
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1090.84,
+              "pnl": 90.84
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1094.39,
+              "pnl": 94.39
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1103.83,
+              "pnl": 103.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1114.17,
+              "pnl": 114.17
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1118.49,
+              "pnl": 118.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1129.12,
+              "pnl": 129.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1136.32,
+              "pnl": 136.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1140.01,
+              "pnl": 140.01
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1150.13,
+              "pnl": 150.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1160.48,
+              "pnl": 160.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1165.41,
+              "pnl": 165.41
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1170.36,
+              "pnl": 170.36
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1174.75,
+              "pnl": 174.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1186.5,
+              "pnl": 186.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1198.51,
+              "pnl": 198.51
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1205.25,
+              "pnl": 205.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1211.43,
+              "pnl": 211.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1217.64,
+              "pnl": 217.64
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1202.42,
+              "pnl": 202.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1206.33,
+              "pnl": 206.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1216.13,
+              "pnl": 216.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1226.16,
+              "pnl": 226.16
+            }
+          ]
+        },
+        "live": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 978.37,
+          "pnl": 500.54,
+          "roi": 0.5116010119724883,
+          "maxDd": 37,
+          "finalBankroll": 1500.54,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.44293484401722,
+          "calmar": 13.52619321886542,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 87.8163246980176
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 20.668510169262337
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 392.0517871778386
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1009.25,
+              "pnl": 9.25
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1034.48,
+              "pnl": 34.48
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1060.86,
+              "pnl": 60.86
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1074.12,
+              "pnl": 74.12
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1087.82,
+              "pnl": 87.82
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1108.48,
+              "pnl": 108.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1117.91,
+              "pnl": 117.91
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1142.78,
+              "pnl": 142.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1169.06,
+              "pnl": 169.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1188.94,
+              "pnl": 188.94
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1196.67,
+              "pnl": 196.67
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1217.31,
+              "pnl": 217.31
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1240.13,
+              "pnl": 240.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1249.74,
+              "pnl": 249.74
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1273.49,
+              "pnl": 273.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1289.73,
+              "pnl": 289.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1298.11,
+              "pnl": 298.11
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1321.15,
+              "pnl": 321.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1344.93,
+              "pnl": 344.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1356.36,
+              "pnl": 356.36
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1367.89,
+              "pnl": 367.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1378.15,
+              "pnl": 378.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1405.72,
+              "pnl": 405.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1434.18,
+              "pnl": 434.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1450.32,
+              "pnl": 450.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1465.18,
+              "pnl": 465.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1480.2,
+              "pnl": 480.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1443.19,
+              "pnl": 443.19
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1452.58,
+              "pnl": 452.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1476.18,
+              "pnl": 476.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1500.54,
+              "pnl": 500.54
+            }
+          ]
+        },
+        "agg": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 2494.21,
+          "pnl": 1234.33,
+          "roi": 0.4948792790271062,
+          "maxDd": 108.84,
+          "finalBankroll": 2234.33,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 11.340649792139624,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 181.44246970531253
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 44.894813848801874
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 1007.9961671916129
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1018.5,
+              "pnl": 18.5
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1069.43,
+              "pnl": 69.43
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1123.97,
+              "pnl": 123.97
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1152.06,
+              "pnl": 152.06
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1181.44,
+              "pnl": 181.44
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1226.34,
+              "pnl": 226.34
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1247.19,
+              "pnl": 247.19
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1302.68,
+              "pnl": 302.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1362.61,
+              "pnl": 362.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1408.94,
+              "pnl": 408.94
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1427.25,
+              "pnl": 427.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1476.49,
+              "pnl": 476.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1531.86,
+              "pnl": 531.86
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1555.61,
+              "pnl": 555.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1614.72,
+              "pnl": 614.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1655.89,
+              "pnl": 655.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1677.42,
+              "pnl": 677.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1736.97,
+              "pnl": 736.97
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1799.5,
+              "pnl": 799.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1830.09,
+              "pnl": 830.09
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1861.2,
+              "pnl": 861.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1889.12,
+              "pnl": 889.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1964.69,
+              "pnl": 964.69
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2044.26,
+              "pnl": 1044.26
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2090.25,
+              "pnl": 1090.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2133.1,
+              "pnl": 1133.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2176.83,
+              "pnl": 1176.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2067.99,
+              "pnl": 1067.99
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2094.87,
+              "pnl": 1094.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2162.96,
+              "pnl": 1162.96
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2234.33,
+              "pnl": 1234.33
+            }
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 21,
+            "hits": 20,
+            "hitRate": 0.9523809523809523,
+            "avgOdds": 1.5314285714285716
+          },
+          "asian_handicap": {
+            "n": 10,
+            "hits": 10,
+            "hitRate": 1,
+            "avgOdds": 1.684
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 13,
+            "hits": 13,
+            "hitRate": 1,
+            "avgOdds": 1.5907692307692307
+          },
+          "Serie A": {
+            "n": 9,
+            "hits": 9,
+            "hitRate": 1,
+            "avgOdds": 1.6222222222222222
+          },
+          "Bundesliga": {
+            "n": 4,
+            "hits": 4,
+            "hitRate": 1,
+            "avgOdds": 1.5825
+          },
+          "Championship": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.4233333333333331
+          },
+          "Eredivisie": {
+            "n": 1,
+            "hits": 1,
+            "hitRate": 1,
+            "avgOdds": 1.51
+          },
+          "La Liga": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.61
+          }
+        },
+        "byMarket": {
+          "european_handicap:-3_away": {
+            "n": 8,
+            "hits": 7,
+            "hitRate": 0.875,
+            "avgOdds": 1.41875
+          },
+          "european_handicap:-2_away": {
+            "n": 7,
+            "hits": 7,
+            "hitRate": 1,
+            "avgOdds": 1.7085714285714286
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 7,
+            "hits": 7,
+            "hitRate": 1,
+            "avgOdds": 1.7214285714285715
+          },
+          "european_handicap:+2_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.5899999999999999
+          },
+          "asian_handicap:home_1.5": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.5966666666666667
+          },
+          "european_handicap:+3_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.36
+          }
+        },
+        "byAction": {
+          "bet": {
+            "n": 31,
+            "hits": 30,
+            "hitRate": 0.967741935483871,
+            "avgOdds": 1.5806451612903223
+          }
+        },
+        "byTier": {
+          "strong": {
+            "n": 31,
+            "hits": 30,
+            "hitRate": 0.967741935483871,
+            "avgOdds": 1.5806451612903223
+          }
+        }
+      }
+    },
+    "baseline_ovr_rel": {
+      "label": "baseline_ovr_rel",
+      "nPicks": 31,
+      "stakeModes": {
+        "flat": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 77.5,
+          "pnl": 40.97,
+          "roi": 0.5287096774193547,
+          "maxDd": 2.5,
+          "finalBankroll": 1040.98,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 16.389999999999993,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 8.5
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 1.9
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 30.574999999999996
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1000.93,
+              "pnl": 0.93
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1003.43,
+              "pnl": 3.43
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1005.97,
+              "pnl": 5.98
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1007.22,
+              "pnl": 7.23
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1008.5,
+              "pnl": 8.5
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1010.4,
+              "pnl": 10.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1011.25,
+              "pnl": 11.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1013.47,
+              "pnl": 13.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1015.77,
+              "pnl": 15.77
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1017.47,
+              "pnl": 17.47
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1018.12,
+              "pnl": 18.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1019.85,
+              "pnl": 19.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1021.72,
+              "pnl": 21.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1022.5,
+              "pnl": 22.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1024.4,
+              "pnl": 24.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1025.68,
+              "pnl": 25.67
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1026.33,
+              "pnl": 26.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1028.1,
+              "pnl": 28.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1029.9,
+              "pnl": 29.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1030.75,
+              "pnl": 30.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1031.6,
+              "pnl": 31.6
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1032.35,
+              "pnl": 32.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1034.35,
+              "pnl": 34.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1036.38,
+              "pnl": 36.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1037.5,
+              "pnl": 37.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1038.53,
+              "pnl": 38.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1039.55,
+              "pnl": 39.55
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1037.05,
+              "pnl": 37.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1037.7,
+              "pnl": 37.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1039.33,
+              "pnl": 39.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1040.98,
+              "pnl": 40.97
+            }
+          ]
+        },
+        "quarter": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 205.17,
+          "pnl": 107.59,
+          "roi": 0.5244086472923075,
+          "maxDd": 6.9,
+          "finalBankroll": 1107.59,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 15.597634064014601,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 21.423970978244757
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 4.851763862146663
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 81.31839160993607
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1002.31,
+              "pnl": 2.31
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1008.58,
+              "pnl": 8.58
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1015.01,
+              "pnl": 15.01
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1018.18,
+              "pnl": 18.18
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1021.42,
+              "pnl": 21.42
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1026.28,
+              "pnl": 26.28
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1028.46,
+              "pnl": 28.46
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1034.18,
+              "pnl": 34.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1040.12,
+              "pnl": 40.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1044.54,
+              "pnl": 44.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1046.24,
+              "pnl": 46.24
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1050.75,
+              "pnl": 50.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1055.68,
+              "pnl": 55.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1057.72,
+              "pnl": 57.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1062.75,
+              "pnl": 62.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1066.14,
+              "pnl": 66.14
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1067.87,
+              "pnl": 67.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1072.61,
+              "pnl": 72.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1077.43,
+              "pnl": 77.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1079.72,
+              "pnl": 79.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1082.02,
+              "pnl": 82.02
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1084.05,
+              "pnl": 84.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1089.47,
+              "pnl": 89.47
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1094.98,
+              "pnl": 94.98
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1098.06,
+              "pnl": 98.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1100.88,
+              "pnl": 100.88
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1103.7,
+              "pnl": 103.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1096.8,
+              "pnl": 96.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1098.58,
+              "pnl": 98.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1103.04,
+              "pnl": 103.04
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1107.59,
+              "pnl": 107.59
+            }
+          ]
+        },
+        "half": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 434.82,
+          "pnl": 226.16,
+          "roi": 0.5201209346901161,
+          "maxDd": 15.22,
+          "finalBankroll": 1226.16,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 14.858994028705608,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 43.19860612753815
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 9.910386758211612
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 173.05220881018818
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1004.63,
+              "pnl": 4.63
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1017.18,
+              "pnl": 17.18
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1030.15,
+              "pnl": 30.15
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1036.59,
+              "pnl": 36.59
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1043.2,
+              "pnl": 43.2
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1053.11,
+              "pnl": 53.11
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1057.58,
+              "pnl": 57.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1069.35,
+              "pnl": 69.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1081.65,
+              "pnl": 81.65
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1090.84,
+              "pnl": 90.84
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1094.39,
+              "pnl": 94.39
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1103.83,
+              "pnl": 103.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1114.17,
+              "pnl": 114.17
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1118.49,
+              "pnl": 118.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1129.12,
+              "pnl": 129.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1136.32,
+              "pnl": 136.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1140.01,
+              "pnl": 140.01
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1150.13,
+              "pnl": 150.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1160.48,
+              "pnl": 160.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1165.41,
+              "pnl": 165.41
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1170.36,
+              "pnl": 170.36
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1174.75,
+              "pnl": 174.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1186.5,
+              "pnl": 186.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1198.51,
+              "pnl": 198.51
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1205.25,
+              "pnl": 205.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1211.43,
+              "pnl": 211.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1217.64,
+              "pnl": 217.64
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1202.42,
+              "pnl": 202.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1206.33,
+              "pnl": 206.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1216.13,
+              "pnl": 216.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1226.16,
+              "pnl": 226.16
+            }
+          ]
+        },
+        "live": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 978.37,
+          "pnl": 500.54,
+          "roi": 0.5116010119724883,
+          "maxDd": 37,
+          "finalBankroll": 1500.54,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.44293484401722,
+          "calmar": 13.52619321886542,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 87.8163246980176
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 20.668510169262337
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 392.0517871778386
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1009.25,
+              "pnl": 9.25
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1034.48,
+              "pnl": 34.48
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1060.86,
+              "pnl": 60.86
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1074.12,
+              "pnl": 74.12
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1087.82,
+              "pnl": 87.82
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1108.48,
+              "pnl": 108.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1117.91,
+              "pnl": 117.91
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1142.78,
+              "pnl": 142.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1169.06,
+              "pnl": 169.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1188.94,
+              "pnl": 188.94
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1196.67,
+              "pnl": 196.67
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1217.31,
+              "pnl": 217.31
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1240.13,
+              "pnl": 240.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1249.74,
+              "pnl": 249.74
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1273.49,
+              "pnl": 273.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1289.73,
+              "pnl": 289.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1298.11,
+              "pnl": 298.11
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1321.15,
+              "pnl": 321.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1344.93,
+              "pnl": 344.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1356.36,
+              "pnl": 356.36
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1367.89,
+              "pnl": 367.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1378.15,
+              "pnl": 378.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1405.72,
+              "pnl": 405.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1434.18,
+              "pnl": 434.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1450.32,
+              "pnl": 450.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1465.18,
+              "pnl": 465.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1480.2,
+              "pnl": 480.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1443.19,
+              "pnl": 443.19
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1452.58,
+              "pnl": 452.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1476.18,
+              "pnl": 476.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1500.54,
+              "pnl": 500.54
+            }
+          ]
+        },
+        "agg": {
+          "n": 31,
+          "hits": 30,
+          "hitRate": 0.967741935483871,
+          "staked": 2494.21,
+          "pnl": 1234.33,
+          "roi": 0.4948792790271062,
+          "maxDd": 108.84,
+          "finalBankroll": 2234.33,
+          "avgOdds": 1.5806451612903225,
+          "sharpe": 1.4429348440172203,
+          "calmar": 11.340649792139624,
+          "uniqueMatches": 14,
+          "multiPickMatches": 10,
+          "avgPicksWhenMulti": 2.7,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 5,
+              "hits": 5,
+              "pnl": 181.44246970531253
+            },
+            "2026-12-04": {
+              "n": 1,
+              "hits": 1,
+              "pnl": 44.894813848801874
+            },
+            "2026-12-05": {
+              "n": 25,
+              "hits": 24,
+              "pnl": 1007.9961671916129
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1018.5,
+              "pnl": 18.5
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1069.43,
+              "pnl": 69.43
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1123.97,
+              "pnl": 123.97
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1152.06,
+              "pnl": 152.06
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1181.44,
+              "pnl": 181.44
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1226.34,
+              "pnl": 226.34
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1247.19,
+              "pnl": 247.19
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1302.68,
+              "pnl": 302.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1362.61,
+              "pnl": 362.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1408.94,
+              "pnl": 408.94
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1427.25,
+              "pnl": 427.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1476.49,
+              "pnl": 476.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1531.86,
+              "pnl": 531.86
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1555.61,
+              "pnl": 555.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1614.72,
+              "pnl": 614.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1655.89,
+              "pnl": 655.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1677.42,
+              "pnl": 677.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1736.97,
+              "pnl": 736.97
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1799.5,
+              "pnl": 799.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1830.09,
+              "pnl": 830.09
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1861.2,
+              "pnl": 861.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1889.12,
+              "pnl": 889.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1964.69,
+              "pnl": 964.69
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2044.26,
+              "pnl": 1044.26
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2090.25,
+              "pnl": 1090.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2133.1,
+              "pnl": 1133.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2176.83,
+              "pnl": 1176.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2067.99,
+              "pnl": 1067.99
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2094.87,
+              "pnl": 1094.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2162.96,
+              "pnl": 1162.96
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2234.33,
+              "pnl": 1234.33
+            }
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 21,
+            "hits": 20,
+            "hitRate": 0.9523809523809523,
+            "avgOdds": 1.5314285714285716
+          },
+          "asian_handicap": {
+            "n": 10,
+            "hits": 10,
+            "hitRate": 1,
+            "avgOdds": 1.684
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 13,
+            "hits": 13,
+            "hitRate": 1,
+            "avgOdds": 1.5907692307692307
+          },
+          "Serie A": {
+            "n": 9,
+            "hits": 9,
+            "hitRate": 1,
+            "avgOdds": 1.6222222222222222
+          },
+          "Bundesliga": {
+            "n": 4,
+            "hits": 4,
+            "hitRate": 1,
+            "avgOdds": 1.5825
+          },
+          "Championship": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.4233333333333331
+          },
+          "Eredivisie": {
+            "n": 1,
+            "hits": 1,
+            "hitRate": 1,
+            "avgOdds": 1.51
+          },
+          "La Liga": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.61
+          }
+        },
+        "byMarket": {
+          "european_handicap:-3_away": {
+            "n": 8,
+            "hits": 7,
+            "hitRate": 0.875,
+            "avgOdds": 1.41875
+          },
+          "european_handicap:-2_away": {
+            "n": 7,
+            "hits": 7,
+            "hitRate": 1,
+            "avgOdds": 1.7085714285714286
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 7,
+            "hits": 7,
+            "hitRate": 1,
+            "avgOdds": 1.7214285714285715
+          },
+          "european_handicap:+2_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.5899999999999999
+          },
+          "asian_handicap:home_1.5": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.5966666666666667
+          },
+          "european_handicap:+3_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.36
+          }
+        },
+        "byAction": {
+          "bet": {
+            "n": 31,
+            "hits": 30,
+            "hitRate": 0.967741935483871,
+            "avgOdds": 1.5806451612903223
+          }
+        },
+        "byTier": {
+          "strong": {
+            "n": 31,
+            "hits": 30,
+            "hitRate": 0.967741935483871,
+            "avgOdds": 1.5806451612903223
+          }
+        }
+      }
+    },
+    "balanced": {
+      "label": "balanced",
+      "nPicks": 91,
+      "stakeModes": {
+        "flat": {
+          "n": 91,
+          "hits": 73,
+          "hitRate": 0.8021978021978022,
+          "staked": 227.5,
+          "pnl": 87.73,
+          "roi": 0.3856043956043961,
+          "maxDd": 15.17,
+          "finalBankroll": 1087.73,
+          "avgOdds": 1.7351648351648354,
+          "sharpe": 0.48066699088935044,
+          "calmar": 5.780889621087339,
+          "uniqueMatches": 30,
+          "multiPickMatches": 26,
+          "avgPicksWhenMulti": 3.3461538461538463,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 12,
+              "hits": 12,
+              "pnl": 19.5
+            },
+            "2026-12-03": {
+              "n": 2,
+              "hits": 2,
+              "pnl": 1.9749999999999996
+            },
+            "2026-12-04": {
+              "n": 9,
+              "hits": 9,
+              "pnl": 22.15
+            },
+            "2026-12-05": {
+              "n": 68,
+              "hits": 50,
+              "pnl": 44.09999999999998
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1000.45,
+              "pnl": 0.45
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1001.38,
+              "pnl": 1.38
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1003.88,
+              "pnl": 3.88
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1006.43,
+              "pnl": 6.43
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1008.72,
+              "pnl": 8.73
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1011.05,
+              "pnl": 11.05
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1012.3,
+              "pnl": 12.3
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1013.58,
+              "pnl": 13.58
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1015.75,
+              "pnl": 15.75
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1016.5,
+              "pnl": 16.5
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1018.72,
+              "pnl": 18.73
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1019.5,
+              "pnl": 19.5
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1020.47,
+              "pnl": 20.48
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1021.47,
+              "pnl": 21.48
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1023.87,
+              "pnl": 23.88
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1027.02,
+              "pnl": 27.03
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1028.15,
+              "pnl": 28.15
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1028.55,
+              "pnl": 28.55
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1031.75,
+              "pnl": 31.75
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1032.88,
+              "pnl": 32.88
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1034.78,
+              "pnl": 34.78
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1039.25,
+              "pnl": 39.25
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1043.63,
+              "pnl": 43.63
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1044.47,
+              "pnl": 44.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1046.7,
+              "pnl": 46.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1049,
+              "pnl": 49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1052.25,
+              "pnl": 52.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1057.05,
+              "pnl": 57.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1058.75,
+              "pnl": 58.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1059.4,
+              "pnl": 59.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1064.2,
+              "pnl": 64.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1065.92,
+              "pnl": 65.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1063.42,
+              "pnl": 63.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1066.67,
+              "pnl": 66.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1071.37,
+              "pnl": 71.38
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1073.25,
+              "pnl": 73.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1074.02,
+              "pnl": 74.03
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1078.72,
+              "pnl": 78.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1080.63,
+              "pnl": 80.63
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1078.13,
+              "pnl": 78.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1079.4,
+              "pnl": 79.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1081.4,
+              "pnl": 81.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1078.9,
+              "pnl": 78.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1076.4,
+              "pnl": 76.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1073.9,
+              "pnl": 73.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1071.4,
+              "pnl": 71.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1068.9,
+              "pnl": 68.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1066.4,
+              "pnl": 66.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1068.73,
+              "pnl": 68.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1066.23,
+              "pnl": 66.23
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1066.88,
+              "pnl": 66.88
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1068.65,
+              "pnl": 68.65
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1070.45,
+              "pnl": 70.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1072.15,
+              "pnl": 72.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1074.35,
+              "pnl": 74.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1075.2,
+              "pnl": 75.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1075.5,
+              "pnl": 75.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1077.78,
+              "pnl": 77.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1078.63,
+              "pnl": 78.63
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1080.65,
+              "pnl": 80.65
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1082.73,
+              "pnl": 82.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1083.55,
+              "pnl": 83.55
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1084.3,
+              "pnl": 84.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1086.3,
+              "pnl": 86.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1088.33,
+              "pnl": 88.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1085.83,
+              "pnl": 85.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1086.43,
+              "pnl": 86.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1083.93,
+              "pnl": 83.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1085.05,
+              "pnl": 85.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1087.95,
+              "pnl": 87.95
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1090.85,
+              "pnl": 90.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1092.6,
+              "pnl": 92.6
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1093.38,
+              "pnl": 93.38
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1094.15,
+              "pnl": 94.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1095.18,
+              "pnl": 95.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1096.2,
+              "pnl": 96.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1093.7,
+              "pnl": 93.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1091.2,
+              "pnl": 91.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1092.23,
+              "pnl": 92.23
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1093.25,
+              "pnl": 93.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1090.75,
+              "pnl": 90.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1088.25,
+              "pnl": 88.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1085.75,
+              "pnl": 85.75
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1086.78,
+              "pnl": 86.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1087.8,
+              "pnl": 87.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1088.8,
+              "pnl": 88.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1086.3,
+              "pnl": 86.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1083.8,
+              "pnl": 83.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1084.45,
+              "pnl": 84.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1086.08,
+              "pnl": 86.08
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1087.73,
+              "pnl": 87.73
+            }
+          ]
+        },
+        "quarter": {
+          "n": 91,
+          "hits": 73,
+          "hitRate": 0.8021978021978022,
+          "staked": 600.23,
+          "pnl": 248.42,
+          "roi": 0.41387222665767137,
+          "maxDd": 31.09,
+          "finalBankroll": 1248.42,
+          "avgOdds": 1.7351648351648354,
+          "sharpe": 0.4806669908893508,
+          "calmar": 7.991253656090769,
+          "uniqueMatches": 30,
+          "multiPickMatches": 26,
+          "avgPicksWhenMulti": 3.3461538461538463,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 12,
+              "hits": 12,
+              "pnl": 41.06793413413301
+            },
+            "2026-12-03": {
+              "n": 2,
+              "hits": 2,
+              "pnl": 4.169424237251683
+            },
+            "2026-12-04": {
+              "n": 9,
+              "hits": 9,
+              "pnl": 56.41741340100233
+            },
+            "2026-12-05": {
+              "n": 68,
+              "hits": 50,
+              "pnl": 146.76557395612528
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1000.89,
+              "pnl": 0.89
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1003.2,
+              "pnl": 3.2
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1009.47,
+              "pnl": 9.47
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1015.91,
+              "pnl": 15.91
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1019.79,
+              "pnl": 19.79
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1023.87,
+              "pnl": 23.87
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1027.07,
+              "pnl": 27.07
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1030.35,
+              "pnl": 30.35
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1033.53,
+              "pnl": 33.53
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1035.47,
+              "pnl": 35.47
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1039.05,
+              "pnl": 39.05
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1041.07,
+              "pnl": 41.07
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1042.91,
+              "pnl": 42.91
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1045.24,
+              "pnl": 45.24
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1048.8,
+              "pnl": 48.8
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1057.05,
+              "pnl": 57.05
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1060.03,
+              "pnl": 60.03
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1061.09,
+              "pnl": 61.09
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1069.58,
+              "pnl": 69.58
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1072.58,
+              "pnl": 72.58
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1077.68,
+              "pnl": 77.68
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1089.74,
+              "pnl": 89.74
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1101.65,
+              "pnl": 101.65
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1104,
+              "pnl": 104
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1110.14,
+              "pnl": 110.14
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1116.52,
+              "pnl": 116.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1125.59,
+              "pnl": 125.59
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1139.1,
+              "pnl": 139.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1143.94,
+              "pnl": 143.94
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1145.8,
+              "pnl": 145.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1159.55,
+              "pnl": 159.55
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1164.55,
+              "pnl": 164.55
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1157.27,
+              "pnl": 157.27
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1166.67,
+              "pnl": 166.67
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1180.38,
+              "pnl": 180.38
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1185.91,
+              "pnl": 185.91
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1188.21,
+              "pnl": 188.21
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1202.17,
+              "pnl": 202.17
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1207.88,
+              "pnl": 207.88
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1204.45,
+              "pnl": 204.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1208.29,
+              "pnl": 208.29
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1211.34,
+              "pnl": 211.34
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1205.93,
+              "pnl": 205.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1204.61,
+              "pnl": 204.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1197.08,
+              "pnl": 197.08
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1195.2,
+              "pnl": 195.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1187.73,
+              "pnl": 187.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1184.46,
+              "pnl": 184.46
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1190.33,
+              "pnl": 190.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1183.57,
+              "pnl": 183.57
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1185.5,
+              "pnl": 185.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1190.76,
+              "pnl": 190.76
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1196.12,
+              "pnl": 196.12
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1201.2,
+              "pnl": 201.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1207.81,
+              "pnl": 207.81
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1210.37,
+              "pnl": 210.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1211.28,
+              "pnl": 211.28
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1218.17,
+              "pnl": 218.17
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1220.76,
+              "pnl": 220.76
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1223.48,
+              "pnl": 223.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1226.66,
+              "pnl": 226.66
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1228.06,
+              "pnl": 228.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1230.37,
+              "pnl": 230.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1236.52,
+              "pnl": 236.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1242.78,
+              "pnl": 242.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1235.01,
+              "pnl": 235.01
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1236.86,
+              "pnl": 236.86
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1229.13,
+              "pnl": 229.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1232.59,
+              "pnl": 232.59
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1241.52,
+              "pnl": 241.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1250.53,
+              "pnl": 250.53
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1256,
+              "pnl": 256
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1258.43,
+              "pnl": 258.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1260.87,
+              "pnl": 260.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1264.1,
+              "pnl": 264.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1267.34,
+              "pnl": 267.34
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1263.4,
+              "pnl": 263.4
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1259.48,
+              "pnl": 259.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1262.71,
+              "pnl": 262.71
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1265.94,
+              "pnl": 265.94
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1258.03,
+              "pnl": 258.03
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1250.17,
+              "pnl": 250.17
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1242.35,
+              "pnl": 242.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1245.54,
+              "pnl": 245.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1248.73,
+              "pnl": 248.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1251.85,
+              "pnl": 251.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1244.03,
+              "pnl": 244.03
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1236.25,
+              "pnl": 236.25
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1238.26,
+              "pnl": 238.26
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1243.29,
+              "pnl": 243.29
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1248.42,
+              "pnl": 248.42
+            }
+          ]
+        },
+        "half": {
+          "n": 91,
+          "hits": 73,
+          "hitRate": 0.8021978021978022,
+          "staked": 1405.83,
+          "pnl": 554.87,
+          "roi": 0.3946899987599488,
+          "maxDd": 78.05,
+          "finalBankroll": 1554.87,
+          "avgOdds": 1.7351648351648354,
+          "sharpe": 0.4806669908893508,
+          "calmar": 7.109423600484674,
+          "uniqueMatches": 30,
+          "multiPickMatches": 26,
+          "avgPicksWhenMulti": 3.3461538461538463,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 12,
+              "hits": 12,
+              "pnl": 83.6450917224426
+            },
+            "2026-12-03": {
+              "n": 2,
+              "hits": 2,
+              "pnl": 8.68844484999099
+            },
+            "2026-12-04": {
+              "n": 9,
+              "hits": 9,
+              "pnl": 120.59891686818641
+            },
+            "2026-12-05": {
+              "n": 68,
+              "hits": 50,
+              "pnl": 341.9333539616144
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1001.78,
+              "pnl": 1.78
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1006.41,
+              "pnl": 6.41
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1018.99,
+              "pnl": 18.99
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1031.98,
+              "pnl": 31.98
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1039.87,
+              "pnl": 39.87
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1048.19,
+              "pnl": 48.19
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1054.74,
+              "pnl": 54.74
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1061.47,
+              "pnl": 61.47
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1068.04,
+              "pnl": 68.04
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1072.04,
+              "pnl": 72.04
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1079.46,
+              "pnl": 79.46
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1083.65,
+              "pnl": 83.65
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1087.48,
+              "pnl": 87.48
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1092.33,
+              "pnl": 92.33
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1099.77,
+              "pnl": 99.77
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1117.09,
+              "pnl": 117.09
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1123.38,
+              "pnl": 123.38
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1125.62,
+              "pnl": 125.62
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1143.63,
+              "pnl": 143.63
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1150.06,
+              "pnl": 150.06
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1160.99,
+              "pnl": 160.99
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1186.97,
+              "pnl": 186.97
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1212.93,
+              "pnl": 212.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1218.09,
+              "pnl": 218.09
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1231.64,
+              "pnl": 231.64
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1245.8,
+              "pnl": 245.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1266.05,
+              "pnl": 266.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1296.43,
+              "pnl": 296.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1307.45,
+              "pnl": 307.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1311.7,
+              "pnl": 311.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1343.18,
+              "pnl": 343.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1354.77,
+              "pnl": 354.77
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1337.83,
+              "pnl": 337.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1359.57,
+              "pnl": 359.57
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1391.52,
+              "pnl": 391.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1404.57,
+              "pnl": 404.57
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1410.01,
+              "pnl": 410.01
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1443.15,
+              "pnl": 443.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1456.85,
+              "pnl": 456.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1448.58,
+              "pnl": 448.58
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1457.81,
+              "pnl": 457.81
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1465.16,
+              "pnl": 465.16
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1452.08,
+              "pnl": 452.08
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1448.89,
+              "pnl": 448.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1430.78,
+              "pnl": 430.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1426.28,
+              "pnl": 426.28
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1408.45,
+              "pnl": 408.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1400.7,
+              "pnl": 400.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1414.59,
+              "pnl": 414.59
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1398.54,
+              "pnl": 398.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1403.08,
+              "pnl": 403.08
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1415.53,
+              "pnl": 415.53
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1428.27,
+              "pnl": 428.27
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1440.41,
+              "pnl": 440.41
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1456.26,
+              "pnl": 456.26
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1462.45,
+              "pnl": 462.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1464.64,
+              "pnl": 464.64
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1481.3,
+              "pnl": 481.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1487.6,
+              "pnl": 487.6
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1494.23,
+              "pnl": 494.23
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1502,
+              "pnl": 502
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1505.43,
+              "pnl": 505.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1511.07,
+              "pnl": 511.07
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1526.19,
+              "pnl": 526.19
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1541.64,
+              "pnl": 541.64
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1522.37,
+              "pnl": 522.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1526.93,
+              "pnl": 526.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1507.85,
+              "pnl": 507.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1516.33,
+              "pnl": 516.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1538.32,
+              "pnl": 538.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1560.62,
+              "pnl": 560.62
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1574.28,
+              "pnl": 574.28
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1580.38,
+              "pnl": 580.38
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1586.5,
+              "pnl": 586.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1594.63,
+              "pnl": 594.63
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1602.81,
+              "pnl": 602.81
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1592.85,
+              "pnl": 592.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1582.96,
+              "pnl": 582.96
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1591.07,
+              "pnl": 591.07
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1599.22,
+              "pnl": 599.22
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1579.23,
+              "pnl": 579.23
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1559.49,
+              "pnl": 559.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1540,
+              "pnl": 540
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1547.89,
+              "pnl": 547.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1555.83,
+              "pnl": 555.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1563.6,
+              "pnl": 563.6
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1544.06,
+              "pnl": 544.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1524.76,
+              "pnl": 524.76
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1529.71,
+              "pnl": 529.71
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1542.14,
+              "pnl": 542.14
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1554.87,
+              "pnl": 554.87
+            }
+          ]
+        },
+        "live": {
+          "n": 91,
+          "hits": 73,
+          "hitRate": 0.8021978021978022,
+          "staked": 3891.77,
+          "pnl": 1395.03,
+          "roi": 0.35845793611101817,
+          "maxDd": 244.42,
+          "finalBankroll": 2395.03,
+          "avgOdds": 1.7351648351648354,
+          "sharpe": 0.48066699088935044,
+          "calmar": 5.707575739887178,
+          "uniqueMatches": 30,
+          "multiPickMatches": 26,
+          "avgPicksWhenMulti": 3.3461538461538463,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 12,
+              "hits": 12,
+              "pnl": 173.52541490276383
+            },
+            "2026-12-03": {
+              "n": 2,
+              "hits": 2,
+              "pnl": 18.85524365982093
+            },
+            "2026-12-04": {
+              "n": 9,
+              "hits": 9,
+              "pnl": 275.43366675862734
+            },
+            "2026-12-05": {
+              "n": 68,
+              "hits": 50,
+              "pnl": 927.2203025441264
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1003.56,
+              "pnl": 3.56
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1012.84,
+              "pnl": 12.84
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1038.16,
+              "pnl": 38.16
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1064.63,
+              "pnl": 64.63
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1080.9,
+              "pnl": 80.9
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1098.21,
+              "pnl": 98.21
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1111.94,
+              "pnl": 111.94
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1126.11,
+              "pnl": 126.11
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1140.05,
+              "pnl": 140.05
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1148.6,
+              "pnl": 148.6
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1164.5,
+              "pnl": 164.5
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1173.53,
+              "pnl": 173.53
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1181.83,
+              "pnl": 181.83
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1192.38,
+              "pnl": 192.38
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1208.62,
+              "pnl": 208.62
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1246.69,
+              "pnl": 246.69
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1260.71,
+              "pnl": 260.71
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1265.76,
+              "pnl": 265.76
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1306.26,
+              "pnl": 306.26
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1320.96,
+              "pnl": 320.96
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1346.05,
+              "pnl": 346.05
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1406.29,
+              "pnl": 406.29
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1467.81,
+              "pnl": 467.81
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1480.29,
+              "pnl": 480.29
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1513.23,
+              "pnl": 513.23
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1548.03,
+              "pnl": 548.03
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1598.34,
+              "pnl": 598.34
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1675.06,
+              "pnl": 675.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1703.54,
+              "pnl": 703.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1714.61,
+              "pnl": 714.61
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1796.91,
+              "pnl": 796.91
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1827.91,
+              "pnl": 827.91
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1782.21,
+              "pnl": 782.21
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1840.13,
+              "pnl": 840.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1926.62,
+              "pnl": 926.62
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1962.74,
+              "pnl": 962.74
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1977.96,
+              "pnl": 977.96
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2070.92,
+              "pnl": 1070.92
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2110.27,
+              "pnl": 1110.27
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2086.29,
+              "pnl": 1086.29
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2112.89,
+              "pnl": 1112.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2134.18,
+              "pnl": 1134.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2096.07,
+              "pnl": 1096.07
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2086.87,
+              "pnl": 1086.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2034.7,
+              "pnl": 1034.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2021.91,
+              "pnl": 1021.91
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1971.36,
+              "pnl": 971.36
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1949.66,
+              "pnl": 949.66
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1988.31,
+              "pnl": 988.31
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1943.2,
+              "pnl": 943.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1955.83,
+              "pnl": 955.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 1990.54,
+              "pnl": 990.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2026.37,
+              "pnl": 1026.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2060.82,
+              "pnl": 1060.82
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2106.16,
+              "pnl": 1106.16
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2124.06,
+              "pnl": 1124.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2130.43,
+              "pnl": 1130.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2178.9,
+              "pnl": 1178.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2197.42,
+              "pnl": 1197.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2217.02,
+              "pnl": 1217.02
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2240.08,
+              "pnl": 1240.08
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2250.3,
+              "pnl": 1250.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2267.18,
+              "pnl": 1267.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2312.52,
+              "pnl": 1312.52
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2359.35,
+              "pnl": 1359.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2300.37,
+              "pnl": 1300.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2314.17,
+              "pnl": 1314.17
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2256.32,
+              "pnl": 1256.32
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2281.7,
+              "pnl": 1281.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2347.87,
+              "pnl": 1347.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2415.96,
+              "pnl": 1415.96
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2458.24,
+              "pnl": 1458.24
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2477.29,
+              "pnl": 1477.29
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2496.49,
+              "pnl": 1496.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2522.08,
+              "pnl": 1522.08
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2547.93,
+              "pnl": 1547.93
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2516.28,
+              "pnl": 1516.28
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2485.02,
+              "pnl": 1485.02
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2510.49,
+              "pnl": 1510.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2536.23,
+              "pnl": 1536.23
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2472.82,
+              "pnl": 1472.82
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2411,
+              "pnl": 1411
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2350.72,
+              "pnl": 1350.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2374.82,
+              "pnl": 1374.82
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2399.16,
+              "pnl": 1399.16
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2423.15,
+              "pnl": 1423.15
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2362.57,
+              "pnl": 1362.57
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2303.51,
+              "pnl": 1303.51
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2318.48,
+              "pnl": 1318.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2356.16,
+              "pnl": 1356.16
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2395.03,
+              "pnl": 1395.03
+            }
+          ]
+        },
+        "agg": {
+          "n": 91,
+          "hits": 73,
+          "hitRate": 0.8021978021978022,
+          "staked": 15305.45,
+          "pnl": 4528.84,
+          "roi": 0.2958970705658114,
+          "maxDd": 1169.37,
+          "finalBankroll": 5528.84,
+          "avgOdds": 1.7351648351648354,
+          "sharpe": 0.48066699088935044,
+          "calmar": 3.87288547117831,
+          "uniqueMatches": 30,
+          "multiPickMatches": 26,
+          "avgPicksWhenMulti": 3.3461538461538463,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ],
+          "byDate": {
+            "2026-12-02": {
+              "n": 12,
+              "hits": 12,
+              "pnl": 373.6594807312715
+            },
+            "2026-12-03": {
+              "n": 2,
+              "hits": 2,
+              "pnl": 44.31523435160622
+            },
+            "2026-12-04": {
+              "n": 9,
+              "hits": 9,
+              "pnl": 717.2957583567445
+            },
+            "2026-12-05": {
+              "n": 68,
+              "hits": 50,
+              "pnl": 3393.568652281446
+            }
+          },
+          "equity": [
+            {
+              "date": "start",
+              "bankroll": 1000,
+              "pnl": 0
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1007.11,
+              "pnl": 7.11
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1025.75,
+              "pnl": 25.75
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1077.03,
+              "pnl": 77.03
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1131.96,
+              "pnl": 131.96
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1166.56,
+              "pnl": 166.56
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1203.91,
+              "pnl": 203.91
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1234.01,
+              "pnl": 234.01
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1265.48,
+              "pnl": 265.48
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1296.8,
+              "pnl": 296.8
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1316.25,
+              "pnl": 316.25
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1352.69,
+              "pnl": 352.69
+            },
+            {
+              "date": "2026-12-02",
+              "bankroll": 1373.66,
+              "pnl": 373.66
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1393.1,
+              "pnl": 393.1
+            },
+            {
+              "date": "2026-12-03",
+              "bankroll": 1417.97,
+              "pnl": 417.97
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1456.59,
+              "pnl": 456.59
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1548.35,
+              "pnl": 548.35
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1583.19,
+              "pnl": 583.19
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1595.86,
+              "pnl": 595.86
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1697.99,
+              "pnl": 697.99
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1736.2,
+              "pnl": 736.2
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1802.17,
+              "pnl": 802.17
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 1963.47,
+              "pnl": 963.47
+            },
+            {
+              "date": "2026-12-04",
+              "bankroll": 2135.27,
+              "pnl": 1135.27
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2171.57,
+              "pnl": 1171.57
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2268.2,
+              "pnl": 1268.2
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2372.54,
+              "pnl": 1372.54
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2526.76,
+              "pnl": 1526.76
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2769.33,
+              "pnl": 1769.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2863.48,
+              "pnl": 1863.48
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 2900.71,
+              "pnl": 1900.71
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3179.18,
+              "pnl": 2179.18
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3288.86,
+              "pnl": 2288.86
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3124.42,
+              "pnl": 2124.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3327.5,
+              "pnl": 2327.5
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3640.29,
+              "pnl": 2640.29
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3776.8,
+              "pnl": 2776.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3835.34,
+              "pnl": 2835.34
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4195.86,
+              "pnl": 3195.86
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4355.3,
+              "pnl": 3355.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4256.35,
+              "pnl": 3256.35
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4364.89,
+              "pnl": 3364.89
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4452.83,
+              "pnl": 3452.83
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4293.8,
+              "pnl": 3293.8
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4256.1,
+              "pnl": 3256.1
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4043.3,
+              "pnl": 3043.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3992.47,
+              "pnl": 2992.47
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3792.85,
+              "pnl": 2792.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3709.33,
+              "pnl": 2709.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3856.43,
+              "pnl": 2856.43
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3681.41,
+              "pnl": 2681.41
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3729.27,
+              "pnl": 2729.27
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 3861.66,
+              "pnl": 2861.66
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4000.68,
+              "pnl": 3000.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4136.7,
+              "pnl": 3136.7
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4318.71,
+              "pnl": 3318.71
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4392.13,
+              "pnl": 3392.13
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4418.49,
+              "pnl": 3418.49
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4619.53,
+              "pnl": 3619.53
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4698.06,
+              "pnl": 3698.06
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4781.87,
+              "pnl": 3781.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4881.33,
+              "pnl": 3881.33
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4925.9,
+              "pnl": 3925.9
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4999.78,
+              "pnl": 3999.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5199.77,
+              "pnl": 4199.77
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5410.37,
+              "pnl": 4410.37
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5139.85,
+              "pnl": 4139.85
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5201.53,
+              "pnl": 4201.53
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 4941.45,
+              "pnl": 3941.45
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5052.63,
+              "pnl": 4052.63
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5345.68,
+              "pnl": 4345.68
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5655.73,
+              "pnl": 4655.73
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5853.69,
+              "pnl": 4853.69
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5944.42,
+              "pnl": 4944.42
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 6036.56,
+              "pnl": 5036.56
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 6160.3,
+              "pnl": 5160.3
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 6286.59,
+              "pnl": 5286.59
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 6130.41,
+              "pnl": 5130.41
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5978.11,
+              "pnl": 4978.11
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 6100.66,
+              "pnl": 5100.66
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 6225.72,
+              "pnl": 5225.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5914.44,
+              "pnl": 4914.44
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5618.72,
+              "pnl": 4618.72
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5337.78,
+              "pnl": 4337.78
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5447.21,
+              "pnl": 4447.21
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5558.87,
+              "pnl": 4558.87
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5670.05,
+              "pnl": 4670.05
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5386.55,
+              "pnl": 4386.55
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5117.22,
+              "pnl": 4117.22
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5183.74,
+              "pnl": 4183.74
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5352.22,
+              "pnl": 4352.22
+            },
+            {
+              "date": "2026-12-05",
+              "bankroll": 5528.84,
+              "pnl": 4528.84
+            }
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 48,
+            "hits": 40,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.6504166666666669
+          },
+          "asian_handicap": {
+            "n": 32,
+            "hits": 26,
+            "hitRate": 0.8125,
+            "avgOdds": 1.8040624999999992
+          },
+          "double_chance": {
+            "n": 6,
+            "hits": 5,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.92
+          },
+          "goals_over_under": {
+            "n": 4,
+            "hits": 2,
+            "hitRate": 0.5,
+            "avgOdds": 1.905
+          },
+          "btts": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.81
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 30,
+            "hits": 29,
+            "hitRate": 0.9666666666666667,
+            "avgOdds": 1.5996666666666666
+          },
+          "Serie A": {
+            "n": 22,
+            "hits": 21,
+            "hitRate": 0.9545454545454546,
+            "avgOdds": 1.9800000000000002
+          },
+          "Bundesliga": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.8236363636363635
+          },
+          "Championship": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.5963636363636367
+          },
+          "Eredivisie": {
+            "n": 10,
+            "hits": 3,
+            "hitRate": 0.3,
+            "avgOdds": 1.6400000000000001
+          },
+          "La Liga": {
+            "n": 7,
+            "hits": 2,
+            "hitRate": 0.2857142857142857,
+            "avgOdds": 1.7614285714285713
+          }
+        },
+        "byMarket": {
+          "european_handicap:-2_away": {
+            "n": 16,
+            "hits": 12,
+            "hitRate": 0.75,
+            "avgOdds": 1.788125
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 15,
+            "hits": 12,
+            "hitRate": 0.8,
+            "avgOdds": 1.8080000000000003
+          },
+          "european_handicap:+2_home": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 1.3933333333333333
+          },
+          "european_handicap:-3_away": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 1.4166666666666667
+          },
+          "european_handicap:+1_home": {
+            "n": 9,
+            "hits": 7,
+            "hitRate": 0.7777777777777778,
+            "avgOdds": 2.1066666666666665
+          },
+          "asian_handicap:home_0.5": {
+            "n": 9,
+            "hits": 7,
+            "hitRate": 0.7777777777777778,
+            "avgOdds": 2.121111111111111
+          },
+          "asian_handicap:home_1.5": {
+            "n": 8,
+            "hits": 7,
+            "hitRate": 0.875,
+            "avgOdds": 1.44
+          },
+          "double_chance:1x": {
+            "n": 6,
+            "hits": 5,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.92
+          },
+          "european_handicap:+3_home": {
+            "n": 5,
+            "hits": 5,
+            "hitRate": 1,
+            "avgOdds": 1.2719999999999998
+          },
+          "goals_over_under:under_3.5": {
+            "n": 3,
+            "hits": 2,
+            "hitRate": 0.6666666666666666,
+            "avgOdds": 1.9766666666666666
+          },
+          "btts:yes": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.81
+          },
+          "goals_over_under:over_2.5": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.69
+          }
+        },
+        "byAction": {
+          "bet": {
+            "n": 91,
+            "hits": 73,
+            "hitRate": 0.8021978021978022,
+            "avgOdds": 1.7351648351648354
+          }
+        },
+        "byTier": {
+          "strong": {
+            "n": 72,
+            "hits": 59,
+            "hitRate": 0.8194444444444444,
+            "avgOdds": 1.655555555555556
+          },
+          "moderate": {
+            "n": 19,
+            "hits": 14,
+            "hitRate": 0.7368421052631579,
+            "avgOdds": 2.0368421052631582
+          }
+        }
+      }
+    },
+    "bet_strong_hist3": {
+      "label": "bet_strong_hist3",
+      "nPicks": 67,
+      "stakeModes": {
+        "flat": {
+          "n": 67,
+          "hits": 55,
+          "hitRate": 0.8208955223880597,
+          "staked": 167.5,
+          "pnl": 61.32,
+          "roi": 0.36611940298507456,
+          "maxDd": 12.5,
+          "finalBankroll": 1061.33,
+          "avgOdds": 1.6829850746268653,
+          "sharpe": 0.48801600103749904,
+          "calmar": 4.905999999999999,
+          "uniqueMatches": 25,
+          "multiPickMatches": 21,
+          "avgPicksWhenMulti": 3,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "quarter": {
+          "n": 67,
+          "hits": 55,
+          "hitRate": 0.8208955223880597,
+          "staked": 462.86,
+          "pnl": 167.1,
+          "roi": 0.3610174676400279,
+          "maxDd": 32.54,
+          "finalBankroll": 1167.1,
+          "avgOdds": 1.6829850746268653,
+          "sharpe": 0.48801600103749904,
+          "calmar": 5.1349056249319,
+          "uniqueMatches": 25,
+          "multiPickMatches": 21,
+          "avgPicksWhenMulti": 3,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "half": {
+          "n": 67,
+          "hits": 55,
+          "hitRate": 0.8208955223880597,
+          "staked": 1032.08,
+          "pnl": 359.73,
+          "roi": 0.34854597856565944,
+          "maxDd": 73.25,
+          "finalBankroll": 1359.73,
+          "avgOdds": 1.6829850746268653,
+          "sharpe": 0.48801600103749904,
+          "calmar": 4.910810337556985,
+          "uniqueMatches": 25,
+          "multiPickMatches": 21,
+          "avgPicksWhenMulti": 3,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "live": {
+          "n": 67,
+          "hits": 55,
+          "hitRate": 0.8208955223880597,
+          "staked": 2574.51,
+          "pnl": 835.99,
+          "roi": 0.3247198710158785,
+          "maxDd": 185.09,
+          "finalBankroll": 1835.99,
+          "avgOdds": 1.6829850746268653,
+          "sharpe": 0.48801600103749904,
+          "calmar": 4.516595917148713,
+          "uniqueMatches": 25,
+          "multiPickMatches": 21,
+          "avgPicksWhenMulti": 3,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "agg": {
+          "n": 67,
+          "hits": 55,
+          "hitRate": 0.8208955223880597,
+          "staked": 8087.09,
+          "pnl": 2279.37,
+          "roi": 0.2818527998346006,
+          "maxDd": 657.5,
+          "finalBankroll": 3279.37,
+          "avgOdds": 1.6829850746268653,
+          "sharpe": 0.48801600103749904,
+          "calmar": 3.4667374579436614,
+          "uniqueMatches": 25,
+          "multiPickMatches": 21,
+          "avgPicksWhenMulti": 3,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 38,
+            "hits": 32,
+            "hitRate": 0.8421052631578947,
+            "avgOdds": 1.6236842105263154
+          },
+          "asian_handicap": {
+            "n": 24,
+            "hits": 20,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.7699999999999998
+          },
+          "double_chance": {
+            "n": 4,
+            "hits": 3,
+            "hitRate": 0.75,
+            "avgOdds": 1.815
+          },
+          "goals_over_under": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.32
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 21,
+            "hits": 19,
+            "hitRate": 0.9047619047619048,
+            "avgOdds": 1.5733333333333337
+          },
+          "Serie A": {
+            "n": 15,
+            "hits": 15,
+            "hitRate": 1,
+            "avgOdds": 1.7866666666666666
+          },
+          "Bundesliga": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.8236363636363635
+          },
+          "Championship": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.5963636363636367
+          },
+          "La Liga": {
+            "n": 5,
+            "hits": 2,
+            "hitRate": 0.4,
+            "avgOdds": 1.918
+          },
+          "Eredivisie": {
+            "n": 4,
+            "hits": 1,
+            "hitRate": 0.25,
+            "avgOdds": 1.4275
+          }
+        },
+        "byMarket": {
+          "european_handicap:-2_away": {
+            "n": 14,
+            "hits": 11,
+            "hitRate": 0.7857142857142857,
+            "avgOdds": 1.8464285714285715
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 14,
+            "hits": 12,
+            "hitRate": 0.8571428571428571,
+            "avgOdds": 1.8392857142857142
+          },
+          "european_handicap:-3_away": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 1.4166666666666667
+          },
+          "european_handicap:+2_home": {
+            "n": 8,
+            "hits": 7,
+            "hitRate": 0.875,
+            "avgOdds": 1.42
+          },
+          "asian_handicap:home_1.5": {
+            "n": 7,
+            "hits": 6,
+            "hitRate": 0.8571428571428571,
+            "avgOdds": 1.4557142857142857
+          },
+          "european_handicap:+3_home": {
+            "n": 4,
+            "hits": 4,
+            "hitRate": 1,
+            "avgOdds": 1.31
+          },
+          "double_chance:1x": {
+            "n": 4,
+            "hits": 3,
+            "hitRate": 0.75,
+            "avgOdds": 1.815
+          },
+          "european_handicap:+1_home": {
+            "n": 3,
+            "hits": 2,
+            "hitRate": 0.6666666666666666,
+            "avgOdds": 2.1666666666666665
+          },
+          "asian_handicap:home_0.5": {
+            "n": 3,
+            "hits": 2,
+            "hitRate": 0.6666666666666666,
+            "avgOdds": 2.18
+          },
+          "goals_over_under:over_1.5": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.32
+          }
+        },
+        "byAction": {
+          "bet": {
+            "n": 67,
+            "hits": 55,
+            "hitRate": 0.8208955223880597,
+            "avgOdds": 1.682985074626866
+          }
+        },
+        "byTier": {
+          "strong": {
+            "n": 67,
+            "hits": 55,
+            "hitRate": 0.8208955223880597,
+            "avgOdds": 1.682985074626866
+          }
+        }
+      }
+    },
+    "rel70": {
+      "label": "rel70",
+      "nPicks": 162,
+      "stakeModes": {
+        "flat": {
+          "n": 162,
+          "hits": 137,
+          "hitRate": 0.845679012345679,
+          "staked": 405,
+          "pnl": 41.05,
+          "roi": 0.10135802469135795,
+          "maxDd": 11.38,
+          "finalBankroll": 1041.05,
+          "avgOdds": 1.296234567901235,
+          "sharpe": 0.200243564237289,
+          "calmar": 3.608791208791206,
+          "uniqueMatches": 48,
+          "multiPickMatches": 44,
+          "avgPicksWhenMulti": 3.590909090909091,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "quarter": {
+          "n": 57,
+          "hits": 51,
+          "hitRate": 0.8947368421052632,
+          "staked": 367.23,
+          "pnl": 123.38,
+          "roi": 0.33596688292315324,
+          "maxDd": 20.2,
+          "finalBankroll": 1123.38,
+          "avgOdds": 1.461228070175439,
+          "sharpe": 0.6245261726871633,
+          "calmar": 6.1067037071381325,
+          "uniqueMatches": 28,
+          "multiPickMatches": 19,
+          "avgPicksWhenMulti": 2.526315789473684,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "half": {
+          "n": 57,
+          "hits": 51,
+          "hitRate": 0.8947368421052632,
+          "staked": 785.73,
+          "pnl": 261.08,
+          "roi": 0.3322690933498765,
+          "maxDd": 43.52,
+          "finalBankroll": 1261.08,
+          "avgOdds": 1.461228070175439,
+          "sharpe": 0.6245261726871633,
+          "calmar": 5.998398648475006,
+          "uniqueMatches": 28,
+          "multiPickMatches": 19,
+          "avgPicksWhenMulti": 2.526315789473684,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "live": {
+          "n": 57,
+          "hits": 51,
+          "hitRate": 0.8947368421052632,
+          "staked": 1801.7,
+          "pnl": 585.8,
+          "roi": 0.32513652857950215,
+          "maxDd": 100.9,
+          "finalBankroll": 1585.8,
+          "avgOdds": 1.461228070175439,
+          "sharpe": 0.6245261726871633,
+          "calmar": 5.805958982338471,
+          "uniqueMatches": 28,
+          "multiPickMatches": 19,
+          "avgPicksWhenMulti": 2.526315789473684,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "agg": {
+          "n": 57,
+          "hits": 51,
+          "hitRate": 0.8947368421052632,
+          "staked": 4765.22,
+          "pnl": 1486.53,
+          "roi": 0.3119531042022363,
+          "maxDd": 270.04,
+          "finalBankroll": 2486.53,
+          "avgOdds": 1.461228070175439,
+          "sharpe": 0.6245261726871633,
+          "calmar": 5.504884109701937,
+          "uniqueMatches": 28,
+          "multiPickMatches": 19,
+          "avgPicksWhenMulti": 2.526315789473684,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 56,
+            "hits": 52,
+            "hitRate": 0.9285714285714286,
+            "avgOdds": 1.3439285714285716
+          },
+          "goals_over_under": {
+            "n": 46,
+            "hits": 39,
+            "hitRate": 0.8478260869565217,
+            "avgOdds": 1.1928260869565217
+          },
+          "double_chance": {
+            "n": 39,
+            "hits": 27,
+            "hitRate": 0.6923076923076923,
+            "avgOdds": 1.2325641025641023
+          },
+          "asian_handicap": {
+            "n": 21,
+            "hits": 19,
+            "hitRate": 0.9047619047619048,
+            "avgOdds": 1.5138095238095242
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 67,
+            "hits": 59,
+            "hitRate": 0.8805970149253731,
+            "avgOdds": 1.2941791044776119
+          },
+          "Championship": {
+            "n": 27,
+            "hits": 22,
+            "hitRate": 0.8148148148148148,
+            "avgOdds": 1.2714814814814817
+          },
+          "Bundesliga": {
+            "n": 22,
+            "hits": 20,
+            "hitRate": 0.9090909090909091,
+            "avgOdds": 1.295909090909091
+          },
+          "Serie A": {
+            "n": 20,
+            "hits": 17,
+            "hitRate": 0.85,
+            "avgOdds": 1.3945
+          },
+          "La Liga": {
+            "n": 15,
+            "hits": 12,
+            "hitRate": 0.8,
+            "avgOdds": 1.262
+          },
+          "Eredivisie": {
+            "n": 11,
+            "hits": 7,
+            "hitRate": 0.6363636363636364,
+            "avgOdds": 1.238181818181818
+          }
+        },
+        "byMarket": {
+          "goals_over_under:over_1.5": {
+            "n": 46,
+            "hits": 39,
+            "hitRate": 0.8478260869565217,
+            "avgOdds": 1.1928260869565217
+          },
+          "double_chance:12": {
+            "n": 39,
+            "hits": 27,
+            "hitRate": 0.6923076923076923,
+            "avgOdds": 1.2325641025641023
+          },
+          "european_handicap:+2_home": {
+            "n": 17,
+            "hits": 15,
+            "hitRate": 0.8823529411764706,
+            "avgOdds": 1.3088235294117647
+          },
+          "european_handicap:-3_away": {
+            "n": 16,
+            "hits": 15,
+            "hitRate": 0.9375,
+            "avgOdds": 1.3031249999999999
+          },
+          "european_handicap:-2_away": {
+            "n": 16,
+            "hits": 15,
+            "hitRate": 0.9375,
+            "avgOdds": 1.474375
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 12,
+            "hits": 11,
+            "hitRate": 0.9166666666666666,
+            "avgOdds": 1.58
+          },
+          "asian_handicap:home_1.5": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 1.4255555555555555
+          },
+          "european_handicap:+3_home": {
+            "n": 7,
+            "hits": 7,
+            "hitRate": 1,
+            "avgOdds": 1.2242857142857144
+          }
+        },
+        "byAction": {
+          "pass": {
+            "n": 90,
+            "hits": 72,
+            "hitRate": 0.8,
+            "avgOdds": 1.2054444444444439
+          },
+          "bet": {
+            "n": 57,
+            "hits": 51,
+            "hitRate": 0.8947368421052632,
+            "avgOdds": 1.4612280701754388
+          },
+          "watch": {
+            "n": 15,
+            "hits": 14,
+            "hitRate": 0.9333333333333333,
+            "avgOdds": 1.2139999999999997
+          }
+        },
+        "byTier": {
+          "strong": {
+            "n": 162,
+            "hits": 137,
+            "hitRate": 0.845679012345679,
+            "avgOdds": 1.296234567901234
+          }
+        }
+      }
+    },
+    "action_bet": {
+      "label": "action_bet",
+      "nPicks": 100,
+      "stakeModes": {
+        "flat": {
+          "n": 100,
+          "hits": 78,
+          "hitRate": 0.78,
+          "staked": 250,
+          "pnl": 81.2,
+          "roi": 0.3248000000000004,
+          "maxDd": 22.67,
+          "finalBankroll": 1081.2,
+          "avgOdds": 1.7088999999999996,
+          "sharpe": 0.3997971977896457,
+          "calmar": 3.5810363836824814,
+          "uniqueMatches": 33,
+          "multiPickMatches": 28,
+          "avgPicksWhenMulti": 3.392857142857143,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "quarter": {
+          "n": 100,
+          "hits": 78,
+          "hitRate": 0.78,
+          "staked": 639.76,
+          "pnl": 244.18,
+          "roi": 0.3816813171663782,
+          "maxDd": 38.15,
+          "finalBankroll": 1244.18,
+          "avgOdds": 1.7088999999999996,
+          "sharpe": 0.3997971977896457,
+          "calmar": 6.3999945084262,
+          "uniqueMatches": 33,
+          "multiPickMatches": 28,
+          "avgPicksWhenMulti": 3.392857142857143,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "half": {
+          "n": 100,
+          "hits": 78,
+          "hitRate": 0.78,
+          "staked": 1495.42,
+          "pnl": 544.25,
+          "roi": 0.3639458838300996,
+          "maxDd": 91.19,
+          "finalBankroll": 1544.25,
+          "avgOdds": 1.7088999999999996,
+          "sharpe": 0.3997971977896457,
+          "calmar": 5.968197238095167,
+          "uniqueMatches": 33,
+          "multiPickMatches": 28,
+          "avgPicksWhenMulti": 3.392857142857143,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "live": {
+          "n": 100,
+          "hits": 78,
+          "hitRate": 0.78,
+          "staked": 4119.38,
+          "pnl": 1361.95,
+          "roi": 0.33062010251866314,
+          "maxDd": 259.33,
+          "finalBankroll": 2361.95,
+          "avgOdds": 1.7088999999999996,
+          "sharpe": 0.3997971977896458,
+          "calmar": 5.251775859410518,
+          "uniqueMatches": 33,
+          "multiPickMatches": 28,
+          "avgPicksWhenMulti": 3.392857142857143,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        },
+        "agg": {
+          "n": 100,
+          "hits": 78,
+          "hitRate": 0.78,
+          "staked": 15989.89,
+          "pnl": 4372.53,
+          "roi": 0.27345570493293186,
+          "maxDd": 1136.31,
+          "finalBankroll": 5372.53,
+          "avgOdds": 1.7088999999999996,
+          "sharpe": 0.3997971977896457,
+          "calmar": 3.848004918057723,
+          "uniqueMatches": 33,
+          "multiPickMatches": 28,
+          "avgPicksWhenMulti": 3.392857142857143,
+          "dateRange": [
+            "2026-12-02",
+            "2026-12-05"
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 51,
+            "hits": 42,
+            "hitRate": 0.8235294117647058,
+            "avgOdds": 1.636274509803922
+          },
+          "asian_handicap": {
+            "n": 34,
+            "hits": 27,
+            "hitRate": 0.7941176470588235,
+            "avgOdds": 1.7899999999999991
+          },
+          "goals_over_under": {
+            "n": 8,
+            "hits": 4,
+            "hitRate": 0.5,
+            "avgOdds": 1.65625
+          },
+          "double_chance": {
+            "n": 6,
+            "hits": 5,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.92
+          },
+          "btts": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.81
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 34,
+            "hits": 31,
+            "hitRate": 0.9117647058823529,
+            "avgOdds": 1.5726470588235293
+          },
+          "Serie A": {
+            "n": 22,
+            "hits": 21,
+            "hitRate": 0.9545454545454546,
+            "avgOdds": 1.9800000000000002
+          },
+          "Championship": {
+            "n": 14,
+            "hits": 12,
+            "hitRate": 0.8571428571428571,
+            "avgOdds": 1.542142857142857
+          },
+          "Eredivisie": {
+            "n": 12,
+            "hits": 3,
+            "hitRate": 0.25,
+            "avgOdds": 1.6566666666666665
+          },
+          "Bundesliga": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.8236363636363635
+          },
+          "La Liga": {
+            "n": 7,
+            "hits": 2,
+            "hitRate": 0.2857142857142857,
+            "avgOdds": 1.7614285714285713
+          }
+        },
+        "byMarket": {
+          "european_handicap:-2_away": {
+            "n": 17,
+            "hits": 13,
+            "hitRate": 0.7647058823529411,
+            "avgOdds": 1.7641176470588236
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 16,
+            "hits": 13,
+            "hitRate": 0.8125,
+            "avgOdds": 1.7818750000000003
+          },
+          "european_handicap:+1_home": {
+            "n": 10,
+            "hits": 7,
+            "hitRate": 0.7,
+            "avgOdds": 2.07
+          },
+          "asian_handicap:home_0.5": {
+            "n": 10,
+            "hits": 7,
+            "hitRate": 0.7,
+            "avgOdds": 2.083
+          },
+          "european_handicap:+2_home": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 1.3933333333333333
+          },
+          "european_handicap:-3_away": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 1.4166666666666667
+          },
+          "asian_handicap:home_1.5": {
+            "n": 8,
+            "hits": 7,
+            "hitRate": 0.875,
+            "avgOdds": 1.44
+          },
+          "double_chance:1x": {
+            "n": 6,
+            "hits": 5,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.92
+          },
+          "european_handicap:+3_home": {
+            "n": 6,
+            "hits": 6,
+            "hitRate": 1,
+            "avgOdds": 1.245
+          },
+          "goals_over_under:over_1.5": {
+            "n": 3,
+            "hits": 2,
+            "hitRate": 0.6666666666666666,
+            "avgOdds": 1.2766666666666666
+          },
+          "goals_over_under:under_3.5": {
+            "n": 3,
+            "hits": 2,
+            "hitRate": 0.6666666666666666,
+            "avgOdds": 1.9766666666666666
+          },
+          "goals_over_under:over_2.5": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.745
+          },
+          "btts:yes": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.81
+          }
+        },
+        "byAction": {
+          "bet": {
+            "n": 100,
+            "hits": 78,
+            "hitRate": 0.78,
+            "avgOdds": 1.7089
+          }
+        },
+        "byTier": {
+          "strong": {
+            "n": 78,
+            "hits": 64,
+            "hitRate": 0.8205128205128205,
+            "avgOdds": 1.6270512820512824
+          },
+          "moderate": {
+            "n": 22,
+            "hits": 14,
+            "hitRate": 0.6363636363636364,
+            "avgOdds": 1.999090909090909
+          }
+        }
+      }
+    },
+    "ovr70": {
+      "label": "ovr70",
+      "nPicks": 239,
+      "stakeModes": {
+        "flat": {
+          "n": 239,
+          "hits": 100,
+          "hitRate": 0.41841004184100417,
+          "staked": 597.5,
+          "pnl": 166.78,
+          "roi": 0.2791213389121339,
+          "maxDd": 96.25,
+          "finalBankroll": 1166.78,
+          "avgOdds": 3.8548953974895372,
+          "sharpe": 0.11456069092575971,
+          "calmar": 1.7327272727272771,
+          "uniqueMatches": 40,
+          "multiPickMatches": 38,
+          "avgPicksWhenMulti": 6.2368421052631575,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "quarter": {
+          "n": 199,
+          "hits": 93,
+          "hitRate": 0.46733668341708545,
+          "staked": 910.93,
+          "pnl": 538.51,
+          "roi": 0.5911690372111054,
+          "maxDd": 122.77,
+          "finalBankroll": 1538.51,
+          "avgOdds": 3.9025628140703503,
+          "sharpe": 0.17203017223530861,
+          "calmar": 4.38634502139088,
+          "uniqueMatches": 39,
+          "multiPickMatches": 36,
+          "avgPicksWhenMulti": 5.444444444444445,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "half": {
+          "n": 199,
+          "hits": 93,
+          "hitRate": 0.46733668341708545,
+          "staked": 2468.21,
+          "pnl": 1341.6,
+          "roi": 0.5435491998577663,
+          "maxDd": 377.38,
+          "finalBankroll": 2341.6,
+          "avgOdds": 3.9025628140703503,
+          "sharpe": 0.17203017223530861,
+          "calmar": 3.5549896217620596,
+          "uniqueMatches": 39,
+          "multiPickMatches": 36,
+          "avgPicksWhenMulti": 5.444444444444445,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "live": {
+          "n": 199,
+          "hits": 93,
+          "hitRate": 0.46733668341708545,
+          "staked": 9392.17,
+          "pnl": 4261.02,
+          "roi": 0.4536782585364037,
+          "maxDd": 1734.75,
+          "finalBankroll": 5261.02,
+          "avgOdds": 3.9025628140703503,
+          "sharpe": 0.17203017223530867,
+          "calmar": 2.456269029333963,
+          "uniqueMatches": 39,
+          "multiPickMatches": 36,
+          "avgPicksWhenMulti": 5.444444444444445,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "agg": {
+          "n": 199,
+          "hits": 93,
+          "hitRate": 0.46733668341708545,
+          "staked": 72002.22,
+          "pnl": 22757.82,
+          "roi": 0.3160711639852905,
+          "maxDd": 16606.47,
+          "finalBankroll": 23757.82,
+          "avgOdds": 3.9025628140703503,
+          "sharpe": 0.17203017223530861,
+          "calmar": 1.370418886607089,
+          "uniqueMatches": 39,
+          "multiPickMatches": 36,
+          "avgPicksWhenMulti": 5.444444444444445,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 77,
+            "hits": 39,
+            "hitRate": 0.5064935064935064,
+            "avgOdds": 4.967272727272729
+          },
+          "asian_handicap": {
+            "n": 49,
+            "hits": 27,
+            "hitRate": 0.5510204081632653,
+            "avgOdds": 2.4859183673469385
+          },
+          "goals_over_under": {
+            "n": 47,
+            "hits": 13,
+            "hitRate": 0.2765957446808511,
+            "avgOdds": 3.593617021276595
+          },
+          "win_probability": {
+            "n": 33,
+            "hits": 10,
+            "hitRate": 0.30303030303030304,
+            "avgOdds": 5.14969696969697
+          },
+          "btts": {
+            "n": 19,
+            "hits": 4,
+            "hitRate": 0.21052631578947367,
+            "avgOdds": 2.3952631578947368
+          },
+          "double_chance": {
+            "n": 14,
+            "hits": 7,
+            "hitRate": 0.5,
+            "avgOdds": 2.334285714285714
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 73,
+            "hits": 30,
+            "hitRate": 0.410958904109589,
+            "avgOdds": 4.314520547945206
+          },
+          "Championship": {
+            "n": 46,
+            "hits": 16,
+            "hitRate": 0.34782608695652173,
+            "avgOdds": 3.3763043478260863
+          },
+          "Bundesliga": {
+            "n": 45,
+            "hits": 19,
+            "hitRate": 0.4222222222222222,
+            "avgOdds": 3.2893333333333348
+          },
+          "Serie A": {
+            "n": 38,
+            "hits": 29,
+            "hitRate": 0.7631578947368421,
+            "avgOdds": 4.151842105263158
+          },
+          "La Liga": {
+            "n": 21,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 4.212380952380952
+          },
+          "Eredivisie": {
+            "n": 16,
+            "hits": 6,
+            "hitRate": 0.375,
+            "avgOdds": 3.55
+          }
+        },
+        "byMarket": {
+          "btts:no": {
+            "n": 18,
+            "hits": 4,
+            "hitRate": 0.2222222222222222,
+            "avgOdds": 2.4277777777777776
+          },
+          "goals_over_under:under_1.5": {
+            "n": 18,
+            "hits": 2,
+            "hitRate": 0.1111111111111111,
+            "avgOdds": 5.516666666666667
+          },
+          "win_probability:away": {
+            "n": 17,
+            "hits": 3,
+            "hitRate": 0.17647058823529413,
+            "avgOdds": 6.0982352941176465
+          },
+          "goals_over_under:under_2.5": {
+            "n": 16,
+            "hits": 5,
+            "hitRate": 0.3125,
+            "avgOdds": 2.844375
+          },
+          "win_probability:home": {
+            "n": 15,
+            "hits": 7,
+            "hitRate": 0.4666666666666667,
+            "avgOdds": 3.9646666666666666
+          },
+          "european_handicap:-1_away": {
+            "n": 14,
+            "hits": 6,
+            "hitRate": 0.42857142857142855,
+            "avgOdds": 3.1378571428571433
+          },
+          "european_handicap:-1_home": {
+            "n": 12,
+            "hits": 3,
+            "hitRate": 0.25,
+            "avgOdds": 7.860833333333332
+          },
+          "european_handicap:-2_away": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.9518181818181817
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 11,
+            "hits": 9,
+            "hitRate": 0.8181818181818182,
+            "avgOdds": 1.9572727272727273
+          },
+          "asian_handicap:away_-0.5": {
+            "n": 11,
+            "hits": 5,
+            "hitRate": 0.45454545454545453,
+            "avgOdds": 2.6345454545454547
+          },
+          "goals_over_under:under_3.5": {
+            "n": 11,
+            "hits": 6,
+            "hitRate": 0.5454545454545454,
+            "avgOdds": 1.8727272727272726
+          },
+          "asian_handicap:home_-0.5": {
+            "n": 10,
+            "hits": 4,
+            "hitRate": 0.4,
+            "avgOdds": 3.052
+          },
+          "double_chance:x2": {
+            "n": 9,
+            "hits": 4,
+            "hitRate": 0.4444444444444444,
+            "avgOdds": 2.6077777777777778
+          },
+          "european_handicap:-3_away": {
+            "n": 8,
+            "hits": 7,
+            "hitRate": 0.875,
+            "avgOdds": 1.41875
+          },
+          "european_handicap:+1_home": {
+            "n": 8,
+            "hits": 6,
+            "hitRate": 0.75,
+            "avgOdds": 2.4499999999999997
+          },
+          "european_handicap:+1_away": {
+            "n": 7,
+            "hits": 1,
+            "hitRate": 0.14285714285714285,
+            "avgOdds": 12.485714285714284
+          },
+          "asian_handicap:home_0.5": {
+            "n": 7,
+            "hits": 5,
+            "hitRate": 0.7142857142857143,
+            "avgOdds": 2.152857142857143
+          },
+          "double_chance:1x": {
+            "n": 5,
+            "hits": 3,
+            "hitRate": 0.6,
+            "avgOdds": 1.8419999999999999
+          },
+          "european_handicap:-2_home": {
+            "n": 4,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 8.1425
+          },
+          "asian_handicap:away_0.5": {
+            "n": 4,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 3.1775
+          },
+          "european_handicap:+2_home": {
+            "n": 4,
+            "hits": 4,
+            "hitRate": 1,
+            "avgOdds": 1.7574999999999998
+          },
+          "asian_handicap:home_1.5": {
+            "n": 4,
+            "hits": 4,
+            "hitRate": 1,
+            "avgOdds": 1.7650000000000001
+          },
+          "european_handicap:+3_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.36
+          },
+          "european_handicap:+1_draw": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 9.705
+          },
+          "asian_handicap:home_-1.5": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 2.9699999999999998
+          },
+          "goals_over_under:over_2.5": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.745
+          },
+          "european_handicap:-1_draw": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 9.489999999999998
+          },
+          "european_handicap:+2_away": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 9.7
+          },
+          "european_handicap:-3_home": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 12.63
+          },
+          "btts:yes": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.81
+          },
+          "win_probability:draw": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 6.8
+          }
+        },
+        "byAction": {
+          "watch": {
+            "n": 146,
+            "hits": 49,
+            "hitRate": 0.3356164383561644,
+            "avgOdds": 4.521438356164384
+          },
+          "bet": {
+            "n": 56,
+            "hits": 46,
+            "hitRate": 0.8214285714285714,
+            "avgOdds": 1.8792857142857144
+          },
+          "pass": {
+            "n": 37,
+            "hits": 5,
+            "hitRate": 0.13513513513513514,
+            "avgOdds": 4.214864864864865
+          }
+        },
+        "byTier": {
+          "weak": {
+            "n": 163,
+            "hits": 47,
+            "hitRate": 0.2883435582822086,
+            "avgOdds": 4.73521472392638
+          },
+          "strong": {
+            "n": 47,
+            "hits": 40,
+            "hitRate": 0.851063829787234,
+            "avgOdds": 1.8087234042553193
+          },
+          "moderate": {
+            "n": 23,
+            "hits": 13,
+            "hitRate": 0.5652173913043478,
+            "avgOdds": 1.9369565217391307
+          },
+          "none": {
+            "n": 6,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 3.32
+          }
+        }
+      }
+    },
+    "ovr80": {
+      "label": "ovr80",
+      "nPicks": 190,
+      "stakeModes": {
+        "flat": {
+          "n": 190,
+          "hits": 86,
+          "hitRate": 0.45263157894736844,
+          "staked": 475,
+          "pnl": 186.38,
+          "roi": 0.3923684210526317,
+          "maxDd": 60.8,
+          "finalBankroll": 1186.38,
+          "avgOdds": 3.6206315789473695,
+          "sharpe": 0.15293790501034066,
+          "calmar": 3.0653782894736876,
+          "uniqueMatches": 37,
+          "multiPickMatches": 34,
+          "avgPicksWhenMulti": 5.5,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "quarter": {
+          "n": 161,
+          "hits": 80,
+          "hitRate": 0.4968944099378882,
+          "staked": 746.81,
+          "pnl": 513.65,
+          "roi": 0.6877987843388385,
+          "maxDd": 92.6,
+          "finalBankroll": 1513.65,
+          "avgOdds": 3.6622981366459615,
+          "sharpe": 0.2052306558288985,
+          "calmar": 5.547051516338312,
+          "uniqueMatches": 36,
+          "multiPickMatches": 32,
+          "avgPicksWhenMulti": 4.90625,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "half": {
+          "n": 161,
+          "hits": 80,
+          "hitRate": 0.4968944099378882,
+          "staked": 1967.84,
+          "pnl": 1267.85,
+          "roi": 0.6442879691666418,
+          "maxDd": 278,
+          "finalBankroll": 2267.85,
+          "avgOdds": 3.6622981366459615,
+          "sharpe": 0.20523065582889846,
+          "calmar": 4.5605951857153935,
+          "uniqueMatches": 36,
+          "multiPickMatches": 32,
+          "avgPicksWhenMulti": 4.90625,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "live": {
+          "n": 161,
+          "hits": 80,
+          "hitRate": 0.4968944099378882,
+          "staked": 7055.54,
+          "pnl": 3946.3,
+          "roi": 0.5593186584849668,
+          "maxDd": 1220.1,
+          "finalBankroll": 4946.3,
+          "avgOdds": 3.6622981366459615,
+          "sharpe": 0.2052306558288984,
+          "calmar": 3.2344063525801583,
+          "uniqueMatches": 36,
+          "multiPickMatches": 32,
+          "avgPicksWhenMulti": 4.90625,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        },
+        "agg": {
+          "n": 161,
+          "hits": 80,
+          "hitRate": 0.4968944099378882,
+          "staked": 47943.05,
+          "pnl": 20191.25,
+          "roi": 0.42115082486167404,
+          "maxDd": 10682.33,
+          "finalBankroll": 21191.25,
+          "avgOdds": 3.6622981366459615,
+          "sharpe": 0.20523065582889846,
+          "calmar": 1.8901539873196365,
+          "uniqueMatches": 36,
+          "multiPickMatches": 32,
+          "avgPicksWhenMulti": 4.90625,
+          "dateRange": [
+            "2026-12-01",
+            "2026-12-05"
+          ]
+        }
+      },
+      "breakdown": {
+        "byFam": {
+          "european_handicap": {
+            "n": 60,
+            "hits": 33,
+            "hitRate": 0.55,
+            "avgOdds": 4.548333333333333
+          },
+          "asian_handicap": {
+            "n": 43,
+            "hits": 25,
+            "hitRate": 0.5813953488372093,
+            "avgOdds": 2.501860465116279
+          },
+          "goals_over_under": {
+            "n": 35,
+            "hits": 9,
+            "hitRate": 0.2571428571428571,
+            "avgOdds": 3.3117142857142863
+          },
+          "win_probability": {
+            "n": 27,
+            "hits": 9,
+            "hitRate": 0.3333333333333333,
+            "avgOdds": 4.803333333333334
+          },
+          "btts": {
+            "n": 14,
+            "hits": 4,
+            "hitRate": 0.2857142857142857,
+            "avgOdds": 2.4349999999999996
+          },
+          "double_chance": {
+            "n": 11,
+            "hits": 6,
+            "hitRate": 0.5454545454545454,
+            "avgOdds": 2.522727272727273
+          }
+        },
+        "byLeague": {
+          "Premier League": {
+            "n": 56,
+            "hits": 25,
+            "hitRate": 0.44642857142857145,
+            "avgOdds": 3.910892857142858
+          },
+          "Bundesliga": {
+            "n": 37,
+            "hits": 17,
+            "hitRate": 0.4594594594594595,
+            "avgOdds": 3.1197297297297295
+          },
+          "Championship": {
+            "n": 36,
+            "hits": 14,
+            "hitRate": 0.3888888888888889,
+            "avgOdds": 3.086111111111111
+          },
+          "Serie A": {
+            "n": 33,
+            "hits": 25,
+            "hitRate": 0.7575757575757576,
+            "avgOdds": 4.130606060606061
+          },
+          "La Liga": {
+            "n": 16,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 3.859375
+          },
+          "Eredivisie": {
+            "n": 12,
+            "hits": 5,
+            "hitRate": 0.4166666666666667,
+            "avgOdds": 3.6933333333333334
+          }
+        },
+        "byMarket": {
+          "goals_over_under:under_2.5": {
+            "n": 15,
+            "hits": 4,
+            "hitRate": 0.26666666666666666,
+            "avgOdds": 2.854
+          },
+          "btts:no": {
+            "n": 14,
+            "hits": 4,
+            "hitRate": 0.2857142857142857,
+            "avgOdds": 2.4349999999999996
+          },
+          "win_probability:away": {
+            "n": 14,
+            "hits": 3,
+            "hitRate": 0.21428571428571427,
+            "avgOdds": 5.640714285714286
+          },
+          "win_probability:home": {
+            "n": 13,
+            "hits": 6,
+            "hitRate": 0.46153846153846156,
+            "avgOdds": 3.9015384615384616
+          },
+          "european_handicap:-1_away": {
+            "n": 13,
+            "hits": 6,
+            "hitRate": 0.46153846153846156,
+            "avgOdds": 3.2292307692307696
+          },
+          "asian_handicap:away_-0.5": {
+            "n": 10,
+            "hits": 5,
+            "hitRate": 0.5,
+            "avgOdds": 2.701
+          },
+          "european_handicap:-1_home": {
+            "n": 9,
+            "hits": 2,
+            "hitRate": 0.2222222222222222,
+            "avgOdds": 7.947777777777778
+          },
+          "asian_handicap:home_-0.5": {
+            "n": 9,
+            "hits": 4,
+            "hitRate": 0.4444444444444444,
+            "avgOdds": 2.928888888888889
+          },
+          "european_handicap:-2_away": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 2.008888888888889
+          },
+          "asian_handicap:away_-1.5": {
+            "n": 9,
+            "hits": 8,
+            "hitRate": 0.8888888888888888,
+            "avgOdds": 2.014444444444445
+          },
+          "goals_over_under:under_3.5": {
+            "n": 9,
+            "hits": 5,
+            "hitRate": 0.5555555555555556,
+            "avgOdds": 1.901111111111111
+          },
+          "goals_over_under:under_1.5": {
+            "n": 9,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 5.833333333333333
+          },
+          "double_chance:x2": {
+            "n": 8,
+            "hits": 4,
+            "hitRate": 0.5,
+            "avgOdds": 2.6999999999999997
+          },
+          "asian_handicap:home_0.5": {
+            "n": 7,
+            "hits": 5,
+            "hitRate": 0.7142857142857143,
+            "avgOdds": 2.152857142857143
+          },
+          "european_handicap:+1_home": {
+            "n": 7,
+            "hits": 5,
+            "hitRate": 0.7142857142857143,
+            "avgOdds": 2.4771428571428573
+          },
+          "european_handicap:-3_away": {
+            "n": 6,
+            "hits": 5,
+            "hitRate": 0.8333333333333334,
+            "avgOdds": 1.4716666666666667
+          },
+          "european_handicap:+1_away": {
+            "n": 4,
+            "hits": 1,
+            "hitRate": 0.25,
+            "avgOdds": 12.9775
+          },
+          "asian_handicap:away_0.5": {
+            "n": 3,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 3.116666666666667
+          },
+          "european_handicap:+2_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.8966666666666665
+          },
+          "european_handicap:+3_home": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.36
+          },
+          "asian_handicap:home_1.5": {
+            "n": 3,
+            "hits": 3,
+            "hitRate": 1,
+            "avgOdds": 1.9066666666666665
+          },
+          "double_chance:1x": {
+            "n": 3,
+            "hits": 2,
+            "hitRate": 0.6666666666666666,
+            "avgOdds": 2.05
+          },
+          "european_handicap:-2_home": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 6.135
+          },
+          "asian_handicap:home_-1.5": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 2.9699999999999998
+          },
+          "goals_over_under:over_2.5": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 1.745
+          },
+          "european_handicap:-1_draw": {
+            "n": 2,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 9.489999999999998
+          },
+          "european_handicap:+1_draw": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 9.58
+          },
+          "european_handicap:-3_home": {
+            "n": 1,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 12.63
+          }
+        },
+        "byAction": {
+          "watch": {
+            "n": 121,
+            "hits": 46,
+            "hitRate": 0.38016528925619836,
+            "avgOdds": 4.180495867768596
+          },
+          "bet": {
+            "n": 44,
+            "hits": 37,
+            "hitRate": 0.8409090909090909,
+            "avgOdds": 1.9447727272727275
+          },
+          "pass": {
+            "n": 25,
+            "hits": 3,
+            "hitRate": 0.12,
+            "avgOdds": 3.8604000000000003
+          }
+        },
+        "byTier": {
+          "weak": {
+            "n": 128,
+            "hits": 42,
+            "hitRate": 0.328125,
+            "avgOdds": 4.3832031250000005
+          },
+          "strong": {
+            "n": 38,
+            "hits": 33,
+            "hitRate": 0.868421052631579,
+            "avgOdds": 1.8773684210526314
+          },
+          "moderate": {
+            "n": 18,
+            "hits": 11,
+            "hitRate": 0.6111111111111112,
+            "avgOdds": 1.9783333333333333
+          },
+          "none": {
+            "n": 6,
+            "hits": 0,
+            "hitRate": 0,
+            "avgOdds": 3.32
+          }
+        }
+      }
+    }
+  },
+  "recommendation": {
+    "primaryProfile": "balanced",
+    "primaryFilters": "Action=Bet, Confidence Moderate+Strong, Model edge ≥5%, require book odds",
+    "safetyGate": "OVR ≥70 + Reliability ≥70 (+ Action=Bet) for maximum Calmar / lowest DD",
+    "avoidDefault": "OVR ≥70 without Reliability",
+    "staking": "Week 1 flat €2.50; weeks 2-4 half-Kelly of live rule if tracking"
+  }
+}

@@ -169,8 +169,10 @@ async function main() {
       }
     }
 
-    // xG comes from include=xGFixture on the multi-fetch. Skipping the separate
-    // /expected/fixtures crawl avoids rate-limit stalls and the old 220-page scan.
+    // xG: prefer include=xGFixture on the multi-fetch. Skipping the separate
+    // /expected/fixtures crawl avoids rate-limit stalls (~2000 entities/hour).
+    // Provider xG already in DB is preserved on upsert when this path is proxy-only;
+    // use `glpm:backfill-sm-expected-xg` (paced, league-by-league) to fill gaps.
     const fixtures = chunk
       .map((id) => byId.get(id))
       .filter((f): f is SmFixture => Boolean(f));

@@ -1,0 +1,829 @@
+league,season_id,kickoff,home,away,score,proxy_xg_home,proxy_xg_away,match_sm_id
+Serie A,27895,2026-08-22 16:30,Udinese,Como,1-1,1.699,2.2,19713609
+Serie A,27895,2026-08-22 16:30,Inter,Monza,4-1,1.471,1.159,19713613
+Serie A,27895,2026-08-22 18:45,Parma,Cagliari,0-1,1.081,1.508,19713612
+Serie A,27895,2026-08-22 18:45,Genoa,Napoli,0-2,0.667,1.511,19713614
+Serie A,27895,2026-08-23 16:30,Venezia,Lecce,0-2,2.463,1.774,19713608
+Serie A,27895,2026-08-23 16:30,Frosinone,Juventus,0-1,0.667,2.07,19713615
+Serie A,27895,2026-08-23 18:45,Atalanta,Sassuolo,2-1,1.598,2.534,19713617
+Serie A,27895,2026-08-23 18:45,Torino,AC Milan,1-2,0.766,1.563,19713610
+Serie A,27895,2026-08-24 16:30,Bologna,Lazio,0-1,1.678,0.93,19713616
+Serie A,27895,2026-08-24 18:45,Roma,Fiorentina,4-0,2.519,0.853,19713611
+Serie A,27895,2026-08-28 18:45,AC Milan,Venezia,2-0,2.602,0.763,19713601
+Serie A,27895,2026-08-29 16:30,Sassuolo,Torino,2-1,1.783,1.57,19713598
+Serie A,27895,2026-08-29 16:30,Fiorentina,Frosinone,0-3,1.615,1.904,19713605
+Serie A,27895,2026-08-29 16:30,Monza,Udinese,2-3,1.715,1.094,19713600
+Serie A,27895,2026-08-29 18:45,Juventus,Parma,2-0,1.897,0.538,19713604
+Serie A,27895,2026-08-30 16:30,Napoli,Como,1-2,0.911,1.557,19713599
+Serie A,27895,2026-08-30 18:45,Cagliari,Inter,0-1,0.37,3.077,19713606
+Serie A,27895,2026-08-30 18:45,Lazio,Genoa,1-0,1.495,0.766,19713603
+Serie A,27895,2026-08-31 16:30,Lecce,Roma,0-4,0.989,2.955,19713602
+Serie A,27895,2026-08-31 18:45,Atalanta,Bologna,1-0,0.482,1.152,19713607
+Serie A,27895,2026-09-04 18:45,Genoa,Como,1-4,0.837,2.42,19713593
+Serie A,27895,2026-09-05 13:00,Fiorentina,Torino,1-2,1.638,0.949,19713595
+Serie A,27895,2026-09-05 16:00,Inter,Napoli,3-2,2.963,2.012,19713592
+Serie A,27895,2026-09-05 18:45,Roma,Atalanta,2-1,3.423,0.652,19713589
+Serie A,27895,2026-09-06 13:00,Parma,Monza,1-1,0.819,2.092,19713590
+Serie A,27895,2026-09-06 13:00,Frosinone,Venezia,3-2,2.031,1.755,19713594
+Serie A,27895,2026-09-06 16:00,Bologna,Sassuolo,2-2,2.447,1.845,19713597
+Serie A,27895,2026-09-06 18:45,Juventus,AC Milan,1-1,1.678,0.241,19713591
+Serie A,27895,2026-09-07 16:30,Cagliari,Lecce,1-0,2.25,0.93,19713596
+Serie A,27895,2026-09-07 18:45,Udinese,Lazio,1-2,1.32,1.823,19713588
+Serie A,27895,2026-09-11 18:45,Venezia,Fiorentina,2-4,1.1,3.023,19713578
+Serie A,27895,2026-09-12 13:00,Genoa,Frosinone,1-1,1.619,2.422,19713585
+Serie A,27895,2026-09-12 16:00,Lazio,AC Milan,2-2,1.756,2.182,19713583
+Serie A,27895,2026-09-12 18:45,Atalanta,Cagliari,1-2,1.504,1.175,19713587
+Serie A,27895,2026-09-13 13:00,Lecce,Monza,3-2,1.159,3.153,19713582
+Serie A,27895,2026-09-13 16:00,Napoli,Bologna,1-0,1.418,0.615,19713581
+Serie A,27895,2026-09-13 18:45,Sassuolo,Juventus,3-2,1.49,2.083,19713580
+Serie A,27895,2026-09-14 16:30,Como,Parma,2-1,3.003,1.474,19713586
+Serie A,27895,2026-09-14 16:30,Torino,Roma,0-2,1.196,1.678,19713579
+Serie A,27895,2026-09-14 18:45,Inter,Udinese,5-3,3.919,1.382,19713584
+Serie A,27895,2026-09-18 18:45,Monza,Sassuolo,2-1,1.845,2.8,19713572
+Serie A,27895,2026-09-19 13:00,Udinese,Cagliari,0-1,1.952,0.615,19713569
+Serie A,27895,2026-09-19 13:00,Bologna,Torino,1-1,0.537,1.078,19713577
+Serie A,27895,2026-09-19 16:00,Roma,Inter,2-2,1.866,2.432,19713570
+Serie A,27895,2026-09-19 18:45,Venezia,Lazio,0-2,1.749,1.044,19713568
+Serie A,27895,2026-09-20 10:30,Fiorentina,Napoli,1-1,1.319,1.471,19713576
+Serie A,27895,2026-09-20 13:00,Parma,Genoa,2-1,0.785,1.264,19713571
+Serie A,27895,2026-09-20 13:00,Frosinone,Como,2-0,2.104,2.549,19713575
+Serie A,27895,2026-09-20 16:00,Juventus,Atalanta,2-0,1.848,0.667,19713574
+Serie A,27895,2026-09-20 18:45,AC Milan,Lecce,3-0,1.74,0.612,19713573
+Serie A,27895,2026-10-10 13:00,Genoa,Fiorentina,2-1,1.4,0.871,19713564
+Serie A,27895,2026-10-10 16:00,Inter,Parma,3-0,2.163,0.593,19713563
+Serie A,27895,2026-10-10 18:45,Napoli,Frosinone,3-0,2.423,0.759,19713560
+Serie A,27895,2026-10-11 10:30,Como,Roma,0-0,1.903,0.933,19713565
+Serie A,27895,2026-10-11 13:00,Lazio,Monza,3-1,2.219,1.978,19713562
+Serie A,27895,2026-10-11 13:00,Lecce,Bologna,1-2,1.693,1.493,19713561
+Serie A,27895,2026-10-11 16:00,Sassuolo,AC Milan,1-1,1.06,1.697,19713559
+Serie A,27895,2026-10-11 18:45,Cagliari,Juventus,1-1,0.578,2.624,19713566
+Serie A,27895,2026-10-12 16:30,Atalanta,Venezia,3-1,3.094,2.073,19713567
+Serie A,27895,2026-10-12 18:45,Torino,Udinese,2-1,1.644,0.685,19713558
+Serie A,27895,2026-10-16 18:45,Frosinone,Sassuolo,4-2,2.927,1.978,19713555
+Serie A,27895,2026-10-17 13:00,Venezia,Napoli,1-0,1.023,3.053,19713548
+Serie A,27895,2026-10-17 16:00,Bologna,Inter,1-3,1.437,2.859,19713557
+Serie A,27895,2026-10-17 18:45,Roma,Genoa,2-0,1.545,0.463,19713550
+Serie A,27895,2026-10-18 10:30,Udinese,Lecce,0-3,0.948,3.419,19713549
+Serie A,27895,2026-10-18 13:00,Fiorentina,Como,1-3,2.463,2.312,19713556
+Serie A,27895,2026-10-18 16:00,AC Milan,Atalanta,3-2,1.697,1.644,19713553
+Serie A,27895,2026-10-18 18:45,Juventus,Lazio,0-3,0.593,1.063,19713554
+Serie A,27895,2026-10-19 16:30,Monza,Cagliari,4-0,1.808,1.922,19713552
+Serie A,27895,2026-10-19 18:45,Parma,Torino,0-3,2.135,1.063,19713551
+Serie A,27895,2026-10-23 18:45,Torino,Monza,3-2,2.049,0.819,19713539
+Serie A,27895,2026-11-28 14:00,Frosinone,Parma,3-0,3.134,1.208,19713495
+Bundesliga,28321,2026-08-28 18:30,FC Bayern München,VfB Stuttgart,5-1,2.967,1.267,19735197
+Bundesliga,28321,2026-08-29 13:30,RB Leipzig,Borussia Mönchengladbach,3-0,3.375,1.415,19735195
+Bundesliga,28321,2026-08-29 13:30,FC Union Berlin,Eintracht Frankfurt,3-3,2.513,1.514,19735191
+Bundesliga,28321,2026-08-29 13:30,FSV Mainz 05,Paderborn,0-0,1.637,0.54,19735192
+Bundesliga,28321,2026-08-29 13:30,Elversberg,Bayer 04 Leverkusen,3-2,1.527,2.317,19735189
+Bundesliga,28321,2026-08-29 13:30,FC Köln,TSG Hoffenheim,3-2,2.126,1.585,19735190
+Bundesliga,28321,2026-08-29 16:30,Borussia Dortmund,Hamburger SV,2-0,1.65,1.026,19735196
+Bundesliga,28321,2026-08-30 13:30,SC Freiburg,Werder Bremen,4-1,1.863,1.063,19735194
+Bundesliga,28321,2026-08-30 15:30,FC Augsburg,Schalke 04,3-0,4.108,1.737,19735193
+Bundesliga,28321,2026-09-04 18:30,VfB Stuttgart,FC Köln,4-1,2.704,1.699,19735188
+Bundesliga,28321,2026-09-05 13:30,Borussia Mönchengladbach,Elversberg,3-4,2.215,2.668,19735184
+Bundesliga,28321,2026-09-05 13:30,Bayer 04 Leverkusen,FC Union Berlin,4-0,2.927,0.185,19735186
+Bundesliga,28321,2026-09-05 13:30,Werder Bremen,RB Leipzig,3-1,1.524,1.693,19735182
+Bundesliga,28321,2026-09-05 13:30,Paderborn,SC Freiburg,0-1,0.908,1.412,19735180
+Bundesliga,28321,2026-09-05 13:30,TSG Hoffenheim,Borussia Dortmund,2-3,2.126,1.607,19735187
+Bundesliga,28321,2026-09-05 16:30,Schalke 04,FC Bayern München,0-0,0.278,2.225,19735181
+Bundesliga,28321,2026-09-06 13:30,Hamburger SV,FSV Mainz 05,0-5,0.426,2.519,19735183
+Bundesliga,28321,2026-09-06 15:30,Eintracht Frankfurt,FC Augsburg,1-4,2.534,1.709,19735185
+Bundesliga,28321,2026-09-11 18:30,FC Union Berlin,Schalke 04,1-3,2.46,3.023,19735173
+Bundesliga,28321,2026-09-12 13:30,SC Freiburg,Borussia Mönchengladbach,5-0,2.723,0.185,19735176
+Bundesliga,28321,2026-09-12 13:30,FC Augsburg,Bayer 04 Leverkusen,2-2,1.116,1.93,19735175
+Bundesliga,28321,2026-09-12 13:30,Borussia Dortmund,Paderborn,3-0,2.748,0.54,19735179
+Bundesliga,28321,2026-09-12 13:30,TSG Hoffenheim,VfB Stuttgart,2-1,2.63,2.092,19735177
+Bundesliga,28321,2026-09-12 13:30,FSV Mainz 05,Eintracht Frankfurt,1-3,1.826,1.567,19735174
+Bundesliga,28321,2026-09-12 16:30,FC Köln,Werder Bremen,1-1,1.505,1.508,19735172
+Bundesliga,28321,2026-09-13 13:30,RB Leipzig,Hamburger SV,5-0,2.163,1.06,19735178
+Bundesliga,28321,2026-09-13 15:30,Elversberg,FC Bayern München,1-2,0.655,2.326,19735171
+Bundesliga,28321,2026-09-18 18:30,FC Bayern München,FC Union Berlin,7-0,3.821,0.541,19735170
+Bundesliga,28321,2026-09-19 13:30,Werder Bremen,FC Augsburg,3-2,3.36,0.949,19735164
+Bundesliga,28321,2026-09-19 13:30,Hamburger SV,FC Köln,2-1,1.864,1.826,19735165
+Bundesliga,28321,2026-09-19 13:30,Eintracht Frankfurt,SC Freiburg,2-2,1.27,2.404,19735167
+Bundesliga,28321,2026-09-19 13:30,Borussia Mönchengladbach,FSV Mainz 05,3-4,2.367,2.519,19735166
+Bundesliga,28321,2026-09-19 16:30,VfB Stuttgart,Borussia Dortmund,0-1,1.434,1.081,19735169
+Bundesliga,28321,2026-09-20 13:30,Bayer 04 Leverkusen,RB Leipzig,2-0,2.296,1.004,19735168
+Bundesliga,28321,2026-09-20 15:30,Schalke 04,Elversberg,0-0,0.781,0.707,19735163
+Bundesliga,28321,2026-09-20 17:30,Paderborn,TSG Hoffenheim,3-1,1.471,1.621,19735162
+Bundesliga,28321,2026-10-09 18:30,Borussia Dortmund,Werder Bremen,2-2,2.757,1.267,19735161
+Bundesliga,28321,2026-10-10 13:30,Paderborn,VfB Stuttgart,0-2,2.348,2.726,19735153
+Bundesliga,28321,2026-10-10 13:30,FC Union Berlin,Elversberg,1-0,1.483,0.519,19735155
+Bundesliga,28321,2026-10-10 13:30,TSG Hoffenheim,Hamburger SV,2-3,1.659,1.585,19735159
+Bundesliga,28321,2026-10-10 13:30,FC Augsburg,FC Bayern München,2-2,1.604,3.6,19735157
+Bundesliga,28321,2026-10-10 13:30,FSV Mainz 05,Bayer 04 Leverkusen,3-4,2.181,2.522,19735156
+Bundesliga,28321,2026-10-10 16:30,RB Leipzig,Eintracht Frankfurt,6-0,3.4,2.516,19735160
+Bundesliga,28321,2026-10-11 13:30,FC Köln,Borussia Mönchengladbach,2-1,1.953,1.842,19735154
+Bundesliga,28321,2026-10-11 15:30,SC Freiburg,Schalke 04,2-1,1.74,0.315,19735158
+Bundesliga,28321,2026-10-16 18:30,Eintracht Frankfurt,FC Köln,1-0,1.975,1.063,19735150
+Bundesliga,28321,2026-10-17 13:30,FC Union Berlin,Borussia Dortmund,0-0,0.577,0.97,19735149
+Bundesliga,28321,2026-10-17 13:30,Werder Bremen,Paderborn,2-2,2.946,1.437,19735146
+Bundesliga,28321,2026-10-17 13:30,Elversberg,FC Augsburg,4-3,2.593,2.793,19735144
+Bundesliga,28321,2026-10-17 13:30,Hamburger SV,VfB Stuttgart,1-0,1.588,2.218,19735147
+Bundesliga,28321,2026-10-17 13:30,Schalke 04,FSV Mainz 05,0-1,0.893,1.83,19735145
+Bundesliga,28321,2026-10-17 16:30,FC Bayern München,RB Leipzig,6-1,4.643,0.964,19735152
+Bundesliga,28321,2026-10-18 13:30,Bayer 04 Leverkusen,SC Freiburg,2-1,1.604,1.347,19735151
+Bundesliga,28321,2026-10-18 15:30,Borussia Mönchengladbach,TSG Hoffenheim,1-2,1.063,2.068,19735148
+Bundesliga,28321,2026-10-23 18:30,VfB Stuttgart,Borussia Mönchengladbach,2-3,1.545,2.052,19735141
+Championship,27903,2026-08-14 19:00,Wolverhampton Wanderers,Blackburn Rovers,2-2,2.3,1.98,19729166
+Championship,27903,2026-08-15 11:30,Bolton Wanderers,Preston North End,2-1,2.78,2.38,19729165
+Championship,27903,2026-08-15 14:00,Bristol City,Millwall,0-2,0.48,3.5,19729164
+Championship,27903,2026-08-15 14:00,Charlton Athletic,Derby County,2-1,1.94,2.06,19729163
+Championship,27903,2026-08-15 14:00,Middlesbrough,Lincoln City,2-1,4.32,1.32,19729162
+Championship,27903,2026-08-15 14:00,Portsmouth,Queens Park Rangers,1-3,3.74,2.94,19729160
+Championship,27903,2026-08-15 14:00,Norwich City,West Bromwich Albion,1-2,4.14,1.98,19729161
+Championship,27903,2026-08-15 14:00,Stoke City,Swansea City,1-2,0.8,1.92,19729159
+Championship,27903,2026-08-15 16:30,Sheffield United,Birmingham City,0-0,0.68,1.32,19729158
+Championship,27903,2026-08-16 12:30,Watford,Southampton,2-1,2.12,2.52,19729157
+Championship,27903,2026-08-16 15:00,Burnley,West Ham United,2-2,3.24,2.22,19729156
+Championship,27903,2026-08-17 19:00,Cardiff City,Wrexham,1-1,1.48,3.4,19729155
+Championship,27903,2026-08-22 11:30,Lincoln City,Portsmouth,1-3,2.62,2.6,19729151
+Championship,27903,2026-08-22 11:30,Birmingham City,Bristol City,2-2,1.48,3.34,19729154
+Championship,27903,2026-08-22 11:30,Millwall,Norwich City,3-0,4.08,1.2,19729150
+Championship,27903,2026-08-22 14:00,West Ham United,Charlton Athletic,1-2,4.6,1.8,19729144
+Championship,27903,2026-08-22 14:00,Queens Park Rangers,Bolton Wanderers,0-0,4.12,0.12,19729148
+Championship,27903,2026-08-22 14:00,Derby County,Cardiff City,2-2,3.28,3.62,19729152
+Championship,27903,2026-08-22 14:00,Blackburn Rovers,Middlesbrough,2-1,2.3,2.54,19729153
+Championship,27903,2026-08-22 14:00,Swansea City,Sheffield United,0-0,1.04,1.72,19729146
+Championship,27903,2026-08-22 14:00,Wrexham,Watford,1-1,1.72,2.2,19729143
+Championship,27903,2026-08-22 14:00,Southampton,Stoke City,3-1,3.02,1.62,19729147
+Championship,27903,2026-08-22 14:00,Preston North End,Wolverhampton Wanderers,1-3,1.22,2.9,19729149
+Championship,27903,2026-08-23 11:00,West Bromwich Albion,Burnley,3-1,2.76,1.88,19729145
+Championship,27903,2026-08-28 19:00,Wrexham,Birmingham City,1-2,1.7,2.82,19729131
+Championship,27903,2026-08-29 11:30,Middlesbrough,West Bromwich Albion,3-1,3.9,2.16,19729136
+Championship,27903,2026-08-29 11:30,Wolverhampton Wanderers,Stoke City,4-1,4.24,1.54,19729132
+Championship,27903,2026-08-29 11:30,Derby County,Swansea City,0-3,0.48,5.14,19729137
+Championship,27903,2026-08-29 14:00,Bristol City,Portsmouth,2-1,2.04,1.34,19729140
+Championship,27903,2026-08-29 14:00,Southampton,Millwall,5-1,4.48,2.56,19729134
+Championship,27903,2026-08-29 14:00,Blackburn Rovers,Queens Park Rangers,1-2,1.44,3.02,19729142
+Championship,27903,2026-08-29 14:00,Norwich City,Burnley,4-1,3.64,2.4,19729135
+Championship,27903,2026-08-29 14:00,Cardiff City,Sheffield United,2-2,4.16,1.8,19729139
+Championship,27903,2026-08-29 14:00,Bolton Wanderers,Lincoln City,0-1,3.14,1.2,19729141
+Championship,27903,2026-08-29 14:00,Watford,West Ham United,1-1,2.06,1.0,19729133
+Championship,27903,2026-08-29 14:00,Charlton Athletic,Preston North End,1-0,1.34,1.22,19729138
+Championship,27903,2026-09-01 18:45,Lincoln City,Blackburn Rovers,0-0,1.3,0.92,19729129
+Championship,27903,2026-09-01 18:45,West Ham United,Wolverhampton Wanderers,4-2,3.44,1.74,19729123
+Championship,27903,2026-09-01 18:45,Preston North End,Bristol City,1-3,2.8,3.1,19729127
+Championship,27903,2026-09-01 18:45,Sheffield United,Bolton Wanderers,3-2,2.72,3.24,19729126
+Championship,27903,2026-09-01 18:45,Swansea City,Watford,2-0,4.52,2.04,19729124
+Championship,27903,2026-09-01 18:45,Portsmouth,Derby County,0-2,2.2,1.86,19729128
+Championship,27903,2026-09-01 19:00,Birmingham City,Southampton,1-1,2.96,2.22,19729130
+Championship,27903,2026-09-01 19:00,Stoke City,Norwich City,1-0,1.42,3.06,19729125
+Championship,27903,2026-09-02 18:45,Millwall,Wrexham,0-3,0.24,1.76,19729121
+Championship,27903,2026-09-02 18:45,West Bromwich Albion,Charlton Athletic,1-1,1.56,0.74,19729119
+Championship,27903,2026-09-02 18:45,Queens Park Rangers,Cardiff City,2-1,3.76,1.76,19729120
+Championship,27903,2026-09-02 19:00,Burnley,Middlesbrough,1-1,1.32,1.88,19729122
+Championship,27903,2026-09-05 11:30,Stoke City,Charlton Athletic,4-0,3.34,1.44,19729110
+Championship,27903,2026-09-05 11:30,Preston North End,Blackburn Rovers,2-1,1.98,2.38,19729113
+Championship,27903,2026-09-05 11:30,Lincoln City,Southampton,1-1,3.08,1.84,19729116
+Championship,27903,2026-09-05 14:00,West Ham United,Derby County,3-0,3.86,0.24,19729107
+Championship,27903,2026-09-05 14:00,Burnley,Bristol City,1-2,0.92,2.68,19729117
+Championship,27903,2026-09-05 14:00,Queens Park Rangers,Middlesbrough,0-1,2.34,3.68,19729112
+Championship,27903,2026-09-05 14:00,Portsmouth,Cardiff City,2-0,2.84,2.62,19729114
+Championship,27903,2026-09-05 14:00,Sheffield United,Norwich City,1-3,2.1,4.58,19729111
+Championship,27903,2026-09-05 14:00,Millwall,Bolton Wanderers,4-0,3.56,1.94,19729115
+Championship,27903,2026-09-05 14:00,West Bromwich Albion,Watford,1-0,1.98,2.22,19729108
+Championship,27903,2026-09-05 19:00,Swansea City,Wrexham,0-0,1.3,0.7,19729109
+Championship,27903,2026-09-06 11:00,Birmingham City,Wolverhampton Wanderers,2-2,2.56,2.6,19729118
+Championship,27903,2026-09-08 18:45,Watford,Preston North End,2-1,2.84,3.52,19729104
+Championship,27903,2026-09-08 18:45,Blackburn Rovers,Sheffield United,1-2,2.8,1.58,19729102
+Championship,27903,2026-09-08 18:45,Southampton,Swansea City,3-1,2.96,1.32,19729105
+Championship,27903,2026-09-08 18:45,Wrexham,Burnley,1-1,3.4,2.86,19729095
+Championship,27903,2026-09-08 18:45,Cardiff City,Stoke City,1-1,4.78,2.16,19729099
+Championship,27903,2026-09-08 19:00,Bolton Wanderers,West Ham United,2-3,2.38,4.16,19729101
+Championship,27903,2026-09-09 18:45,Norwich City,Birmingham City,2-1,2.78,2.06,19729096
+Championship,27903,2026-09-09 18:45,Derby County,West Bromwich Albion,0-1,2.0,0.74,19729097
+Championship,27903,2026-09-09 19:00,Charlton Athletic,Queens Park Rangers,0-0,0.82,1.62,19729098
+Championship,27903,2026-09-11 19:00,West Ham United,Wrexham,6-0,5.08,0.7,19729083
+Championship,27903,2026-09-12 11:30,West Bromwich Albion,Queens Park Rangers,1-1,2.38,1.18,19729084
+Championship,27903,2026-09-12 11:30,Derby County,Birmingham City,1-2,2.8,4.52,19729091
+Championship,27903,2026-09-12 11:30,Bolton Wanderers,Cardiff City,1-0,1.8,3.78,19729093
+Championship,27903,2026-09-12 14:00,Swansea City,Burnley,3-1,2.94,3.8,19729086
+Championship,27903,2026-09-12 14:00,Middlesbrough,Norwich City,4-3,3.74,3.0,19729090
+Championship,27903,2026-09-12 14:00,Charlton Athletic,Portsmouth,0-0,1.82,1.2,19729092
+Championship,27903,2026-09-12 14:00,Watford,Stoke City,1-2,0.8,2.96,19729085
+Championship,27903,2026-09-12 14:00,Southampton,Bristol City,4-1,2.82,3.42,19729087
+Championship,27903,2026-09-12 14:00,Blackburn Rovers,Millwall,3-1,2.52,2.24,19729094
+Championship,27903,2026-09-12 14:00,Preston North End,Lincoln City,0-1,1.6,1.48,19729089
+Championship,27903,2026-09-13 11:00,Sheffield United,Wolverhampton Wanderers,0-1,1.08,2.24,19729088
+Championship,27903,2026-09-15 18:45,Middlesbrough,Millwall,2-2,3.7,2.38,19729106
+Championship,27903,2026-09-15 18:45,Bristol City,Lincoln City,0-1,2.24,1.48,19729100
+Championship,27903,2026-09-18 19:00,Bristol City,Watford,1-0,2.84,1.32,19729081
+Championship,27903,2026-09-19 11:30,Stoke City,Sheffield United,2-1,1.82,1.14,19729073
+Championship,27903,2026-09-19 11:30,Millwall,West Ham United,2-2,4.08,3.34,19729077
+Championship,27903,2026-09-19 11:30,Cardiff City,Charlton Athletic,3-1,4.78,1.86,19729079
+Championship,27903,2026-09-19 14:00,Birmingham City,Middlesbrough,2-2,2.84,2.62,19729082
+Championship,27903,2026-09-19 14:00,Portsmouth,Blackburn Rovers,2-2,3.14,1.86,19729075
+Championship,27903,2026-09-19 14:00,Lincoln City,Swansea City,1-2,2.5,1.76,19729078
+Championship,27903,2026-09-19 14:00,Wrexham,Southampton,2-1,1.64,3.86,19729071
+Championship,27903,2026-09-19 14:00,Burnley,Derby County,1-1,1.08,3.18,19729080
+Championship,27903,2026-09-19 14:00,Queens Park Rangers,Preston North End,2-2,4.64,1.78,19729074
+Championship,27903,2026-09-20 11:00,Wolverhampton Wanderers,West Bromwich Albion,1-0,3.34,0.86,19729072
+Championship,27903,2026-09-20 12:30,Norwich City,Bolton Wanderers,3-4,2.04,2.48,19729076
+Championship,27903,2026-10-09 19:00,West Ham United,Queens Park Rangers,1-1,2.94,1.64,19729059
+Championship,27903,2026-10-10 11:30,West Bromwich Albion,Birmingham City,0-1,1.84,3.28,19729060
+Championship,27903,2026-10-10 11:30,Swansea City,Norwich City,2-1,3.6,2.1,19729062
+Championship,27903,2026-10-10 11:30,Charlton Athletic,Bristol City,1-1,2.44,2.0,19729068
+Championship,27903,2026-10-10 14:00,Derby County,Wrexham,1-1,1.48,1.72,19729067
+Championship,27903,2026-10-10 14:00,Middlesbrough,Wolverhampton Wanderers,1-0,2.16,1.44,19729066
+Championship,27903,2026-10-10 14:00,Bolton Wanderers,Stoke City,1-2,4.86,2.26,19729069
+Championship,27903,2026-10-10 14:00,Sheffield United,Lincoln City,3-0,1.98,2.22,19729064
+Championship,27903,2026-10-10 14:00,Preston North End,Millwall,0-1,1.22,1.88,19729065
+Championship,27903,2026-10-10 14:00,Watford,Burnley,0-4,2.44,3.9,19729061
+Championship,27903,2026-10-10 14:00,Blackburn Rovers,Cardiff City,2-1,4.18,1.1,19729070
+Championship,27903,2026-10-11 11:00,Southampton,Portsmouth,1-0,2.2,1.9,19729063
+Championship,27903,2026-10-13 18:45,Bristol City,Blackburn Rovers,0-1,3.58,0.4,19729057
+Championship,27903,2026-10-13 18:45,Millwall,Swansea City,0-1,2.48,2.68,19729054
+Championship,27903,2026-10-13 18:45,Wolverhampton Wanderers,Bolton Wanderers,1-3,3.2,2.76,19729052
+Championship,27903,2026-10-13 18:45,Cardiff City,Watford,5-1,5.2,3.4,19729055
+Championship,27903,2026-10-13 18:45,Wrexham,West Bromwich Albion,1-2,1.64,1.82,19729051
+Championship,27903,2026-10-13 18:45,Burnley,Charlton Athletic,2-2,2.24,2.76,19729056
+Championship,27903,2026-10-13 19:00,Stoke City,Middlesbrough,2-3,0.98,3.74,19729053
+Championship,27903,2026-10-13 19:00,Birmingham City,Preston North End,4-0,3.8,0.58,19729058
+Championship,27903,2026-10-14 18:45,Portsmouth,Sheffield United,3-2,3.6,2.38,19729048
+Championship,27903,2026-10-14 18:45,Queens Park Rangers,Derby County,4-1,2.64,2.78,19729047
+Championship,27903,2026-10-14 18:45,Norwich City,Southampton,0-1,2.44,2.9,19729049
+Championship,27903,2026-10-14 19:00,Lincoln City,West Ham United,0-6,0.3,6.0,19729050
+Championship,27903,2026-10-16 19:00,Burnley,Wolverhampton Wanderers,1-2,2.06,4.08,19729044
+Championship,27903,2026-10-17 11:30,Middlesbrough,Cardiff City,2-2,5.92,1.92,19729042
+Championship,27903,2026-10-17 11:30,Millwall,Lincoln City,2-2,3.52,1.76,19729041
+Championship,27903,2026-10-17 11:30,Watford,Charlton Athletic,2-0,4.64,2.06,19729037
+Championship,27903,2026-10-17 14:00,Swansea City,West Ham United,0-1,1.22,1.98,19729038
+Championship,27903,2026-10-17 14:00,Norwich City,Portsmouth,0-1,0.98,1.54,19729040
+Championship,27903,2026-10-17 14:00,Wrexham,Preston North End,4-1,3.18,1.16,19729035
+Championship,27903,2026-10-17 14:00,Bristol City,Sheffield United,0-1,0.92,1.68,19729045
+Championship,27903,2026-10-17 14:00,West Bromwich Albion,Blackburn Rovers,3-2,4.9,1.32,19729036
+Championship,27903,2026-10-17 14:00,Birmingham City,Queens Park Rangers,3-0,2.6,1.88,19729046
+Championship,27903,2026-10-17 14:00,Southampton,Bolton Wanderers,0-0,2.12,2.06,19729039
+Championship,27903,2026-10-17 14:00,Derby County,Stoke City,0-1,1.96,1.88,19729043
+Championship,27903,2026-10-20 18:45,Wolverhampton Wanderers,Portsmouth,1-1,1.62,1.26,19729103
+Championship,27903,2026-10-23 19:00,Bolton Wanderers,Middlesbrough,1-5,1.6,6.0,19729033
+Championship,27903,2026-12-06 12:00,Burnley,Preston North End,1-1,1.764,1.004,19728948
+Championship,27903,2026-12-08 19:45,Wrexham,Charlton Athletic,2-0,1.434,0.241,19728931
+Championship,27903,2026-12-08 19:45,West Bromwich Albion,Cardiff City,1-1,2.256,0.889,19728933
+Championship,27903,2026-12-08 19:45,Queens Park Rangers,Wolverhampton Wanderers,0-1,1.474,1.304,19728935
+Championship,27903,2026-12-08 19:45,Millwall,Sheffield United,2-2,0.689,1.842,19728936
+Championship,27903,2026-12-08 19:45,Blackburn Rovers,Norwich City,2-2,1.119,0.893,19728937
+Championship,27903,2026-12-08 19:45,Swansea City,Bolton Wanderers,1-2,1.118,1.808,19728934
+Championship,27903,2026-12-08 20:00,Birmingham City,Watford,3-3,2.528,1.956,19728938
+Championship,27903,2026-12-08 20:00,West Ham United,Middlesbrough,0-2,1.226,1.765,19728932
+Eredivisie,27958,2026-08-07 18:00,SC Cambuur,Excelsior,0-4,1.66,5.02,19714700
+Eredivisie,27958,2026-08-08 14:30,NEC Nijmegen,Telstar,1-2,3.06,1.7,19714699
+Eredivisie,27958,2026-08-08 16:45,Go Ahead Eagles,Willem II,4-1,3.96,1.56,19714698
+Eredivisie,27958,2026-08-08 18:00,PSV,Fortuna Sittard,2-2,3.98,2.08,19714697
+Eredivisie,27958,2026-08-08 19:00,AZ Alkmaar,ADO Den Haag,2-0,2.72,0.6,19714696
+Eredivisie,27958,2026-08-09 10:15,Sparta Rotterdam,Feyenoord,0-1,1.44,3.48,19714695
+Eredivisie,27958,2026-08-09 12:30,PEC Zwolle,Ajax,0-2,1.14,3.44,19714693
+Eredivisie,27958,2026-08-09 12:30,FC Groningen,FC Utrecht,2-1,2.62,3.5,19714694
+Eredivisie,27958,2026-08-09 14:45,SC Heerenveen,FC Twente,1-0,1.3,2.58,19714692
+Eredivisie,27958,2026-08-14 18:00,Telstar,Sparta Rotterdam,1-3,1.2,4.62,19714691
+Eredivisie,27958,2026-08-15 14:30,Willem II,NEC Nijmegen,1-4,2.1,5.42,19714690
+Eredivisie,27958,2026-08-15 16:45,FC Utrecht,AZ Alkmaar,1-4,1.2,3.7,19714689
+Eredivisie,27958,2026-08-15 18:00,Excelsior,PSV,1-2,1.02,4.08,19714688
+Eredivisie,27958,2026-08-15 19:00,Fortuna Sittard,SC Cambuur,3-1,2.84,3.8,19714687
+Eredivisie,27958,2026-08-16 10:15,ADO Den Haag,FC Groningen,1-4,2.04,6.0,19714686
+Eredivisie,27958,2026-08-16 12:30,FC Twente,PEC Zwolle,3-1,4.38,1.7,19714684
+Eredivisie,27958,2026-08-16 12:30,Feyenoord,Go Ahead Eagles,2-2,3.5,3.28,19714685
+Eredivisie,27958,2026-08-16 14:45,Ajax,SC Heerenveen,2-2,3.66,3.44,19714683
+Eredivisie,27958,2026-08-22 14:30,Fortuna Sittard,AZ Alkmaar,0-2,0.96,5.38,19714655
+Eredivisie,27958,2026-08-22 16:45,Sparta Rotterdam,FC Utrecht,3-3,3.06,2.68,19714653
+Eredivisie,27958,2026-08-22 19:00,SC Heerenveen,PEC Zwolle,0-2,2.74,3.58,19714652
+Eredivisie,27958,2026-08-23 10:15,Go Ahead Eagles,ADO Den Haag,3-1,2.04,1.9,19714651
+Eredivisie,27958,2026-08-23 12:30,PSV,FC Groningen,5-1,6.0,2.42,19714650
+Eredivisie,27958,2026-08-23 14:45,SC Cambuur,Feyenoord,2-5,2.04,4.06,19714649
+Eredivisie,27958,2026-08-28 18:00,FC Groningen,Fortuna Sittard,2-3,2.66,2.2,19714682
+Eredivisie,27958,2026-08-29 14:30,Excelsior,Sparta Rotterdam,2-1,2.28,1.32,19714681
+Eredivisie,27958,2026-08-29 16:45,AZ Alkmaar,Go Ahead Eagles,5-2,3.86,2.32,19714680
+Eredivisie,27958,2026-08-29 19:00,PEC Zwolle,NEC Nijmegen,1-3,1.54,2.2,19714679
+Eredivisie,27958,2026-08-30 10:15,FC Utrecht,PSV,1-6,0.56,6.0,19714678
+Eredivisie,27958,2026-08-30 12:30,Feyenoord,ADO Den Haag,2-2,5.46,1.14,19714676
+Eredivisie,27958,2026-08-30 12:30,Willem II,SC Heerenveen,2-2,3.22,2.16,19714677
+Eredivisie,27958,2026-08-30 14:45,Telstar,Ajax,0-4,2.04,4.1,19714675
+Eredivisie,27958,2026-08-30 18:00,SC Cambuur,FC Twente,1-4,1.26,4.64,19714674
+Eredivisie,27958,2026-09-04 18:00,Sparta Rotterdam,PEC Zwolle,2-2,4.7,2.5,19714673
+Eredivisie,27958,2026-09-05 14:30,NEC Nijmegen,Feyenoord,1-3,1.44,2.88,19714672
+Eredivisie,27958,2026-09-05 18:00,Ajax,PSV,1-3,3.58,2.72,19714670
+Eredivisie,27958,2026-09-05 19:00,Willem II,Excelsior,0-3,1.68,2.72,19714669
+Eredivisie,27958,2026-09-06 10:15,FC Groningen,FC Twente,2-2,2.98,4.02,19714668
+Eredivisie,27958,2026-09-06 12:30,Telstar,SC Cambuur,2-2,1.94,1.42,19714666
+Eredivisie,27958,2026-09-06 12:30,SC Heerenveen,AZ Alkmaar,2-3,2.78,3.22,19714667
+Eredivisie,27958,2026-09-06 14:45,ADO Den Haag,Fortuna Sittard,2-3,1.88,1.86,19714665
+Eredivisie,27958,2026-09-08 12:00,FC Utrecht,Go Ahead Eagles,3-3,3.58,3.44,19714671
+Eredivisie,27958,2026-09-08 16:45,NEC Nijmegen,Excelsior,2-2,1.88,3.34,19714654
+Eredivisie,27958,2026-09-09 16:45,FC Twente,Telstar,1-0,3.92,0.9,19714648
+Eredivisie,27958,2026-09-11 18:00,AZ Alkmaar,Willem II,1-1,3.82,1.76,19714664
+Eredivisie,27958,2026-09-12 14:30,FC Twente,ADO Den Haag,2-0,5.48,2.04,19714663
+Eredivisie,27958,2026-09-12 16:45,Go Ahead Eagles,FC Groningen,1-1,4.44,0.68,19714662
+Eredivisie,27958,2026-09-12 18:00,Fortuna Sittard,Ajax,1-5,1.64,6.0,19714661
+Eredivisie,27958,2026-09-12 19:00,SC Cambuur,NEC Nijmegen,3-0,4.46,1.1,19714657
+Eredivisie,27958,2026-09-13 10:15,Excelsior,FC Utrecht,1-2,2.04,3.16,19714659
+Eredivisie,27958,2026-09-13 12:30,SC Heerenveen,Telstar,0-0,3.26,1.16,19714660
+Eredivisie,27958,2026-09-13 14:45,PEC Zwolle,Feyenoord,0-7,1.02,5.88,19714656
+Eredivisie,27958,2026-09-13 18:00,PSV,Sparta Rotterdam,4-1,5.28,3.04,19714658
+Eredivisie,27958,2026-09-15 18:00,Ajax,Willem II,5-1,6.0,2.04,19714647
+Eredivisie,27958,2026-09-18 18:00,FC Groningen,PEC Zwolle,3-0,3.12,0.76,19714644
+Eredivisie,27958,2026-09-19 14:30,ADO Den Haag,SC Cambuur,1-1,3.24,1.14,19714645
+Eredivisie,27958,2026-09-19 16:45,Sparta Rotterdam,SC Heerenveen,0-4,0.94,4.2,19714646
+Eredivisie,27958,2026-09-19 18:00,Ajax,Excelsior,2-2,4.58,1.24,19714643
+Eredivisie,27958,2026-09-19 19:00,Willem II,Fortuna Sittard,0-1,2.12,2.24,19714642
+Eredivisie,27958,2026-09-20 10:15,Feyenoord,FC Utrecht,5-0,6.0,1.3,19714641
+Eredivisie,27958,2026-09-20 12:30,FC Twente,PSV,3-2,3.2,2.1,19714638
+Eredivisie,27958,2026-09-20 12:30,AZ Alkmaar,Telstar,1-0,4.74,0.4,19714640
+Eredivisie,27958,2026-09-20 14:45,NEC Nijmegen,Go Ahead Eagles,1-1,2.4,3.84,19714639
+Eredivisie,27958,2026-10-09 18:00,PSV,SC Heerenveen,2-0,2.24,2.94,19714637
+Eredivisie,27958,2026-10-10 14:30,Go Ahead Eagles,Sparta Rotterdam,3-3,2.9,4.52,19714635
+Eredivisie,27958,2026-10-10 16:45,Feyenoord,AZ Alkmaar,2-0,3.46,1.44,19714636
+Eredivisie,27958,2026-10-10 18:00,Fortuna Sittard,FC Twente,1-1,2.28,2.26,19714633
+Eredivisie,27958,2026-10-10 19:00,Ajax,NEC Nijmegen,1-1,3.58,1.2,19714634
+Eredivisie,27958,2026-10-11 10:15,FC Utrecht,Willem II,3-1,3.32,0.98,19714632
+Eredivisie,27958,2026-10-11 12:30,PEC Zwolle,SC Cambuur,0-1,3.06,2.5,19714631
+Eredivisie,27958,2026-10-11 12:30,Telstar,ADO Den Haag,2-2,3.8,1.46,19714630
+Eredivisie,27958,2026-10-11 14:45,Excelsior,FC Groningen,1-5,1.68,4.22,19714629
+Eredivisie,27958,2026-10-16 18:00,SC Heerenveen,Excelsior,4-0,3.78,0.52,19714628
+Eredivisie,27958,2026-10-17 14:30,ADO Den Haag,PSV,2-1,1.84,1.78,19714627
+Eredivisie,27958,2026-10-17 18:00,Telstar,Feyenoord,3-4,3.92,5.42,19714625
+Eredivisie,27958,2026-10-17 19:00,Sparta Rotterdam,Willem II,3-2,4.76,2.5,19714624
+Eredivisie,27958,2026-10-18 10:15,PEC Zwolle,Go Ahead Eagles,4-1,4.8,3.24,19714623
+Eredivisie,27958,2026-10-18 12:30,SC Cambuur,AZ Alkmaar,2-2,2.82,2.42,19714621
+Eredivisie,27958,2026-10-18 14:45,FC Groningen,Ajax,2-5,2.9,5.0,19714620
+Eredivisie,27958,2026-10-18 18:00,NEC Nijmegen,Fortuna Sittard,2-2,4.1,1.24,19714626
+Eredivisie,27958,2026-10-18 18:00,FC Twente,FC Utrecht,1-2,2.54,2.34,19714622
+Eredivisie,27958,2026-10-23 18:00,Go Ahead Eagles,Telstar,3-2,3.34,1.94,19714619
+Eredivisie,27958,2026-12-06 11:15,SC Heerenveen,SC Cambuur,2-1,1.913,1.452,19714569
+Eredivisie,27958,2026-12-06 13:30,Ajax,FC Utrecht,4-0,3.542,0.612,19714573
+Eredivisie,27958,2026-12-06 13:30,Go Ahead Eagles,FC Twente,3-2,1.471,1.996,19714570
+La Liga,27965,2026-08-15 17:30,Deportivo Alavés,Getafe,3-0,3.68,0.8,19732742
+La Liga,27965,2026-08-15 19:30,Sevilla,Rayo Vallecano,2-1,2.22,1.86,19732734
+La Liga,27965,2026-08-16 15:00,Racing Santander,Villarreal,2-2,2.24,2.54,19732736
+La Liga,27965,2026-08-16 17:00,Espanyol,Levante,3-0,2.84,0.24,19732738
+La Liga,27965,2026-08-17 19:00,Deportivo A Coruña,Elche,1-1,1.14,2.54,19732739
+La Liga,27965,2026-08-19 19:00,Atlético de Madrid,Málaga,2-0,3.06,0.52,19732741
+La Liga,27965,2026-08-20 19:00,Rayo Vallecano,Deportivo Alavés,1-1,1.42,2.68,19732724
+La Liga,27965,2026-08-21 19:00,Real Betis,Real Sociedad,1-0,2.9,1.76,19732730
+La Liga,27965,2026-08-22 15:00,Athletic Club,Sevilla,1-3,3.4,1.86,19732732
+La Liga,27965,2026-08-22 17:30,Valencia,Celta de Vigo,0-0,1.2,1.36,19732723
+La Liga,27965,2026-08-22 19:30,Espanyol,Real Madrid,1-2,1.7,3.86,19732728
+La Liga,27965,2026-08-23 15:00,Atlético de Madrid,Villarreal,2-2,2.3,3.78,19732731
+La Liga,27965,2026-08-23 17:30,Getafe,Racing Santander,1-0,1.22,1.58,19732727
+La Liga,27965,2026-08-23 19:30,Elche,FC Barcelona,0-5,1.7,4.72,19732729
+La Liga,27965,2026-08-24 17:30,Osasuna,Levante,0-0,2.82,1.44,19732725
+La Liga,27965,2026-08-24 19:30,Málaga,Deportivo A Coruña,1-1,1.78,1.52,19732726
+La Liga,27965,2026-08-25 19:00,Valencia,Real Betis,0-1,1.9,2.12,19732733
+La Liga,27965,2026-08-26 19:00,Real Madrid,Real Sociedad,4-1,5.02,1.54,19732735
+La Liga,27965,2026-08-27 18:30,Celta de Vigo,Osasuna,1-2,0.68,3.0,19732740
+La Liga,27965,2026-08-27 19:00,FC Barcelona,Athletic Club,2-0,4.64,0.3,19732737
+La Liga,27965,2026-08-28 17:00,Racing Santander,Elche,3-2,3.22,2.9,19732716
+La Liga,27965,2026-08-28 19:30,Deportivo Alavés,Villarreal,1-0,1.26,2.74,19732722
+La Liga,27965,2026-08-29 15:00,Levante,Real Betis,5-2,4.74,3.08,19732718
+La Liga,27965,2026-08-29 17:00,Real Sociedad,Espanyol,2-1,4.68,1.6,19732714
+La Liga,27965,2026-08-29 19:30,Sevilla,Atlético de Madrid,1-3,2.58,2.38,19732713
+La Liga,27965,2026-08-30 15:00,Real Madrid,Málaga,4-0,4.02,1.06,19732715
+La Liga,27965,2026-08-30 17:30,Deportivo A Coruña,Valencia,3-1,2.1,1.88,19732720
+La Liga,27965,2026-08-30 19:30,Celta de Vigo,Athletic Club,0-2,1.76,3.96,19732721
+La Liga,27965,2026-08-31 17:30,Osasuna,Getafe,1-0,1.88,1.44,19732717
+La Liga,27965,2026-08-31 19:30,FC Barcelona,Rayo Vallecano,5-2,5.5,2.88,19732719
+La Liga,27965,2026-09-03 19:00,Real Sociedad,Celta de Vigo,0-0,2.34,1.14,19732683
+La Liga,27965,2026-09-04 19:00,Real Betis,Real Madrid,1-0,1.98,4.92,19732710
+La Liga,27965,2026-09-05 14:15,Athletic Club,Atlético de Madrid,3-0,2.38,2.0,19732711
+La Liga,27965,2026-09-05 16:30,Rayo Vallecano,Racing Santander,3-2,3.44,1.7,19732705
+La Liga,27965,2026-09-05 19:00,Villarreal,Deportivo A Coruña,2-3,2.96,1.98,19732703
+La Liga,27965,2026-09-06 14:15,Valencia,FC Barcelona,0-5,1.18,5.66,19732704
+La Liga,27965,2026-09-06 16:30,Málaga,Levante,0-0,1.82,1.88,19732706
+La Liga,27965,2026-09-06 16:30,Deportivo Alavés,Osasuna,5-2,3.38,2.08,19732712
+La Liga,27965,2026-09-06 19:00,Espanyol,Sevilla,1-1,2.22,1.3,19732708
+La Liga,27965,2026-09-07 17:00,Getafe,Celta de Vigo,1-1,1.6,2.18,19732707
+La Liga,27965,2026-09-07 19:30,Elche,Real Sociedad,2-3,5.08,2.38,19732709
+La Liga,27965,2026-09-11 19:00,Sevilla,Valencia,1-0,1.94,0.18,19732694
+La Liga,27965,2026-09-12 12:00,Racing Santander,Deportivo Alavés,2-1,2.1,3.84,19732697
+La Liga,27965,2026-09-12 14:15,Osasuna,Espanyol,0-2,1.82,1.58,19732698
+La Liga,27965,2026-09-12 16:30,Athletic Club,Elche,1-1,2.64,0.68,19732702
+La Liga,27965,2026-09-12 19:00,Real Madrid,Rayo Vallecano,4-1,4.98,2.9,19732696
+La Liga,27965,2026-09-13 12:00,Celta de Vigo,Málaga,1-1,2.68,1.16,19732701
+La Liga,27965,2026-09-13 14:15,Levante,FC Barcelona,2-4,3.72,2.88,19732699
+La Liga,27965,2026-09-13 16:30,Getafe,Deportivo A Coruña,1-1,2.06,1.82,19732700
+La Liga,27965,2026-09-13 19:00,Real Sociedad,Atlético de Madrid,0-3,1.42,2.72,19732695
+La Liga,27965,2026-09-14 19:00,Villarreal,Real Betis,1-2,3.16,6.0,19732693
+La Liga,27965,2026-09-15 17:00,Rayo Vallecano,Espanyol,2-1,1.96,2.8,19732684
+La Liga,27965,2026-09-15 18:00,Deportivo Alavés,Valencia,0-1,2.12,1.54,19732692
+La Liga,27965,2026-09-15 19:30,Elche,Real Madrid,2-3,1.6,3.48,19732688
+La Liga,27965,2026-09-16 17:00,Deportivo A Coruña,Sevilla,0-1,0.9,2.26,19732689
+La Liga,27965,2026-09-16 17:00,Atlético de Madrid,Osasuna,4-0,6.0,0.68,19732691
+La Liga,27965,2026-09-16 19:30,FC Barcelona,Racing Santander,7-2,6.0,1.8,19732687
+La Liga,27965,2026-09-17 17:00,Real Betis,Getafe,1-0,4.2,0.92,19732690
+La Liga,27965,2026-09-17 19:30,Málaga,Villarreal,1-3,0.52,4.46,19732685
+La Liga,27965,2026-09-18 19:00,Espanyol,Elche,1-3,2.82,2.7,19732678
+La Liga,27965,2026-09-19 12:00,Osasuna,Rayo Vallecano,1-1,1.54,1.86,19732676
+La Liga,27965,2026-09-19 14:15,Athletic Club,Deportivo Alavés,0-0,3.04,0.12,19732682
+La Liga,27965,2026-09-19 16:30,Celta de Vigo,Racing Santander,5-0,3.6,2.04,19732680
+La Liga,27965,2026-09-19 19:00,Sevilla,FC Barcelona,1-3,1.36,4.66,19732675
+La Liga,27965,2026-09-20 12:00,Getafe,Málaga,1-0,3.02,1.54,19732677
+La Liga,27965,2026-09-20 14:15,Atlético de Madrid,Real Madrid,2-1,4.18,1.42,19732681
+La Liga,27965,2026-09-20 16:30,Deportivo A Coruña,Real Betis,1-1,3.82,1.82,19732679
+La Liga,27965,2026-09-20 16:30,Villarreal,Levante,3-1,4.76,1.14,19732673
+La Liga,27965,2026-09-20 19:00,Valencia,Real Sociedad,2-3,3.26,3.98,19732674
+La Liga,27965,2026-10-09 19:00,Málaga,Espanyol,1-1,2.44,1.98,19732667
+La Liga,27965,2026-10-10 14:15,Deportivo Alavés,Atlético de Madrid,1-2,1.42,3.42,19732672
+La Liga,27965,2026-10-10 16:30,FC Barcelona,Getafe,3-0,4.54,0.46,19732669
+La Liga,27965,2026-10-10 19:00,Real Madrid,Villarreal,1-0,2.66,1.78,19732664
+La Liga,27965,2026-10-11 12:00,Elche,Celta de Vigo,0-0,1.22,0.7,19732670
+La Liga,27965,2026-10-11 14:15,Real Sociedad,Deportivo A Coruña,3-2,2.16,3.64,19732663
+La Liga,27965,2026-10-11 16:30,Real Betis,Osasuna,5-2,3.58,2.32,19732671
+La Liga,27965,2026-10-11 19:00,Racing Santander,Valencia,2-2,3.9,2.44,19732666
+La Liga,27965,2026-10-12 19:00,Levante,Sevilla,3-3,3.52,3.58,19732668
+La Liga,27965,2026-10-16 19:00,Deportivo A Coruña,Levante,1-1,2.44,1.54,19732660
+La Liga,27965,2026-10-17 12:00,Espanyol,Atlético de Madrid,0-1,1.04,3.3,19732659
+La Liga,27965,2026-10-17 14:15,Villarreal,Elche,0-0,3.86,0.64,19732653
+La Liga,27965,2026-10-17 16:30,Real Betis,FC Barcelona,2-5,2.3,4.68,19732662
+La Liga,27965,2026-10-17 19:00,Valencia,Athletic Club,0-0,3.02,0.98,19732654
+La Liga,27965,2026-10-18 12:00,Osasuna,Racing Santander,2-0,3.58,0.76,19732656
+La Liga,27965,2026-10-18 14:15,Celta de Vigo,Deportivo Alavés,2-1,1.3,3.74,19732661
+La Liga,27965,2026-10-18 16:30,Málaga,Real Sociedad,2-5,3.46,4.36,19732657
+La Liga,27965,2026-10-18 19:00,Real Madrid,Sevilla,4-1,3.22,2.32,19732655
+La Liga,27965,2026-10-19 19:00,Getafe,Rayo Vallecano,1-1,1.88,3.2,19732658
+La Liga,27965,2026-10-21 18:00,Levante,Athletic Club,3-1,3.1,2.42,19732686
+La Liga,27965,2026-10-23 19:00,Deportivo Alavés,Málaga,1-1,2.24,1.36,19732652
+La Liga,27965,2026-10-24 12:00,Rayo Vallecano,Elche,0-3,2.46,3.78,19732646
+La Liga,27965,2026-10-24 14:15,Racing Santander,Espanyol,2-1,4.2,0.88,19732647
+La Liga,27965,2026-10-24 16:30,Valencia,Villarreal,1-2,1.92,2.08,19732643
+La Liga,27965,2026-10-24 19:00,Atlético de Madrid,Deportivo A Coruña,1-0,2.92,2.84,19732650
+La Liga,27965,2026-10-25 13:00,Athletic Club,Getafe,4-0,1.82,0.64,19732651
+La Liga,27965,2026-10-25 15:15,Celta de Vigo,Real Betis,0-0,1.88,1.62,19732649
+La Liga,27965,2026-10-25 17:30,Real Sociedad,Levante,2-1,3.08,1.36,19732645
+La Liga,27965,2026-10-25 20:00,FC Barcelona,Real Madrid,1-2,2.96,2.82,19732648
+La Liga,27965,2026-10-26 20:00,Sevilla,Osasuna,2-0,2.56,1.32,19732644
+La Liga,27965,2026-10-30 20:00,Villarreal,Espanyol,0-1,2.0,1.24,19732633
+La Liga,27965,2026-10-31 13:00,Levante,Atlético de Madrid,0-2,2.64,2.32,19732636
+La Liga,27965,2026-10-31 15:15,Rayo Vallecano,Celta de Vigo,3-0,2.88,0.94,19732634
+La Liga,27965,2026-10-31 17:30,Real Betis,Málaga,2-1,3.6,2.26,19732641
+La Liga,27965,2026-10-31 20:00,FC Barcelona,Deportivo Alavés,6-1,4.28,1.64,19732638
+La Liga,27965,2026-11-01 13:00,Getafe,Sevilla,3-1,2.32,1.6,19732637
+La Liga,27965,2026-11-01 15:15,Racing Santander,Real Madrid,0-3,1.1,4.26,19732635
+La Liga,27965,2026-11-01 17:30,Elche,Valencia,0-1,1.9,1.52,19732639
+La Liga,27965,2026-11-01 20:00,Athletic Club,Real Sociedad,2-1,3.12,2.5,19732642
+La Liga,27965,2026-11-02 20:00,Deportivo A Coruña,Osasuna,2-1,3.74,1.38,19732640
+La Liga,27965,2026-11-06 20:00,Sevilla,Deportivo Alavés,0-0,1.72,1.26,19732625
+La Liga,27965,2026-11-07 13:00,Málaga,Racing Santander,1-2,4.68,3.92,19732628
+La Liga,27965,2026-11-07 15:15,Espanyol,Deportivo A Coruña,0-0,1.54,1.08,19732629
+La Liga,27965,2026-11-07 17:30,Osasuna,Athletic Club,1-1,2.12,2.96,19732627
+La Liga,27965,2026-11-07 20:00,Valencia,Real Madrid,0-3,0.68,5.24,19732624
+La Liga,27965,2026-11-08 13:00,Elche,Real Betis,0-2,1.56,4.46,19732630
+La Liga,27965,2026-11-08 15:15,Real Sociedad,Rayo Vallecano,1-0,2.52,2.16,19732626
+La Liga,27965,2026-11-08 17:30,Villarreal,Getafe,2-0,3.98,1.04,19732623
+La Liga,27965,2026-11-08 17:30,Celta de Vigo,Levante,0-0,4.54,0.36,19732631
+La Liga,27965,2026-11-08 20:00,Atlético de Madrid,FC Barcelona,1-2,2.54,2.58,19732632
+La Liga,27965,2026-11-20 20:00,Athletic Club,Espanyol,0-1,3.18,1.3,19732621
+La Liga,27965,2026-11-21 13:00,Deportivo Alavés,Deportivo A Coruña,3-1,4.14,0.86,19732622
+La Liga,27965,2026-11-21 15:15,Rayo Vallecano,Valencia,0-1,2.64,1.1,19732615
+La Liga,27965,2026-11-21 17:30,Sevilla,Real Betis,1-1,2.82,1.3,19732613
+La Liga,27965,2026-11-21 20:00,Real Madrid,Celta de Vigo,2-1,4.66,1.64,19732614
+La Liga,27965,2026-11-22 13:00,FC Barcelona,Villarreal,3-2,5.46,0.96,19732620
+La Liga,27965,2026-11-22 15:15,Racing Santander,Real Sociedad,3-2,4.16,5.64,19732616
+La Liga,27965,2026-11-22 17:30,Osasuna,Málaga,1-0,1.66,0.86,19732617
+La Liga,27965,2026-11-22 20:00,Getafe,Atlético de Madrid,0-3,0.88,5.64,19732619
+La Liga,27965,2026-11-23 20:00,Levante,Elche,1-1,1.8,0.96,19732618
+La Liga,27965,2026-11-27 20:00,Levante,Racing Santander,1-3,2.88,3.22,19732607
+La Liga,27965,2026-11-28 13:00,Real Betis,Rayo Vallecano,0-1,1.94,2.22,19732612
+La Liga,27965,2026-11-28 15:15,Málaga,Athletic Club,3-4,3.3,4.9,19732606
+La Liga,27965,2026-11-30 20:00,Espanyol,Getafe,0-0,2.78,1.32,19732608
+La Liga,27965,2026-12-02 18:00,Real Sociedad,Real Madrid,0-4,1.14,3.5,19732514
+La Liga,27965,2026-12-02 20:30,FC Barcelona,Atlético de Madrid,2-1,4.0,1.98,19732516
+La Liga,27965,2026-12-04 20:00,Deportivo Alavés,Espanyol,2-2,3.08,2.56,19732602
+La Liga,27965,2026-12-05 13:00,Racing Santander,Deportivo A Coruña,1-2,3.14,3.0,19732596
+La Liga,27965,2026-12-05 15:15,Rayo Vallecano,Levante,2-1,4.38,1.72,19732595
+La Liga,27965,2026-12-05 17:30,Villarreal,Real Sociedad,3-1,3.52,2.0,19732593
+La Liga,27965,2026-12-05 20:00,FC Barcelona,Celta de Vigo,4-1,3.98,2.42,19732599
+La Liga,27965,2026-12-06 13:00,Osasuna,Elche,2-0,1.437,1.415,19732597
+La Liga,27965,2026-12-06 15:15,Athletic Club,Real Madrid,1-1,1.486,1.233,19732601
+La Liga,27965,2026-12-06 17:30,Getafe,Valencia,0-3,1.393,1.255,19732598
+La Liga,27965,2026-12-06 20:00,Atlético de Madrid,Real Betis,5-6,2.315,2.501,19732600
+La Liga,27965,2026-12-07 20:00,Sevilla,Málaga,6-1,2.819,0.463,19732594
+Eerste Divisie,28037,2026-08-07 18:00,FC Emmen,Roda JC Kerkrade,1-0,2.44,1.76,19716016
+Eerste Divisie,28037,2026-08-07 18:00,Vitesse,RKC Waalwijk,1-1,2.1,3.02,19716014
+Eerste Divisie,28037,2026-08-07 18:00,TOP Oss,NAC Breda,1-2,3.12,4.28,19716015
+Eerste Divisie,28037,2026-08-07 18:00,VVV-Venlo,Heracles Almelo,3-4,1.88,5.1,19716013
+Eerste Divisie,28037,2026-08-07 18:00,FC Dordrecht,Jong Ajax,2-1,3.46,2.94,19716017
+Eerste Divisie,28037,2026-08-08 14:30,FC Den Bosch,Almere City,1-1,2.58,3.6,19716012
+Eerste Divisie,28037,2026-08-09 10:15,Helmond Sport,De Graafschap,1-1,2.66,2.74,19716010
+Eerste Divisie,28037,2026-08-09 14:45,MVV Maastricht,Jong FC Utrecht,2-1,2.76,1.78,19716011
+Eerste Divisie,28037,2026-08-10 18:00,Jong PSV,FC Volendam,3-2,4.24,1.18,19716008
+Eerste Divisie,28037,2026-08-10 18:00,Jong AZ,FC Eindhoven,0-1,1.86,1.54,19716009
+Eerste Divisie,28037,2026-08-14 18:00,NAC Breda,VVV-Venlo,0-2,4.28,1.8,19716004
+Eerste Divisie,28037,2026-08-14 18:00,Heracles Almelo,FC Den Bosch,3-2,6.0,2.98,19716005
+Eerste Divisie,28037,2026-08-14 18:00,RKC Waalwijk,FC Dordrecht,2-2,2.34,2.16,19716003
+Eerste Divisie,28037,2026-08-14 18:00,Almere City,Jong PSV,3-1,1.98,3.08,19716007
+Eerste Divisie,28037,2026-08-14 18:00,FC Eindhoven,MVV Maastricht,2-3,1.96,4.18,19716006
+Eerste Divisie,28037,2026-08-14 18:00,Roda JC Kerkrade,Helmond Sport,2-1,4.14,0.62,19716002
+Eerste Divisie,28037,2026-08-15 14:30,FC Volendam,TOP Oss,3-0,2.78,1.6,19716001
+Eerste Divisie,28037,2026-08-17 18:00,Jong Ajax,FC Emmen,4-6,2.32,5.42,19715999
+Eerste Divisie,28037,2026-08-17 18:00,Jong FC Utrecht,Vitesse,1-3,1.66,4.64,19715998
+Eerste Divisie,28037,2026-08-17 18:00,De Graafschap,Jong AZ,2-5,3.54,4.7,19716000
+Eerste Divisie,28037,2026-08-21 18:00,FC Dordrecht,Roda JC Kerkrade,0-1,3.12,1.92,19715996
+Eerste Divisie,28037,2026-08-21 18:00,MVV Maastricht,FC Volendam,1-0,1.38,2.1,19715993
+Eerste Divisie,28037,2026-08-21 18:00,FC Emmen,Jong AZ,3-1,3.4,2.2,19715995
+Eerste Divisie,28037,2026-08-21 18:00,Helmond Sport,RKC Waalwijk,1-1,1.36,2.04,19715994
+Eerste Divisie,28037,2026-08-21 18:00,Vitesse,Almere City,0-3,2.92,3.32,19715992
+Eerste Divisie,28037,2026-08-21 18:00,FC Den Bosch,FC Eindhoven,5-2,4.3,1.7,19715997
+Eerste Divisie,28037,2026-08-22 14:30,NAC Breda,Jong Ajax,3-2,4.42,2.6,19715991
+Eerste Divisie,28037,2026-08-23 14:45,VVV-Venlo,De Graafschap,2-1,2.5,2.12,19715990
+Eerste Divisie,28037,2026-08-24 18:00,Jong FC Utrecht,Heracles Almelo,1-6,2.56,4.52,19715989
+Eerste Divisie,28037,2026-08-24 18:00,Jong PSV,TOP Oss,1-0,3.5,2.0,19715988
+Eerste Divisie,28037,2026-08-28 18:00,Jong Ajax,Helmond Sport,3-2,3.22,1.54,19715985
+Eerste Divisie,28037,2026-08-28 18:00,FC Volendam,FC Dordrecht,6-1,6.0,2.38,19715986
+Eerste Divisie,28037,2026-08-28 18:00,Jong AZ,MVV Maastricht,1-2,1.14,1.24,19715984
+Eerste Divisie,28037,2026-08-28 18:00,RKC Waalwijk,Jong PSV,2-2,3.84,2.34,19715983
+Eerste Divisie,28037,2026-08-28 18:00,Roda JC Kerkrade,NAC Breda,2-2,4.1,3.98,19715982
+Eerste Divisie,28037,2026-08-28 18:00,TOP Oss,Jong FC Utrecht,2-1,2.78,2.74,19715981
+Eerste Divisie,28037,2026-08-28 18:00,FC Den Bosch,Vitesse,1-4,4.6,2.6,19715987
+Eerste Divisie,28037,2026-08-29 14:30,De Graafschap,Almere City,1-4,3.14,4.34,19715980
+Eerste Divisie,28037,2026-08-30 10:15,FC Eindhoven,Heracles Almelo,1-3,1.5,2.56,19715979
+Eerste Divisie,28037,2026-08-30 14:45,VVV-Venlo,FC Emmen,4-0,2.88,4.0,19715978
+Eerste Divisie,28037,2026-08-31 18:00,Jong AZ,Jong FC Utrecht,2-1,3.44,2.1,19715947
+Eerste Divisie,28037,2026-08-31 18:00,Jong PSV,Jong Ajax,1-1,2.34,3.74,19715946
+Eerste Divisie,28037,2026-09-04 18:00,Vitesse,TOP Oss,2-1,2.76,0.8,19715972
+Eerste Divisie,28037,2026-09-04 18:00,Helmond Sport,VVV-Venlo,4-2,3.36,4.74,19715975
+Eerste Divisie,28037,2026-09-04 18:00,RKC Waalwijk,NAC Breda,4-2,2.56,2.28,19715973
+Eerste Divisie,28037,2026-09-04 18:00,Heracles Almelo,De Graafschap,5-0,4.12,1.24,19715974
+Eerste Divisie,28037,2026-09-04 18:00,FC Emmen,FC Volendam,5-3,4.8,2.98,19715976
+Eerste Divisie,28037,2026-09-04 18:00,Almere City,Jong Ajax,0-1,3.66,2.34,19715977
+Eerste Divisie,28037,2026-09-05 14:30,FC Dordrecht,Jong AZ,3-6,3.06,6.0,19715971
+Eerste Divisie,28037,2026-09-06 14:45,MVV Maastricht,Roda JC Kerkrade,1-1,1.92,1.94,19715970
+Eerste Divisie,28037,2026-09-07 18:00,Jong FC Utrecht,FC Eindhoven,0-0,1.9,2.16,19715969
+Eerste Divisie,28037,2026-09-07 18:00,Jong PSV,FC Den Bosch,3-1,3.16,2.34,19715968
+Eerste Divisie,28037,2026-09-11 18:00,Jong Ajax,RKC Waalwijk,0-2,2.56,2.36,19715963
+Eerste Divisie,28037,2026-09-11 18:00,Helmond Sport,Jong PSV,3-1,3.12,1.2,19715965
+Eerste Divisie,28037,2026-09-11 18:00,FC Emmen,De Graafschap,1-2,3.9,2.6,19715966
+Eerste Divisie,28037,2026-09-11 18:00,FC Eindhoven,FC Dordrecht,2-1,0.86,2.04,19715967
+Eerste Divisie,28037,2026-09-11 18:00,NAC Breda,Jong FC Utrecht,2-3,3.6,1.82,19715961
+Eerste Divisie,28037,2026-09-11 18:00,MVV Maastricht,Almere City,0-4,1.16,5.18,19715962
+Eerste Divisie,28037,2026-09-11 18:00,Heracles Almelo,Jong AZ,3-2,4.94,2.32,19715964
+Eerste Divisie,28037,2026-09-11 18:00,VVV-Venlo,TOP Oss,3-1,2.68,3.22,19715960
+Eerste Divisie,28037,2026-09-12 14:30,Roda JC Kerkrade,Vitesse,1-0,2.04,2.72,19715959
+Eerste Divisie,28037,2026-09-13 14:45,FC Volendam,FC Den Bosch,2-0,4.06,1.84,19715958
+Eerste Divisie,28037,2026-09-14 18:00,Jong PSV,Jong AZ,1-1,4.2,2.5,19715937
+Eerste Divisie,28037,2026-09-14 18:00,Jong FC Utrecht,Jong Ajax,6-1,4.18,2.9,19715936
+Eerste Divisie,28037,2026-09-18 18:00,FC Den Bosch,Helmond Sport,2-1,2.88,1.38,19715956
+Eerste Divisie,28037,2026-09-18 18:00,Jong AZ,FC Volendam,4-1,5.64,1.7,19715953
+Eerste Divisie,28037,2026-09-18 18:00,Jong FC Utrecht,VVV-Venlo,1-3,2.46,3.6,19715952
+Eerste Divisie,28037,2026-09-18 18:00,Jong Ajax,Roda JC Kerkrade,0-0,2.06,0.98,19715954
+Eerste Divisie,28037,2026-09-18 18:00,TOP Oss,FC Dordrecht,3-0,2.2,3.6,19715950
+Eerste Divisie,28037,2026-09-18 18:00,RKC Waalwijk,MVV Maastricht,6-1,3.56,1.02,19715951
+Eerste Divisie,28037,2026-09-18 18:00,Almere City,Heracles Almelo,1-0,0.68,2.88,19715957
+Eerste Divisie,28037,2026-09-18 18:00,FC Eindhoven,FC Emmen,3-1,2.56,1.64,19715955
+Eerste Divisie,28037,2026-09-19 14:30,Vitesse,Jong PSV,3-1,4.88,2.0,19715949
+Eerste Divisie,28037,2026-09-20 14:45,De Graafschap,NAC Breda,1-2,1.98,4.64,19715948
+Eerste Divisie,28037,2026-09-25 19:00,FC Dordrecht,Almere City,3-2,2.54,2.64,19715945
+Eerste Divisie,28037,2026-09-26 14:30,Heracles Almelo,Vitesse,2-0,3.86,1.22,19715944
+Eerste Divisie,28037,2026-09-26 18:00,NAC Breda,FC Eindhoven,4-2,5.0,1.24,19715940
+Eerste Divisie,28037,2026-09-26 18:00,FC Emmen,TOP Oss,1-0,4.28,1.54,19715943
+Eerste Divisie,28037,2026-09-26 18:00,Roda JC Kerkrade,RKC Waalwijk,2-0,1.3,2.32,19715939
+Eerste Divisie,28037,2026-09-26 18:00,MVV Maastricht,Helmond Sport,2-0,1.62,3.16,19715941
+Eerste Divisie,28037,2026-09-26 18:00,FC Volendam,VVV-Venlo,3-2,2.54,5.18,19715942
+Eerste Divisie,28037,2026-09-27 12:30,De Graafschap,FC Den Bosch,1-0,2.84,1.28,19715938
+Eerste Divisie,28037,2026-10-02 19:00,Helmond Sport,Heracles Almelo,2-2,2.94,5.44,19715935
+Eerste Divisie,28037,2026-10-03 14:30,Vitesse,NAC Breda,2-2,2.26,1.84,19715934
+Eerste Divisie,28037,2026-10-03 14:30,TOP Oss,MVV Maastricht,4-1,3.76,2.0,19715929
+Eerste Divisie,28037,2026-10-03 18:00,RKC Waalwijk,FC Emmen,1-1,2.76,2.58,19715930
+Eerste Divisie,28037,2026-10-03 18:00,FC Eindhoven,De Graafschap,2-2,4.12,2.96,19715931
+Eerste Divisie,28037,2026-10-03 18:00,Almere City,FC Volendam,1-0,3.3,1.62,19715933
+Eerste Divisie,28037,2026-10-03 18:00,FC Den Bosch,FC Dordrecht,1-1,3.06,1.16,19715932
+Eerste Divisie,28037,2026-10-04 12:30,VVV-Venlo,Roda JC Kerkrade,2-0,2.72,1.08,19715928
+Eerste Divisie,28037,2026-10-09 18:00,FC Dordrecht,FC Emmen,0-3,1.58,1.86,19715926
+Eerste Divisie,28037,2026-10-09 18:00,Roda JC Kerkrade,Jong PSV,1-1,1.8,1.86,19715920
+Eerste Divisie,28037,2026-10-09 18:00,TOP Oss,Helmond Sport,3-1,3.34,2.9,19715919
+Eerste Divisie,28037,2026-10-09 18:00,Jong AZ,FC Den Bosch,0-1,2.56,2.18,19715922
+Eerste Divisie,28037,2026-10-09 18:00,Almere City,FC Eindhoven,3-0,3.96,0.82,19715927
+Eerste Divisie,28037,2026-10-09 18:00,FC Volendam,Vitesse,2-0,2.26,1.58,19715918
+Eerste Divisie,28037,2026-10-09 18:00,De Graafschap,Jong FC Utrecht,2-1,2.62,2.3,19715925
+Eerste Divisie,28037,2026-10-09 18:00,NAC Breda,MVV Maastricht,1-0,2.26,0.3,19715921
+Eerste Divisie,28037,2026-10-09 18:00,Jong Ajax,VVV-Venlo,0-3,1.72,3.36,19715923
+Eerste Divisie,28037,2026-10-09 18:00,Heracles Almelo,RKC Waalwijk,3-0,3.98,0.58,19715924
+Eerste Divisie,28037,2026-10-16 18:00,VVV-Venlo,Jong AZ,4-4,3.58,3.7,19715914
+Eerste Divisie,28037,2026-10-16 18:00,FC Den Bosch,TOP Oss,2-1,2.16,3.26,19715917
+Eerste Divisie,28037,2026-10-16 18:00,Helmond Sport,NAC Breda,0-2,1.36,2.94,19715915
+Eerste Divisie,28037,2026-10-16 18:00,FC Eindhoven,Vitesse,0-1,1.64,0.86,19715916
+Eerste Divisie,28037,2026-10-17 14:30,FC Emmen,Almere City,2-1,3.92,4.18,19715913
+Eerste Divisie,28037,2026-10-18 10:15,RKC Waalwijk,FC Volendam,1-1,3.48,1.48,19715912
+Eerste Divisie,28037,2026-10-18 14:45,MVV Maastricht,Heracles Almelo,1-5,1.64,6.0,19715911
+Eerste Divisie,28037,2026-10-19 18:00,Jong PSV,FC Dordrecht,0-1,0.24,2.2,19715908
+Eerste Divisie,28037,2026-10-19 18:00,Jong Ajax,De Graafschap,2-1,5.24,2.6,19715910
+Eerste Divisie,28037,2026-10-19 18:00,Jong FC Utrecht,Roda JC Kerkrade,1-2,1.44,3.14,19715909
+Eerste Divisie,28037,2026-10-23 18:00,NAC Breda,Heracles Almelo,1-1,1.54,1.6,19715901
+Eerste Divisie,28037,2026-10-23 18:00,FC Den Bosch,MVV Maastricht,2-2,2.56,1.76,19715905
+Eerste Divisie,28037,2026-10-23 18:00,TOP Oss,Jong Ajax,3-3,3.16,4.32,19715900
+Eerste Divisie,28037,2026-10-23 18:00,FC Eindhoven,Jong PSV,1-2,3.78,2.64,19715904
+Eerste Divisie,28037,2026-10-23 18:00,Jong AZ,Helmond Sport,5-4,2.72,4.64,19715902
+Eerste Divisie,28037,2026-10-23 18:00,Vitesse,FC Emmen,0-2,2.1,3.32,19715899
+Eerste Divisie,28037,2026-10-23 18:00,FC Volendam,Jong FC Utrecht,6-2,4.84,4.54,19715903
+Eerste Divisie,28037,2026-10-23 18:00,Almere City,Roda JC Kerkrade,2-3,3.0,5.12,19715907
+Eerste Divisie,28037,2026-10-23 18:00,De Graafschap,RKC Waalwijk,1-1,1.6,2.88,19715906
+Eerste Divisie,28037,2026-10-24 14:30,FC Dordrecht,VVV-Venlo,2-4,1.36,2.66,19715898
+Eerste Divisie,28037,2026-10-30 19:00,RKC Waalwijk,Almere City,1-2,2.42,2.04,19715893
+Eerste Divisie,28037,2026-10-30 19:00,FC Volendam,De Graafschap,1-2,2.12,3.18,19715896
+Eerste Divisie,28037,2026-10-30 19:00,Helmond Sport,FC Eindhoven,3-2,2.18,1.48,19715895
+Eerste Divisie,28037,2026-10-30 19:00,Roda JC Kerkrade,Jong AZ,2-1,2.94,1.98,19715892
+Eerste Divisie,28037,2026-10-31 15:30,MVV Maastricht,VVV-Venlo,1-2,1.48,2.42,19715891
+Eerste Divisie,28037,2026-11-01 13:30,FC Emmen,FC Den Bosch,0-5,2.04,5.08,19715897
+Eerste Divisie,28037,2026-11-02 19:00,Jong PSV,NAC Breda,0-2,0.8,4.8,19715888
+Eerste Divisie,28037,2026-11-02 19:00,Jong FC Utrecht,FC Dordrecht,3-2,1.76,2.86,19715889
+Eerste Divisie,28037,2026-11-02 19:00,Jong Ajax,Vitesse,1-1,1.98,1.5,19715890
+Eerste Divisie,28037,2026-11-02 19:00,Heracles Almelo,TOP Oss,2-0,4.96,0.42,19715894
+Eerste Divisie,28037,2026-11-06 19:00,Heracles Almelo,Roda JC Kerkrade,5-1,4.68,1.54,19715884
+Eerste Divisie,28037,2026-11-06 19:00,Jong AZ,Almere City,1-3,2.84,3.5,19715883
+Eerste Divisie,28037,2026-11-06 19:00,TOP Oss,RKC Waalwijk,1-1,2.22,3.42,19715882
+Eerste Divisie,28037,2026-11-06 19:00,Helmond Sport,FC Volendam,2-3,3.08,3.56,19715885
+Eerste Divisie,28037,2026-11-06 19:00,FC Dordrecht,NAC Breda,0-0,1.58,1.66,19715887
+Eerste Divisie,28037,2026-11-06 19:00,FC Eindhoven,Jong Ajax,0-3,1.56,3.84,19715886
+Eerste Divisie,28037,2026-11-06 19:00,VVV-Venlo,Jong PSV,1-1,4.34,2.18,19715881
+Eerste Divisie,28037,2026-11-07 15:30,FC Den Bosch,Jong FC Utrecht,1-1,2.54,2.24,19715880
+Eerste Divisie,28037,2026-11-08 15:45,FC Emmen,MVV Maastricht,0-2,1.76,3.12,19715878
+Eerste Divisie,28037,2026-11-14 15:30,NAC Breda,FC Emmen,4-2,6.0,1.94,19715867
+Eerste Divisie,28037,2026-11-14 19:00,De Graafschap,TOP Oss,1-2,4.24,2.6,19715865
+Eerste Divisie,28037,2026-11-14 19:00,Roda JC Kerkrade,FC Volendam,3-1,4.06,2.0,19715862
+Eerste Divisie,28037,2026-11-14 19:00,RKC Waalwijk,FC Den Bosch,4-0,6.0,0.76,19715863
+Eerste Divisie,28037,2026-11-14 19:00,FC Dordrecht,Heracles Almelo,1-2,0.92,6.0,19715864
+Eerste Divisie,28037,2026-11-14 19:00,Almere City,Helmond Sport,6-1,5.12,1.26,19715866
+Eerste Divisie,28037,2026-11-14 19:00,VVV-Venlo,FC Eindhoven,1-2,3.72,1.64,19715861
+Eerste Divisie,28037,2026-11-15 13:30,MVV Maastricht,Vitesse,2-1,1.3,2.44,19715860
+Eerste Divisie,28037,2026-11-20 19:00,Helmond Sport,FC Dordrecht,5-1,3.22,3.06,19715873
+Eerste Divisie,28037,2026-11-20 19:00,FC Volendam,Jong Ajax,1-2,3.58,2.44,19715874
+Eerste Divisie,28037,2026-11-20 19:00,Jong FC Utrecht,FC Emmen,1-0,3.2,1.54,19715871
+Eerste Divisie,28037,2026-11-20 19:00,FC Den Bosch,VVV-Venlo,1-0,2.0,1.36,19715875
+Eerste Divisie,28037,2026-11-20 19:00,De Graafschap,MVV Maastricht,3-0,4.04,0.92,19715876
+Eerste Divisie,28037,2026-11-20 19:00,TOP Oss,Roda JC Kerkrade,1-0,0.96,1.5,19715870
+Eerste Divisie,28037,2026-11-20 19:00,Vitesse,Jong AZ,0-3,2.18,2.0,19715869
+Eerste Divisie,28037,2026-11-20 19:00,Heracles Almelo,Jong PSV,2-1,4.28,2.32,19715872
+Eerste Divisie,28037,2026-11-20 19:00,Almere City,NAC Breda,1-4,2.78,3.28,19715877
+Eerste Divisie,28037,2026-11-21 15:30,FC Eindhoven,RKC Waalwijk,3-2,2.2,2.74,19715868
+Eerste Divisie,28037,2026-11-23 19:00,Vitesse,De Graafschap,0-1,1.2,1.82,19715879
+Eerste Divisie,28037,2026-11-23 19:00,Jong PSV,Jong FC Utrecht,3-2,4.16,2.5,19715858
+Eerste Divisie,28037,2026-11-23 19:00,Jong Ajax,Jong AZ,3-0,2.94,3.18,19715859
+Eerste Divisie,28037,2026-11-27 19:00,Jong Ajax,Heracles Almelo,4-4,3.66,3.66,19715856
+Eerste Divisie,28037,2026-11-27 19:00,NAC Breda,FC Den Bosch,6-2,5.02,1.36,19715852
+Eerste Divisie,28037,2026-11-27 19:00,MVV Maastricht,Jong PSV,3-2,5.34,1.36,19715853
+Eerste Divisie,28037,2026-11-29 15:45,Roda JC Kerkrade,De Graafschap,1-2,1.88,3.86,19715848
+Eerste Divisie,28037,2026-12-04 19:00,RKC Waalwijk,Jong AZ,4-0,5.02,1.48,19715843
+Eerste Divisie,28037,2026-12-04 19:00,Vitesse,VVV-Venlo,2-3,2.38,2.36,19715841
+Eerste Divisie,28037,2026-12-04 19:00,TOP Oss,Almere City,2-0,3.44,2.24,19715842
+Eerste Divisie,28037,2026-12-04 19:00,MVV Maastricht,FC Dordrecht,0-2,3.22,2.2,19715844
+Eerste Divisie,28037,2026-12-04 19:00,Helmond Sport,Jong FC Utrecht,3-1,4.14,3.7,19715846
+Eerste Divisie,28037,2026-12-06 13:30,FC Eindhoven,Roda JC Kerkrade,1-0,2.216,0.599,19715840
+Eerste Divisie,28037,2026-12-06 13:30,Heracles Almelo,FC Emmen,7-0,2.871,0.766,19715845
+Eerste Divisie,28037,2026-12-06 15:45,NAC Breda,FC Volendam,0-1,2.548,0.915,19715839
+Eerste Divisie,28037,2026-12-06 15:45,FC Den Bosch,Jong Ajax,2-2,2.607,1.394,19715847
+Eerste Divisie,28037,2026-12-07 19:00,FC Dordrecht,Vitesse,2-1,1.727,0.763,19715857
+Eerste Divisie,28037,2026-12-07 19:00,Jong AZ,TOP Oss,1-0,0.853,1.227,19715855
+Eerste Divisie,28037,2026-12-07 19:00,Jong PSV,De Graafschap,3-1,2.204,3.304,19715838
+Eerste Divisie,28037,2026-12-07 19:00,Jong FC Utrecht,Almere City,3-1,1.431,2.961,19715854
+Eerste Divisie,28037,2026-12-08 17:45,VVV-Venlo,RKC Waalwijk,0-3,0.785,2.574,19715851
+Ekstraklasa,27919,2026-07-24 16:00,Radomiak Radom,Wieczysta Kraków,2-1,3.06,2.0,19716418
+Ekstraklasa,27919,2026-07-24 18:30,Pogoń Szczecin,Legia Warszawa,0-1,2.6,5.0,19716417
+Ekstraklasa,27919,2026-07-25 12:45,Jagiellonia Białystok,Korona Kielce,1-0,1.82,1.18,19716414
+Ekstraklasa,27919,2026-07-25 15:30,Górnik Zabrze,Śląsk Wrocław,2-1,1.6,1.84,19716413
+Ekstraklasa,27919,2026-07-25 18:15,Lech Poznań,Cracovia Kraków,0-0,3.18,0.98,19716411
+Ekstraklasa,27919,2026-07-26 12:45,Raków Częstochowa,Wisła Płock,1-2,2.68,1.46,19716416
+Ekstraklasa,27919,2026-07-26 15:30,Widzew Lodz,Motor Lublin,2-2,2.92,2.88,19716415
+Ekstraklasa,27919,2026-07-26 18:15,Wisła Kraków,Katowice,2-1,2.76,2.0,19716419
+Ekstraklasa,27919,2026-07-27 17:00,Zagłębie Lubin,Piast Gliwice,2-0,1.5,1.74,19716412
+Ekstraklasa,27919,2026-07-31 16:00,Wisła Płock,Widzew Lodz,0-0,1.96,3.02,19716402
+Ekstraklasa,27919,2026-07-31 18:30,Motor Lublin,Jagiellonia Białystok,1-2,3.92,1.94,19716410
+Ekstraklasa,27919,2026-08-01 12:45,Piast Gliwice,Wisła Kraków,4-3,3.78,6.0,19716403
+Ekstraklasa,27919,2026-08-01 15:30,Wieczysta Kraków,Lech Poznań,1-2,1.94,3.64,19716408
+Ekstraklasa,27919,2026-08-02 12:45,Legia Warszawa,Zagłębie Lubin,3-1,3.36,1.5,19716406
+Ekstraklasa,27919,2026-08-02 15:30,Śląsk Wrocław,Raków Częstochowa,2-1,2.6,3.36,19716404
+Ekstraklasa,27919,2026-08-02 18:15,Katowice,Radomiak Radom,3-1,4.5,1.32,19716405
+Ekstraklasa,27919,2026-08-03 17:00,Cracovia Kraków,Pogoń Szczecin,0-2,3.24,1.82,19716407
+Ekstraklasa,27919,2026-08-07 18:30,Wisła Kraków,Wisła Płock,2-1,2.38,3.42,19716400
+Ekstraklasa,27919,2026-08-08 12:45,Radomiak Radom,Górnik Zabrze,1-3,3.06,3.7,19716399
+Ekstraklasa,27919,2026-08-08 15:30,Pogoń Szczecin,Motor Lublin,3-1,3.68,2.12,19716398
+Ekstraklasa,27919,2026-08-08 18:15,Korona Kielce,Legia Warszawa,1-1,1.78,1.54,19716401
+Ekstraklasa,27919,2026-08-09 12:45,Śląsk Wrocław,Cracovia Kraków,0-0,1.06,2.46,19716395
+Ekstraklasa,27919,2026-08-09 15:30,Lech Poznań,Piast Gliwice,3-0,4.64,1.6,19716393
+Ekstraklasa,27919,2026-08-09 18:15,Jagiellonia Białystok,Widzew Lodz,0-2,2.74,2.9,19716394
+Ekstraklasa,27919,2026-08-14 18:30,Legia Warszawa,Radomiak Radom,5-0,3.12,1.2,19716390
+Ekstraklasa,27919,2026-08-15 12:45,Zagłębie Lubin,Śląsk Wrocław,2-1,1.88,1.44,19716385
+Ekstraklasa,27919,2026-08-15 15:30,Piast Gliwice,Wieczysta Kraków,3-4,3.12,3.78,19716388
+Ekstraklasa,27919,2026-08-15 18:15,Widzew Lodz,Korona Kielce,1-2,2.9,3.12,19716389
+Ekstraklasa,27919,2026-08-16 12:45,Motor Lublin,Katowice,1-0,3.12,2.22,19716392
+Ekstraklasa,27919,2026-08-16 15:30,Cracovia Kraków,Raków Częstochowa,2-1,4.24,1.78,19716391
+Ekstraklasa,27919,2026-08-16 18:15,Górnik Zabrze,Wisła Kraków,2-1,2.2,2.62,19716386
+Ekstraklasa,27919,2026-08-21 18:30,Cracovia Kraków,Wieczysta Kraków,3-2,3.6,2.44,19716382
+Ekstraklasa,27919,2026-08-22 12:45,Korona Kielce,Motor Lublin,1-1,2.24,1.66,19716383
+Ekstraklasa,27919,2026-08-22 15:30,Piast Gliwice,Legia Warszawa,1-1,1.78,1.78,19716376
+Ekstraklasa,27919,2026-08-22 18:15,Śląsk Wrocław,Widzew Lodz,3-3,3.8,3.16,19716377
+Ekstraklasa,27919,2026-08-23 12:45,Radomiak Radom,Zagłębie Lubin,0-0,2.3,1.54,19716381
+Ekstraklasa,27919,2026-08-23 15:30,Katowice,Wisła Płock,5-0,3.56,3.2,19716378
+Ekstraklasa,27919,2026-08-23 18:15,Pogoń Szczecin,Wisła Kraków,2-2,3.1,1.78,19716380
+Ekstraklasa,27919,2026-08-28 16:00,Wisła Płock,Korona Kielce,0-2,3.02,1.76,19716366
+Ekstraklasa,27919,2026-08-28 18:30,Legia Warszawa,Śląsk Wrocław,1-1,3.26,2.72,19716371
+Ekstraklasa,27919,2026-08-29 10:15,Radomiak Radom,Cracovia Kraków,2-1,3.14,4.92,19716372
+Ekstraklasa,27919,2026-08-29 12:45,Motor Lublin,Piast Gliwice,0-2,1.4,3.84,19716374
+Ekstraklasa,27919,2026-08-29 15:30,Wisła Kraków,Wieczysta Kraków,2-0,3.04,2.62,19716373
+Ekstraklasa,27919,2026-08-29 18:15,Zagłębie Lubin,Pogoń Szczecin,0-0,3.18,0.98,19716367
+Ekstraklasa,27919,2026-08-30 12:45,Raków Częstochowa,Jagiellonia Białystok,2-5,2.0,5.58,19716370
+Ekstraklasa,27919,2026-08-30 15:30,Górnik Zabrze,Katowice,2-3,3.02,3.44,19716368
+Ekstraklasa,27919,2026-08-30 18:15,Widzew Lodz,Lech Poznań,2-3,2.66,3.66,19716369
+Ekstraklasa,27919,2026-09-03 16:00,Raków Częstochowa,Górnik Zabrze,1-2,2.5,2.1,19716379
+Ekstraklasa,27919,2026-09-03 18:30,Lech Poznań,Jagiellonia Białystok,2-1,3.4,1.04,19716375
+Ekstraklasa,27919,2026-09-04 18:30,Piast Gliwice,Katowice,3-0,2.7,2.42,19716359
+Ekstraklasa,27919,2026-09-05 12:45,Widzew Lodz,Radomiak Radom,0-0,1.96,2.4,19716360
+Ekstraklasa,27919,2026-09-05 15:30,Korona Kielce,Wisła Kraków,1-1,2.48,3.04,19716364
+Ekstraklasa,27919,2026-09-05 18:15,Motor Lublin,Legia Warszawa,2-3,3.22,3.04,19716365
+Ekstraklasa,27919,2026-09-06 12:45,Cracovia Kraków,Górnik Zabrze,0-1,0.86,2.32,19716362
+Ekstraklasa,27919,2026-09-06 15:30,Lech Poznań,Raków Częstochowa,1-0,4.96,0.7,19716357
+Ekstraklasa,27919,2026-09-06 18:15,Jagiellonia Białystok,Śląsk Wrocław,2-1,1.66,2.72,19716358
+Ekstraklasa,27919,2026-09-07 16:00,Wieczysta Kraków,Zagłębie Lubin,1-1,3.14,2.44,19716363
+Ekstraklasa,27919,2026-09-07 18:30,Pogoń Szczecin,Wisła Płock,1-1,2.48,4.5,19716361
+Ekstraklasa,27919,2026-09-11 16:00,Raków Częstochowa,Motor Lublin,2-1,3.0,3.74,19716352
+Ekstraklasa,27919,2026-09-11 18:30,Wisła Kraków,Jagiellonia Białystok,2-0,3.82,0.58,19716356
+Ekstraklasa,27919,2026-09-12 12:45,Śląsk Wrocław,Korona Kielce,1-2,3.16,3.96,19716351
+Ekstraklasa,27919,2026-09-12 15:30,Górnik Zabrze,Lech Poznań,2-1,2.44,0.82,19716350
+Ekstraklasa,27919,2026-09-12 18:15,Zagłębie Lubin,Katowice,2-1,3.76,1.66,19716349
+Ekstraklasa,27919,2026-09-13 10:15,Wisła Płock,Cracovia Kraków,3-1,2.9,1.26,19716348
+Ekstraklasa,27919,2026-09-13 12:45,Pogoń Szczecin,Wieczysta Kraków,2-0,4.2,1.84,19716353
+Ekstraklasa,27919,2026-09-13 15:30,Legia Warszawa,Widzew Lodz,1-1,2.68,1.72,19716354
+Ekstraklasa,27919,2026-09-14 17:00,Radomiak Radom,Piast Gliwice,0-2,5.32,2.56,19716355
+Ekstraklasa,27919,2026-09-15 16:00,Raków Częstochowa,Zagłębie Lubin,2-3,3.64,2.54,19716397
+Ekstraklasa,27919,2026-09-15 18:30,Korona Kielce,Górnik Zabrze,0-2,0.12,2.22,19716409
+Ekstraklasa,27919,2026-09-18 16:30,Widzew Lodz,Wieczysta Kraków,2-2,2.52,2.72,19716343
+Ekstraklasa,27919,2026-09-18 18:30,Wisła Kraków,Śląsk Wrocław,2-1,4.0,1.3,19716345
+Ekstraklasa,27919,2026-09-19 12:45,Korona Kielce,Raków Częstochowa,3-2,5.2,3.3,19716346
+Ekstraklasa,27919,2026-09-19 15:30,Katowice,Cracovia Kraków,3-2,3.82,2.18,19716344
+Ekstraklasa,27919,2026-09-19 18:15,Motor Lublin,Górnik Zabrze,0-0,1.5,1.78,19716347
+Ekstraklasa,27919,2026-09-20 10:15,Piast Gliwice,Pogoń Szczecin,1-2,1.88,2.2,19716342
+Ekstraklasa,27919,2026-09-20 12:45,Zagłębie Lubin,Wisła Płock,0-2,2.78,2.2,19716340
+Ekstraklasa,27919,2026-09-20 15:30,Jagiellonia Białystok,Legia Warszawa,1-3,2.8,2.1,19716341
+Ekstraklasa,27919,2026-09-20 18:15,Lech Poznań,Radomiak Radom,5-1,5.78,2.1,19716339
+Ekstraklasa,27919,2026-10-09 16:00,Wieczysta Kraków,Wisła Płock,3-0,3.06,2.22,19716338
+Ekstraklasa,27919,2026-10-09 18:30,Raków Częstochowa,Katowice,1-4,2.24,4.8,19716333
+Ekstraklasa,27919,2026-10-10 12:45,Cracovia Kraków,Zagłębie Lubin,3-1,3.12,2.56,19716337
+Ekstraklasa,27919,2026-10-10 15:30,Śląsk Wrocław,Lech Poznań,1-4,1.58,2.9,19716332
+Ekstraklasa,27919,2026-10-10 18:15,Jagiellonia Białystok,Górnik Zabrze,1-3,1.6,4.0,19716330
+Ekstraklasa,27919,2026-10-11 12:45,Piast Gliwice,Widzew Lodz,2-1,3.02,2.8,19716331
+Ekstraklasa,27919,2026-10-11 15:30,Pogoń Szczecin,Korona Kielce,2-0,1.42,1.96,19716334
+Ekstraklasa,27919,2026-10-11 18:15,Legia Warszawa,Wisła Kraków,2-0,3.22,2.72,19716335
+Ekstraklasa,27919,2026-10-12 16:00,Radomiak Radom,Motor Lublin,2-3,1.08,4.86,19716336
+Ekstraklasa,27919,2026-10-12 18:30,Katowice,Wieczysta Kraków,2-1,1.6,2.8,19716396
+Ekstraklasa,27919,2026-10-16 16:00,Wieczysta Kraków,Raków Częstochowa,1-2,2.62,5.36,19716328
+Ekstraklasa,27919,2026-10-16 18:30,Widzew Lodz,Wisła Kraków,0-0,1.26,3.26,19716325
+Ekstraklasa,27919,2026-10-17 12:45,Motor Lublin,Śląsk Wrocław,3-2,6.0,1.86,19716329
+Ekstraklasa,27919,2026-10-17 15:30,Katowice,Pogoń Szczecin,0-1,2.58,3.06,19716326
+Ekstraklasa,27919,2026-10-17 18:15,Cracovia Kraków,Legia Warszawa,1-1,1.5,1.56,19716327
+Ekstraklasa,27919,2026-10-18 10:15,Górnik Zabrze,Piast Gliwice,1-1,3.28,1.26,19716324
+Ekstraklasa,27919,2026-10-18 12:45,Zagłębie Lubin,Jagiellonia Białystok,1-0,2.44,2.68,19716323
+Ekstraklasa,27919,2026-10-18 15:30,Lech Poznań,Korona Kielce,6-1,4.12,2.28,19716321
+Ekstraklasa,27919,2026-10-19 17:00,Wisła Płock,Radomiak Radom,1-0,0.8,1.74,19716322
+Ekstraklasa,27919,2026-10-23 16:00,Motor Lublin,Zagłębie Lubin,2-2,3.88,1.82,19716320
+Ekstraklasa,27919,2026-10-23 18:30,Widzew Lodz,Górnik Zabrze,1-1,2.32,3.32,19716314
+Ekstraklasa,27919,2026-10-24 10:15,Piast Gliwice,Cracovia Kraków,3-1,2.9,2.72,19716313
+Ekstraklasa,27919,2026-10-24 12:45,Korona Kielce,Katowice,1-0,3.06,1.48,19716319
+Ekstraklasa,27919,2026-10-24 15:30,Pogoń Szczecin,Radomiak Radom,4-3,3.04,3.74,19716316
+Ekstraklasa,27919,2026-10-24 18:15,Wisła Kraków,Raków Częstochowa,2-1,2.82,2.06,19716318
+Ekstraklasa,27919,2026-10-25 11:15,Śląsk Wrocław,Wieczysta Kraków,2-0,2.9,2.4,19716315
+Ekstraklasa,27919,2026-10-25 13:45,Jagiellonia Białystok,Wisła Płock,1-0,2.7,1.58,19716312
+Ekstraklasa,27919,2026-10-25 16:30,Legia Warszawa,Lech Poznań,1-2,4.12,2.32,19716317
+Ekstraklasa,27919,2026-10-30 17:00,Cracovia Kraków,Motor Lublin,1-2,3.58,3.74,19716310
+Ekstraklasa,27919,2026-10-30 19:30,Górnik Zabrze,Legia Warszawa,0-0,1.08,0.52,19716306
+Ekstraklasa,27919,2026-10-31 11:15,Wisła Płock,Piast Gliwice,2-2,2.7,2.9,19716304
+Ekstraklasa,27919,2026-10-31 13:45,Wieczysta Kraków,Jagiellonia Białystok,1-3,4.04,4.8,19716311
+Ekstraklasa,27919,2026-10-31 16:30,Lech Poznań,Wisła Kraków,3-1,4.02,2.46,19716303
+Ekstraklasa,27919,2026-10-31 19:15,Katowice,Widzew Lodz,3-2,2.98,2.22,19716307
+Ekstraklasa,27919,2026-11-02 17:00,Zagłębie Lubin,Korona Kielce,1-0,1.72,1.9,19716305
+Ekstraklasa,27919,2026-11-02 17:00,Radomiak Radom,Śląsk Wrocław,3-1,4.2,2.44,19716309
+Ekstraklasa,27919,2026-11-02 19:30,Raków Częstochowa,Pogoń Szczecin,3-1,3.02,0.98,19716308
+Ekstraklasa,27919,2026-11-06 17:00,Motor Lublin,Wisła Płock,3-2,5.12,2.26,19716302
+Ekstraklasa,27919,2026-11-06 19:30,Wisła Kraków,Cracovia Kraków,2-1,3.22,2.62,19716300
+Ekstraklasa,27919,2026-11-07 11:15,Korona Kielce,Radomiak Radom,0-2,4.92,2.22,19716301
+Ekstraklasa,27919,2026-11-07 13:45,Śląsk Wrocław,Piast Gliwice,0-0,1.6,1.96,19716298
+Ekstraklasa,27919,2026-11-07 16:30,Górnik Zabrze,Wieczysta Kraków,2-1,5.32,1.3,19716295
+Ekstraklasa,27919,2026-11-07 19:15,Widzew Lodz,Pogoń Szczecin,3-0,3.3,1.22,19716297
+Ekstraklasa,27919,2026-11-08 13:45,Jagiellonia Białystok,Katowice,1-0,2.64,1.72,19716296
+Ekstraklasa,27919,2026-11-08 16:30,Legia Warszawa,Raków Częstochowa,2-4,2.28,3.84,19716299
+Ekstraklasa,27919,2026-11-08 19:15,Lech Poznań,Zagłębie Lubin,2-2,4.84,1.8,19716294
+Ekstraklasa,27919,2026-11-20 17:00,Piast Gliwice,Korona Kielce,2-0,3.62,2.9,19716287
+Ekstraklasa,27919,2026-11-20 19:30,Pogoń Szczecin,Śląsk Wrocław,1-2,4.4,2.54,19716290
+Ekstraklasa,27919,2026-11-21 13:45,Cracovia Kraków,Jagiellonia Białystok,3-1,3.44,3.3,19716292
+Ekstraklasa,27919,2026-11-21 16:30,Zagłębie Lubin,Górnik Zabrze,2-0,3.02,1.76,19716286
+Ekstraklasa,27919,2026-11-21 19:45,Radomiak Radom,Wisła Kraków,0-0,0.92,2.82,19716291
+Ekstraklasa,27919,2026-11-22 11:15,Raków Częstochowa,Widzew Lodz,3-1,4.66,0.98,19716289
+Ekstraklasa,27919,2026-11-22 13:45,Katowice,Lech Poznań,0-1,2.26,2.84,19716288
+Ekstraklasa,27919,2026-11-22 16:30,Wisła Płock,Legia Warszawa,0-1,1.38,4.86,19716285
+Ekstraklasa,27919,2026-11-23 18:00,Wieczysta Kraków,Motor Lublin,2-1,2.96,3.7,19716293
+Ekstraklasa,27919,2026-11-27 17:00,Raków Częstochowa,Piast Gliwice,1-2,2.5,2.02,19716281
+Ekstraklasa,27919,2026-11-27 19:30,Górnik Zabrze,Wisła Płock,3-2,3.28,2.44,19716277
+Ekstraklasa,27919,2026-11-28 13:45,Widzew Lodz,Zagłębie Lubin,2-0,2.52,2.64,19716279
+Ekstraklasa,27919,2026-11-28 16:30,Śląsk Wrocław,Katowice,0-3,2.34,4.7,19716280
+Ekstraklasa,27919,2026-11-28 19:15,Wisła Kraków,Motor Lublin,1-1,3.08,1.38,19716283
+Ekstraklasa,27919,2026-11-29 13:45,Lech Poznań,Pogoń Szczecin,0-3,2.16,3.34,19716276
+Ekstraklasa,27919,2026-11-29 16:30,Legia Warszawa,Wieczysta Kraków,2-0,4.36,0.92,19716282
+Ekstraklasa,27919,2026-11-29 19:15,Jagiellonia Białystok,Radomiak Radom,2-1,3.34,1.36,19716278
+Ekstraklasa,27919,2026-11-30 18:00,Korona Kielce,Cracovia Kraków,0-1,1.84,1.48,19716284
+Ekstraklasa,27919,2026-12-04 17:00,Wieczysta Kraków,Korona Kielce,2-3,1.08,3.82,19716274
+Ekstraklasa,27919,2026-12-04 19:30,Zagłębie Lubin,Wisła Kraków,1-0,1.62,2.02,19716268
+Ekstraklasa,27919,2026-12-05 13:45,Cracovia Kraków,Widzew Lodz,3-1,3.78,1.58,19716273
+Ekstraklasa,27919,2026-12-05 16:30,Motor Lublin,Lech Poznań,2-2,2.06,2.1,19716275
+Ekstraklasa,27919,2026-12-05 19:15,Katowice,Legia Warszawa,1-1,2.78,1.82,19716270
+Ekstraklasa,27919,2026-12-06 11:15,Radomiak Radom,Raków Częstochowa,0-5,0.615,2.856,19716272
+Ekstraklasa,27919,2026-12-06 13:45,Pogoń Szczecin,Górnik Zabrze,0-2,1.659,0.878,19716271
+Ekstraklasa,27919,2026-12-06 16:30,Piast Gliwice,Jagiellonia Białystok,0-1,1.754,1.848,19716269
+Ekstraklasa,27919,2026-12-07 18:00,Wisła Płock,Śląsk Wrocław,1-0,2.104,1.168,19716267

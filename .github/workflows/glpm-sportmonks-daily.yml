@@ -3,6 +3,13 @@ name: GLPM SportMonks daily sync
 # Morning discovers today's slate (in GLPM_MATCHDAY_TIMEZONE), then a dispatcher
 # fires lineup / results / night refresh when due.
 #
+# Expected Goals: morning / results / refresh each run enrichRecentExpectedXg so
+# finished matches across ALL product leagues (EPL, Championship, Eredivisie,
+# Serie A, Bundesliga, La Liga, Eerste Divisie, Ekstraklasa) permanently store
+# SportMonks team xG (type 5304) once published. Historical proxy rows stay until
+# SM returns data; schedules cron skips expected but preserve-on-reingest keeps
+# provider xG forever.
+#
 # Night refresh (refresh phase) trains engines, runs glpm:backfill-vs-style for
 # CX style-lift charts, then force-writes upcoming GLPM prediction snapshots.
 #

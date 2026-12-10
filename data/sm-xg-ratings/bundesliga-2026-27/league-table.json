@@ -1,0 +1,200 @@
+[
+  {
+    "team_sm_id": 503,
+    "team": "FC Bayern M\u00fcnchen",
+    "matches": 12,
+    "goals": 31.0,
+    "ga": 10.0,
+    "xG": 33.6601,
+    "xGA": 13.3674,
+    "goals_minus_xg": -2.6601,
+    "number": 1
+  },
+  {
+    "team_sm_id": 277,
+    "team": "RB Leipzig",
+    "matches": 12,
+    "goals": 35.0,
+    "ga": 19.0,
+    "xG": 30.864400000000003,
+    "xGA": 18.996,
+    "goals_minus_xg": 4.135599999999997,
+    "number": 2
+  },
+  {
+    "team_sm_id": 3321,
+    "team": "Bayer 04 Leverkusen",
+    "matches": 12,
+    "goals": 29.0,
+    "ga": 19.0,
+    "xG": 28.825900000000004,
+    "xGA": 17.3931,
+    "goals_minus_xg": 0.1740999999999957,
+    "number": 3
+  },
+  {
+    "team_sm_id": 90,
+    "team": "FC Augsburg",
+    "matches": 12,
+    "goals": 29.0,
+    "ga": 21.0,
+    "xG": 25.859900000000003,
+    "xGA": 25.186200000000007,
+    "goals_minus_xg": 3.140099999999997,
+    "number": 4
+  },
+  {
+    "team_sm_id": 3319,
+    "team": "VfB Stuttgart",
+    "matches": 12,
+    "goals": 19.0,
+    "ga": 22.0,
+    "xG": 24.549299999999995,
+    "xGA": 27.8726,
+    "goals_minus_xg": -5.549299999999995,
+    "number": 5
+  },
+  {
+    "team_sm_id": 794,
+    "team": "FSV Mainz 05",
+    "matches": 12,
+    "goals": 24.0,
+    "ga": 24.0,
+    "xG": 22.860599999999998,
+    "xGA": 21.697599999999998,
+    "goals_minus_xg": 1.139400000000002,
+    "number": 6
+  },
+  {
+    "team_sm_id": 3543,
+    "team": "SC Freiburg",
+    "matches": 12,
+    "goals": 24.0,
+    "ga": 13.0,
+    "xG": 22.3764,
+    "xGA": 14.7717,
+    "goals_minus_xg": 1.6235999999999997,
+    "number": 7
+  },
+  {
+    "team_sm_id": 366,
+    "team": "Eintracht Frankfurt",
+    "matches": 12,
+    "goals": 20.0,
+    "ga": 23.0,
+    "xG": 22.2325,
+    "xGA": 24.0175,
+    "goals_minus_xg": -2.2325000000000017,
+    "number": 8
+  },
+  {
+    "team_sm_id": 2726,
+    "team": "TSG Hoffenheim",
+    "matches": 12,
+    "goals": 17.0,
+    "ga": 23.0,
+    "xG": 21.8961,
+    "xGA": 21.0118,
+    "goals_minus_xg": -4.896100000000001,
+    "number": 9
+  },
+  {
+    "team_sm_id": 82,
+    "team": "Werder Bremen",
+    "matches": 12,
+    "goals": 25.0,
+    "ga": 20.0,
+    "xG": 20.844200000000004,
+    "xGA": 20.8641,
+    "goals_minus_xg": 4.155799999999996,
+    "number": 10
+  },
+  {
+    "team_sm_id": 3588,
+    "team": "Elversberg",
+    "matches": 12,
+    "goals": 22.0,
+    "ga": 26.0,
+    "xG": 19.7961,
+    "xGA": 25.5116,
+    "goals_minus_xg": 2.203900000000001,
+    "number": 11
+  },
+  {
+    "team_sm_id": 68,
+    "team": "Borussia Dortmund",
+    "matches": 12,
+    "goals": 19.0,
+    "ga": 9.0,
+    "xG": 19.714900000000004,
+    "xGA": 16.6088,
+    "goals_minus_xg": -0.7149000000000036,
+    "number": 12
+  },
+  {
+    "team_sm_id": 3320,
+    "team": "FC K\u00f6ln",
+    "matches": 12,
+    "goals": 16.0,
+    "ga": 17.0,
+    "xG": 18.892400000000002,
+    "xGA": 18.6901,
+    "goals_minus_xg": -2.892400000000002,
+    "number": 13
+  },
+  {
+    "team_sm_id": 2642,
+    "team": "Paderborn",
+    "matches": 12,
+    "goals": 16.0,
+    "ga": 17.0,
+    "xG": 18.571199999999997,
+    "xGA": 21.707700000000003,
+    "goals_minus_xg": -2.5711999999999975,
+    "number": 14
+  },
+  {
+    "team_sm_id": 683,
+    "team": "Borussia M\u00f6nchengladbach",
+    "matches": 12,
+    "goals": 16.0,
+    "ga": 32.0,
+    "xG": 18.1996,
+    "xGA": 28.829899999999995,
+    "goals_minus_xg": -2.1996,
+    "number": 15
+  },
+  {
+    "team_sm_id": 2708,
+    "team": "Hamburger SV",
+    "matches": 12,
+    "goals": 12.0,
+    "ga": 25.0,
+    "xG": 16.3023,
+    "xGA": 21.4063,
+    "goals_minus_xg": -4.302299999999999,
+    "number": 16
+  },
+  {
+    "team_sm_id": 67,
+    "team": "Schalke 04",
+    "matches": 12,
+    "goals": 6.0,
+    "ga": 20.0,
+    "xG": 14.773900000000001,
+    "xGA": 26.1448,
+    "goals_minus_xg": -8.773900000000001,
+    "number": 17
+  },
+  {
+    "team_sm_id": 1079,
+    "team": "FC Union Berlin",
+    "matches": 12,
+    "goals": 10.0,
+    "ga": 30.0,
+    "xG": 13.0654,
+    "xGA": 29.208,
+    "goals_minus_xg": -3.0654000000000003,
+    "number": 18
+  }
+]

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 Patch Attack / Defence / Finishing from SportMonks provider xG season aggregates
-for Championship and Eredivisie (no Understat coverage).
+for all GLPM product leagues (2026/27).
 
 Requires non-proxy team xG in glpm_match_team_stats (from /expected/fixtures ingest).
-Falls back is handled by the TS overlay router (standings GF/GA) when fill is low.
+Fallback is handled by the TS overlay router (standings GF/GA) when fill is low.
 
 Usage:
-  python3 scripts/glpm_import_sm_xg_season_ratings.py --season-id 27903
+  python3 scripts/glpm_import_sm_xg_season_ratings.py --season-id 28083
   python3 scripts/glpm_import_sm_xg_season_ratings.py --all
   python3 scripts/glpm_import_sm_xg_season_ratings.py --dry-run
 """
@@ -34,14 +34,14 @@ EARLY_FULL_MATCHES = 20.0
 
 SEASONS = [
     {
-        "key": "eredivisie-2026-sm-xg",
-        "label": "Eredivisie",
-        "season_sm_id": 27958,
-        "competition_sm_id": 72,
+        "key": "epl-2026-sm-xg",
+        "label": "Premier League",
+        "season_sm_id": 28083,
+        "competition_sm_id": 8,
         "as_of_date": "2026-09-07",
-        "expected_teams": 18,
+        "expected_teams": 20,
         "min_matches": 6,
-        "data_dir": ROOT / "data" / "sm-xg-ratings" / "eredivisie-2026-27",
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "epl-2026-27",
     },
     {
         "key": "championship-2026-sm-xg",
@@ -52,6 +52,66 @@ SEASONS = [
         "expected_teams": 24,
         "min_matches": 6,
         "data_dir": ROOT / "data" / "sm-xg-ratings" / "championship-2026-27",
+    },
+    {
+        "key": "eredivisie-2026-sm-xg",
+        "label": "Eredivisie",
+        "season_sm_id": 27958,
+        "competition_sm_id": 72,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 18,
+        "min_matches": 6,
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "eredivisie-2026-27",
+    },
+    {
+        "key": "serie_a-2026-sm-xg",
+        "label": "Serie A",
+        "season_sm_id": 27895,
+        "competition_sm_id": 384,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 20,
+        "min_matches": 6,
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "serie-a-2026-27",
+    },
+    {
+        "key": "bundesliga-2026-sm-xg",
+        "label": "Bundesliga",
+        "season_sm_id": 28321,
+        "competition_sm_id": 82,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 18,
+        "min_matches": 6,
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "bundesliga-2026-27",
+    },
+    {
+        "key": "la_liga-2026-sm-xg",
+        "label": "La Liga",
+        "season_sm_id": 27965,
+        "competition_sm_id": 564,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 20,
+        "min_matches": 6,
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "la-liga-2026-27",
+    },
+    {
+        "key": "eerste-2026-sm-xg",
+        "label": "Eerste Divisie",
+        "season_sm_id": 28037,
+        "competition_sm_id": 74,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 20,
+        "min_matches": 6,
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "eerste-divisie-2026-27",
+    },
+    {
+        "key": "ekstraklasa-2026-sm-xg",
+        "label": "Ekstraklasa",
+        "season_sm_id": 27919,
+        "competition_sm_id": 453,
+        "as_of_date": "2026-09-07",
+        "expected_teams": 18,
+        "min_matches": 6,
+        "data_dir": ROOT / "data" / "sm-xg-ratings" / "ekstraklasa-2026-27",
     },
 ]
 
@@ -99,11 +159,30 @@ def rest(
         raise RuntimeError(f"{method} {path} -> {e.code}: {e.read().decode()[:800]}") from e
 
 
-def _is_proxy_xg(payload: Any) -> bool | None:
+def _is_proxy_xg(payload: Any, xg_source: Any = None) -> bool | None:
+    """
+    Return True if shot-proxy, False if provider-grade, None if unknown.
+    Prefer explicit payload.xg_proxy; treat known provider sources as non-proxy.
+    """
+    if isinstance(xg_source, str) and xg_source.lower() in (
+        "sportmonks",
+        "understat",
+        "xgscore",
+        "wyscout",
+    ):
+        return False
     if not isinstance(payload, dict):
         return None
     if isinstance(payload.get("xg_proxy"), bool):
         return bool(payload["xg_proxy"])
+    provider = payload.get("xg_provider")
+    if isinstance(provider, str) and provider.lower() in (
+        "sportmonks",
+        "understat",
+        "xgscore",
+        "wyscout",
+    ):
+        return False
     if isinstance(payload.get("xg_from_proxy"), bool):
         return bool(payload["xg_from_proxy"])
     return None
@@ -156,7 +235,7 @@ def build_table_from_provider_xg(
                 (
                     "glpm_match_team_stats?"
                     f"match_sm_id=in.({ids_csv})"
-                    "&select=match_sm_id,team_sm_id,is_home,goals,xg,xg_conceded,payload"
+                    "&select=match_sm_id,team_sm_id,is_home,goals,xg,xg_conceded,xg_source,payload"
                     "&limit=500"
                 ),
             )
@@ -175,7 +254,9 @@ def build_table_from_provider_xg(
             ]
             if not with_xg:
                 continue
-            proxies = [_is_proxy_xg(r.get("payload")) for r in with_xg]
+            proxies = [
+                _is_proxy_xg(r.get("payload"), r.get("xg_source")) for r in with_xg
+            ]
             any_provider = any(p is False for p in proxies)
             all_proxy = len(proxies) > 0 and all(p is True for p in proxies)
             if not any_provider:
@@ -184,7 +265,11 @@ def build_table_from_provider_xg(
                 continue
 
             provider_matches += 1
-            provider_rows = [r for r in with_xg if _is_proxy_xg(r.get("payload")) is not True]
+            provider_rows = [
+                r
+                for r in with_xg
+                if _is_proxy_xg(r.get("payload"), r.get("xg_source")) is not True
+            ]
             m = match_by_id.get(mid, {})
             home_id = int(m["home_team_sm_id"]) if m else None
             away_id = int(m["away_team_sm_id"]) if m else None

@@ -58,14 +58,25 @@ type TeamMatchXg = {
 };
 
 function isProxyRow(row: MatchTeamStatRow): boolean {
-  if (row.xg_source === "sportmonks" || row.xg_source === "understat") {
+  if (
+    row.xg_source === "sportmonks" ||
+    row.xg_source === "understat" ||
+    row.xg_source === "xgscore" ||
+    row.xg_source === "wyscout"
+  ) {
     return false;
   }
   if (!row.payload || typeof row.payload !== "object") {
     // No source and no payload flag → treat as proxy only when xg present without provenance
     return true;
   }
-  const payload = row.payload as { xg_proxy?: boolean };
+  const payload = row.payload as { xg_proxy?: boolean; xg_provider?: string };
+  if (
+    typeof payload.xg_provider === "string" &&
+    ["sportmonks", "understat", "xgscore", "wyscout"].includes(payload.xg_provider)
+  ) {
+    return false;
+  }
   if (typeof payload.xg_proxy === "boolean") return payload.xg_proxy;
   return row.xg_source == null;
 }
