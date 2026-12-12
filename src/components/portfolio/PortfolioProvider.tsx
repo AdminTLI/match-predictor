@@ -66,22 +66,11 @@ type PortfolioContextValue = {
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
-/** Loose JSON body from portfolio API routes. */
-type ApiJson = {
-  error?: string;
-  follow?: PortfolioFollow;
-  item?: PortfolioSlipItem;
-  position?: PortfolioPosition;
-  positions?: PortfolioPosition[];
-  bookmaker?: PortfolioBookmaker;
-  bookmakers?: PortfolioBookmaker[];
-  follows?: PortfolioFollow[];
-  items?: PortfolioSlipItem[];
-};
-
-async function readJson(res: Response): Promise<ApiJson | null> {
+// Portfolio route payloads vary by endpoint; keep this intentionally loose.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function readJson(res: Response): Promise<any> {
   try {
-    return (await res.json()) as ApiJson;
+    return await res.json();
   } catch {
     return null;
   }

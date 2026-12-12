@@ -160,7 +160,7 @@ export function SyncHealthPanel({
                 </span>
               </div>
               <p className="mt-3 text-sm font-semibold tabular-nums text-foreground">
-                {relativeTime(phase.lastSuccessAt, now)}
+                {relativeTime(phase.lastSuccessAt, nowMs)}
               </p>
               <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
                 {phase.lastSuccessAt
@@ -209,7 +209,7 @@ export function SyncHealthPanel({
                     {row.phase}
                   </span>
                   <span className="tabular-nums text-slate-500 dark:text-slate-400">
-                    due {shortDateTime(row.dueAt)} ({relativeTime(row.dueAt, now)})
+                    due {shortDateTime(row.dueAt)} ({relativeTime(row.dueAt, nowMs)})
                   </span>
                 </li>
               ))}
