@@ -1,6 +1,7 @@
 import { tryCreateServiceClient } from "@/lib/supabase";
 
 export type UntypedFrom = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase from()
   from: (table: string) => any;
 };
 

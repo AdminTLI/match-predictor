@@ -7,6 +7,7 @@ import {
 } from "@/lib/portfolio/bookmakers";
 
 export type UntypedFrom = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped Supabase from()
   from: (table: string) => any;
 };
 

@@ -372,7 +372,7 @@ export function ValueBoardClient({
       keys.add(`${p.matchSmId}:${p.rowId}`);
     }
     return keys;
-  }, [portfolio?.ready, portfolio?.positions]);
+  }, [portfolio]);
 
   const filtered = useMemo(() => {
     const bankroll = parseBankrollEuros(filters.bankroll, 100);

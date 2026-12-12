@@ -38,10 +38,10 @@ const PHASE_COPY: Record<
 
 function phaseFreshness(
   lastSuccessAt: string | null,
-  now = Date.now()
+  nowMs: number
 ): "fresh" | "aging" | "stale" | "never" {
   if (!lastSuccessAt) return "never";
-  const age = now - Date.parse(lastSuccessAt);
+  const age = nowMs - Date.parse(lastSuccessAt);
   if (!Number.isFinite(age)) return "never";
   if (age <= 18 * 3_600_000) return "fresh";
   if (age <= 48 * 3_600_000) return "aging";
@@ -87,14 +87,16 @@ export function SyncHealthPanel({
   sync: SyncStatusPayload | null;
 }) {
   const [showStale, setShowStale] = useState(false);
-  const now = useMemo(() => Date.now(), [sync?.generatedAt]);
-
+  // Use payload clock so render stays pure (no Date.now during render).
+  const generatedAt = sync?.generatedAt ?? null;
+  const parsedNow = generatedAt ? Date.parse(generatedAt) : NaN;
+  const nowMs = Number.isFinite(parsedNow) ? parsedNow : 0;
   const phases = sync?.health.phases ?? [];
   const stale = sync?.health.staleWindows ?? [];
   const failed = sync?.health.failedFixtureHints ?? 0;
 
   const overview = useMemo(() => {
-    const kinds = phases.map((p) => phaseFreshness(p.lastSuccessAt, now));
+    const kinds = phases.map((p) => phaseFreshness(p.lastSuccessAt, nowMs));
     return {
       fresh: kinds.filter((k) => k === "fresh").length,
       attention: kinds.filter((k) => k === "aging" || k === "stale" || k === "never")
@@ -102,7 +104,7 @@ export function SyncHealthPanel({
       staleWindows: stale.length,
       failed,
     };
-  }, [phases, stale.length, failed, now]);
+  }, [phases, stale, failed, nowMs]);
 
   return (
     <AdminSection
@@ -137,7 +139,7 @@ export function SyncHealthPanel({
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {phases.map((phase) => {
           const copy = PHASE_COPY[phase.phase];
-          const kind = phaseFreshness(phase.lastSuccessAt, now);
+          const kind = phaseFreshness(phase.lastSuccessAt, nowMs);
           const styles = freshnessStyles(kind);
           return (
             <div

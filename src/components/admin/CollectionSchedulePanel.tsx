@@ -86,7 +86,8 @@ export function CollectionSchedulePanel({
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<"all" | "active" | "overdue">("all");
-  const nowIso = sync?.generatedAt ?? new Date().toISOString();
+  // Prefer payload clock so render stays pure (no Date.now / new Date).
+  const nowIso = sync?.generatedAt ?? "1970-01-01T00:00:00.000Z";
   const nowMs = Date.parse(nowIso);
 
   const windows = useMemo(() => {

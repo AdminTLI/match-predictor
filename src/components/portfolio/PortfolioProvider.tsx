@@ -66,9 +66,22 @@ type PortfolioContextValue = {
 
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
-async function readJson(res: Response): Promise<any> {
+/** Loose JSON body from portfolio API routes. */
+type ApiJson = {
+  error?: string;
+  follow?: PortfolioFollow;
+  item?: PortfolioSlipItem;
+  position?: PortfolioPosition;
+  positions?: PortfolioPosition[];
+  bookmaker?: PortfolioBookmaker;
+  bookmakers?: PortfolioBookmaker[];
+  follows?: PortfolioFollow[];
+  items?: PortfolioSlipItem[];
+};
+
+async function readJson(res: Response): Promise<ApiJson | null> {
   try {
-    return await res.json();
+    return (await res.json()) as ApiJson;
   } catch {
     return null;
   }
