@@ -341,6 +341,104 @@ export async function loadLatestTotoPricesForMatches(
   return map;
 }
 
+export type BoardOddsHistoryPoint = {
+  decimalOdds: number;
+  capturedAt: string;
+};
+
+/**
+ * Ascending odds history per match×selection (same book as the latest price).
+ * Used by /value Move: delta vs first filter-qualifying snapshot.
+ */
+export async function loadOddsHistoryForMatches(
+  matchSmIds: number[],
+  latestByMatch: Map<number, Record<string, LatestTotoPrice>>
+): Promise<Map<number, Record<string, BoardOddsHistoryPoint[]>>> {
+  const map = new Map<number, Record<string, BoardOddsHistoryPoint[]>>();
+  if (!matchSmIds.length) return map;
+  const supabase = tryCreateServiceClient();
+  if (!supabase) return map;
+
+  const chunks = chunkIds(matchSmIds, ODDS_MATCH_CHUNK);
+  const capturedAfter = new Date(
+    Date.now() - ODDS_LATEST_LOOKBACK_MS
+  ).toISOString();
+  // Newest-first so a PostgREST limit keeps recent waves (not the oldest).
+  // ~5 warm slots/day × ~14 days; cap per chunk for PostgREST.
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      supabase
+        .from("glpm_odds_snapshots")
+        .select("match_sm_id,selection,decimal_odds,captured_at,book,source")
+        .in("book", [
+          PROPLINE_BOOK_TOTO,
+          PROPLINE_BOOK_PINNACLE,
+          UPLOAD_ODDS_BOOK,
+        ])
+        .in("source", ["propline", UPLOAD_ODDS_SOURCE])
+        .in("match_sm_id", chunk)
+        .gte("captured_at", capturedAfter)
+        .order("captured_at", { ascending: false })
+        .limit(Math.min(chunk.length * 800, 8000))
+    )
+  );
+
+  for (const { data, error } of results) {
+    if (error || !data?.length) continue;
+    for (const row of data) {
+      const matchId = row.match_sm_id;
+      if (matchId == null) continue;
+      const latest = latestByMatch.get(matchId)?.[row.selection];
+      if (!latest) continue;
+      if (latest.book && row.book !== latest.book) continue;
+      if (row.captured_at > latest.captured_at) continue;
+      const odds = Number(row.decimal_odds);
+      if (!Number.isFinite(odds) || odds <= 1) continue;
+
+      const bySel = map.get(matchId) ?? {};
+      // Newest-first while scanning; reverse to ascending below.
+      const series = bySel[row.selection] ?? [];
+      const newestKept = series[series.length - 1];
+      // Skip consecutive duplicate prices (keep the older stamp once reversed).
+      if (newestKept && newestKept.decimalOdds === odds) {
+        newestKept.capturedAt = row.captured_at;
+        bySel[row.selection] = series;
+        map.set(matchId, bySel);
+        continue;
+      }
+      series.push({ decimalOdds: odds, capturedAt: row.captured_at });
+      bySel[row.selection] = series;
+      map.set(matchId, bySel);
+    }
+  }
+
+  for (const [matchId, bySel] of map) {
+    for (const selection of Object.keys(bySel)) {
+      bySel[selection].reverse();
+    }
+    map.set(matchId, bySel);
+  }
+
+  // Ensure the live price is the last point even if the history query truncated.
+  for (const [matchId, bySel] of latestByMatch) {
+    const histBySel = map.get(matchId) ?? {};
+    for (const [selection, latest] of Object.entries(bySel)) {
+      const series = histBySel[selection] ?? [];
+      const last = series[series.length - 1];
+      if (!last || last.decimalOdds !== latest.decimal_odds) {
+        series.push({
+          decimalOdds: latest.decimal_odds,
+          capturedAt: latest.captured_at,
+        });
+      }
+      histBySel[selection] = series;
+    }
+    map.set(matchId, histBySel);
+  }
+
+  return map;
+}
+
 /**
  * Previous board price (older than latest) per selection for delta columns.
  */
@@ -348,44 +446,22 @@ export async function loadPriorTotoPricesForMatches(
   matchSmIds: number[],
   latestByMatch: Map<number, Record<string, LatestTotoPrice>>
 ): Promise<Map<number, Record<string, number>>> {
+  const history = await loadOddsHistoryForMatches(matchSmIds, latestByMatch);
   const map = new Map<number, Record<string, number>>();
-  if (!matchSmIds.length) return map;
-  const supabase = tryCreateServiceClient();
-  if (!supabase) return map;
-
-  const chunks = chunkIds(matchSmIds, ODDS_MATCH_CHUNK);
-  const capturedAfter = new Date(Date.now() - ODDS_LATEST_LOOKBACK_MS).toISOString();
-  const results = await Promise.all(
-    chunks.map((chunk) =>
-      supabase
-        .from("glpm_odds_snapshots")
-        .select("match_sm_id,selection,decimal_odds,captured_at,book,source")
-        .in("book", [PROPLINE_BOOK_TOTO, PROPLINE_BOOK_PINNACLE, UPLOAD_ODDS_BOOK])
-        .in("source", ["propline", UPLOAD_ODDS_SOURCE])
-        .in("match_sm_id", chunk)
-        .gte("captured_at", capturedAfter)
-        .order("captured_at", { ascending: false })
-        .limit(Math.min(chunk.length * 240, 4000))
-    )
-  );
-
-  for (const { data, error } of results) {
-    if (error || !data?.length) continue;
-
-    // Prefer prior from the same book that supplied the latest price.
-    for (const row of data) {
-      const matchId = row.match_sm_id;
-      if (matchId == null) continue;
-      const latest = latestByMatch.get(matchId)?.[row.selection];
-      if (!latest) continue;
-      if (row.captured_at >= latest.captured_at) continue;
-      if (Number(row.decimal_odds) === latest.decimal_odds) continue;
-      if (latest.book && row.book !== latest.book) continue;
-      const bySel = map.get(matchId) ?? {};
-      if (bySel[row.selection] != null) continue;
-      bySel[row.selection] = Number(row.decimal_odds);
-      map.set(matchId, bySel);
+  for (const [matchId, bySel] of history) {
+    const prior: Record<string, number> = {};
+    for (const [selection, series] of Object.entries(bySel)) {
+      if (series.length < 2) continue;
+      // Last point is current; walk back to a different price.
+      const current = series[series.length - 1]?.decimalOdds;
+      for (let i = series.length - 2; i >= 0; i -= 1) {
+        if (series[i].decimalOdds !== current) {
+          prior[selection] = series[i].decimalOdds;
+          break;
+        }
+      }
     }
+    if (Object.keys(prior).length) map.set(matchId, prior);
   }
   return map;
 }

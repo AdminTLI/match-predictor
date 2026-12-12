@@ -568,7 +568,8 @@ export function PerformanceDashboard() {
         tip={
           <p>
             Still-open ledger rows for OVR ≥ 70 and Reliability ≥{" "}
-            {reliabilityMin}.
+            {reliabilityMin}. Move is current board odds minus odds when the
+            pick first qualified (positive = longer).
           </p>
         }
       >
@@ -581,6 +582,7 @@ export function PerformanceDashboard() {
             "OVR",
             "Rel",
             "Odds",
+            "Move",
             "Stake",
           ]}
           empty={!ledger?.openPicks.length}
@@ -596,6 +598,11 @@ export function PerformanceDashboard() {
               <AdminTd mono>{int(row.ovrScore)}</AdminTd>
               <AdminTd mono>{int(row.reliabilityScore)}</AdminTd>
               <AdminTd mono>{num(row.bookOdds)}</AdminTd>
+              <AdminTd mono>
+                {row.oddsMove == null
+                  ? "-"
+                  : `${row.oddsMove > 0 ? "+" : ""}${row.oddsMove.toFixed(2)}`}
+              </AdminTd>
               <AdminTd mono>{num(row.stake, 0)}</AdminTd>
             </tr>
           ))}

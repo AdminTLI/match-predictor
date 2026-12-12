@@ -5,13 +5,8 @@ import {
   SM_SEASON_2026_27,
 } from "@/lib/sportmonks/constants";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
-
-const PROVIDER_XG = new Set([
-  "sportmonks",
-  "understat",
-  "xgscore",
-  "wyscout",
-]);
+import { fetchAllRows } from "@/lib/nations-league/fetch-all-rows";
+import { isProviderXgRow } from "@/lib/glpm/layer1/sportmonks/upsertFixture";
 
 const XG_PASS_BAR = 0.7;
 
@@ -99,15 +94,6 @@ export async function loadGameweekCoverage(options?: {
       ? [options.seasonId]
       : DEFAULT_GLPM_SEASON_IDS_2026_27;
 
-  const { data: matches, error: matchErr } = await client
-    .from("glpm_matches")
-    .select(
-      "sm_id,season_id,league_sm_id,gameweek,home_score,away_score,kickoff_at,home_team_sm_id,away_team_sm_id,status"
-    )
-    .in("season_id", seasonFilter);
-
-  if (matchErr) throw new Error(matchErr.message);
-
   type MatchRow = {
     sm_id: number;
     season_id: number | null;
@@ -121,7 +107,21 @@ export async function loadGameweekCoverage(options?: {
     status: string | null;
   };
 
-  const matchRows = (matches ?? []) as MatchRow[];
+  // One query per season: each GLPM season is <1000 fixtures, so we avoid the
+  // PostgREST 1000-row cap that previously dropped whole leagues.
+  const matchSelect =
+    "sm_id,season_id,league_sm_id,gameweek,home_score,away_score,kickoff_at,home_team_sm_id,away_team_sm_id,status";
+  const matchChunks = await Promise.all(
+    seasonFilter.map((seasonId) =>
+      fetchAllRows<MatchRow>({
+        supabase: client,
+        table: "glpm_matches",
+        select: matchSelect,
+        filter: (q) => q.eq("season_id", seasonId).order("sm_id", { ascending: true }),
+      })
+    )
+  );
+  const matchRows = matchChunks.flat();
   const matchIds = matchRows.map((m) => m.sm_id);
   const teamIds = [
     ...new Set(
@@ -162,7 +162,7 @@ export async function loadGameweekCoverage(options?: {
     const [statsRes, eventsRes, featuresRes, payloadRes] = await Promise.all([
       client
         .from("glpm_match_team_stats")
-        .select("match_sm_id,xg_source,is_home")
+        .select("match_sm_id,xg_source,payload,is_home")
         .in("match_sm_id", chunk)
         .eq("is_home", true),
       client
@@ -183,11 +183,14 @@ export async function loadGameweekCoverage(options?: {
     if (statsRes.error) throw new Error(statsRes.error.message);
     if (eventsRes.error) throw new Error(eventsRes.error.message);
     if (featuresRes.error) throw new Error(featuresRes.error.message);
+    // Count SportMonks + HTML/MHTML uploads (xgscore / understat / etc.) the
+    // same way the xG hub does - source column OR payload.xg_provider.
     for (const row of (statsRes.data ?? []) as Array<{
       match_sm_id: number;
       xg_source: string | null;
+      payload: unknown;
     }>) {
-      if (row.xg_source && PROVIDER_XG.has(row.xg_source)) {
+      if (isProviderXgRow(row)) {
         providerXg.add(row.match_sm_id);
       }
     }

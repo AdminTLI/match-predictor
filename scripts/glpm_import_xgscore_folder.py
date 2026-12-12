@@ -112,6 +112,27 @@ NAME_ALIASES: dict[str, list[str]] = {
     "real madrid": ["real madrid"],
     "real-sociedad": ["real sociedad"],
     "real sociedad": ["real sociedad"],
+    "r. sociedad": ["real sociedad"],
+    "r sociedad": ["real sociedad"],
+    # Ekstraklasa
+    "legia": ["legia warszawa", "legia"],
+    "lech": ["lech poznan"],
+    "lech poznan": ["lech poznan"],
+    "rakow": ["rakow czestochowa"],
+    "jagiellonia": ["jagiellonia bialystok"],
+    "pogon": ["pogon szczecin"],
+    "gornik": ["gornik zabrze"],
+    "zaglebie": ["zaglebie lubin"],
+    "cracovia": ["cracovia"],
+    "widzew": ["widzew lodz"],
+    "motor": ["motor lublin"],
+    "piast": ["piast gliwice"],
+    "korona": ["korona kielce"],
+    "radomiak": ["radomiak radom"],
+    "arka": ["arka gdynia"],
+    "gks": ["gks katowice"],
+    "nieciecza": ["termalica nieciecza", "nieciecza"],
+    "wisla plock": ["wisla plock"],
 }
 
 # Optional slug overrides when alt text is missing (La Liga style).

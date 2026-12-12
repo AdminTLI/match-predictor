@@ -1,5 +1,6 @@
 import { SPORTMONKS_CRON_LEGEND } from "@/lib/admin/cron-legend";
 import { adminServiceClient } from "@/lib/admin/db";
+import { reconcileFinishedSyncWindows } from "@/lib/admin/reconcile-sync-windows";
 
 export type SyncWindowRow = {
   match_date: string;
@@ -63,18 +64,34 @@ function phaseDoneAt(
   predicate: (w: SyncWindowRow) => boolean,
   summaryKey: keyof SyncWindowRow
 ): SyncHealthPhase {
+  // Empty matchdays are auto-marked done with no real phase work; ignore them
+  // so Sync Health does not latch onto a blank day as "last success".
   const done = windows
-    .filter(predicate)
-    .sort((a, b) => b.match_date.localeCompare(a.match_date));
-  const latest = done[0] ?? null;
-  const summary = latest
-    ? (latest[summaryKey] as Record<string, unknown> | null)
-    : null;
-  const finishedAt =
-    (summary && typeof summary.finishedAt === "string" && summary.finishedAt) ||
-    (summary && typeof summary.completedAt === "string" && summary.completedAt) ||
-    latest?.updated_at ||
-    null;
+    .filter((w) => !w.empty_matchday && predicate(w))
+    .map((w) => {
+      const summary = w[summaryKey] as Record<string, unknown> | null;
+      const finishedAt =
+        (summary &&
+          typeof summary.finishedAt === "string" &&
+          summary.finishedAt) ||
+        (summary &&
+          typeof summary.completedAt === "string" &&
+          summary.completedAt) ||
+        (summary &&
+          typeof summary.reconciledAt === "string" &&
+          summary.reconciledAt) ||
+        w.updated_at ||
+        null;
+      return { w, finishedAt };
+    })
+    .sort((a, b) => {
+      const aAt = a.finishedAt ?? "";
+      const bAt = b.finishedAt ?? "";
+      if (aAt !== bAt) return bAt.localeCompare(aAt);
+      return b.w.match_date.localeCompare(a.w.match_date);
+    });
+  const latest = done[0]?.w ?? null;
+  const finishedAt = done[0]?.finishedAt ?? null;
 
   const phase =
     summaryKey === "morning_summary"
@@ -123,8 +140,12 @@ export async function loadAdminSyncStatus(options?: {
 
   if (error) throw new Error(error.message);
 
-  const windows = (data ?? []) as SyncWindowRow[];
   const nowIso = now.toISOString();
+  const windows = await reconcileFinishedSyncWindows(
+    client,
+    (data ?? []) as SyncWindowRow[],
+    nowIso
+  );
 
   let failedFixtureHints = 0;
   for (const w of windows) {

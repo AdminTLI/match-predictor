@@ -34,3 +34,35 @@ export function shortDate(isoDay: string): string {
 export function doneFlag(done: boolean): string {
   return done ? "Done" : "Pending";
 }
+
+/** Compact relative time for ops dashboards (e.g. "2h ago", "in 3d"). */
+export function relativeTime(
+  iso: string | null | undefined,
+  now = Date.now()
+): string {
+  if (!iso) return "-";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return "-";
+  const delta = ms - now;
+  const abs = Math.abs(delta);
+  const mins = Math.round(abs / 60_000);
+  const hours = Math.round(abs / 3_600_000);
+  const days = Math.round(abs / 86_400_000);
+  let unit: string;
+  if (mins < 60) unit = `${mins}m`;
+  else if (hours < 48) unit = `${hours}h`;
+  else unit = `${days}d`;
+  if (delta >= 0) return `in ${unit}`;
+  return `${unit} ago`;
+}
+
+export function matchdayLabel(isoDay: string): string {
+  const d = new Date(`${isoDay}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDay;
+  return d.toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}

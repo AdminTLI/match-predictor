@@ -28,6 +28,7 @@ import {
   rowMatchesFilters,
   type ValueOpportunityFiltersState,
 } from "@/lib/value-opportunities/row-filters";
+import { computeFilterAwareOddsDelta } from "@/lib/value-opportunities/odds-move";
 import type { ValueBoardPayload, ValueBoardRow } from "@/lib/value-opportunities/board-load";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
@@ -374,37 +375,47 @@ export function ValueBoardClient({
   }, [portfolio?.ready, portfolio?.positions]);
 
   const filtered = useMemo(() => {
-    const rows = payload.rows.filter((row) => {
-      if (
-        !rowMatchesFilters(
-          {
-            modelProb: row.modelProb,
-            fairOdds: row.fairOdds,
-            bookOdds: row.bookOdds,
-            modelEdgePct: row.modelEdgePct,
-            histEdgePct: row.histEdgePct,
-            ovrScore: row.ovrScore,
-            reliabilityScore: row.reliabilityScore,
-            confidence: row.confidence
-              ? { tier: row.confidence.tier, n: row.confidence.n }
-              : null,
-            kelly: row.kelly ? { fraction: row.kelly.fraction } : null,
-            action: row.action ? { action: row.action.action } : null,
-          },
-          filters
-        )
-      ) {
-        return false;
-      }
-      if (
-        filters.hideInPortfolio &&
-        portfolioKeys.has(`${row.matchSmId}:${row.rowId}`)
-      ) {
-        return false;
-      }
-      if (!searchTokens.length) return true;
-      return searchTokens.every((token) => rowMatchesSearchToken(row, token));
-    });
+    const bankroll = parseBankrollEuros(filters.bankroll, 100);
+    const rows = payload.rows
+      .filter((row) => {
+        if (
+          !rowMatchesFilters(
+            {
+              modelProb: row.modelProb,
+              fairOdds: row.fairOdds,
+              bookOdds: row.bookOdds,
+              modelEdgePct: row.modelEdgePct,
+              histEdgePct: row.histEdgePct,
+              ovrScore: row.ovrScore,
+              reliabilityScore: row.reliabilityScore,
+              confidence: row.confidence
+                ? { tier: row.confidence.tier, n: row.confidence.n }
+                : null,
+              kelly: row.kelly ? { fraction: row.kelly.fraction } : null,
+              action: row.action ? { action: row.action.action } : null,
+            },
+            filters
+          )
+        ) {
+          return false;
+        }
+        if (
+          filters.hideInPortfolio &&
+          portfolioKeys.has(`${row.matchSmId}:${row.rowId}`)
+        ) {
+          return false;
+        }
+        if (!searchTokens.length) return true;
+        return searchTokens.every((token) => rowMatchesSearchToken(row, token));
+      })
+      .map((row) => ({
+        ...row,
+        oddsDelta: computeFilterAwareOddsDelta({
+          row,
+          filters,
+          bankroll,
+        }),
+      }));
     return [...rows].sort((a, b) => compareRows(a, b, sortKey, sortDir));
   }, [payload.rows, filters, portfolioKeys, searchTokens, sortKey, sortDir]);
 
@@ -552,7 +563,7 @@ export function ValueBoardClient({
                   onSort={onSort}
                   numeric
                   align="center"
-                  title="Line movement vs prior market odds snapshot"
+                  title="Odds change since this row first matched your current filters (decimal). Positive = longer / better for the bettor."
                 />
                 <SortHeader
                   label="Edge"

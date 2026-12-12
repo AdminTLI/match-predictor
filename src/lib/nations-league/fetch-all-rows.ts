@@ -15,12 +15,12 @@ export async function fetchAllRows<T extends Record<string, unknown>>(input: {
 }): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; ; from += PAGE) {
-    let query = input.supabase
+    // Apply filters/order before range so pagination is stable and complete.
+    let query: AnyFilterBuilder = input.supabase
       .from(input.table)
-      .select(input.select)
-      .range(from, from + PAGE - 1);
+      .select(input.select);
     if (input.filter) query = input.filter(query);
-    const { data, error } = await query;
+    const { data, error } = await query.range(from, from + PAGE - 1);
     if (error) throw new Error(`${input.table}: ${error.message}`);
     const batch = (data ?? []) as unknown as T[];
     out.push(...batch);

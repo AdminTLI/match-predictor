@@ -33,14 +33,44 @@ import { computeOvrSafety } from "@/lib/value-opportunities/ovr-safety";
 import { computeReliabilityScore } from "@/lib/value-opportunities/score-v2";
 import {
   loadLatestTotoPricesForMatches,
-  loadPriorTotoPricesForMatches,
+  loadOddsHistoryForMatches,
+  type BoardOddsHistoryPoint,
 } from "@/lib/propline/snapshots";
 import { PROPLINE_LOOKAHEAD_HOURS } from "@/lib/propline/config";
 import { oddsCommenceAlignsWithKickoff } from "@/lib/odds-api/match-teams";
 import { isNonPlayableFixture } from "@/lib/glpm/sportmonks/fixtureSchedule";
+import type { OddsHistoryPoint } from "@/lib/value-opportunities/odds-move";
 
 /** Enough open fixtures for all eight GLPM leagues in a 7-day window. */
 const VALUE_BOARD_MATCH_LIMIT = 250;
+
+function priorOddsFromHistory(
+  history: OddsHistoryPoint[]
+): number | null {
+  if (history.length < 2) return null;
+  const current = history[history.length - 1]?.decimalOdds;
+  for (let i = history.length - 2; i >= 0; i -= 1) {
+    if (history[i].decimalOdds !== current) return history[i].decimalOdds;
+  }
+  return null;
+}
+
+function historySeriesForSelection(
+  series: BoardOddsHistoryPoint[] | undefined,
+  book: { decimal_odds: number; captured_at: string } | null | undefined
+): OddsHistoryPoint[] {
+  const out: OddsHistoryPoint[] = series ? [...series] : [];
+  if (book != null && Number.isFinite(book.decimal_odds) && book.decimal_odds > 1) {
+    const last = out[out.length - 1];
+    if (!last || last.decimalOdds !== book.decimal_odds) {
+      out.push({
+        decimalOdds: book.decimal_odds,
+        capturedAt: book.captured_at,
+      });
+    }
+  }
+  return out;
+}
 
 export type ValueBoardRow = {
   matchSmId: number;
@@ -60,7 +90,13 @@ export type ValueBoardRow = {
   /** Implied market probability from Toto (1 / bookOdds). */
   marketProb: number | null;
   priorBookOdds: number | null;
+  /**
+   * Decimal Move vs first filter-qualifying snapshot (filled on the client from
+   * oddsHistory + active filters). Server leaves null.
+   */
   oddsDelta: number | null;
+  /** Same-book odds path used for filter-aware Move (ascending). */
+  oddsHistory: OddsHistoryPoint[];
   modelEdgePct: number | null;
   histEdgePct: number | null;
   /** Spreadsheet OVR 0-100 (null without Toto price). */
@@ -330,7 +366,10 @@ export async function loadValueBoard(opts?: {
   const confidenceByLeague = new Map<number, ConfidenceLayerConfig>(
     confidenceEntries
   );
-  const priorOdds = await loadPriorTotoPricesForMatches(matchIds, latestOdds);
+  const oddsHistoryByMatch = await loadOddsHistoryForMatches(
+    matchIds,
+    latestOdds
+  );
 
   const rows: ValueBoardRow[] = [];
 
@@ -365,7 +404,7 @@ export async function loadValueBoard(opts?: {
         oddsCommenceAlignsWithKickoff(match.kickoff_at, price.commence_time)
       )
     );
-    const priorBySel = priorOdds.get(match.sm_id) ?? {};
+    const historyBySel = oddsHistoryByMatch.get(match.sm_id) ?? {};
     const confidenceLayer = confidenceByLeague.get(leagueSmId) ?? null;
     // When Toto/Pinnacle (or upload) has nothing for this fixture yet, still
     // publish model markets so every league slate appears on the board.
@@ -376,9 +415,11 @@ export async function loadValueBoard(opts?: {
       const bookOdds = book?.decimal_odds ?? null;
       if (bookOdds == null && matchHasAnyBook) continue;
 
-      const priorBookOdds = priorBySel[cand.id] ?? null;
-      const oddsDelta =
-        priorBookOdds != null ? bookOdds - priorBookOdds : null;
+      const oddsHistory = historySeriesForSelection(
+        historyBySel[cand.id],
+        book
+      );
+      const priorBookOdds = priorOddsFromHistory(oddsHistory);
       const fairOdds = fairOddsFromProb(cand.modelProb);
       const modelEdgePct =
         cand.modelProb > 0 ? (cand.modelProb * bookOdds - 1) * 100 : null;
@@ -437,7 +478,8 @@ export async function loadValueBoard(opts?: {
         bookOdds,
         marketProb,
         priorBookOdds,
-        oddsDelta,
+        oddsDelta: null,
+        oddsHistory,
         modelEdgePct,
         histEdgePct,
         ovrScore,

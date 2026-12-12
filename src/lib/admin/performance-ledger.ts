@@ -19,6 +19,7 @@ import {
 import { buildBenchmarkCompareSeries } from "@/lib/benchmark/series";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
 import { portfolioServiceClient } from "@/lib/portfolio/db";
+import { loadLatestTotoPricesForMatches } from "@/lib/propline/snapshots";
 
 export type AdminOpenPick = {
   id: string;
@@ -32,6 +33,8 @@ export type AdminOpenPick = {
   ovrScore: number;
   reliabilityScore: number;
   bookOdds: number;
+  /** Current board odds − odds when the pick first qualified. */
+  oddsMove: number | null;
   stake: number;
 };
 
@@ -68,6 +71,7 @@ type LedgerSelect = Pick<
   | "model_prob"
   | "ovr_score"
   | "reliability_score"
+  | "row_id"
   | "status"
   | "hit"
   | "pnl"
@@ -87,7 +91,7 @@ export async function loadPerformanceLedger(input: {
   }
 
   const selectCols =
-    "id,match_sm_id,league_sm_id,home_team_name,away_team_name,kickoff_at,market_label,family,book_odds,stake,model_prob,ovr_score,reliability_score,status,hit,pnl,settled_at";
+    "id,match_sm_id,league_sm_id,home_team_name,away_team_name,kickoff_at,market_label,family,book_odds,stake,model_prob,ovr_score,reliability_score,row_id,status,hit,pnl,settled_at";
 
   let settledQuery = platformClient
     .from("platform_benchmark_picks")
@@ -171,13 +175,32 @@ export async function loadPerformanceLedger(input: {
     }
   ).sort((a, b) => b.settled - a.settled);
 
-  const openPicks: AdminOpenPick[] = open
+  const openSorted = open
     .slice()
     .sort((a, b) =>
       String(a.kickoff_at ?? "").localeCompare(String(b.kickoff_at ?? ""))
     )
-    .slice(0, 50)
-    .map((r) => ({
+    .slice(0, 50);
+
+  const latestByMatch = await loadLatestTotoPricesForMatches(
+    [...new Set(openSorted.map((r) => r.match_sm_id).filter(Boolean))]
+  );
+
+  const openPicks: AdminOpenPick[] = openSorted.map((r) => {
+    const taken = Number(r.book_odds);
+    const current =
+      r.row_id != null
+        ? latestByMatch.get(r.match_sm_id)?.[r.row_id]?.decimal_odds
+        : undefined;
+    const oddsMove =
+      Number.isFinite(taken) &&
+      taken > 1 &&
+      current != null &&
+      Number.isFinite(current) &&
+      current > 1
+        ? current - taken
+        : null;
+    return {
       id: r.id,
       matchSmId: r.match_sm_id,
       kickoffAt: r.kickoff_at,
@@ -188,9 +211,11 @@ export async function loadPerformanceLedger(input: {
       leagueName: leagueLabel(r.league_sm_id),
       ovrScore: Number(r.ovr_score),
       reliabilityScore: Number(r.reliability_score),
-      bookOdds: Number(r.book_odds),
+      bookOdds: taken,
+      oddsMove,
       stake: Number(r.stake),
-    }));
+    };
+  });
 
   return {
     window: input.window,
