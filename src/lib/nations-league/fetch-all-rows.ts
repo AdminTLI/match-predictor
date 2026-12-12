@@ -1,14 +1,19 @@
 import type { PostgrestFilterBuilder } from "@supabase/postgrest-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 const PAGE = 1000;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Supabase query builder is not generic across tables here.
 type AnyFilterBuilder = PostgrestFilterBuilder<any, any, any, any, any>;
 
+/** Minimal client shape (full SupabaseClient or admin UntypedFrom). */
+type FromClient = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  from: (table: string) => any;
+};
+
 /** Paginate a Supabase select so we do not silently stop at the default 1000-row cap. */
 export async function fetchAllRows<T extends Record<string, unknown>>(input: {
-  supabase: SupabaseClient;
+  supabase: FromClient;
   table: string;
   select: string;
   filter?: (query: AnyFilterBuilder) => AnyFilterBuilder;
