@@ -9,6 +9,7 @@ import {
   PROPLINE_BOOK_TOTO,
 } from "@/lib/propline/config";
 import {
+  isHandicapBoardRowId,
   isPinnacleBoardFillRowId,
   mapPropLineEventToPinnacleBoardRows,
   mapPropLineEventToTotoVoRows,
@@ -231,10 +232,15 @@ function chunkIds(ids: number[], size: number): number[][] {
 }
 
 /**
- * Keep only the newest capture wave per match×book.
+ * Keep the newest capture wave per match×book.
  * Rows must already be ordered by captured_at desc. Without wave scoping, a
  * selection dropped in a later warm (e.g. bad duplicate Over 1.5) would still
  * surface from an older snapshot.
+ *
+ * AH / EH / DC are an exception: PropLine often omits `european_handicap`
+ * (and some AH/DC lines) on a later warm even though earlier waves stored
+ * them. Fill those board ids from the newest older row so /value does not
+ * drop handicap prices that still exist in the archive.
  */
 export function ingestLatestPriceRows(
   byMatchBook: Map<number, Map<string, Record<string, LatestTotoPrice>>>,
@@ -249,7 +255,10 @@ export function ingestLatestPriceRows(
     const latestWave = waveAt.get(waveKey);
     if (latestWave == null) {
       waveAt.set(waveKey, row.captured_at);
-    } else if (row.captured_at !== latestWave) {
+    }
+
+    const isLatestWave = row.captured_at === waveAt.get(waveKey);
+    if (!isLatestWave && !isHandicapBoardRowId(row.selection)) {
       continue;
     }
 
@@ -294,7 +303,8 @@ async function loadLatestPricesByBooks(
         .in("match_sm_id", chunk)
         .gte("captured_at", capturedAfter)
         .order("captured_at", { ascending: false })
-        .limit(Math.min(chunk.length * 200, 4000))
+        // Extra headroom so prior-wave AH/EH/DC still sit inside the PostgREST cap.
+        .limit(Math.min(chunk.length * 400, 8000))
     )
   );
 
