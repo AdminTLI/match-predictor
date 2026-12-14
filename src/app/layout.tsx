@@ -72,6 +72,22 @@ export const metadata: Metadata = {
     title: BRAND_NAME,
     description: BRAND_TAGLINE,
   },
+  icons: {
+    icon: [
+      {
+        url: "/brand/favicon-light.png",
+        type: "image/png",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/favicon-dark.png",
+        type: "image/png",
+        media: "(prefers-color-scheme: dark)",
+      },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: [{ url: "/apple-icon.png" }],
+  },
   robots: {
     index: true,
     follow: true,

@@ -586,7 +586,8 @@ body {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .brand-wordmark-xg {
+    .brand-wordmark-xg,
+    .brand-mark-img {
       animation: none;
     }
   }
@@ -2901,6 +2902,16 @@ body {
 
 .league-logo-carousel:hover .league-logo-carousel-track {
   animation-play-state: paused;
+}
+
+/* Brand mark is authored black-on-transparent; invert to white on dark theme. */
+.brand-mark-img {
+  filter: none;
+  animation: brand-xg-bounce 2.8s ease-in-out infinite;
+}
+
+[data-theme="dark"] .brand-mark-img {
+  filter: invert(1);
 }
 
 /* Logos are authored white-on-transparent; invert only on light theme. */

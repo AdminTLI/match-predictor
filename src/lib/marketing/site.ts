@@ -84,6 +84,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: BRAND_NAME,
     url,
+    logo: absoluteUrl("/brand/logo.png"),
     email: BRAND_CONTACT_EMAIL,
     description: BRAND_TAGLINE,
   };

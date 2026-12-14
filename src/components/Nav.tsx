@@ -283,7 +283,7 @@ export function Nav() {
               onFocus={() => prefetchAppRoute(logoHref)}
               className="transition-opacity hover:opacity-90"
             >
-              <BrandLogo size="md" />
+              <BrandLogo size="md" markOnly />
             </Link>
             <ThemeToggle />
           </div>
@@ -296,7 +296,7 @@ export function Nav() {
               onFocus={() => prefetchAppRoute(logoHref)}
               className="shrink-0 transition-opacity hover:opacity-90"
             >
-              <BrandLogo size="md" />
+              <BrandLogo size="md" markOnly />
             </Link>
             <div className="flex min-w-0 items-center gap-2">
               <div className="flex min-w-0 items-center gap-1.5 overflow-visible rounded-full p-1.5">
@@ -399,7 +399,7 @@ export function Nav() {
       <header className="pointer-events-none sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
         <div className={`glass-chrome glass-chrome-float pointer-events-auto mx-auto flex ${PAGE_MAX_WIDTH_CLASS} min-w-0 items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3`}>
           <Link href="/">
-            <BrandLogo size="md" />
+            <BrandLogo size="md" markOnly />
           </Link>
           <div className="flex items-center gap-2">
             {pathname === "/login" ? (
