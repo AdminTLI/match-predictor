@@ -31,7 +31,7 @@ describe("post-login redirect hardening", () => {
  * Manual smoke checklist after deploy:
  * 1. Logged out: /home -> /login; /api/glpm/predict -> 401
  * 2. Marketing / and /pricing still load
- * 3. Valid login sets httpOnly mp_session and opens /home
+ * 3. Valid login sets httpOnly mp_session and opens /home via full navigation
  * 4. DevTools fake mp_session cookie stays unauthorized
  * 5. Cron without Bearer -> 401; with Bearer -> ok
  * 6. ?secret= alone -> 401

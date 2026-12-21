@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import { BRAND_TAGLINE } from "@/lib/brand";
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -23,6 +22,7 @@ export function LoginForm() {
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
@@ -34,8 +34,10 @@ export function LoginForm() {
       }
 
       const destination = safeInternalPath(searchParams.get("next"), "/home");
-      // Cookie is already set; a single navigation is enough (refresh doubled /home work).
-      router.replace(destination);
+      // Full load so the new session cookie is sent. Client navigation can reuse
+      // logged-out prefetches of /home that middleware redirected back to /login.
+      window.location.replace(destination);
+      return;
     } catch {
       setError("Unable to sign in. Please try again.");
     } finally {

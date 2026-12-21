@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { CONTACT_EMAIL, FOOTER_DISCLAIMER } from "@/lib/marketing/copy";
-import { FOOTER_COLUMNS } from "@/lib/marketing/routes";
+import { FOOTER_COLUMNS, isMarketingPath } from "@/lib/marketing/routes";
 import { PAGE_MAX_WIDTH_CLASS } from "@/lib/layout";
 
 export function SiteFooter() {
@@ -35,6 +35,7 @@ export function SiteFooter() {
                   <li key={`${column.title}-${link.href}-${link.label}`}>
                     <Link
                       href={link.href}
+                      prefetch={isMarketingPath(link.href) ? undefined : false}
                       className="inline-flex min-h-10 items-center text-sm font-medium text-slate-700 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-cyan-400"
                     >
                       {link.label}
