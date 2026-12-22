@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { UnlockOverlay } from "@/components/billing/UpgradePrompt";
+import { useBillingMe } from "@/components/billing/useBillingMe";
 import {
   ValueOpportunityFilters,
 } from "@/components/value-opportunities/ValueOpportunityFilters";
@@ -41,6 +43,12 @@ import {
   type ValueAction,
 } from "@/lib/value-opportunities/value-action";
 import { buildGlpmCompareHref } from "@/lib/glpm/hub-prediction-map";
+import {
+  VALUE_BOARD_DESC_DEFAULT_SORT,
+  ValueBoardMobileList,
+  type ValueBoardSortDir,
+  type ValueBoardSortKey,
+} from "@/components/value-opportunities/ValueBoardMobileList";
 
 const LEAGUE_CHIPS: Array<{ id: number | null; label: string }> = [
   { id: null, label: "All" },
@@ -54,24 +62,8 @@ const LEAGUE_CHIPS: Array<{ id: number | null; label: string }> = [
   { id: SM_LEAGUE.EKSTRAKLASA, label: "Ekstra" },
 ];
 
-type SortKey =
-  | "kickoff"
-  | "match"
-  | "market"
-  | "modelProb"
-  | "fairOdds"
-  | "bookOdds"
-  | "marketProb"
-  | "oddsDelta"
-  | "modelEdge"
-  | "histEdge"
-  | "ovr"
-  | "reliability"
-  | "confidence"
-  | "stake"
-  | "action";
-
-type SortDir = "asc" | "desc";
+type SortKey = ValueBoardSortKey;
+type SortDir = ValueBoardSortDir;
 
 const CONF_RANK: Record<ConfidenceTier, number> = {
   none: 0,
@@ -287,8 +279,16 @@ export function ValueBoardClient({
     useState<ValueOpportunityFiltersState>(BOARD_DEFAULT_FILTERS);
   const [sortKey, setSortKey] = useState<SortKey>("modelEdge");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [layout, setLayout] = useState<"ssr" | "mobile" | "desktop">("ssr");
   const [searchTokens, setSearchTokens] = useState<BoardSearchToken[]>([]);
   const portfolio = usePortfolioOptional();
+  const { data: billing } = useBillingMe();
+  const allowFull = Boolean(billing?.features.allowValueBoardFull);
+  const allowScores = Boolean(billing?.features.allowOverallReliability);
+  const allowPortfolio = Boolean(billing?.features.allowPortfolio);
+  // Keep locked columns blurred until billing confirms a full plan.
+  const lockMetrics = !allowFull;
+  const lockScores = !allowScores;
 
   // SSR already loaded the default board (all leagues, 168h). Skip that remount
   // refetch so navigation does not pay for the same payload twice.
@@ -340,6 +340,14 @@ export function ValueBoardClient({
     setSearchTokens([]);
   }, [leagueSmId, windowHours]);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const apply = () => setLayout(mq.matches ? "desktop" : "mobile");
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
   const onSort = (key: SortKey) => {
     if (key === sortKey) {
       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -347,21 +355,12 @@ export function ValueBoardClient({
     }
     setSortKey(key);
     // Numeric research columns default high→low; schedule/text low→high.
-    const descDefault: SortKey[] = [
-      "modelProb",
-      "fairOdds",
-      "bookOdds",
-      "marketProb",
-      "oddsDelta",
-      "modelEdge",
-      "histEdge",
-      "ovr",
-      "reliability",
-      "confidence",
-      "stake",
-      "action",
-    ];
-    setSortDir(descDefault.includes(key) ? "desc" : "asc");
+    setSortDir(VALUE_BOARD_DESC_DEFAULT_SORT.includes(key) ? "desc" : "asc");
+  };
+
+  const onMobileSortKey = (key: SortKey) => {
+    setSortKey(key);
+    setSortDir(VALUE_BOARD_DESC_DEFAULT_SORT.includes(key) ? "desc" : "asc");
   };
 
   const portfolioKeys = useMemo(() => {
@@ -471,7 +470,12 @@ export function ValueBoardClient({
         <p className="type-meta ml-auto tabular-nums">
           {loading ? "Refreshing…" : null}
           {!loading
-            ? `${payload.matchCount} matches · ${filtered.length} / ${payload.rowCount} markets · click headers to sort`
+            ? (
+              <>
+                {`${payload.matchCount} matches · ${filtered.length} / ${payload.rowCount} markets`}
+                <span className="hidden lg:inline"> · click headers to sort</span>
+              </>
+            )
             : null}
         </p>
       </div>
@@ -505,8 +509,23 @@ export function ValueBoardClient({
       ) : null}
 
       {filtered.length > 0 ? (
-        <div className="table-h-scroll rounded-2xl border border-glass-border">
-          <table className="w-full min-w-[1100px] border-separate border-spacing-0 text-left text-sm">
+        <>
+          {layout !== "desktop" ? (
+            <ValueBoardMobileList
+              rows={filtered}
+              bankroll={parseBankrollEuros(filters.bankroll)}
+              lockMetrics={lockMetrics}
+              lockScores={lockScores}
+              allowPortfolio={allowPortfolio}
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onSortKey={onMobileSortKey}
+              onToggleDir={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+            />
+          ) : null}
+          {layout !== "mobile" ? (
+            <div className="table-h-scroll hidden rounded-2xl border border-glass-border lg:block">
+            <table className="w-full min-w-[1100px] border-separate border-spacing-0 text-left text-sm">
             <thead className="border-b border-glass-border type-meta uppercase tracking-wide">
               <tr>
                 <SortHeader
@@ -629,11 +648,16 @@ export function ValueBoardClient({
                   key={`${row.matchSmId}:${row.rowId}`}
                   row={row}
                   bankroll={parseBankrollEuros(filters.bankroll)}
+                  lockMetrics={lockMetrics}
+                  lockScores={lockScores}
+                  allowPortfolio={allowPortfolio}
                 />
               ))}
             </tbody>
           </table>
-        </div>
+            </div>
+          ) : null}
+        </>
       ) : null}
 
       <p className="type-meta text-muted">
@@ -648,12 +672,36 @@ export function ValueBoardClient({
   );
 }
 
+function LockedCell({
+  children,
+  locked,
+}: {
+  children: ReactNode;
+  locked: boolean;
+}) {
+  if (!locked) return <>{children}</>;
+  return (
+    <div className="relative min-h-[2.5rem]">
+      <div className="select-none blur-[5px] pointer-events-none" aria-hidden>
+        {children}
+      </div>
+      <UnlockOverlay />
+    </div>
+  );
+}
+
 function BoardRow({
   row,
   bankroll,
+  lockMetrics,
+  lockScores,
+  allowPortfolio,
 }: {
   row: ValueBoardRow;
   bankroll: number;
+  lockMetrics: boolean;
+  lockScores: boolean;
+  allowPortfolio: boolean;
 }) {
   const href = buildGlpmCompareHref({
     homeTeamSmId: row.homeTeamSmId,
@@ -670,7 +718,7 @@ function BoardRow({
       <td
         className={`${ROW_CELL} align-top type-meta tabular-nums text-muted ${stickyKickoffCell}`}
       >
-        <div>{kickoffLabel(row.kickoffAt)}</div>
+        <div suppressHydrationWarning>{kickoffLabel(row.kickoffAt)}</div>
         <div className="text-[11px]">{leagueShort}</div>
       </td>
       <td className={`${ROW_CELL} align-top ${stickyMatchCell}`}>
@@ -693,24 +741,28 @@ function BoardRow({
         </div>
       </td>
       <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
-        <div className="flex flex-col items-center">
-          <div>{odds(row.fairOdds)}</div>
-          <div className="type-meta text-muted">{pct(row.modelProb)}</div>
-        </div>
+        <LockedCell locked={lockMetrics}>
+          <div className="flex flex-col items-center">
+            <div>{odds(row.fairOdds)}</div>
+            <div className="type-meta text-muted">{pct(row.modelProb)}</div>
+          </div>
+        </LockedCell>
       </td>
       <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
-        <div className="flex flex-col items-center">
-          <div className="inline-flex items-center gap-1.5">
-            {tone !== "empty" ? (
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${oddsReturnDotClass(tone)}`}
-                aria-hidden
-              />
-            ) : null}
-            {odds(row.bookOdds)}
+        <LockedCell locked={lockMetrics}>
+          <div className="flex flex-col items-center">
+            <div className="inline-flex items-center gap-1.5">
+              {tone !== "empty" ? (
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${oddsReturnDotClass(tone)}`}
+                  aria-hidden
+                />
+              ) : null}
+              {odds(row.bookOdds)}
+            </div>
+            <div className="type-meta text-muted">{pct(row.marketProb)}</div>
           </div>
-          <div className="type-meta text-muted">{pct(row.marketProb)}</div>
-        </div>
+        </LockedCell>
       </td>
       <td
         className={`${ROW_CELL} align-middle text-center tabular-nums ${
@@ -721,72 +773,84 @@ function BoardRow({
               : "text-muted"
         }`}
       >
-        {row.oddsDelta == null
-          ? "-"
-          : `${row.oddsDelta > 0 ? "+" : ""}${row.oddsDelta.toFixed(2)}`}
+        <LockedCell locked={lockMetrics}>
+          {row.oddsDelta == null
+            ? "-"
+            : `${row.oddsDelta > 0 ? "+" : ""}${row.oddsDelta.toFixed(2)}`}
+        </LockedCell>
       </td>
       <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
-        <div className="flex flex-col items-center">
-          <div title="Model edge">{edge(row.modelEdgePct)}</div>
-          <div className="type-meta text-muted" title="Hist edge">
-            {edge(row.histEdgePct)}
+        <LockedCell locked={lockMetrics}>
+          <div className="flex flex-col items-center">
+            <div title="Model edge">{edge(row.modelEdgePct)}</div>
+            <div className="type-meta text-muted" title="Hist edge">
+              {edge(row.histEdgePct)}
+            </div>
           </div>
-        </div>
+        </LockedCell>
       </td>
       <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
-        {row.ovrScore == null ? "-" : row.ovrScore}
+        <LockedCell locked={lockScores}>
+          {row.ovrScore == null ? "-" : row.ovrScore}
+        </LockedCell>
       </td>
       <td className={`${ROW_CELL} align-middle text-center tabular-nums`}>
-        {row.reliabilityScore}
+        <LockedCell locked={lockScores}>{row.reliabilityScore}</LockedCell>
       </td>
       <td className={`${ROW_CELL} align-middle text-center`}>
-        <div className="flex justify-center">
-          {row.confidence ? (
-            <ConfidenceCell lookup={row.confidence} compact />
-          ) : (
-            <span className="type-meta text-muted">
-              {formatConfidenceTier("none")}
-            </span>
-          )}
-        </div>
+        <LockedCell locked={lockMetrics}>
+          <div className="flex justify-center">
+            {row.confidence ? (
+              <ConfidenceCell lookup={row.confidence} compact />
+            ) : (
+              <span className="type-meta text-muted">
+                {formatConfidenceTier("none")}
+              </span>
+            )}
+          </div>
+        </LockedCell>
       </td>
       <td className={`${ROW_CELL} align-middle text-center`}>
-        <div className="flex justify-center">
-          <StakeCell
-            bookOdds={row.bookOdds}
-            kelly={row.kelly ?? undefined}
-            confidenceTier={row.confidence?.tier}
-            bankroll={bankroll}
-            compact
-          />
-        </div>
-      </td>
-      <td className={`${ROW_CELL} align-middle text-center`}>
-        <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
-          {row.action ? (
-            <ActionCell decision={row.action} />
-          ) : (
-            <span className="type-meta text-muted">{formatValueAction("pass")}</span>
-          )}
-          {row.bookOdds != null && row.bookOdds > 1 ? (
-            <AddToSlipButton
-              item={{
-                matchSmId: row.matchSmId,
-                leagueSmId: row.leagueSmId,
-                homeTeamName: row.homeTeam,
-                awayTeamName: row.awayTeam,
-                kickoffAt: row.kickoffAt,
-                rowId: row.rowId,
-                marketLabel: row.market,
-                family: row.family,
-                marketKey: valueRowIdToMarketKey(row.rowId),
-                bookOdds: row.bookOdds,
-                modelProb: row.modelProb,
-                fairOdds: row.fairOdds,
-              }}
+        <LockedCell locked={lockMetrics}>
+          <div className="flex justify-center">
+            <StakeCell
+              bookOdds={row.bookOdds}
+              kelly={row.kelly ?? undefined}
+              confidenceTier={row.confidence?.tier}
+              bankroll={bankroll}
+              compact
             />
-          ) : null}
-        </div>
+          </div>
+        </LockedCell>
+      </td>
+      <td className={`${ROW_CELL} align-middle text-center`}>
+        <LockedCell locked={lockMetrics}>
+          <div className="flex items-center justify-center gap-1.5 whitespace-nowrap">
+            {row.action ? (
+              <ActionCell decision={row.action} />
+            ) : (
+              <span className="type-meta text-muted">{formatValueAction("pass")}</span>
+            )}
+            {allowPortfolio && row.bookOdds != null && row.bookOdds > 1 ? (
+              <AddToSlipButton
+                item={{
+                  matchSmId: row.matchSmId,
+                  leagueSmId: row.leagueSmId,
+                  homeTeamName: row.homeTeam,
+                  awayTeamName: row.awayTeam,
+                  kickoffAt: row.kickoffAt,
+                  rowId: row.rowId,
+                  marketLabel: row.market,
+                  family: row.family,
+                  marketKey: valueRowIdToMarketKey(row.rowId),
+                  bookOdds: row.bookOdds,
+                  modelProb: row.modelProb,
+                  fairOdds: row.fairOdds,
+                }}
+              />
+            ) : null}
+          </div>
+        </LockedCell>
       </td>
     </tr>
   );

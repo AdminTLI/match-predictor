@@ -6,6 +6,10 @@ export type SessionPayload = {
   sub: string;
   role: AppUserRole;
   exp: number;
+  /** Revocable server session id. Tokens without sid fail closed. */
+  sid: string;
+  /** Accepted Terms version, if the user completed clickwrap. */
+  tv?: string | null;
 };
 
 async function importHmacKey(secret: string): Promise<CryptoKey> {
@@ -31,13 +35,20 @@ function encodePayload(payload: SessionPayload): string {
 function decodePayload(encoded: string): SessionPayload | null {
   try {
     const parsed = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as Partial<SessionPayload>;
-    if (typeof parsed.sub !== "string" || typeof parsed.exp !== "number") {
+    if (
+      typeof parsed.sub !== "string" ||
+      typeof parsed.exp !== "number" ||
+      typeof parsed.sid !== "string" ||
+      !parsed.sid
+    ) {
       return null;
     }
     return {
       sub: parsed.sub,
       role: normalizeAppUserRole(parsed.role),
       exp: parsed.exp,
+      sid: parsed.sid,
+      tv: typeof parsed.tv === "string" ? parsed.tv : null,
     };
   } catch {
     return null;
@@ -60,12 +71,16 @@ function timingSafeEqualStrings(a: string, b: string): boolean {
 export async function createSessionToken(
   username: string,
   secret: string,
-  role: AppUserRole = "user"
+  role: AppUserRole = "user",
+  termsVersion: string | null = null,
+  sid: string = crypto.randomUUID()
 ): Promise<string> {
   const payload: SessionPayload = {
     sub: username,
     role,
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
+    sid,
+    tv: termsVersion,
   };
   const encoded = encodePayload(payload);
   const signature = await signPayload(encoded, secret);

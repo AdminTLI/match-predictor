@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
+import { SESSION_COOKIE_NAME } from "@/lib/auth/config";
+import { createSessionToken } from "@/lib/auth/session";
+import { TERMS_VERSION } from "@/lib/legal/versions";
 import { isPublicPath, middleware, normalizePathname } from "./middleware";
 
 const originalEnv = { ...process.env };
@@ -32,7 +35,13 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/manifest.webmanifest")).toBe(true);
     expect(isPublicPath("/.well-known/security.txt")).toBe(true);
     expect(isPublicPath("/api/glpm/live-scores")).toBe(true);
+    expect(isPublicPath("/beta")).toBe(true);
     expect(isPublicPath("/api/waitlist")).toBe(true);
+    expect(isPublicPath("/api/beta")).toBe(true);
+    expect(isPublicPath("/cookies")).toBe(true);
+    expect(isPublicPath("/legal/download/terms")).toBe(true);
+    expect(isPublicPath("/api/webhooks/stripe")).toBe(true);
+    expect(isPublicPath("/legal/accept")).toBe(false);
     expect(isPublicPath("/home")).toBe(false);
     expect(isPublicPath("/api/glpm/predict")).toBe(false);
   });
@@ -56,6 +65,48 @@ describe("middleware fail-closed", () => {
   it("still allows public marketing without AUTH_SECRET", async () => {
     delete process.env.AUTH_SECRET;
     const res = await middleware(makeRequest("/pricing"));
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("middleware legal gate", () => {
+  it("sends signed-in users without current Terms to /legal/accept", async () => {
+    process.env.AUTH_SECRET = "middleware-legal-secret";
+    const token = await createSessionToken("tester", process.env.AUTH_SECRET, "user", null);
+    const res = await middleware(
+      makeRequest("/home", { cookie: `${SESSION_COOKIE_NAME}=${token}` })
+    );
+    expect(res.status).toBeGreaterThanOrEqual(300);
+    expect(res.status).toBeLessThan(400);
+    expect(res.headers.get("location")).toContain("/legal/accept");
+  });
+
+  it("allows product pages after current Terms are in the session", async () => {
+    process.env.AUTH_SECRET = "middleware-legal-secret";
+    const token = await createSessionToken(
+      "tester",
+      process.env.AUTH_SECRET,
+      "user",
+      TERMS_VERSION
+    );
+    const res = await middleware(
+      makeRequest("/home", { cookie: `${SESSION_COOKIE_NAME}=${token}` })
+    );
+    expect(res.status).toBe(200);
+  });
+
+  it("lets Stripe webhooks through without a session", async () => {
+    process.env.AUTH_SECRET = "middleware-legal-secret";
+    const res = await middleware(makeRequest("/api/webhooks/stripe"));
+    expect(res.status).toBe(200);
+  });
+
+  it("allows /legal/accept after login even before current Terms", async () => {
+    process.env.AUTH_SECRET = "middleware-legal-secret";
+    const token = await createSessionToken("tester", process.env.AUTH_SECRET, "user", null);
+    const res = await middleware(
+      makeRequest("/legal/accept", { cookie: `${SESSION_COOKIE_NAME}=${token}` })
+    );
     expect(res.status).toBe(200);
   });
 });

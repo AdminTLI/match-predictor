@@ -144,6 +144,12 @@ def main() -> int:
     parser.add_argument("--half-life", type=float, default=90.0)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--synthetic", action="store_true")
+    parser.add_argument(
+        "--until-date",
+        type=str,
+        default=None,
+        help="Ignore primary snapshots on or after YYYY-MM-DD",
+    )
     args = parser.parse_args()
 
     from core.io import upsert_rating_vectors
@@ -195,6 +201,18 @@ def main() -> int:
     player_gk = load_player_gk_ratings(client, season_id=args.season_id)
     minutes = load_gk_minutes(client, season_id=args.season_id)
     history = load_rating_history(client, season_id=args.season_id)
+    if args.until_date:
+        cutoff = args.until_date[:10]
+        if not team_primaries.empty and "as_of_date" in team_primaries.columns:
+            team_primaries = team_primaries[
+                team_primaries["as_of_date"].astype(str).str[:10] < cutoff
+            ]
+        if not player_gk.empty and "as_of_date" in player_gk.columns:
+            player_gk = player_gk[
+                player_gk["as_of_date"].astype(str).str[:10] < cutoff
+            ]
+        if not history.empty and "as_of_date" in history.columns:
+            history = history[history["as_of_date"].astype(str).str[:10] < cutoff]
 
     team_ids = [args.team_id] if args.team_id else None
     vectors = run_bayesian_season(

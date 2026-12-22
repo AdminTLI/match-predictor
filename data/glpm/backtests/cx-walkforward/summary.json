@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T10:11:56.511Z",
+  "generatedAt": "2026-12-22T19:12:01.945Z",
   "seasonIds": [
     28083,
     27958,
@@ -7,72 +7,78 @@
     27895,
     28321,
     27965,
-    28037
+    28037,
+    27919
   ],
-  "totalLines": 40362,
-  "matches": 961,
-  "withOdds": 2299,
+  "totalLines": 52164,
+  "matches": 1242,
+  "withOdds": 24508,
   "bySeasonLabel": {
     "25/26": 0,
-    "26/27": 40362
+    "26/27": 52164
   },
   "byFamily": {
-    "win_probability": 2883,
-    "btts": 1922,
-    "goals_over_under": 7688,
-    "double_chance": 2883,
-    "european_handicap": 17298,
-    "asian_handicap": 7688
+    "win_probability": 3726,
+    "btts": 2484,
+    "goals_over_under": 9936,
+    "double_chance": 3726,
+    "european_handicap": 22356,
+    "asian_handicap": 9936
   },
   "byLeague": {
-    "Premier League": 5586,
-    "Championship": 9072,
-    "Eredivisie": 5208,
-    "Eerste Divisie": 5460,
-    "Bundesliga": 4284,
-    "Serie A": 5544,
-    "La Liga": 5208
+    "Premier League": 6426,
+    "Championship": 10080,
+    "Eredivisie": 5922,
+    "Eerste Divisie": 6384,
+    "Bundesliga": 5040,
+    "Serie A": 6384,
+    "La Liga": 6048,
+    "Ekstraklasa": 5880
   },
   "oddsCoverage": {
-    "snapshotRows": 101413,
-    "distinctEvents": 300,
-    "linkedById": 109,
-    "linkedByFuzzy": 47,
-    "unresolvedEvents": 144,
-    "indexEntries": 2960,
-    "matchesWithOdds": 115,
+    "snapshotRows": 300838,
+    "distinctEvents": 1716,
+    "linkedById": 1383,
+    "linkedByFuzzy": 209,
+    "unresolvedEvents": 124,
+    "indexEntries": 44859,
+    "matchesWithOdds": 1404,
     "bySeason": {
       "27895": {
-        "matches": 10,
-        "selections": 277
+        "matches": 160,
+        "selections": 5121
       },
       "27903": {
-        "matches": 24,
-        "selections": 591
+        "matches": 264,
+        "selections": 8313
+      },
+      "27919": {
+        "matches": 160,
+        "selections": 5009
       },
       "27958": {
-        "matches": 9,
-        "selections": 234
+        "matches": 152,
+        "selections": 4992
       },
       "27965": {
-        "matches": 9,
-        "selections": 243
+        "matches": 172,
+        "selections": 5490
       },
       "28037": {
-        "matches": 9,
-        "selections": 150
+        "matches": 200,
+        "selections": 6333
       },
       "28083": {
-        "matches": 20,
-        "selections": 569
+        "matches": 160,
+        "selections": 5265
       },
       "28321": {
-        "matches": 9,
-        "selections": 235
+        "matches": 126,
+        "selections": 4155
       },
       "unknown": {
-        "matches": 25,
-        "selections": 661
+        "matches": 10,
+        "selections": 181
       }
     }
   },

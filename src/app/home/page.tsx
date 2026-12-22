@@ -10,19 +10,16 @@ import {
   HomeLiveScoresSection,
 } from "@/components/glpm/HomeLiveScoresSection";
 import { PageShell } from "@/components/layout/PageShell";
-import { createServerClient, tryCreateServiceClient } from "@/lib/supabase";
 import { BRAND_HERO_EYEBROW, BRAND_HERO_SUBTITLE } from "@/lib/brand";
 import {
   emptyHomeLeagueBlocks,
-  HOME_TARGET_LEAGUES,
+  emptyHomeStandingsBlocks,
   loadHomeLeagueBlocks,
+  loadHomeStandingsBlocks,
   toFixturesLeagues,
   type HomeLeagueBlock,
 } from "@/lib/glpm/home-league-blocks";
-import {
-  loadGlpmStandingsForCompetition,
-  type GlpmLeagueStandings,
-} from "@/lib/glpm/load-standings";
+import type { GlpmLeagueStandings } from "@/lib/glpm/load-standings";
 
 /** Live scores use request-time kickoff windows; do not prerender a stale board. */
 export const dynamic = "force-dynamic";
@@ -31,61 +28,11 @@ export const metadata: Metadata = {
   title: "Home",
 };
 
-function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
-}
-
-async function loadStandingsBlocks(
-  client: ReturnType<typeof getClient>,
-  leagueBlocks: HomeLeagueBlock[]
-): Promise<GlpmLeagueStandings[]> {
-  return Promise.all(
-    leagueBlocks.map(async (block) => {
-      const competitionId = block.payload?.competition?.smId ?? null;
-      if (competitionId == null) {
-        return {
-          leagueName: block.leagueName,
-          competitionId: null,
-          seasonId: null,
-          seasonName: null,
-          rows: [],
-        };
-      }
-
-      const seasons = (block.payload?.seasons ?? []).filter(
-        (s) => s.competitionId === competitionId
-      );
-      // Prefer the upcoming schedule season (e.g. 2026/27) so standings match
-      // home fixtures during the off-season transition; fall back to finished.
-      const seasonId =
-        seasons.find((s) => s.hasUpcomingMatches)?.smId ??
-        seasons.find((s) => s.hasFinishedMatches)?.smId ??
-        block.payload?.season?.smId ??
-        null;
-
-      return loadGlpmStandingsForCompetition(client, {
-        competitionId,
-        leagueName: block.leagueName,
-        seasonId,
-      });
-    })
-  );
-}
-
-const EMPTY_STANDINGS_BLOCKS: GlpmLeagueStandings[] = HOME_TARGET_LEAGUES.map((name) => ({
-  leagueName: name,
-  competitionId: null,
-  seasonId: null,
-  seasonName: null,
-  rows: [],
-}));
-
 export default async function HomePage() {
   let leagueBlocks: HomeLeagueBlock[] = emptyHomeLeagueBlocks();
-  let standingsBlocks: GlpmLeagueStandings[] = EMPTY_STANDINGS_BLOCKS;
+  let standingsBlocks: GlpmLeagueStandings[] = emptyHomeStandingsBlocks();
 
   try {
-    const client = getClient();
     // Live scores load in a separate Suspense child so their await graph does
     // not merge with hub (Next.js visitAsyncNode stack overflows).
     try {
@@ -95,7 +42,7 @@ export default async function HomePage() {
     }
 
     try {
-      standingsBlocks = await loadStandingsBlocks(client, leagueBlocks);
+      standingsBlocks = await loadHomeStandingsBlocks(leagueBlocks);
     } catch (error) {
       console.warn("[home] standings load failed", error);
     }

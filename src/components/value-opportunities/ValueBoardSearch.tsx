@@ -397,7 +397,7 @@ export function ValueBoardSearch({
                 ? "Add another date, match, market…"
                 : "Search by date, match, market, league…"
             }
-            className="min-w-[12rem] flex-1 border-0 bg-transparent px-1 py-1.5 text-sm text-foreground outline-none placeholder:text-muted"
+            className="min-w-0 flex-1 border-0 bg-transparent px-1 py-1.5 text-sm text-foreground outline-none placeholder:text-muted sm:min-w-[12rem]"
             onChange={(e) => {
               setQuery(e.target.value);
               setOpen(true);

@@ -45,7 +45,7 @@ export function WaitlistForm({
         return;
       }
       setStatus("success");
-      setMessage("Thanks - we recorded your interest. Ready to use the app? Create an account.");
+      setMessage("Thanks - we recorded your interest. Request a beta invite when you are ready.");
       setEmail("");
       setName("");
     } catch {
@@ -60,8 +60,8 @@ export function WaitlistForm({
         <p className="font-semibold">{message}</p>
         <p className="mt-2 text-muted">
           Ready to start?{" "}
-          <Link href="/signup" className="font-semibold text-primary hover:underline">
-            Create account
+          <Link href="/beta" className="font-semibold text-primary hover:underline">
+            Join Beta
           </Link>{" "}
           or{" "}
           <Link href="/login" className="font-semibold text-primary hover:underline">
@@ -83,10 +83,10 @@ export function WaitlistForm({
           <h3 className="text-lg font-bold text-foreground">Stay in the loop</h3>
           <p className="mt-1 text-sm text-muted">
             Leave your email for updates, or{" "}
-            <Link href="/signup" className="font-semibold text-primary hover:underline">
-              create an account
-            </Link>{" "}
-            with credentials. No payment today.
+            <Link href="/beta" className="font-semibold text-primary hover:underline">
+              join the beta
+            </Link>
+            . This is not account registration.
           </p>
         </div>
       ) : null}

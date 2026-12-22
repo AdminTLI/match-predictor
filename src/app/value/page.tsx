@@ -4,11 +4,18 @@ import { PageShell } from "@/components/layout/PageShell";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { ValueBoardClient } from "@/components/value-opportunities/ValueBoardClient";
 import { ValueBoardSkeleton } from "@/components/value-opportunities/ValueBoardSkeleton";
+import { getServerSession } from "@/lib/auth/get-server-session";
+import { entitlementsForSession } from "@/lib/billing/session-entitlements";
+import { featuresForTest } from "@/lib/billing/entitlements-pure";
 import { brandPageTitle } from "@/lib/brand";
 import { loadValueBoardCached } from "@/lib/value-opportunities/board-load-cached";
+import {
+  emptyValueBoardPayload,
+  redactValueBoardPayload,
+} from "@/lib/value-opportunities/redact-board";
 
 export const runtime = "nodejs";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: brandPageTitle("Value Board"),
@@ -17,8 +24,18 @@ export const metadata: Metadata = {
 };
 
 async function ValueBoardData() {
+  const session = await getServerSession();
+  if (!session) {
+    return <ValueBoardClient initial={emptyValueBoardPayload()} />;
+  }
+  const entitlements = await entitlementsForSession(session);
+  if (!entitlements || entitlements.needsPlanSelection) {
+    return <ValueBoardClient initial={emptyValueBoardPayload()} />;
+  }
   const initial = await loadValueBoardCached({ windowHours: 168, bankroll: 100 });
-  return <ValueBoardClient initial={initial} />;
+  const features =
+    entitlements.effectiveTier === "free" ? featuresForTest("pulse") : entitlements.features;
+  return <ValueBoardClient initial={redactValueBoardPayload(initial, features)} />;
 }
 
 export default function ValueBoardPage() {

@@ -5,6 +5,7 @@ import { ProductPreview } from "@/components/marketing/ProductPreview";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
 import { COVERAGE_LEAGUES, CONTACT_EMAIL } from "@/lib/marketing/copy";
+import { legalIdentityLine } from "@/lib/legal/identity";
 
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
@@ -53,8 +54,15 @@ export default function AboutPage() {
           financial advice.
         </p>
         <p>
-          Access is beta-gated. You request access, we review, and approved accounts can sign in.
-          Billing opens later; today&apos;s signup is about joining the research beta cleanly.
+          Access is beta-gated. You request an invite, we review, and invited testers can sign in.
+          This is not open registration, and sending the beta form does not create an account.
+        </p>
+        <p>
+          Operator: {legalIdentityLine()}. Contact{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary underline">
+            {CONTACT_EMAIL}
+          </a>
+          .
         </p>
         <p>
           Questions about the research framing or beta access go to{" "}
@@ -90,10 +98,10 @@ export default function AboutPage() {
 
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
-          href="/signup"
+          href="/beta"
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
-          Request beta access
+          Join Beta
         </Link>
         <a
           href={`mailto:${CONTACT_EMAIL}`}

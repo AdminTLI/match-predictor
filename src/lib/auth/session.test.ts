@@ -12,9 +12,10 @@ describe("session", () => {
     expect(payload?.sub).toBe("admin");
     expect(payload?.role).toBe("admin");
     expect(payload?.exp).toBeGreaterThan(Math.floor(Date.now() / 1000));
+    expect(payload?.sid).toBeTruthy();
   });
 
-  it("defaults missing role claim to user", async () => {
+  it("rejects tokens without a session id", async () => {
     const encoded = Buffer.from(
       JSON.stringify({ sub: "guest", exp: Math.floor(Date.now() / 1000) + 60 })
     ).toString("base64url");
@@ -29,8 +30,7 @@ describe("session", () => {
     const token = `${encoded}.${Buffer.from(signature).toString("base64url")}`;
 
     const payload = await verifySessionToken(token, secret);
-    expect(payload?.sub).toBe("guest");
-    expect(payload?.role).toBe("user");
+    expect(payload).toBeNull();
   });
 
   it("rejects a tampered token", async () => {

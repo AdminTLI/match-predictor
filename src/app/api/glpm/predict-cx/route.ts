@@ -1,5 +1,7 @@
 import { after, NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { redactCxPredictPayload } from "@/lib/glpm/redact-predict";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
 import {
   persistGlpmCxPrediction,
@@ -13,7 +15,13 @@ function getClient() {
 }
 
 export async function POST(req: Request) {
-  const auth = await requireSession(req);
+  const auth = await guardProductApi(req, {
+    route: "/api/glpm/predict-cx",
+    limit: 20,
+    windowMs: 60_000,
+    feature: "allowPredictCore",
+    allowUnpaidPartial: true,
+  });
   if (!auth.ok) return auth.response;
 
   try {
@@ -26,6 +34,27 @@ export async function POST(req: Request) {
       /** Persist after response (default true when persist !== false). */
       persistAsync?: boolean;
     };
+
+    const fixtureKey = `${body.homeTeamSmId ?? ""}:${body.awayTeamSmId ?? ""}:${body.matchSmId ?? ""}`;
+    const daily = await allowDurableRateLimit(
+      `predict-cx-day:${auth.session.sub}:${fixtureKey}`,
+      { limit: 40, windowMs: 24 * 60 * 60_000 }
+    );
+    const slate = await allowDurableRateLimit(`predict-cx-slate:${auth.session.sub}`, {
+      limit: 80,
+      windowMs: 24 * 60 * 60_000,
+    });
+    if (!daily.allowed || !slate.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Try again shortly." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(Math.max(daily.retryAfterSec, slate.retryAfterSec)),
+          },
+        }
+      );
+    }
 
     const homeTeamSmId = Number(body.homeTeamSmId);
     const awayTeamSmId = Number(body.awayTeamSmId);
@@ -69,7 +98,9 @@ export async function POST(req: Request) {
       });
     }
 
-    return NextResponse.json(result);
+    return NextResponse.json(redactCxPredictPayload(result, auth.entitlements.features), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "GLPM-CX prediction failed";
     const status = message.includes("No GLPM rating vector") ? 404 : 500;

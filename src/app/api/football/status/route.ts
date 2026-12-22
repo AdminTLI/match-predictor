@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/require-session";
 import { getMockModeReason, shouldUseMockApis } from "@/lib/config/api-mode";
 import {
   isSupabaseDataStore,
@@ -20,7 +21,10 @@ import { serverEnv } from "@/lib/env/server-env";
 import type { SportApiCategoriesResponse } from "@/lib/types/sportapi";
 import { UpstreamApiError } from "@/lib/types/prediction";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   const provider = getFootballProvider();
   const primary = getPrimaryProviderName();
   const mock = shouldUseMockApis();

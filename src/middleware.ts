@@ -2,11 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getAuthConfig } from "@/lib/auth/config";
 import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { getSessionTokenFromRequest, verifySessionToken } from "@/lib/auth/session";
+import { assertLiveSessionEdge } from "@/lib/auth/sessions-edge";
+import { sessionHasCurrentTerms } from "@/lib/legal/versions";
 
 const PUBLIC_EXACT_PATHS = new Set([
   "/",
   "/login",
   "/signup",
+  "/beta",
   "/pricing",
   "/features",
   "/methodology",
@@ -22,8 +25,11 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/terms",
   "/privacy",
   "/disclaimer",
+  "/cookies",
   "/api/auth/login",
+  "/api/webhooks/stripe",
   "/api/waitlist",
+  "/api/beta",
   "/api/glpm/live-scores",
   "/sitemap.xml",
   "/robots.txt",
@@ -39,6 +45,7 @@ const PUBLIC_PREFIXES = [
   "/guides/",
   "/tools/",
   "/leagues/",
+  "/legal/download/",
   "/api/cron/",
   "/.well-known/",
 ] as const;
@@ -75,6 +82,28 @@ function denyUnauthenticated(request: NextRequest, pathname: string): NextRespon
     loginUrl.searchParams.set("next", next);
   }
   return NextResponse.redirect(loginUrl);
+}
+
+const LEGAL_GATE_EXEMPT_PATHS = new Set([
+  "/legal/accept",
+  "/api/legal/accept",
+  "/api/auth/logout",
+  "/api/auth/me",
+]);
+
+function denyMissingLegalAccept(request: NextRequest, pathname: string): NextResponse {
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json(
+      { error: "Accept the current Terms of Use to continue.", code: "legal_accept_required" },
+      { status: 403 }
+    );
+  }
+  const acceptUrl = new URL("/legal/accept", request.url);
+  if (pathname !== "/legal/accept") {
+    const next = `${pathname}${request.nextUrl.search}`;
+    acceptUrl.searchParams.set("next", next);
+  }
+  return NextResponse.redirect(acceptUrl);
 }
 
 function denyAuthNotConfigured(request: NextRequest, pathname: string): NextResponse {
@@ -117,8 +146,12 @@ export async function middleware(request: NextRequest) {
   const token = getSessionTokenFromRequest(request);
   const session = token ? await verifySessionToken(token, config.secret) : null;
 
-  if (!session) {
+  if (!session || !(await assertLiveSessionEdge(session))) {
     return denyUnauthenticated(request, pathname);
+  }
+
+  if (!LEGAL_GATE_EXEMPT_PATHS.has(pathname) && !sessionHasCurrentTerms(session.tv)) {
+    return denyMissingLegalAccept(request, pathname);
   }
 
   return NextResponse.next();

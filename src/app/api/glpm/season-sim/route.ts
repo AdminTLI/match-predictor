@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
 import {
   persistSeasonSimRun,
@@ -15,7 +15,13 @@ function getClient() {
 }
 
 export async function POST(req: Request) {
-  const auth = await requireSession(req);
+  const auth = await guardProductApi(req, {
+    route: "/api/glpm/season-sim",
+    limit: 4,
+    windowMs: 60 * 60_000,
+    feature: "allowPredictCore",
+    allowUnpaidPartial: true,
+  });
   if (!auth.ok) return auth.response;
 
   try {
@@ -42,7 +48,7 @@ export async function POST(req: Request) {
     const result = runSeasonMonteCarlo({
       fixtures: body.fixtures,
       standings: body.standings,
-      iterations: body.iterations ?? 2000,
+      iterations: Math.min(Math.max(Number(body.iterations) || 2000, 1), 2000),
     });
 
     let runId: string | null = null;

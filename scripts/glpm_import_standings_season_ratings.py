@@ -175,20 +175,21 @@ def rest(
         raise RuntimeError(f"{method} {path} -> {e.code}: {e.read().decode()[:800]}") from e
 
 
-def build_table_from_matches(env: dict[str, str], season_id: int) -> list[dict[str, Any]]:
-    matches = (
-        rest(
-            env,
-            "GET",
-            (
-                f"glpm_matches?season_id=eq.{season_id}"
-                "&home_score=not.is.null&away_score=not.is.null"
-                "&select=home_team_sm_id,away_team_sm_id,home_score,away_score"
-                "&limit=2000"
-            ),
-        )
-        or []
+def build_table_from_matches(
+    env: dict[str, str],
+    season_id: int,
+    *,
+    until_date: str | None = None,
+) -> list[dict[str, Any]]:
+    query = (
+        f"glpm_matches?season_id=eq.{season_id}"
+        "&home_score=not.is.null&away_score=not.is.null"
+        "&select=match_date,home_team_sm_id,away_team_sm_id,home_score,away_score"
+        "&limit=2000"
     )
+    if until_date:
+        query += f"&match_date=lt.{until_date[:10]}"
+    matches = rest(env, "GET", query) or []
     stats: dict[int, dict[str, float]] = {}
 
     def bump(team: int) -> dict[str, float]:
@@ -259,10 +260,17 @@ def build_table_from_matches(env: dict[str, str], season_id: int) -> list[dict[s
     return rows
 
 
-def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) -> dict[str, Any]:
+def import_season(
+    cfg: dict[str, Any],
+    env: dict[str, str],
+    *,
+    dry_run: bool,
+    until_date: str | None = None,
+    as_of_override: str | None = None,
+) -> dict[str, Any]:
     season_id = int(cfg["season_sm_id"])
     min_matches = int(cfg.get("min_matches") or 10)
-    table = build_table_from_matches(env, season_id)
+    table = build_table_from_matches(env, season_id, until_date=until_date)
     if not table:
         return {"key": cfg["key"], "skipped": True, "reason": "no finished matches"}
 
@@ -302,7 +310,12 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
         as_of = str(x.get("as_of_date") or "")
         if as_of > latest_as_of:
             latest_as_of = as_of
-    as_of_date = latest_as_of
+    if as_of_override:
+        as_of_date = as_of_override[:10]
+    elif until_date:
+        as_of_date = until_date[:10]
+    else:
+        as_of_date = latest_as_of
 
     now = datetime.now(timezone.utc).isoformat()
     upserts = []
@@ -432,6 +445,39 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
         prefer="resolution=merge-duplicates,return=minimal",
     )
     print(f"Upserted {len(upserts)} vectors @ {as_of_date}")
+    primary_rows: list[dict[str, Any]] = []
+    matches_used_by_team = {int(r["team_sm_id"]): int(r["matches"]) for r in table}
+    now_iso = now
+    for u in upserts:
+        tid = int(u["team_sm_id"])
+        mp = matches_used_by_team.get(tid, 0)
+        for rtype, key in (
+            ("attack", "r_attack"),
+            ("defence", "r_defence"),
+            ("finishing", "r_finishing"),
+        ):
+            primary_rows.append(
+                {
+                    "team_sm_id": tid,
+                    "season_id": season_id,
+                    "rating_type": rtype,
+                    "as_of_date": as_of_date,
+                    "rating": u[key],
+                    "confidence": 0.65,
+                    "variance": 20.0,
+                    "matches_used": mp,
+                    "model_version": MODEL_VERSION,
+                    "updated_at": now_iso,
+                }
+            )
+    rest(
+        env,
+        "POST",
+        "glpm_team_primary_ratings?on_conflict=team_sm_id,season_id,rating_type,as_of_date",
+        primary_rows,
+        prefer="resolution=merge-duplicates,return=minimal",
+    )
+    print(f"Upserted {len(primary_rows)} standings A/D/FR primaries @ {as_of_date}")
     return manifest
 
 
@@ -440,6 +486,8 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--season-id", type=int, default=None)
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--until-date", type=str, default=None)
+    parser.add_argument("--as-of-date", type=str, default=None)
     args = parser.parse_args()
 
     env = load_env()
@@ -459,7 +507,13 @@ def main() -> int:
     failed = 0
     for cfg in configs:
         try:
-            import_season(cfg, env, dry_run=args.dry_run)
+            import_season(
+                cfg,
+                env,
+                dry_run=args.dry_run,
+                until_date=args.until_date,
+                as_of_override=args.as_of_date,
+            )
         except Exception as exc:
             print(f"FAILED {cfg['key']}: {exc}")
             failed += 1

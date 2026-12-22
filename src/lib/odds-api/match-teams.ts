@@ -2,27 +2,41 @@
 export function normalizeTeamName(name: string): string {
   return name
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+      .replace(/ł/g, "l")
+      .replace(/Ł/g, "l")
+      .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/munich/g, "munchen")
     .replace(/koln|cologne/g, "koln")
-    .replace(/atletico de madrid|atletico madrid|atlético/g, "atletico")
-    .replace(/athletic club|athletic bilbao|\bbilbao\b/g, "athletic")
+      .replace(
+        /atletico de madrid|atletico madrid|atl\.?\s*madrid|atlético/g,
+        "atletico"
+      )
+      .replace(/athletic club|ath\.?\s*bilbao|athletic bilbao|\bbilbao\b/g, "athletic")
+      .replace(
+        /deportivo(?: de)?(?: la)? coruna|dep\.?\s*a\.?\s*coruna|a coruna|la coruna/g,
+        "coruna"
+      )
     .replace(/real sociedad/g, "sociedad")
     .replace(/real betis|betis balompie/g, "betis")
     .replace(/rayo vallecano/g, "rayo")
     .replace(/celta de vigo|celta vigo/g, "celta")
     .replace(/wolverhampton wanderers|\bwolves\b/g, "wolves")
     .replace(/queens park rangers|\bqpr\b/g, "qpr")
-    .replace(/nottingham forest/g, "forest")
+      .replace(/nottingham forest|\bnottingham\b/g, "forest")
     .replace(/manchester united/g, "man utd")
     .replace(/manchester city/g, "man city")
     .replace(/ajax amsterdam/g, "ajax")
     .replace(/psv eindhoven/g, "psv")
     .replace(/nec nijmegen|\bnijmegen\b/g, "nec")
     .replace(/sparta rotterdam/g, "sparta")
-    .replace(/go ahead eagles/g, "ga eagles")
+      .replace(/go ahead eagles/g, "ga eagles")
+      .replace(/gks katowice/g, "katowice")
+      .replace(/wisla plock/g, "wisla plock")
+      .replace(/\bwisla\b(?! plock)/g, "wisla krakow")
+      .replace(/\bzaglebie\b(?! lubin)/g, "zaglebie lubin")
+      .replace(/\brakow\b(?! czestochowa)/g, "rakow czestochowa")
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(
       /\b(fc|afc|cf|sc|sv|ac|as|ss|us|calcio|club|de|the|united|city|town|hotspur)\b/g,

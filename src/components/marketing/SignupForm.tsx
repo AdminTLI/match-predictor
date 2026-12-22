@@ -104,7 +104,7 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
         <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           You can sign in now with the username and password you created for{" "}
           <span className="font-semibold text-foreground">{email}</span>. Choose your plan on
-          this form - billing starts after your trial. No charge today.
+          this form - start the €1 / 14-day intro from Billing after you sign in.
         </p>
         <p className="text-sm text-muted">
           <Link href="/login" className="font-semibold text-primary hover:underline">

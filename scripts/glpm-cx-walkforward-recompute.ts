@@ -33,6 +33,7 @@ import {
 import {
   buildPreMatchOddsIndex,
   lookupBookOdds,
+  oddsAgreeWithModel,
   type MatchJoinTarget,
   type OddsSnapshotRow,
 } from "../src/lib/value-opportunities/odds-join";
@@ -367,7 +368,13 @@ async function processSeason(
         family: marketFamilyFromKey(row.marketKey),
         modelProb: row.predictedProb,
         hit: row.hit,
-        bookOdds: lookupBookOdds(opts.oddsIndex, row.matchSmId, row.marketKey),
+        bookOdds: (() => {
+          const raw = lookupBookOdds(opts.oddsIndex, row.matchSmId, row.marketKey);
+          if (raw == null) return null;
+          return oddsAgreeWithModel(row.predictedProb, raw, row.marketKey)
+            ? raw
+            : null;
+        })(),
         homeXg: markets.homeXg,
         awayXg: markets.awayXg,
         formApplied: markets.formApplied,

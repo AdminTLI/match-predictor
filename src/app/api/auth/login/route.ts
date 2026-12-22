@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { verifyBetaCredentials } from "@/lib/auth/beta-access";
+import {
+  challengeRequired,
+  loginFailureKey,
+  noteChallengeFailure,
+  verifyFormChallenge,
+} from "@/lib/auth/challenge";
 import { hasEnvOperator, requireAuthConfig } from "@/lib/auth/config";
 import { verifyCredentials } from "@/lib/auth/credentials";
 import {
@@ -7,11 +13,27 @@ import {
   clientIpFromRequest,
 } from "@/lib/auth/rate-limit";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
+import { openAuthSession } from "@/lib/auth/sessions";
+import { hasCurrentTermsAcceptance } from "@/lib/legal/acceptance";
+import { userAgentFromHeaders } from "@/lib/legal/request-meta";
+import { TERMS_VERSION } from "@/lib/legal/versions";
 
 export const runtime = "nodejs";
 
 const MAX_USERNAME_LEN = 128;
 const MAX_PASSWORD_LEN = 256;
+
+function denyInvalid(request: Request, extra?: Record<string, unknown>) {
+  noteChallengeFailure(loginFailureKey(request));
+  return NextResponse.json(
+    {
+      error: "Invalid username or password",
+      challengeRequired: challengeRequired(loginFailureKey(request)),
+      ...extra,
+    },
+    { status: 401 }
+  );
+}
 
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request);
@@ -28,19 +50,38 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { username?: unknown; password?: unknown; role?: unknown };
+  let body: {
+    username?: unknown;
+    password?: unknown;
+    role?: unknown;
+    humanAck?: unknown;
+    turnstileToken?: unknown;
+  };
   try {
-    body = (await request.json()) as {
-      username?: unknown;
-      password?: unknown;
-      role?: unknown;
-    };
+    body = (await request.json()) as typeof body;
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
   // Privilege fields from the client are ignored; role comes only from verified credentials.
   void body.role;
+
+  const needsChallenge = challengeRequired(loginFailureKey(request));
+  const challengeOk = await verifyFormChallenge({
+    required: needsChallenge,
+    humanAck: body.humanAck,
+    turnstileToken: body.turnstileToken,
+    ip,
+  });
+  if (!challengeOk) {
+    return NextResponse.json(
+      {
+        error: "Please confirm you are signing in as a person.",
+        challengeRequired: true,
+      },
+      { status: 401 }
+    );
+  }
 
   const username = typeof body.username === "string" ? body.username.trim() : "";
   const password = typeof body.password === "string" ? body.password : "";
@@ -59,18 +100,54 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Authentication is not configured" }, { status: 503 });
   }
 
+  const userAgent = userAgentFromHeaders(request.headers);
+
   // Optional legacy operator override from env (only when AUTH_USERNAME/PASSWORD are set).
   if (hasEnvOperator(config) && verifyCredentials(username, password)) {
-    const token = await createSessionToken(config.username!, config.secret, "admin");
-    const response = NextResponse.json({ ok: true });
+    const opened = await openAuthSession({
+      username: config.username!,
+      ip,
+      userAgent,
+    });
+    if (!opened.ok) {
+      return NextResponse.json({ error: opened.error }, { status: 503 });
+    }
+    const accepted = await hasCurrentTermsAcceptance({ username: config.username! });
+    const token = await createSessionToken(
+      config.username!,
+      config.secret,
+      "admin",
+      accepted ? TERMS_VERSION : null,
+      opened.sid
+    );
+    const response = NextResponse.json({ ok: true, needsLegalAccept: !accepted });
     setSessionCookie(response, token);
     return response;
   }
 
   const beta = await verifyBetaCredentials(username, password);
   if (beta.ok) {
-    const token = await createSessionToken(beta.username, config.secret, beta.role);
-    const response = NextResponse.json({ ok: true });
+    const opened = await openAuthSession({
+      username: beta.username,
+      userId: beta.userId,
+      ip,
+      userAgent,
+    });
+    if (!opened.ok) {
+      return NextResponse.json({ error: opened.error }, { status: 503 });
+    }
+    const accepted = await hasCurrentTermsAcceptance({
+      userId: beta.userId,
+      username: beta.username,
+    });
+    const token = await createSessionToken(
+      beta.username,
+      config.secret,
+      beta.role,
+      accepted ? TERMS_VERSION : null,
+      opened.sid
+    );
+    const response = NextResponse.json({ ok: true, needsLegalAccept: !accepted });
     setSessionCookie(response, token);
     return response;
   }
@@ -100,5 +177,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
+  return denyInvalid(request);
 }

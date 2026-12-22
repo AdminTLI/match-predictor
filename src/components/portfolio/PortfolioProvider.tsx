@@ -97,7 +97,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         fetch("/api/portfolio/positions?status=active", { credentials: "same-origin" }),
       ]);
 
-      if (booksRes.status === 401 || booksRes.status === 403) {
+      if (booksRes.status === 401) {
         setBookmakers([]);
         setFollows([]);
         setSlipItems([]);
@@ -106,17 +106,20 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (!booksRes.ok || !followsRes.ok || !slipRes.ok || !posRes.ok) {
-        const fail = [booksRes, followsRes, slipRes, posRes].find((r) => !r.ok);
-        const body = fail ? await readJson(fail) : null;
+      // Entitlement locks (403/402) on follows/slip/positions should not break the app shell.
+      const softDenied = (res: Response) =>
+        res.status === 402 || res.status === 403;
+
+      if (!booksRes.ok && !softDenied(booksRes)) {
+        const body = await readJson(booksRes);
         throw new Error(body?.error || "Failed to load portfolio");
       }
 
       const [booksBody, followsBody, slipBody, posBody] = await Promise.all([
-        booksRes.json(),
-        followsRes.json(),
-        slipRes.json(),
-        posRes.json(),
+        booksRes.ok ? booksRes.json() : Promise.resolve({}),
+        followsRes.ok ? followsRes.json() : Promise.resolve({ follows: [] }),
+        slipRes.ok ? slipRes.json() : Promise.resolve({ items: [] }),
+        posRes.ok ? posRes.json() : Promise.resolve({ positions: [] }),
       ]);
 
       setBookmakers(booksBody.bookmakers ?? []);

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { NavPlanChip } from "@/components/billing/NavPlanChip";
 import { ThemeToggle } from "./ThemeToggle";
 import {
   APP_NAV_LINKS,
@@ -23,6 +24,43 @@ function tournamentsActive(pathname: string, link: AppNavLink): boolean {
   return link.children.some((c) => linkActive(pathname, c.href));
 }
 
+type NavMode = "auto" | "compact" | "desktop";
+
+function intrinsicClusterWidth(el: HTMLElement): number {
+  const nav = el.querySelector("nav");
+  if (nav instanceof HTMLElement) {
+    const styles = getComputedStyle(el);
+    const padding =
+      (Number.parseFloat(styles.paddingLeft) || 0) +
+      (Number.parseFloat(styles.paddingRight) || 0);
+    return nav.scrollWidth + padding;
+  }
+  return Math.max(el.scrollWidth, el.offsetWidth);
+}
+
+function readDesktopNavNeededWidth(
+  logo: HTMLElement | null,
+  links: HTMLElement | null,
+  actions: HTMLElement | null
+): number {
+  if (!logo || !links || !actions) return Number.POSITIVE_INFINITY;
+  const gap = 12;
+  return (
+    logo.offsetWidth +
+    intrinsicClusterWidth(links) +
+    intrinsicClusterWidth(actions) +
+    gap * 2
+  );
+}
+
+function readChromeContentWidth(chrome: HTMLElement): number {
+  const styles = getComputedStyle(chrome);
+  const padding =
+    (Number.parseFloat(styles.paddingLeft) || 0) +
+    (Number.parseFloat(styles.paddingRight) || 0);
+  return Math.max(0, chrome.clientWidth - padding);
+}
+
 export function Nav() {
   const pathname = usePathname();
   const router = useRouter();
@@ -30,14 +68,56 @@ export function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenuLabel, setOpenMenuLabel] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [navMode, setNavMode] = useState<NavMode>("auto");
   const menuTitleId = useId();
+  const chromeRef = useRef<HTMLDivElement>(null);
+  const logoMeasureRef = useRef<HTMLAnchorElement>(null);
+  const linksMeasureRef = useRef<HTMLDivElement>(null);
+  const actionsMeasureRef = useRef<HTMLDivElement>(null);
   const marketing = isMarketingPath(pathname);
-  const minimalAuthChrome = pathname === "/login" || pathname === "/signup";
+  const minimalAuthChrome = pathname === "/login" || pathname === "/signup" || pathname === "/beta";
 
   useEffect(() => {
     setMenuOpen(false);
     setOpenMenuLabel(null);
   }, [pathname]);
+
+  const measureNavFit = useCallback(() => {
+    const chrome = chromeRef.current;
+    if (!chrome) return;
+    const needed = readDesktopNavNeededWidth(
+      logoMeasureRef.current,
+      linksMeasureRef.current,
+      actionsMeasureRef.current
+    );
+    const available = readChromeContentWidth(chrome);
+    const nextMode: NavMode = needed + 2 <= available ? "desktop" : "compact";
+    setNavMode((current) => (current === nextMode ? current : nextMode));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (minimalAuthChrome) return;
+    measureNavFit();
+    const chrome = chromeRef.current;
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measureNavFit()) : null;
+    if (chrome) observer?.observe(chrome);
+    if (linksMeasureRef.current) observer?.observe(linksMeasureRef.current);
+    if (actionsMeasureRef.current) observer?.observe(actionsMeasureRef.current);
+    window.addEventListener("resize", measureNavFit);
+    void document.fonts?.ready.then(() => measureNavFit());
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", measureNavFit);
+    };
+  }, [measureNavFit, minimalAuthChrome, marketing, isAdmin, pathname]);
+
+  useEffect(() => {
+    if (navMode === "desktop") {
+      setMenuOpen(false);
+      setOpenMenuLabel(null);
+    }
+  }, [navMode]);
 
   useEffect(() => {
     if (marketing || minimalAuthChrome) {
@@ -69,7 +149,7 @@ export function Nav() {
   // and can starve the click path. Prefetch those only on hover/focus.
   useEffect(() => {
     if (!marketing) return;
-    const hrefs = new Set<string>(["/signup", "/login", "/about", "/sources"]);
+    const hrefs = new Set<string>(["/beta", "/login", "/about", "/sources"]);
     for (const link of MARKETING_NAV_LINKS) {
       if (link.children) {
         for (const child of link.children) hrefs.add(child.href);
@@ -174,7 +254,7 @@ export function Nav() {
               // delay so click on link registers
               window.setTimeout(() => setOpenMenuLabel(null), 150);
             }}
-            className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold transition-all duration-300 ${
+            className={`flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-all duration-300 xl:px-4 xl:text-[15px] ${
               active ? navActive : navInactive
             }`}
             aria-expanded={menuOpenForLink}
@@ -186,7 +266,11 @@ export function Nav() {
           {menuOpenForLink ? (
             <div
               role="menu"
-              className="glass-surface absolute left-0 top-full z-50 mt-2 min-w-[14rem] rounded-2xl p-1.5 shadow-xl"
+              className={`glass-surface site-nav-menu absolute top-full z-50 mt-2 rounded-2xl p-1.5 shadow-xl ${
+                link.label === "Company" || link.label === "Coverage" || link.label === "Tournaments"
+                  ? "right-0"
+                  : "left-0"
+              }`}
             >
               {link.children.map((child) => {
                 const childActive = linkActive(pathname, child.href);
@@ -198,7 +282,7 @@ export function Nav() {
                     prefetch={marketing ? undefined : false}
                     onMouseEnter={() => prefetchAppRoute(child.href)}
                     onFocus={() => prefetchAppRoute(child.href)}
-                    className={`block rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                    className={`block whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                       childActive
                         ? "bg-slate-100 text-slate-950 dark:bg-slate-800 dark:text-white"
                         : "text-slate-800 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-900"
@@ -241,7 +325,7 @@ export function Nav() {
         prefetch={marketing ? undefined : false}
         onMouseEnter={() => prefetchAppRoute(link.href)}
         onFocus={() => prefetchAppRoute(link.href)}
-        className={`flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold transition-all duration-300 ${
+        className={`flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-all duration-300 xl:px-4 xl:text-[15px] ${
           active ? navActive : navInactive
         }`}
       >
@@ -257,15 +341,21 @@ export function Nav() {
         : links;
 
     const desktopNavLinks = (
-      <nav className="flex w-auto shrink-0 items-stretch justify-center gap-1.5">
+      <nav className="flex w-auto shrink-0 items-stretch justify-center gap-1 xl:gap-1.5">
         {withAdmin.map((link) => renderNavItem(link))}
       </nav>
     );
 
     return (
-      <header className="pointer-events-none sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
-        <div className={`glass-chrome glass-chrome-float pointer-events-auto mx-auto ${PAGE_MAX_WIDTH_CLASS} min-w-0 px-3 py-2.5 sm:px-4 sm:py-3`}>
-          <div className="flex items-center justify-between gap-3 md:hidden">
+      <header
+        className="site-nav pointer-events-none sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4"
+        data-nav-mode={navMode}
+      >
+        <div
+          ref={chromeRef}
+          className={`glass-chrome glass-chrome-float pointer-events-auto relative mx-auto ${PAGE_MAX_WIDTH_CLASS} min-w-0 px-3 py-2.5 sm:px-4 sm:py-3`}
+        >
+          <div className="site-nav-compact items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -288,45 +378,78 @@ export function Nav() {
             <ThemeToggle />
           </div>
 
-          <div className="hidden items-center justify-between gap-3 md:flex">
-            <Link
-              href={logoHref}
-              prefetch={marketing ? undefined : false}
-              onMouseEnter={() => prefetchAppRoute(logoHref)}
-              onFocus={() => prefetchAppRoute(logoHref)}
-              className="shrink-0 transition-opacity hover:opacity-90"
+          {marketing ? (
+            <div
+              className="site-nav-desktop items-center gap-3 grid-cols-[auto_minmax(0,1fr)_auto]"
+              aria-hidden={navMode === "compact" ? true : undefined}
             >
-              <BrandLogo size="md" markOnly />
-            </Link>
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="flex min-w-0 items-center gap-1.5 overflow-visible rounded-full p-1.5">
-                <ThemeToggle />
+              <Link
+                ref={logoMeasureRef}
+                href={logoHref}
+                prefetch={undefined}
+                className="shrink-0 justify-self-start transition-opacity hover:opacity-90"
+              >
+                <BrandLogo size="md" markOnly />
+              </Link>
+              <div
+                ref={linksMeasureRef}
+                className="min-w-0 justify-self-center overflow-visible rounded-full p-1.5"
+              >
                 {desktopNavLinks}
               </div>
-              {marketing ? (
-                <>
-                  <Link
-                    href="/login"
-                    className={`rounded-full px-4 py-2 text-sm font-semibold transition ${navInactive}`}
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="shrink-0 rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
-                  >
-                    Sign up
-                  </Link>
-                </>
-              ) : (
-                logoutButton
-              )}
+              <div
+                ref={actionsMeasureRef}
+                className="flex shrink-0 items-center justify-self-end gap-2"
+              >
+                <ThemeToggle />
+                <Link
+                  href="/login"
+                  className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition xl:px-4 ${navInactive}`}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/beta"
+                  className="shrink-0 whitespace-nowrap rounded-full bg-slate-950 px-3 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-950 xl:px-4"
+                >
+                  Join Beta
+                </Link>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div
+              className="site-nav-desktop-app items-center justify-between gap-3"
+              aria-hidden={navMode === "compact" ? true : undefined}
+            >
+              <Link
+                ref={logoMeasureRef}
+                href={logoHref}
+                prefetch={false}
+                onMouseEnter={() => prefetchAppRoute(logoHref)}
+                onFocus={() => prefetchAppRoute(logoHref)}
+                className="shrink-0 transition-opacity hover:opacity-90"
+              >
+                <BrandLogo size="md" markOnly />
+              </Link>
+              <div className="flex min-w-0 items-center gap-2">
+                <div
+                  ref={linksMeasureRef}
+                  className="flex min-w-0 items-center gap-1 overflow-visible rounded-full p-1.5 xl:gap-1.5"
+                >
+                  {desktopNavLinks}
+                </div>
+                <div ref={actionsMeasureRef} className="flex shrink-0 items-center gap-2">
+                  <ThemeToggle />
+                  <NavPlanChip />
+                  {logoutButton}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {menuOpen ? (
-          <div className="pointer-events-auto md:hidden" id="mobile-nav-drawer">
+          <div className="site-nav-drawer-root pointer-events-auto" id="mobile-nav-drawer">
             <button
               type="button"
               className="fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-md"
@@ -337,7 +460,7 @@ export function Nav() {
               role="dialog"
               aria-modal="true"
               aria-labelledby={menuTitleId}
-              className="glass-surface fixed inset-x-3 top-3 z-[70] max-h-[min(88vh,36rem)] overflow-y-auto rounded-[1.75rem] p-4 shadow-2xl"
+              className="glass-surface fixed inset-x-3 top-3 z-[70] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-[1.75rem] p-4 shadow-2xl"
             >
               <div className="flex items-center justify-between gap-3">
                 <p
@@ -370,10 +493,10 @@ export function Nav() {
                       Sign in
                     </Link>
                     <Link
-                      href="/signup"
+                      href="/beta"
                       className="flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-4 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
                     >
-                      Sign up
+                      Join Beta
                     </Link>
                   </div>
                 ) : (
@@ -397,22 +520,22 @@ export function Nav() {
   if (minimalAuthChrome) {
     return (
       <header className="pointer-events-none sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
-        <div className={`glass-chrome glass-chrome-float pointer-events-auto mx-auto flex ${PAGE_MAX_WIDTH_CLASS} min-w-0 items-center justify-between px-3 py-2.5 sm:px-4 sm:py-3`}>
-          <Link href="/">
+        <div className={`glass-chrome glass-chrome-float pointer-events-auto mx-auto flex ${PAGE_MAX_WIDTH_CLASS} min-w-0 items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3`}>
+          <Link href="/" className="shrink-0">
             <BrandLogo size="md" markOnly />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             {pathname === "/login" ? (
               <Link
-                href="/signup"
-                className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
+                href="/beta"
+                className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 sm:px-4"
               >
-                Sign up
+                Join Beta
               </Link>
             ) : (
               <Link
                 href="/login"
-                className="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
+                className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 sm:px-4"
               >
                 Sign in
               </Link>

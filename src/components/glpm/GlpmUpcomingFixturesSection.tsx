@@ -151,7 +151,7 @@ export function GlpmUpcomingFlipCard({
   const kickoff = formatKickoffCardLocal(match.kickoffAt, match.date);
   const timeDisplay = kickoff.timeLabel ?? kickoff.fullLabel;
 
-  const followButton = (
+  const followButton = isMarketing ? null : (
     <div
       className="glpm-brief-follow"
       onClick={(e) => e.stopPropagation()}
@@ -232,7 +232,9 @@ export function GlpmUpcomingFlipCard({
               ) : (
                 <span className="glpm-card-badge">Upcoming</span>
               )}
-              <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
+              {isMarketing ? null : (
+                <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
+              )}
             </div>
             <div className="glpm-brief-meta-trailing">
               <p className="glpm-brief-kickoff tabular-nums" title={kickoff.fullLabel}>
@@ -341,7 +343,7 @@ export function GlpmUpcomingFlipCard({
 
           {isMarketing ? (
             <Link
-              href="/signup"
+              href="/beta"
               className="glpm-card-flip-btn"
               onClick={(e) => e.stopPropagation()}
             >

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>BeyondxG club leagues internal review - 22 Dec 2026</title>
+<style>
+:root {
+  --ink: #16181d; --muted: #5a6572; --line: #d7dde5; --soft: #f3f5f7;
+  --ok: #0f6e56; --ok-soft: #e7f4ef; --warn: #9a6700; --warn-soft: #fff8e6;
+  --bad: #a12828; --accent: #1a5276;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: var(--ink); }
+@page { size: A4; margin: 16mm 14mm 20mm 14mm; }
+.doc { max-width: 178mm; margin: 0 auto; }
+h1 { font-size: 22pt; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 0.35em; }
+h1.chapter { font-size: 16.5pt; margin: 1.35em 0 0.7em; padding-bottom: 0.3em; border-bottom: 2px solid var(--ink); page-break-after: avoid; }
+h2 { font-size: 13pt; margin: 1.25em 0 0.4em; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 1em 0 0.35em; page-break-after: avoid; }
+p { margin: 0 0 0.75em; }
+ul, ol { margin: 0 0 0.9em; padding-left: 1.25em; }
+li { margin: 0.22em 0; }
+.chapter-break { page-break-before: auto; }
+.keep { page-break-inside: avoid; }
+.meta { color: var(--muted); font-size: 10pt; margin: 0 0 1em; }
+.subtitle { font-size: 12.5pt; color: var(--muted); margin: 0 0 1em; }
+.callout { margin: 0.9em 0 1.1em; padding: 0.8em 1em; background: var(--soft); border-left: 4px solid var(--accent); page-break-inside: avoid; }
+.callout.do { border-left-color: var(--ok); background: var(--ok-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout.bad { border-left-color: var(--bad); background: #fdeeee; }
+.callout .label { display: block; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3em; }
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6em; margin: 0.8em 0 1.1em; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 0.7em 0.8em; page-break-inside: avoid; }
+.card .num { font-size: 16pt; font-weight: 700; line-height: 1.1; }
+.card .kicker { font-size: 8pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.45em; margin: 0.8em 0 1em; }
+.flow .step { border: 1px solid var(--line); background: var(--soft); padding: 0.55em 0.6em; font-size: 9.5pt; page-break-inside: avoid; }
+.flow .step b { display: block; margin-bottom: 0.15em; }
+table { width: 100%; border-collapse: collapse; font-size: 9.4pt; margin: 0.5em 0 0.9em; }
+th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.figure-block { page-break-inside: avoid; margin: 0.7em 0 1em; }
+.figure { margin: 0; }
+.caption { font-size: 9.4pt; color: #2a3340; margin: 0.35em 0 0; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+.small { font-size: 9.5pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>Club leagues internal review</h1>
+<p class="subtitle">BeyondxG / GLPM: model, Value board, backtest, season trend, and Portfolio ledger.</p>
+<p class="meta">Written 22 Dec 2026 for an internal cofounder review. Covers the eight 2026/27 product leagues. Research metrics only. Not betting advice.</p>
+
+<div class="callout">
+  <span class="label">How to read this note</span>
+  <p>This is a progress review, not a marketing sheet. Hit rate alone is not enough. A 84% hit rate on 1.17 odds can still lose money. The useful questions are: is the probability model calibrated, do the Value scores mean what the page says, and is the Portfolio ledger settling correctly?</p>
+</div>
+
+<div class="cards">
+  <div class="card"><div class="kicker">Walk-forward matches</div><div class="num">1242</div></div>
+  <div class="card"><div class="kicker">Priced board lines</div><div class="num">24,508</div></div>
+  <div class="card"><div class="kicker">Model Brier</div><div class="num">0.162</div></div>
+  <div class="card"><div class="kicker">Overall 60+ hit</div><div class="num">39.9%</div></div>
+  <div class="card"><div class="kicker">Reliability 70+ hit</div><div class="num">84.1%</div></div>
+  <div class="card"><div class="kicker">Platform ledger ROI, corrected</div><div class="num">-0.0%</div></div>
+</div>
+
+<h1 class="chapter chapter-break">1. What the platform is</h1>
+<p>BeyondxG is a club-football research platform. For each covered league it estimates how many quality chances each side should create, turns those expected goals into one score distribution, and publishes market probabilities and fair odds. The public site explains this as research. Logged-in users also get league hubs, live scores, Predict cards, a Value board, and a private Portfolio.</p>
+<p>Club mode is the Graham League Prediction Model (GLPM), with a contextual extension (GLPM-CX) for rest, travel, altitude, weather, and a capped recent-form nudge. The older national-team / World Cup predictor is a separate stack and is out of scope here.</p>
+<p>Coverage in this review: Premier League, Championship, Eredivisie, Eerste Divisie, Bundesliga, Serie A, La Liga, and Ekstraklasa. SportMonks is the primary match feed. Odds on Value come mainly from Toto / PropLine, with Pinnacle fills on handicaps and OddsPortal as a historical backtest source. Ekstraklasa odds are thinner and often come from HTML upload or OddsPortal.</p>
+
+<div class="keep">
+<div class="flow">
+  <div class="step"><b>1. Ingest</b>Fixtures, results, team stats, xG, GK stats.</div>
+  <div class="step"><b>2. Features</b>Opponent and context adjusted process stats.</div>
+  <div class="step"><b>3. Seven engines</b>Learn 0-100 ratings for each team.</div>
+  <div class="step"><b>4. Rating vector</b>Attack, defence, GK, build-up, possession, pressing, finishing.</div>
+  <div class="step"><b>5. xG engine</b>Matchup deltas become home and away expected goals.</div>
+  <div class="step"><b>6. Score matrix</b>Dixon-Coles turns xG into every scoreline.</div>
+  <div class="step"><b>7. Markets</b>1X2, BTTS, O/U, DC, AH, EH from that one matrix.</div>
+  <div class="step"><b>8. Value / Portfolio</b>Compare fair odds to the book, then track selected rows.</div>
+</div>
+<p class="caption">Figure 1. Club prediction pipeline. Read left to right, top row then bottom row. Each later box consumes the previous box. Markets are not independent models: they are slices of the same score matrix, which is why 1X2, BTTS, and totals stay internally consistent.</p>
+</div>
+
+<h1 class="chapter chapter-break">2. The seven rating engines</h1>
+<p>A single team-strength number hides shape. A side can create a lot and still defend poorly. GLPM therefore trains seven specialist ratings, each on a 0-100 scale centred near 60.</p>
+<ul>
+  <li><b>Attack.</b> How well the team creates chances. Target: future opponent-adjusted non-penalty xG. Components cover volume, quality, progression, territory, transitions, and set pieces.</li>
+  <li><b>Defence.</b> How well the team prevents chances. Target: future adjusted xGA suppression. Higher is better defence.</li>
+  <li><b>Goalkeeper.</b> Shot-stopping beyond expected. Core metric: goals prevented = post-shot xG faced minus goals conceded. Player stats are minutes-weighted to the team.</li>
+  <li><b>Build-up.</b> How well the team progresses the ball, especially under pressure. Target: future final-third entry rate. Used against opponent pressing.</li>
+  <li><b>Possession.</b> How well the team controls the game with the ball. Target: future adjusted possession. Also used against opponent pressing.</li>
+  <li><b>Pressing.</b> How effectively the team wins the ball back. Target: inverse PPDA. This rating appears in two xG matchups: versus build-up and versus possession.</li>
+  <li><b>Finishing.</b> Conversion versus chance quality. Target: future goals minus xG, not raw goals. That split stops a team looking like a great finisher just because it created easy chances.</li>
+</ul>
+<p>After the engines score a team, Attack / Defence / Finishing can be overwritten by a season overlay: SportMonks provider xG percentiles when fill is high enough, otherwise standings goals for / against. That overlay is why hub rankings track real chance quality even when a specialist engine is noisy early in the season.</p>
+
+<h1 class="chapter chapter-break">3. The machine learning algorithm</h1>
+<p>The learning problem is supervised regression. For each engine, the model sees a team’s recent adjusted features and tries to predict that team’s process metric over the next five matches. The output is a latent ability, then calibrated onto the 0-100 GLPM scale.</p>
+<h2>Estimator choice</h2>
+<p>Every component, domain, and primary model uses the same rule:</p>
+<ul>
+  <li>If training rows are below 500: <b>Bayesian Ridge</b>. Linear, with uncertainty.</li>
+  <li>If training rows are 500 or more: <b>LightGBM</b> gradient-boosted trees (100 trees, learning rate 0.05, max depth 4).</li>
+</ul>
+<p>Early season therefore stays conservative. Once a league has enough finished matches, the engines can pick up non-linear patterns.</p>
+<h2>Hierarchy</h2>
+<p>Each primary rating is not one black box. Raw features first train about six component models, those feed three domain models, and the domains feed one primary model. The point is interpretability: chance volume and chance quality are learned separately before they become Attack.</p>
+<h2>What is not machine learning</h2>
+<p>The xG engine and Dixon-Coles layer are locked equations. Ratings are converted with z = (rating - 60) / 20. Home xG uses four weighted matchups:</p>
+<ul>
+  <li>Attack vs opponent Defence, weight 0.40</li>
+  <li>Finishing vs opponent Goalkeeper, weight 0.25</li>
+  <li>Build-up vs opponent Pressing, weight 0.20</li>
+  <li>Possession vs opponent Pressing, weight 0.15</li>
+</ul>
+<p>Baseline xG = μ × exp(0.28 × ΔS), with default μ = 1.35, then home advantage, rest, congestion, travel, and altitude. GLPM-CX can also apply a form factor capped at ±7% and mild weather dampening. Dixon-Coles then builds a 0-9 by 0-9 score grid with low-score correlation ρ around -0.13. Club 1X2 probabilities are temperature-softened (default 1.12) so favourites are not overstated. BTTS and totals get a league logistic calibration. Optional sharp-shrink can pull published probabilities toward the book; the walk-forward used here applies the stored league calibration.</p>
+<p>Bayesian updating, when enabled, smooths ratings over time. It is inference on top of the ML scores, not a second training run.</p>
+
+<h1 class="chapter chapter-break">4. What each score on /value means</h1>
+<p>Each Value row is one selection on one upcoming match. The board compares the model price with the latest market price. Columns below match the live page.</p>
+<table><thead><tr><th class="">Column</th><th class="">What it is</th><th class="">How to read it</th></tr></thead><tbody><tr><td class="">Model</td><td class="">Fair decimal odds, with model probability underneath.</td><td class="">Fair odds = 1 / model probability. 50% is 2.00.</td></tr><tr><td class="">Market</td><td class="">Book decimal odds, with implied probability 1 / odds.</td><td class="">This is the price actually on offer, usually Toto, sometimes Pinnacle or upload.</td></tr><tr><td class="">Move</td><td class="">Change in decimal odds since the row first matched the current filters.</td><td class="">Positive means the price drifted longer, which is better for the selected side.</td></tr><tr><td class="">Edge</td><td class="">Top line: model EV% = model probability × odds - 1. Lower line: historical EV% after shrink.</td><td class="">Positive model edge means the model likes the price. Hist edge asks whether history agrees.</td></tr><tr><td class="">Overall</td><td class="">0-100 blend of capped edge and capped EV, using raw model probability.</td><td class="">50 points from edge, saturating at +20 percentage points. 50 points from EV, saturating at +30%. Zero if there is no edge.</td></tr><tr><td class="">Reliability</td><td class="">0-100 history score from Wilson lower hit rate and sample size.</td><td class="">Not the model %. Zero when that league / market / probability band has no locked history.</td></tr><tr><td class="">Confidence</td><td class="">Strong, Moderate, Weak, or None.</td><td class="">From historical hit rate, sample size, Wilson floor, and calibration gap in that model-% bin.</td></tr><tr><td class="">Stake</td><td class="">Fractional Kelly suggestion from bankroll, confidence tier, and hist edge.</td><td class="">Capped at 2.5% of bankroll. Zero when history does not support a stake.</td></tr><tr><td class="">Action</td><td class="">Bet, Watch, or Pass.</td><td class="">A triage label. Haircut leagues and away sides need stronger history. Some markets are blocked.</td></tr></tbody></table>
+<h2>Overall, worked example</h2>
+<p>Take model probability 55% and book odds 2.10. Implied market probability is 1 / 2.10 = 47.6%. Edge = 55.0% - 47.6% = 7.4 percentage points. EV = 0.55 × 2.10 - 1 = 15.5%. Overall = round(min(7.4/20, 1)×50 + min(15.5/30, 1)×50) = round(18.5 + 25.8) = 44. A score of 60 therefore needs a meaningfully large edge and EV, not just a short favourite.</p>
+<h2>Reliability, worked example</h2>
+<p>Reliability starts from the Wilson lower bound of the historical hit rate in that band, not from the raw hit rate. If Wilson low is 0.70 and the band has 40 or more locked results, Reliability is about 70. If the same Wilson low has only 10 results, the sample-size blend pulls the score down: 0.7×70 + 0.3×70×(10/40) = 54. That is why a thin early-season band cannot print a high Reliability even after a lucky streak.</p>
+<div class="callout warn">
+  <span class="label">Important distinction</span>
+  <p>Overall is a price score. Reliability is a history score. A long-priced underdog can have high Overall and low Reliability. A short-priced favourite can have high Reliability and low Overall. The live platform ledger requires both Overall 70+ and Reliability 60+.</p>
+</div>
+
+<h1 class="chapter chapter-break">5. Backtest protocol</h1>
+<p>The numbers below were recomputed on 22 Dec 2026 through finished matches up to 21 Dec. Protocol:</p>
+<ul>
+  <li>Each match uses rating vectors dated strictly before kickoff.</li>
+  <li>The missing 21 Dec weekly snapshot was retrained for all eight leagues, using only matches before that week. Ekstraklasa also received the missing 14 Dec snapshot.</li>
+  <li>Reliability is expanding-day: a match on date D only sees settled walk-forward results from earlier dates.</li>
+  <li>Odds prefer Toto, then Pinnacle on handicaps, then OddsPortal. Prices that invert the handicap or imply more than 50% raw edge are dropped.</li>
+  <li>Form factor was skipped, matching the 13 Dec walk-forward pack. Market calibration is the current stored league config, not a fully as-of calibrator.</li>
+  <li>Every priced selection is counted, including both sides of a market. Complementary rows are not independent bets.</li>
+  <li>ROI uses a flat 1 unit stake per line. Break-even hit rate is 1 / average odds.</li>
+</ul>
+<p>Coverage: 1242 predicted matches, 52,164 board lines, 24,508 with usable odds, from 2026-07-24 to 2026-12-21.</p>
+
+<h1 class="chapter chapter-break">6. Hit rates for Overall 60+ and Reliability 60+ / 70+</h1>
+<table><thead><tr><th class="">Slice</th><th class="num">n</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">Avg odds</th><th class="num">Break-even</th><th class="num">ROI</th></tr></thead><tbody><tr><td class="">All priced lines</td><td class="num">24,508</td><td class="num">11,097</td><td class="num">45.3%</td><td class="num">3.55</td><td class="num">28.2%</td><td class="num">-12.0%</td></tr><tr><td class="">Overall 60 or higher</td><td class="num">1,901</td><td class="num">759</td><td class="num">39.9%</td><td class="num">2.81</td><td class="num">35.6%</td><td class="num">-6.2%</td></tr><tr><td class="">Reliability 60 or higher</td><td class="num">5,127</td><td class="num">4,096</td><td class="num">79.9%</td><td class="num">1.25</td><td class="num">80.2%</td><td class="num">-2.3%</td></tr><tr><td class="">Reliability 70 or higher</td><td class="num">3,239</td><td class="num">2,723</td><td class="num">84.1%</td><td class="num">1.17</td><td class="num">85.7%</td><td class="num">-3.0%</td></tr></tbody></table>
+
+<div class="figure-block"><div class="figure"><svg viewBox="0 0 720 280" width="100%" role="img" aria-label="Hit rate versus the break-even rate implied by average odds"><text x="58" y="18" font-size="12" font-weight="700" fill="#16181d">Hit rate versus the break-even rate implied by average odds</text><line x1="58" y1="28" x2="58" y2="218" stroke="#9aa6b2"/><line x1="58" y1="218" x2="704" y2="218" stroke="#9aa6b2"/><text x="14" y="123.0" font-size="10" fill="#5a6572" transform="rotate(-90 14 123.0)">Percent</text><line x1="58" y1="218.0" x2="704" y2="218.0" stroke="#e6ebf0"/><text x="52" y="221.0" font-size="9" text-anchor="end" fill="#5a6572">0</text><line x1="58" y1="170.5" x2="704" y2="170.5" stroke="#e6ebf0"/><text x="52" y="173.5" font-size="9" text-anchor="end" fill="#5a6572">25</text><line x1="58" y1="123.0" x2="704" y2="123.0" stroke="#e6ebf0"/><text x="52" y="126.0" font-size="9" text-anchor="end" fill="#5a6572">50</text><line x1="58" y1="75.5" x2="704" y2="75.5" stroke="#e6ebf0"/><text x="52" y="78.5" font-size="9" text-anchor="end" fill="#5a6572">75</text><line x1="58" y1="28.0" x2="704" y2="28.0" stroke="#e6ebf0"/><text x="52" y="31.0" font-size="9" text-anchor="end" fill="#5a6572">100</text><text x="138.8" y="234" font-size="9" text-anchor="middle" fill="#16181d">All priced</text><rect x="66.0" y="132.0" width="47.5" height="86.0" fill="#1a5276"/><rect x="116.5" y="164.5" width="47.5" height="53.5" fill="#0f6e56"/><text x="300.2" y="234" font-size="9" text-anchor="middle" fill="#16181d">Overall 60+</text><rect x="227.5" y="142.1" width="47.5" height="75.9" fill="#1a5276"/><rect x="278.0" y="150.4" width="47.5" height="67.6" fill="#0f6e56"/><text x="461.8" y="234" font-size="9" text-anchor="middle" fill="#16181d">Rel 60+</text><rect x="389.0" y="66.2" width="47.5" height="151.8" fill="#1a5276"/><rect x="439.5" y="65.6" width="47.5" height="152.4" fill="#0f6e56"/><text x="623.2" y="234" font-size="9" text-anchor="middle" fill="#16181d">Rel 70+</text><rect x="550.5" y="58.3" width="47.5" height="159.7" fill="#1a5276"/><rect x="601.0" y="55.1" width="47.5" height="162.9" fill="#0f6e56"/><rect x="58" y="262" width="10" height="10" fill="#1a5276"/><text x="72" y="271" font-size="10" fill="#16181d">Hit rate %</text><rect x="138.0" y="262" width="10" height="10" fill="#0f6e56"/><text x="152.0" y="271" font-size="10" fill="#16181d">Break-even hit %</text></svg></div>
+<p class="caption">Figure 2. Horizontal groups are the four slices. Dark bars are actual hit rate. Green bars are the hit rate needed to break even at that slice’s average odds, equal to 1 / average odds. The y-axis is percent. Read each pair together: Reliability 70+ hits 84.1%, but average odds are only 1.17, so break-even is 85.7%. The hit rate sits just below that bar, which matches the negative ROI. Overall 60+ hits less often than Reliability, but at longer prices. Its hit rate is above its own break-even bar, yet ROI is still negative, which means the winning Overall 60+ rows were shorter-priced than the losing ones.</p></div>
+
+<div class="callout warn">
+  <span class="label">Headline result</span>
+  <p>Overall 60+ is not a high-hit filter. It selects disagreement with the book, so many rows are closer to coin-flips or underdogs. Reliability 60+ and 70+ are high-hit filters because they mostly keep short-priced outcomes that history says land often. None of the three independent cuts is ROI-positive on this all-lines, flat-stake test.</p>
+</div>
+
+<h2>Where Overall 60+ actually hits</h2>
+<table><thead><tr><th class="">Market family</th><th class="num">n</th><th class="num">Hit rate</th><th class="num">ROI</th></tr></thead><tbody><tr><td class="">Goals over/under</td><td class="num">716</td><td class="num">34.1%</td><td class="num">-12.0%</td></tr><tr><td class="">BTTS</td><td class="num">351</td><td class="num">34.5%</td><td class="num">-15.6%</td></tr><tr><td class="">1X2</td><td class="num">326</td><td class="num">27.0%</td><td class="num">-12.4%</td></tr><tr><td class="">Double chance</td><td class="num">229</td><td class="num">47.2%</td><td class="num">-3.6%</td></tr><tr><td class="">Asian handicap</td><td class="num">181</td><td class="num">71.3%</td><td class="num">28.9%</td></tr><tr><td class="">European handicap</td><td class="num">98</td><td class="num">70.4%</td><td class="num">19.0%</td></tr></tbody></table>
+<p>Overall 60+ looks useful on Asian and European handicaps, and weak on 1X2, BTTS, and totals. That matches the October handicap-focused product change: the score can flag a price, but family still matters.</p>
+
+<h2>League split</h2>
+<table><thead><tr><th class="">League</th><th class="num">Overall 60+ n</th><th class="num">Hit</th><th class="num">ROI</th><th class="num">Rel 70+ n</th><th class="num">Hit</th><th class="num">ROI</th></tr></thead><tbody><tr><td class="">Premier League</td><td class="num">276</td><td class="num">41.7%</td><td class="num">4.6%</td><td class="num">432</td><td class="num">84.3%</td><td class="num">-1.7%</td></tr><tr><td class="">Championship</td><td class="num">264</td><td class="num">39.4%</td><td class="num">-8.2%</td><td class="num">619</td><td class="num">81.6%</td><td class="num">-3.9%</td></tr><tr><td class="">Eredivisie</td><td class="num">153</td><td class="num">44.4%</td><td class="num">18.7%</td><td class="num">357</td><td class="num">85.4%</td><td class="num">-4.4%</td></tr><tr><td class="">Eerste Divisie</td><td class="num">210</td><td class="num">43.8%</td><td class="num">9.9%</td><td class="num">362</td><td class="num">85.6%</td><td class="num">-4.3%</td></tr><tr><td class="">Bundesliga</td><td class="num">275</td><td class="num">36.4%</td><td class="num">-16.7%</td><td class="num">341</td><td class="num">84.8%</td><td class="num">-3.6%</td></tr><tr><td class="">Serie A</td><td class="num">245</td><td class="num">38.0%</td><td class="num">-16.0%</td><td class="num">426</td><td class="num">84.3%</td><td class="num">-1.4%</td></tr><tr><td class="">La Liga</td><td class="num">225</td><td class="num">40.4%</td><td class="num">-14.1%</td><td class="num">383</td><td class="num">81.7%</td><td class="num">-5.1%</td></tr><tr><td class="">Ekstraklasa</td><td class="num">253</td><td class="num">37.9%</td><td class="num">-16.5%</td><td class="num">319</td><td class="num">87.1%</td><td class="num">0.6%</td></tr></tbody></table>
+<p>Eredivisie and Eerste Divisie are the only Overall 60+ leagues with clearly positive ROI in this sample. Bundesliga, Serie A, Ekstraklasa, and La Liga are the weak Overall 60+ pockets. Reliability 70+ hit rates are tightly bunched around 82-87% in every league, which is what a short-price filter should look like.</p>
+
+<h1 class="chapter chapter-break">7. Has the model improved since the start of 2026/27?</h1>
+<h2>What changed in the product</h2>
+<ul>
+  <li><b>July:</b> GLPM club ratings, hub, and daily sync shipped. Season start for these leagues ran from late July / early August.</li>
+  <li><b>August-September:</b> Understat PPDA and shots, field-tilt proxies, season xG overlays, finished-match training, and score-grid calibration.</li>
+  <li><b>October:</b> Value confidence layer, then handicap-focused calibration and the betting playbook. 1X2 temperature and market logistic models became part of published club prices.</li>
+  <li><b>December:</b> weekly Toto Value board, Safety replaced by history-backed Reliability, La Liga / Eerste Divisie / Ekstraklasa added, SportMonks expected-xG enrichment, walk-forward tooling, and the platform Portfolio ledger.</li>
+</ul>
+<p>So the live system in December is not the August system. Ratings, overlays, calibration, Value scores, and league coverage all moved.</p>
+
+<h2>Did probability quality improve?</h2>
+<p>Raw line hit rate is stuck at 42.9% every month. That is a board-construction artefact: 1X2 has one winner in three rows, BTTS has one winner in two, and so on. It is not a useful progress metric. Brier score and calibration are the right checks. Lower Brier is better.</p>
+<table><thead><tr><th class="">Month</th><th class="num">Lines</th><th class="num">Brier</th><th class="num">Avg predicted</th><th class="num">Actual hit</th></tr></thead><tbody><tr><td class="">2026-08</td><td class="num">6,762</td><td class="num">0.1646</td><td class="num">42.9%</td><td class="num">42.9%</td></tr><tr><td class="">2026-09</td><td class="num">10,122</td><td class="num">0.1622</td><td class="num">42.9%</td><td class="num">42.9%</td></tr><tr><td class="">2026-10</td><td class="num">12,516</td><td class="num">0.1620</td><td class="num">42.9%</td><td class="num">42.9%</td></tr><tr><td class="">2026-11</td><td class="num">11,550</td><td class="num">0.1607</td><td class="num">42.9%</td><td class="num">42.9%</td></tr><tr><td class="">2026-12</td><td class="num">10,878</td><td class="num">0.1606</td><td class="num">42.9%</td><td class="num">42.9%</td></tr></tbody></table>
+<div class="figure-block"><div class="figure"><svg viewBox="0 0 720 318" width="100%" role="img" aria-label="Model Brier score by month on all walk-forward board lines"><text x="58" y="18" font-size="12" font-weight="700" fill="#16181d">Model Brier score by month on all walk-forward board lines</text><line x1="58" y1="28" x2="58" y2="226" stroke="#9aa6b2"/><line x1="58" y1="226" x2="704" y2="226" stroke="#9aa6b2"/><text x="14" y="127.0" font-size="10" fill="#5a6572" transform="rotate(-90 14 127.0)">Brier x 100 (lower is better)</text><text x="381.0" y="312" font-size="10" text-anchor="middle" fill="#5a6572">Month (MM)</text><line x1="58" y1="226.0" x2="704" y2="226.0" stroke="#e6ebf0"/><text x="52" y="229.0" font-size="9" text-anchor="end" fill="#5a6572">15.0</text><line x1="58" y1="176.5" x2="704" y2="176.5" stroke="#e6ebf0"/><text x="52" y="179.5" font-size="9" text-anchor="end" fill="#5a6572">15.8</text><line x1="58" y1="127.0" x2="704" y2="127.0" stroke="#e6ebf0"/><text x="52" y="130.0" font-size="9" text-anchor="end" fill="#5a6572">16.5</text><line x1="58" y1="77.5" x2="704" y2="77.5" stroke="#e6ebf0"/><text x="52" y="80.5" font-size="9" text-anchor="end" fill="#5a6572">17.2</text><line x1="58" y1="28.0" x2="704" y2="28.0" stroke="#e6ebf0"/><text x="52" y="31.0" font-size="9" text-anchor="end" fill="#5a6572">18.0</text><text x="58.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 58.0 242)">08</text><text x="219.5" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 219.5 242)">09</text><text x="381.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 381.0 242)">10</text><text x="542.5" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 542.5 242)">11</text><text x="704.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 704.0 242)">12</text><circle cx="58.0" cy="129.9" r="2.4" fill="#1a5276"/><circle cx="219.5" cy="145.4" r="2.4" fill="#1a5276"/><circle cx="381.0" cy="147.0" r="2.4" fill="#1a5276"/><circle cx="542.5" cy="155.1" r="2.4" fill="#1a5276"/><circle cx="704.0" cy="156.1" r="2.4" fill="#1a5276"/><polyline fill="none" stroke="#1a5276" stroke-width="2" points="58.0,129.9 219.5,145.4 381.0,147.0 542.5,155.1 704.0,156.1"/><rect x="58" y="282" width="10" height="10" fill="#1a5276"/><text x="72" y="291" font-size="10" fill="#16181d">Brier score</text></svg></div>
+<p class="caption">Figure 3. X-axis is calendar month. Y-axis is Brier score multiplied by 100, so 16.5 means 0.165. Lower is better. August starts at 0.1646. December is 0.1606. The model is slightly better calibrated later in the season, which is what we should expect as ratings see more matches. The improvement is real but small. This is not a step-change.</p></div>
+
+<div class="figure-block"><div class="figure"><svg viewBox="0 0 720 280" width="100%" role="img" aria-label="Calibration: predicted probability versus actual hit rate"><text x="58" y="18" font-size="12" font-weight="700" fill="#16181d">Calibration: predicted probability versus actual hit rate</text><line x1="58" y1="28" x2="58" y2="218" stroke="#9aa6b2"/><line x1="58" y1="218" x2="704" y2="218" stroke="#9aa6b2"/><text x="14" y="123.0" font-size="10" fill="#5a6572" transform="rotate(-90 14 123.0)">Percent</text><line x1="58" y1="218.0" x2="704" y2="218.0" stroke="#e6ebf0"/><text x="52" y="221.0" font-size="9" text-anchor="end" fill="#5a6572">0</text><line x1="58" y1="170.5" x2="704" y2="170.5" stroke="#e6ebf0"/><text x="52" y="173.5" font-size="9" text-anchor="end" fill="#5a6572">25</text><line x1="58" y1="123.0" x2="704" y2="123.0" stroke="#e6ebf0"/><text x="52" y="126.0" font-size="9" text-anchor="end" fill="#5a6572">50</text><line x1="58" y1="75.5" x2="704" y2="75.5" stroke="#e6ebf0"/><text x="52" y="78.5" font-size="9" text-anchor="end" fill="#5a6572">75</text><line x1="58" y1="28.0" x2="704" y2="28.0" stroke="#e6ebf0"/><text x="52" y="31.0" font-size="9" text-anchor="end" fill="#5a6572">100</text><text x="104.1" y="234" font-size="9" text-anchor="middle" fill="#16181d">0-40</text><rect x="66.0" y="187.3" width="25.8" height="30.7" fill="#1a5276"/><rect x="94.8" y="185.9" width="25.8" height="32.1" fill="#0f6e56"/><text x="196.4" y="234" font-size="9" text-anchor="middle" fill="#16181d">40-50</text><rect x="158.3" y="131.6" width="25.8" height="86.4" fill="#1a5276"/><rect x="187.1" y="126.6" width="25.8" height="91.4" fill="#0f6e56"/><text x="288.7" y="234" font-size="9" text-anchor="middle" fill="#16181d">50-60</text><rect x="250.6" y="114.0" width="25.8" height="104.0" fill="#1a5276"/><rect x="279.4" y="118.5" width="25.8" height="99.5" fill="#0f6e56"/><text x="381.0" y="234" font-size="9" text-anchor="middle" fill="#16181d">60-70</text><rect x="342.9" y="94.3" width="25.8" height="123.7" fill="#1a5276"/><rect x="371.7" y="94.3" width="25.8" height="123.7" fill="#0f6e56"/><text x="473.3" y="234" font-size="9" text-anchor="middle" fill="#16181d">70-80</text><rect x="435.1" y="75.4" width="25.8" height="142.6" fill="#1a5276"/><rect x="464.0" y="78.1" width="25.8" height="139.9" fill="#0f6e56"/><text x="565.6" y="234" font-size="9" text-anchor="middle" fill="#16181d">80-90</text><rect x="527.4" y="56.7" width="25.8" height="161.3" fill="#1a5276"/><rect x="556.3" y="60.7" width="25.8" height="157.3" fill="#0f6e56"/><text x="657.9" y="234" font-size="9" text-anchor="middle" fill="#16181d">90-100</text><rect x="619.7" y="39.9" width="25.8" height="178.1" fill="#1a5276"/><rect x="648.6" y="41.7" width="25.8" height="176.3" fill="#0f6e56"/><rect x="58" y="262" width="10" height="10" fill="#1a5276"/><text x="72" y="271" font-size="10" fill="#16181d">Average model %</text><rect x="169.0" y="262" width="10" height="10" fill="#0f6e56"/><text x="183.0" y="271" font-size="10" fill="#16181d">Actual hit %</text></svg></div>
+<p class="caption">Figure 4. X-axis is the model probability bin. Y-axis is percent. Dark bars are the average predicted probability in that bin. Green bars are the actual hit rate. A well-calibrated model has matching pairs. The 60-70 bin is essentially exact. The 50-60 bin is a bit optimistic (54.7% predicted, 52.4% actual). The 70-90 bins are also slightly optimistic. Low-probability rows are slightly conservative. Overall calibration is usable, not perfect.</p></div>
+<p>The model’s 1X2 favourite won 569 of 1242 matches (45.8%). That is a modest favourite strike rate. It is one reason 1X2 Overall 60+ rows struggle: the model often disagrees with the book on sides that do not land often enough at the offered price.</p>
+
+<h2>Did the Value filters get better or worse?</h2>
+<div class="figure-block"><div class="figure"><svg viewBox="0 0 720 318" width="100%" role="img" aria-label="Weekly hit rate on priced lines, weeks with at least 20 Reliability 60+ rows"><text x="58" y="18" font-size="12" font-weight="700" fill="#16181d">Weekly hit rate on priced lines, weeks with at least 20 Reliability 60+ rows</text><line x1="58" y1="28" x2="58" y2="226" stroke="#9aa6b2"/><line x1="58" y1="226" x2="704" y2="226" stroke="#9aa6b2"/><text x="14" y="127.0" font-size="10" fill="#5a6572" transform="rotate(-90 14 127.0)">Hit rate (%)</text><text x="381.0" y="312" font-size="10" text-anchor="middle" fill="#5a6572">ISO week start (MM-DD)</text><line x1="58" y1="226.0" x2="704" y2="226.0" stroke="#e6ebf0"/><text x="52" y="229.0" font-size="9" text-anchor="end" fill="#5a6572">0</text><line x1="58" y1="176.5" x2="704" y2="176.5" stroke="#e6ebf0"/><text x="52" y="179.5" font-size="9" text-anchor="end" fill="#5a6572">25</text><line x1="58" y1="127.0" x2="704" y2="127.0" stroke="#e6ebf0"/><text x="52" y="130.0" font-size="9" text-anchor="end" fill="#5a6572">50</text><line x1="58" y1="77.5" x2="704" y2="77.5" stroke="#e6ebf0"/><text x="52" y="80.5" font-size="9" text-anchor="end" fill="#5a6572">75</text><line x1="58" y1="28.0" x2="704" y2="28.0" stroke="#e6ebf0"/><text x="52" y="31.0" font-size="9" text-anchor="end" fill="#5a6572">100</text><text x="58.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 58.0 242)">08-10</text><text x="134.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 134.0 242)">08-24</text><text x="210.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 210.0 242)">09-07</text><text x="286.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 286.0 242)">09-28</text><text x="362.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 362.0 242)">10-12</text><text x="438.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 438.0 242)">10-26</text><text x="514.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 514.0 242)">11-09</text><text x="590.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 590.0 242)">11-23</text><text x="666.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 666.0 242)">12-07</text><text x="704.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 704.0 242)">12-14</text><circle cx="58.0" cy="148.0" r="2.4" fill="#1a5276"/><circle cx="96.0" cy="158.9" r="2.4" fill="#1a5276"/><circle cx="134.0" cy="152.7" r="2.4" fill="#1a5276"/><circle cx="172.0" cy="142.1" r="2.4" fill="#1a5276"/><circle cx="210.0" cy="145.4" r="2.4" fill="#1a5276"/><circle cx="248.0" cy="154.7" r="2.4" fill="#1a5276"/><circle cx="324.0" cy="139.3" r="2.4" fill="#1a5276"/><circle cx="362.0" cy="143.5" r="2.4" fill="#1a5276"/><circle cx="400.0" cy="143.9" r="2.4" fill="#1a5276"/><circle cx="438.0" cy="147.8" r="2.4" fill="#1a5276"/><circle cx="476.0" cy="151.3" r="2.4" fill="#1a5276"/><circle cx="552.0" cy="139.2" r="2.4" fill="#1a5276"/><circle cx="590.0" cy="148.2" r="2.4" fill="#1a5276"/><circle cx="628.0" cy="142.8" r="2.4" fill="#1a5276"/><circle cx="666.0" cy="146.5" r="2.4" fill="#1a5276"/><circle cx="704.0" cy="163.5" r="2.4" fill="#1a5276"/><polyline fill="none" stroke="#1a5276" stroke-width="2" points="58.0,148.0 96.0,158.9 134.0,152.7 172.0,142.1 210.0,145.4 248.0,154.7 324.0,139.3 362.0,143.5 400.0,143.9 438.0,147.8 476.0,151.3 552.0,139.2 590.0,148.2 628.0,142.8 666.0,146.5 704.0,163.5"/><circle cx="58.0" cy="35.6" r="2.4" fill="#0f6e56"/><circle cx="96.0" cy="57.9" r="2.4" fill="#0f6e56"/><circle cx="134.0" cy="52.2" r="2.4" fill="#0f6e56"/><circle cx="172.0" cy="66.8" r="2.4" fill="#0f6e56"/><circle cx="210.0" cy="64.0" r="2.4" fill="#0f6e56"/><circle cx="248.0" cy="62.6" r="2.4" fill="#0f6e56"/><circle cx="286.0" cy="57.7" r="2.4" fill="#0f6e56"/><circle cx="324.0" cy="58.3" r="2.4" fill="#0f6e56"/><circle cx="362.0" cy="65.7" r="2.4" fill="#0f6e56"/><circle cx="400.0" cy="67.0" r="2.4" fill="#0f6e56"/><circle cx="438.0" cy="67.6" r="2.4" fill="#0f6e56"/><circle cx="476.0" cy="66.7" r="2.4" fill="#0f6e56"/><circle cx="514.0" cy="61.0" r="2.4" fill="#0f6e56"/><circle cx="552.0" cy="68.9" r="2.4" fill="#0f6e56"/><circle cx="590.0" cy="71.9" r="2.4" fill="#0f6e56"/><circle cx="628.0" cy="70.1" r="2.4" fill="#0f6e56"/><circle cx="666.0" cy="73.0" r="2.4" fill="#0f6e56"/><circle cx="704.0" cy="80.7" r="2.4" fill="#0f6e56"/><polyline fill="none" stroke="#0f6e56" stroke-width="2" points="58.0,35.6 96.0,57.9 134.0,52.2 172.0,66.8 210.0,64.0 248.0,62.6 286.0,57.7 324.0,58.3 362.0,65.7 400.0,67.0 438.0,67.6 476.0,66.7 514.0,61.0 552.0,68.9 590.0,71.9 628.0,70.1 666.0,73.0 704.0,80.7"/><circle cx="58.0" cy="35.9" r="2.4" fill="#9a6700"/><circle cx="96.0" cy="45.6" r="2.4" fill="#9a6700"/><circle cx="134.0" cy="45.3" r="2.4" fill="#9a6700"/><circle cx="172.0" cy="58.7" r="2.4" fill="#9a6700"/><circle cx="210.0" cy="46.6" r="2.4" fill="#9a6700"/><circle cx="248.0" cy="56.0" r="2.4" fill="#9a6700"/><circle cx="324.0" cy="55.2" r="2.4" fill="#9a6700"/><circle cx="362.0" cy="61.6" r="2.4" fill="#9a6700"/><circle cx="400.0" cy="59.5" r="2.4" fill="#9a6700"/><circle cx="438.0" cy="53.0" r="2.4" fill="#9a6700"/><circle cx="476.0" cy="62.2" r="2.4" fill="#9a6700"/><circle cx="552.0" cy="57.1" r="2.4" fill="#9a6700"/><circle cx="590.0" cy="62.8" r="2.4" fill="#9a6700"/><circle cx="628.0" cy="61.5" r="2.4" fill="#9a6700"/><circle cx="666.0" cy="61.6" r="2.4" fill="#9a6700"/><circle cx="704.0" cy="75.7" r="2.4" fill="#9a6700"/><polyline fill="none" stroke="#9a6700" stroke-width="2" points="58.0,35.9 96.0,45.6 134.0,45.3 172.0,58.7 210.0,46.6 248.0,56.0 324.0,55.2 362.0,61.6 400.0,59.5 438.0,53.0 476.0,62.2 552.0,57.1 590.0,62.8 628.0,61.5 666.0,61.6 704.0,75.7"/><rect x="58" y="282" width="10" height="10" fill="#1a5276"/><text x="72" y="291" font-size="10" fill="#16181d">Overall 60+</text><rect x="144.2" y="282" width="10" height="10" fill="#0f6e56"/><text x="158.2" y="291" font-size="10" fill="#16181d">Reliability 60+</text><rect x="255.2" y="282" width="10" height="10" fill="#9a6700"/><text x="269.2" y="291" font-size="10" fill="#16181d">Reliability 70+</text></svg></div>
+<p class="caption">Figure 5. X-axis is ISO week start. Y-axis is hit rate in percent. Only weeks with at least 20 Reliability 60+ priced lines are drawn, so tiny international-break weeks do not dominate. Reliability 70+ starts very high in August, then settles into the low-to-mid 80s. Reliability 60+ follows the same downward drift. Overall 60+ stays around 35-45% all season. The latest full week, 14 Dec, is weak on all three cuts: Overall 60+ 31.6%, Reliability 60+ 73.4%, Reliability 70+ 75.9%.</p></div>
+
+<div class="figure-block"><div class="figure"><svg viewBox="0 0 720 318" width="100%" role="img" aria-label="Reliability 70+ hit rate and average odds by month"><text x="58" y="18" font-size="12" font-weight="700" fill="#16181d">Reliability 70+ hit rate and average odds by month</text><line x1="58" y1="28" x2="58" y2="226" stroke="#9aa6b2"/><line x1="58" y1="226" x2="668" y2="226" stroke="#9aa6b2"/><text x="14" y="127.0" font-size="10" fill="#5a6572" transform="rotate(-90 14 127.0)">Hit rate (%)</text><text x="363.0" y="312" font-size="10" text-anchor="middle" fill="#5a6572">Month (MM)</text><line x1="668" y1="28" x2="668" y2="226" stroke="#9aa6b2"/><text x="708" y="127.0" font-size="10" fill="#0f6e56" transform="rotate(90 708 127.0)">Average decimal odds</text><line x1="58" y1="226.0" x2="668" y2="226.0" stroke="#e6ebf0"/><text x="52" y="229.0" font-size="9" text-anchor="end" fill="#5a6572">0</text><text x="674" y="229.0" font-size="9" text-anchor="start" fill="#0f6e56">1.00</text><line x1="58" y1="176.5" x2="668" y2="176.5" stroke="#e6ebf0"/><text x="52" y="179.5" font-size="9" text-anchor="end" fill="#5a6572">25</text><text x="674" y="179.5" font-size="9" text-anchor="start" fill="#0f6e56">1.10</text><line x1="58" y1="127.0" x2="668" y2="127.0" stroke="#e6ebf0"/><text x="52" y="130.0" font-size="9" text-anchor="end" fill="#5a6572">50</text><text x="674" y="130.0" font-size="9" text-anchor="start" fill="#0f6e56">1.20</text><line x1="58" y1="77.5" x2="668" y2="77.5" stroke="#e6ebf0"/><text x="52" y="80.5" font-size="9" text-anchor="end" fill="#5a6572">75</text><text x="674" y="80.5" font-size="9" text-anchor="start" fill="#0f6e56">1.30</text><line x1="58" y1="28.0" x2="668" y2="28.0" stroke="#e6ebf0"/><text x="52" y="31.0" font-size="9" text-anchor="end" fill="#5a6572">100</text><text x="674" y="31.0" font-size="9" text-anchor="start" fill="#0f6e56">1.40</text><text x="58.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 58.0 242)">08</text><text x="210.5" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 210.5 242)">09</text><text x="363.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 363.0 242)">10</text><text x="515.5" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 515.5 242)">11</text><text x="668.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 668.0 242)">12</text><circle cx="58.0" cy="43.8" r="2.4" fill="#1a5276"/><circle cx="210.5" cy="54.4" r="2.4" fill="#1a5276"/><circle cx="363.0" cy="58.4" r="2.4" fill="#1a5276"/><circle cx="515.5" cy="60.0" r="2.4" fill="#1a5276"/><circle cx="668.0" cy="64.9" r="2.4" fill="#1a5276"/><polyline fill="none" stroke="#1a5276" stroke-width="2" points="58.0,43.8 210.5,54.4 363.0,58.4 515.5,60.0 668.0,64.9"/><circle cx="58.0" cy="183.3" r="2.4" fill="#0f6e56"/><circle cx="210.5" cy="165.1" r="2.4" fill="#0f6e56"/><circle cx="363.0" cy="148.6" r="2.4" fill="#0f6e56"/><circle cx="515.5" cy="147.6" r="2.4" fill="#0f6e56"/><circle cx="668.0" cy="119.7" r="2.4" fill="#0f6e56"/><polyline fill="none" stroke="#0f6e56" stroke-width="2" points="58.0,183.3 210.5,165.1 363.0,148.6 515.5,147.6 668.0,119.7"/><rect x="58" y="282" width="10" height="10" fill="#1a5276"/><text x="72" y="291" font-size="10" fill="#16181d">Hit rate %</text><rect x="138.0" y="282" width="10" height="10" fill="#0f6e56"/><text x="152.0" y="291" font-size="10" fill="#16181d">Average odds</text></svg></div>
+<p class="caption">Figure 6. X-axis is month. Left y-axis is Reliability 70+ hit rate in percent. Right y-axis is average decimal odds. Hit rate falls from 92.0% in August to 81.4% in December, while average odds rise from 1.09 to 1.21. Early Reliability 70+ was mostly very short prices with little history depth still building. Later, the filter kept more volume at slightly longer prices, and the hit rate moved toward the true short-price base rate. That is sample growth, not a sudden model collapse, but December is still the weakest Reliability month.</p></div>
+
+<table><thead><tr><th class="">Month</th><th class="num">Overall 60+ n</th><th class="num">Hit</th><th class="num">ROI</th><th class="num">Rel 60+ n</th><th class="num">Hit</th><th class="num">ROI</th><th class="num">Rel 70+ n</th><th class="num">Hit</th><th class="num">ROI</th></tr></thead><tbody><tr><td class="">2026-08</td><td class="num">207</td><td class="num">38.6%</td><td class="num">-14.0%</td><td class="num">290</td><td class="num">87.2%</td><td class="num">-1.2%</td><td class="num">163</td><td class="num">92.0%</td><td class="num">-0.9%</td></tr><tr><td class="">2026-09</td><td class="num">377</td><td class="num">39.5%</td><td class="num">-2.0%</td><td class="num">769</td><td class="num">81.7%</td><td class="num">-4.5%</td><td class="num">428</td><td class="num">86.7%</td><td class="num">-3.5%</td></tr><tr><td class="">2026-10</td><td class="num">472</td><td class="num">40.5%</td><td class="num">-1.9%</td><td class="num">1285</td><td class="num">81.4%</td><td class="num">-0.3%</td><td class="num">826</td><td class="num">84.6%</td><td class="num">-3.1%</td></tr><tr><td class="">2026-11</td><td class="num">435</td><td class="num">40.9%</td><td class="num">-0.7%</td><td class="num">1308</td><td class="num">79.2%</td><td class="num">-1.8%</td><td class="num">835</td><td class="num">83.8%</td><td class="num">-3.9%</td></tr><tr><td class="">2026-12</td><td class="num">402</td><td class="num">39.1%</td><td class="num">-17.6%</td><td class="num">1475</td><td class="num">76.8%</td><td class="num">-3.6%</td><td class="num">987</td><td class="num">81.4%</td><td class="num">-2.5%</td></tr></tbody></table>
+
+<div class="callout">
+  <span class="label">Season verdict</span>
+  <p>The probability model is slightly better than in August: Brier improved from 0.1646 to 0.1606, and calibration is close in the middle bins. The Value filters did not become more profitable. Overall 60+ ROI was worst in August (-14.0%) and December (-17.6%), with a quieter middle. Reliability hit rates drifted down as the sample grew, and Reliability ROI stayed slightly negative. We should not call the season a clear win. The honest statement is: the engine is a bit more stable, the high Reliability hit rates are mostly short prices, and December needs attention.</p>
+</div>
+
+<h1 class="chapter chapter-break">8. What /portfolio shows</h1>
+<p>Portfolio is a private Oracle-plan page. Non-Oracle users see an upgrade prompt. Signed-in Oracle users see one scrollable dashboard. Reading top to bottom, the page is:</p>
+<ol>
+  <li><b>Compare.</b> Platform ledger versus the signed-in user’s settled book, with a 1d / 1w / 1m / 6m / 1y window. Default window is 1 week.</li>
+  <li><b>Insights.</b> Deeper You-versus-platform stats, plus research suggestions. This block has its own window buttons, also defaulting to 1 week. Changing Insights does not change Compare.</li>
+  <li><b>Four personal summary cards.</b> Open stakes, Settled P&amp;L, Hit rate, ROI. These cards call the summary API with no window, so they are all-time.</li>
+  <li><b>Position tabs.</b> Open, History, Archive, and Bookmakers. Open rows can still be edited. History holds settled and void rows. Archive holds archived rows for 30 days, then they leave the view and are anonymized.</li>
+  <li><b>Breakdown tables.</b> By league, by market, and by bookmaker: count, share, P&amp;L, and hit rate. Count includes open rows. Hit rate uses settled rows only. Archived rows are excluded.</li>
+</ol>
+<p>Follows and the bet slip are part of the same private portfolio data, but they are not listed as sections on this page. Follow buttons live on match cards. The slip is the holding area before a selection is committed. Default committed stake is €1 and default book is Toto. The operator account currently has 17 follows, 2 uncommitted slip items, and 29 committed positions.</p>
+<p>The page therefore mixes two books. The personal book is the user’s own committed positions. The platform book is an automatic ledger of Value rows the site itself would have taken.</p>
+
+<h2>How the platform selection calculates its metrics</h2>
+<p>A Value row enters the platform ledger the first time it has a usable price above 1.00, Overall 70 or higher, and Reliability 60 or higher. The insert is append-only on match id plus row id. Later odds moves, later score changes on the Value board, or a drop below the threshold do not rewrite or remove the pick. Stake is always €1. Odds are frozen at qualification.</p>
+<p>After that freeze, Compare and Insights compute:</p>
+<ul>
+  <li><b>Settled</b> = platform picks whose <code>settled_at</code> falls inside the selected window.</li>
+  <li><b>Hit rate</b> = settled wins / settled picks in that window. Voids are excluded.</li>
+  <li><b>Platform P&amp;L</b> = sum of pick-level results. Each pick stakes €1. A win returns odds - 1. A loss returns -1.</li>
+  <li><b>Platform ROI</b> = settled P&amp;L / settled stake. Because every stake is €1, this is also P&amp;L per pick.</li>
+  <li><b>Open</b> = current unsettled ledger rows. Open is not window-filtered, and a pick can stay open on the ledger after it has left today’s Value board.</li>
+  <li><b>Avg odds</b> = mean book odds across current open picks plus settled picks in the window.</li>
+  <li><b>You</b> uses the signed-in user’s real stakes and the same window rules. The two ROIs are comparable in direction, not in euros.</li>
+  <li>The cumulative chart plots running ROI and hit rate by settlement day inside the window.</li>
+  <li>Insights then add hit-rate gap, ROI gap, average odds, average stake, expectancy per bet, profit factor, max drawdown, win and lose streaks, and top-family concentration.</li>
+</ul>
+<div class="callout warn">
+  <span class="label">Page inconsistency</span>
+  <p>The four personal summary cards are all-time. Compare and Insights each default to 1 week, and those two windows are independent. A user can think the page is showing one period when it is showing two or three.</p>
+</div>
+
+<h2>How personal metrics are calculated</h2>
+<ul>
+  <li>Hit rate = settled wins / settled positions. Voids are excluded from both the numerator and the denominator.</li>
+  <li>P&amp;L on a win = stake × (odds - 1). P&amp;L on a loss = -stake. Void P&amp;L is 0.</li>
+  <li>ROI = settled P&amp;L / settled stake.</li>
+  <li>Open stakes = sum of stakes on still-open positions.</li>
+  <li>Settlement reads the Value row id and the stored match score. Handicaps, totals, BTTS, 1X2, and double chance are supported. Shot markets are not auto-settled.</li>
+</ul>
+
+<h1 class="chapter chapter-break">9. Is Portfolio working as intended?</h1>
+<h2>Operator account, all settled history</h2>
+<div class="cards">
+  <div class="card"><div class="kicker">Settled positions</div><div class="num">29</div></div>
+  <div class="card"><div class="kicker">Hit rate</div><div class="num">55.2%</div></div>
+  <div class="card"><div class="kicker">Settled P&amp;L</div><div class="num">-€5.19</div></div>
+  <div class="card"><div class="kicker">ROI</div><div class="num">-12.2%</div></div>
+  <div class="card"><div class="kicker">Settled stake</div><div class="num">€42.50</div></div>
+  <div class="card"><div class="kicker">Open positions</div><div class="num">0</div></div>
+</div>
+<p>All 29 operator positions are Toto. Rechecking every settled row against the current match score and the official settlement function found <b>zero</b> hit mismatches, <b>zero</b> P&amp;L mismatches, and <b>zero</b> stored-score mismatches. On this account, the personal numbers currently match the finished scores. The personal settle job still uses the same unfinished-score gate as the platform ledger, so a later in-play settlement could go stale here too.</p>
+<table><thead><tr><th class="">League</th><th class="num">n</th><th class="num">Hit</th><th class="num">P&L</th></tr></thead><tbody><tr><td class="">Serie A</td><td class="num">11</td><td class="num">100.0%</td><td class="num">+€8.48</td></tr><tr><td class="">La Liga</td><td class="num">10</td><td class="num">40.0%</td><td class="num">-€3.08</td></tr><tr><td class="">Eerste Divisie</td><td class="num">3</td><td class="num">0.0%</td><td class="num">-€6.00</td></tr><tr><td class="">Premier League</td><td class="num">2</td><td class="num">0.0%</td><td class="num">-€2.00</td></tr><tr><td class="">Bundesliga</td><td class="num">2</td><td class="num">0.0%</td><td class="num">-€3.50</td></tr><tr><td class="">Eredivisie</td><td class="num">1</td><td class="num">100.0%</td><td class="num">+€0.92</td></tr></tbody></table>
+<p>Serie A is 11/11. La Liga, Eerste Divisie, Premier League, and Bundesliga carried the losses. Sample size is small, so this is an account snapshot, not a model verdict.</p>
+
+<h2>Platform ledger, all settled picks since launch</h2>
+<p>The ledger started on 2 Dec 2026. It currently holds 89 picks, all settled, none open. Every stored pick still meets Overall 70+, Reliability 60+, and odds above 1. Stake is €1 on every row. Qualification rules are being applied.</p>
+<table><thead><tr><th class="">View</th><th class="num">n</th><th class="num">Hits</th><th class="num">Hit rate</th><th class="num">P&L</th><th class="num">ROI</th><th class="num">Avg odds</th></tr></thead><tbody><tr><td class="">Page / stored ledger</td><td class="num">89</td><td class="num">59</td><td class="num">66.3%</td><td class="num">+€5.28</td><td class="num">5.9%</td><td class="num">1.66</td></tr><tr><td class="">Resettled on current final scores</td><td class="num">89</td><td class="num">56</td><td class="num">62.9%</td><td class="num">-€0.01</td><td class="num">-0.0%</td><td class="num">1.66</td></tr></tbody></table>
+
+<div class="figure-block"><div class="figure"><svg viewBox="0 0 720 318" width="100%" role="img" aria-label="Platform ledger stored hit rate by settlement week"><text x="58" y="18" font-size="12" font-weight="700" fill="#16181d">Platform ledger stored hit rate by settlement week</text><line x1="58" y1="28" x2="58" y2="226" stroke="#9aa6b2"/><line x1="58" y1="226" x2="704" y2="226" stroke="#9aa6b2"/><text x="14" y="127.0" font-size="10" fill="#5a6572" transform="rotate(-90 14 127.0)">Hit rate (%)</text><text x="381.0" y="312" font-size="10" text-anchor="middle" fill="#5a6572">ISO week start of settlement (MM-DD)</text><line x1="58" y1="226.0" x2="704" y2="226.0" stroke="#e6ebf0"/><text x="52" y="229.0" font-size="9" text-anchor="end" fill="#5a6572">0</text><line x1="58" y1="176.5" x2="704" y2="176.5" stroke="#e6ebf0"/><text x="52" y="179.5" font-size="9" text-anchor="end" fill="#5a6572">25</text><line x1="58" y1="127.0" x2="704" y2="127.0" stroke="#e6ebf0"/><text x="52" y="130.0" font-size="9" text-anchor="end" fill="#5a6572">50</text><line x1="58" y1="77.5" x2="704" y2="77.5" stroke="#e6ebf0"/><text x="52" y="80.5" font-size="9" text-anchor="end" fill="#5a6572">75</text><line x1="58" y1="28.0" x2="704" y2="28.0" stroke="#e6ebf0"/><text x="52" y="31.0" font-size="9" text-anchor="end" fill="#5a6572">100</text><text x="58.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 58.0 242)">11-30</text><text x="381.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 381.0 242)">12-07</text><text x="704.0" y="242" font-size="8" text-anchor="end" fill="#16181d" transform="rotate(-40 704.0 242)">12-14</text><circle cx="58.0" cy="59.3" r="2.4" fill="#1a5276"/><circle cx="381.0" cy="135.0" r="2.4" fill="#1a5276"/><circle cx="704.0" cy="84.6" r="2.4" fill="#1a5276"/><polyline fill="none" stroke="#1a5276" stroke-width="2" points="58.0,59.3 381.0,135.0 704.0,84.6"/><rect x="58" y="282" width="10" height="10" fill="#1a5276"/><text x="72" y="291" font-size="10" fill="#16181d">Stored hit rate %</text></svg></div>
+<p class="caption">Figure 7. X-axis is the ISO week in which platform picks were settled. Y-axis is stored hit rate. Week of 30 Nov printed 84.2% on 38 picks. Week of 7 Dec fell to 45.9% on 37 picks. Week of 14 Dec recovered to 71.4% on 14 picks. The launch week looks strong; the second week does not. Because some of those stored results used unfinished scores, treat the stored series as the page’s current display, not the final truth.</p></div>
+
+<div class="callout bad">
+  <span class="label">Settlement is not fully working as intended</span>
+  <p>The settle job marks a pick settled as soon as home and away scores are non-null. It does not wait for a finished state. 25 platform picks across 14 matches still store a different score from the current final score. Five of those rows have the wrong hit flag. After resettling every pick on the current final score, hit rate falls from 66.3% to 62.9%, and P&amp;L falls from +€5.28 to -€0.01. The page is currently overstating platform performance.</p>
+</div>
+
+<table><thead><tr><th class="">Match date</th><th class="">Market</th><th class="">Stored score</th><th class="">Final score</th><th class="">Stored</th><th class="">Correct</th></tr></thead><tbody><tr><td class="">2026-12-13</td><td class="">Away EH +3.0</td><td class="">0-0</td><td class="">5-0</td><td class="">Hit</td><td class="">Miss</td></tr><tr><td class="">2026-12-13</td><td class="">Home EH +2.0</td><td class="">0-0</td><td class="">0-3</td><td class="">Hit</td><td class="">Miss</td></tr><tr><td class="">2026-12-13</td><td class="">Home AH +1.5</td><td class="">0-0</td><td class="">0-3</td><td class="">Hit</td><td class="">Miss</td></tr><tr><td class="">2026-12-19</td><td class="">Away EH +3.0</td><td class="">2-0</td><td class="">3-0</td><td class="">Hit</td><td class="">Miss</td></tr><tr><td class="">2026-12-19</td><td class="">Over 0.5</td><td class="">0-0</td><td class="">2-3</td><td class="">Miss</td><td class="">Hit</td></tr></tbody></table>
+<p>Four of the five flips were scored as wins on 0-0 or 2-0 and later became losses when the match finished 5-0, 0-3, or 3-0. One Over 0.5 was scored as a miss on 0-0 and later became a win at 2-3. Settled rows are never reopened, so a later score correction does not repair the ledger.</p>
+
+<h2>Other intended-behaviour checks</h2>
+<ul>
+  <li><b>Qualification:</b> working. 0 of 89 rows fail the 70 / 60 / priced rule.</li>
+  <li><b>Stake freeze:</b> working. 0 rows differ from €1.</li>
+  <li><b>Append-only freeze:</b> working as coded. A pick is not updated if the board later drops below the threshold.</li>
+  <li><b>Stacking:</b> allowed. 28 matches have more than one platform pick; one match has 5. That matches the current code, but it concentrates risk. The 13 Dec review already flagged same-match stacks.</li>
+  <li><b>Finished-state gate:</b> not working as intended. Scores can exist in-play or as placeholders.</li>
+  <li><b>Resettle on score correction:</b> missing. This is the bug that moved platform ROI from +5.9% to about 0.0%.</li>
+  <li><b>Personal vs platform windows:</b> working as coded, confusing as a page.</li>
+</ul>
+
+<table><thead><tr><th class="">Platform league</th><th class="num">n</th><th class="num">Stored hit</th><th class="num">Stored ROI</th></tr></thead><tbody><tr><td class="">Serie A</td><td class="num">24</td><td class="num">83.3%</td><td class="num">34.0%</td></tr><tr><td class="">La Liga</td><td class="num">19</td><td class="num">47.4%</td><td class="num">-16.5%</td></tr><tr><td class="">Eerste Divisie</td><td class="num">17</td><td class="num">47.1%</td><td class="num">-29.5%</td></tr><tr><td class="">Premier League</td><td class="num">13</td><td class="num">61.5%</td><td class="num">-7.7%</td></tr><tr><td class="">Bundesliga</td><td class="num">7</td><td class="num">100.0%</td><td class="num">57.1%</td></tr><tr><td class="">Eredivisie</td><td class="num">6</td><td class="num">66.7%</td><td class="num">11.8%</td></tr><tr><td class="">Championship</td><td class="num">3</td><td class="num">100.0%</td><td class="num">52.0%</td></tr></tbody></table>
+<p>These league rows use the stored ledger, so they still include the bad settlements. Serie A looks excellent on the page. After the score bug, platform-wide ROI is flat, not +5.9%.</p>
+
+<h1 class="chapter chapter-break">10. Are we satisfied with progress?</h1>
+<p>Partly. The club stack is real: seven engines, one score matrix, a Value board with interpretable scores, and a Portfolio page that can track both a user book and a frozen platform book. Probability calibration is decent and slightly better than August. Personal settlement math checked out on the operator account.</p>
+<p>We should not be satisfied with the betting-facing layer. Overall 60+ is a price-disagreement flag, not a high-hit system, and its season ROI is negative. Reliability 70+ hits often because the prices are short, and that cut is also slightly ROI-negative. December is the weak month. The platform ledger currently prints a profit that disappears once unfinished scores are corrected.</p>
+<h2>Changes worth making next</h2>
+<ol>
+  <li>Settle Portfolio and platform picks only when the fixture is actually finished, and re-settle if the stored score later changes.</li>
+  <li>Put the same time window on the personal summary cards, Compare, and Insights.</li>
+  <li>Stop treating Overall 60+ as a hit-rate filter. If we keep a platform rule, keep requiring Reliability, and consider a same-match cap.</li>
+  <li>Review December Overall 60+ and Reliability 70+ by family, especially 1X2, BTTS, and totals.</li>
+  <li>Keep weekly expanding as-of ratings in production so live predictions cannot see future matches. Rating vectors on 22 Dec were last fully refreshed on 13 Dec before this review’s catch-up train.</li>
+  <li>Do not ship the isotonic pUsed calibrator yet. The 13 Dec holdout gain was negligible.</li>
+</ol>
+
+<div class="callout">
+  <span class="label">Disclaimer</span>
+  <p>These figures are research metrics from historical club matches and stored odds. They are not a promise of future hit rate or profit. Past results are not indicative of future results. 18+.</p>
+</div>
+
+</div>
+</body>
+</html>

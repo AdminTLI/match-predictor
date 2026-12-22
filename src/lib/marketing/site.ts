@@ -6,6 +6,13 @@ import {
   BRAND_TAGLINE,
   capitalizeTitle,
 } from "@/lib/brand";
+import {
+  LEGAL_ADDRESS_LINE,
+  LEGAL_CITY,
+  LEGAL_COUNTRY,
+  LEGAL_ENTITY_NAME,
+  LEGAL_KVK_NUMBER,
+} from "@/lib/legal/identity";
 
 /** Canonical site origin for SEO metadata. */
 export function getSiteUrl(): string {
@@ -83,10 +90,23 @@ export function organizationJsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: BRAND_NAME,
+    legalName: LEGAL_ENTITY_NAME,
     url,
     logo: absoluteUrl("/brand/logo.png"),
     email: BRAND_CONTACT_EMAIL,
     description: BRAND_TAGLINE,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: LEGAL_CITY,
+      addressCountry: "NL",
+      streetAddress: LEGAL_ADDRESS_LINE,
+    },
+    identifier: {
+      "@type": "PropertyValue",
+      name: "KvK",
+      value: LEGAL_KVK_NUMBER,
+    },
+    areaServed: LEGAL_COUNTRY,
   };
 }
 
@@ -103,8 +123,8 @@ export function softwareApplicationJsonLd() {
     offers: {
       "@type": "Offer",
       priceCurrency: "EUR",
-      price: "4.99",
-      description: "Pulse plan starting price (monthly). Beta approval required.",
+      price: "0",
+      description: "Free for approved beta testers. Paid plan prices will be published after beta.",
     },
   };
 }

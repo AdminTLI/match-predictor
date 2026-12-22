@@ -4,6 +4,7 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from "@/lib/auth/session";
+import { assertLiveSession } from "@/lib/auth/sessions";
 
 function readSessionToken(request: NextRequest | Request): string | null {
   if ("cookies" in request && typeof request.cookies?.get === "function") {
@@ -47,7 +48,7 @@ export async function requireSession(
   }
 
   const session = await verifySessionToken(token, config.secret);
-  if (!session) {
+  if (!session || !(await assertLiveSession(session))) {
     return {
       ok: false,
       response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),

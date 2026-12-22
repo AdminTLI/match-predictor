@@ -321,7 +321,8 @@ export function ActionCell({ decision }: { decision: ValueActionResult }) {
           <p className="text-xs leading-relaxed text-muted">{decision.reason}</p>
           <p className="text-xs leading-relaxed text-muted">
             Same rule for every market: confidence tier, historical edge, and Kelly
-            stake. Markets already specialize through their own hit-rate history.
+            size. Markets already specialize through their own hit-rate history. Labels
+            are research triage, not a call to wager.
           </p>
         </div>
       }

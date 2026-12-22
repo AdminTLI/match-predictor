@@ -58,6 +58,7 @@ import {
   uniquePositiveIds,
   weatherDedupeKey,
 } from "@/lib/glpm/hub-query-helpers";
+import { kickoffHasStarted } from "@/lib/glpm/home-fixtures-window";
 
 export type {
   GlpmHubMatchSummaryStats,
@@ -247,6 +248,7 @@ export async function loadGlpmHubPayload(
   const includeWeather = opts.includeWeather === true;
   const includeRecent = opts.includeRecent !== false;
   const upcomingLimit = Math.max(0, opts.upcomingLimit ?? 24);
+  const nowIso = new Date().toISOString();
   const preferStoredPredictions = opts.preferStoredPredictions === true;
 
   const catalog = opts.catalog ?? (await loadGlpmHubCatalog(client));
@@ -299,6 +301,7 @@ export async function loadGlpmHubPayload(
             .select(MATCH_LIST_WITH_PAYLOAD)
             .eq("season_id", seasonId)
             .or("home_score.is.null,away_score.is.null")
+            .or(`kickoff_at.is.null,kickoff_at.gt."${nowIso}"`)
             .order("kickoff_at", { ascending: true, nullsFirst: false })
             .order("match_date", { ascending: true })
             .limit(upcomingLimit)
@@ -307,6 +310,7 @@ export async function loadGlpmHubPayload(
             .select(MATCH_LIST_SELECT)
             .eq("season_id", seasonId)
             .or("home_score.is.null,away_score.is.null")
+            .or(`kickoff_at.is.null,kickoff_at.gt."${nowIso}"`)
             .order("kickoff_at", { ascending: true, nullsFirst: false })
             .order("match_date", { ascending: true })
             .limit(upcomingLimit);
@@ -332,7 +336,10 @@ export async function loadGlpmHubPayload(
     openMatchesQuery,
   ]);
 
-  const openMatches = (openMatchesResult.data ?? []) as HubMatchListRow[];
+  const now = new Date();
+  const openMatches = ((openMatchesResult.data ?? []) as HubMatchListRow[]).filter(
+    (m) => !kickoffHasStarted(m.kickoff_at, now)
+  );
   const finished = (finishedMatchesResult.data ?? []) as HubMatchListRow[];
   const fixtureTeamIds = uniquePositiveIds([
     ...seasonTeamIds,

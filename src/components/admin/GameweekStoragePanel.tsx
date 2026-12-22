@@ -284,8 +284,9 @@ export function GameweekStoragePanel({
       tip={
         <p>
           Overview by league first. Expand a league for per-gameweek coverage of
-          provider xG, events, L2 features, and raw payload on finished matches.
-          Green ≥95%, amber ≥70%, red below.
+          provider xG, events (SportMonks goals/cards/subs timeline), L2
+          features, and raw payload on finished matches. Green ≥95%, amber ≥70%,
+          red below.
         </p>
       }
     >

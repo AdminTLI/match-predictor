@@ -51,6 +51,25 @@ def finished_matches(matches: Iterable[dict]) -> list[dict]:
     return [m for m in matches if is_finished_status(m.get("status"))]
 
 
+def matches_before(
+    matches: Iterable[dict],
+    until_date: Optional[str],
+) -> list[dict]:
+    """Keep matches with calendar date strictly before ``until_date`` (YYYY-MM-DD)."""
+    if not until_date:
+        return list(matches)
+    cutoff = str(until_date).strip()[:10]
+    if not cutoff:
+        return list(matches)
+    out: list[dict] = []
+    for m in matches:
+        raw = m.get("match_date") or m.get("kickoff_at") or ""
+        day = str(raw)[:10]
+        if day and day < cutoff:
+            out.append(m)
+    return out
+
+
 def drop_unrecorded_stat_rows(
     stats_df: pd.DataFrame,
     *,

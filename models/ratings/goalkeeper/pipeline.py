@@ -104,6 +104,8 @@ class GoalkeeperRatingPipeline:
         client,
         *,
         season_id: Optional[int] = None,
+        until_date: Optional[str] = None,
+        as_of_date: Optional[str] = None,
         dry_run: bool = False,
         persist_artifacts: bool = True,
     ) -> GoalkeeperPipelineResult:
@@ -113,7 +115,7 @@ class GoalkeeperRatingPipeline:
             upsert_goalkeeper_ratings,
         )
 
-        player_frame = load_gk_player_frame(client, season_id=season_id)
+        player_frame = load_gk_player_frame(client, season_id=season_id, until_date=until_date)
         if player_frame.empty:
             raise ValueError("No GLPM goalkeeper player stats found for the requested season")
 
@@ -125,6 +127,11 @@ class GoalkeeperRatingPipeline:
             shots_by_gk=shots,
             persist_artifacts=persist_artifacts,
         )
+        if as_of_date is not None:
+            if hasattr(result, "team_summary"):
+                result.team_summary["as_of_date"] = as_of_date
+            if hasattr(result, "player_summary"):
+                result.player_summary["as_of_date"] = as_of_date
         upsert_goalkeeper_ratings(
             client,
             result.player_summary,

@@ -43,11 +43,11 @@ export function MarketingValueTeaser({
             Value opportunities
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Top open edges ranked by model strength. Sign up to unlock markets, OVR,
+            Top open edges ranked by model strength. Join the beta to unlock markets, OVR,
             reliability, and full EV detail.
           </p>
         </div>
-        <Link href="/signup" className="shrink-0 text-sm font-semibold text-primary hover:underline">
+        <Link href="/beta" className="shrink-0 text-sm font-semibold text-primary hover:underline">
           Unlock value
         </Link>
       </div>

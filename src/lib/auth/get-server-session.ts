@@ -4,6 +4,7 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from "@/lib/auth/session";
+import { assertLiveSession } from "@/lib/auth/sessions";
 
 /**
  * Read and verify the mp_session cookie in a Server Component / layout.
@@ -17,7 +18,10 @@ export async function getServerSession(): Promise<SessionPayload | null> {
   const token = jar.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
 
-  return verifySessionToken(token, config.secret);
+  const session = await verifySessionToken(token, config.secret);
+  if (!session) return null;
+  if (!(await assertLiveSession(session))) return null;
+  return session;
 }
 
 export async function requireAdminSession(): Promise<SessionPayload | null> {

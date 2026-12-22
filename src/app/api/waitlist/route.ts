@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createBetaAccess } from "@/lib/auth/beta-access";
 import {
   allowRateLimitedRequest,
   clientIpFromRequest,
@@ -75,80 +74,14 @@ export async function POST(request: Request) {
 
   const rawSource = (typeof body.source === "string" ? body.source : "pricing").slice(0, 40);
   // Never allow public callers to claim the admin source label.
-  const source = rawSource.toLowerCase() === "admin" ? "signup" : rawSource;
-  const isSignup = source === "signup";
-  const billing =
-    body.billing === "annual" || body.billing === "monthly" ? body.billing : "monthly";
-
-  if (isSignup) {
-    const username = typeof body.username === "string" ? body.username.trim() : "";
-    const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
-    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-    const country = typeof body.country === "string" ? body.country.trim() : "";
-    if (!username || !fullName || !phone || !country) {
-      return NextResponse.json({ error: "Missing required signup fields." }, { status: 400 });
-    }
-    if (!body.ageConfirmed || !body.acceptTerms || !body.acceptPrivacy || !body.acceptDisclaimer) {
-      return NextResponse.json(
-        { error: "Age confirmation and legal acceptances are required." },
-        { status: 400 }
-      );
-    }
-    const password = typeof body.password === "string" ? body.password : "";
-    if (password.length < 8) {
-      return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
-    }
-
-    // Public signup can never self-assign admin; ignore any client-supplied role.
-    void body.role;
-    const created = await createBetaAccess({
-      email,
-      username,
-      password,
-      fullName,
-      phone,
-      country,
-      plan: planId,
-      billing,
-      source,
-      role: "user",
-      status: "accepted",
-      marketingOptIn: body.marketingOptIn,
-      ageConfirmed: body.ageConfirmed,
-      acceptTerms: body.acceptTerms,
-      acceptPrivacy: body.acceptPrivacy,
-      acceptDisclaimer: body.acceptDisclaimer,
-    });
-
-    if (!created.ok) {
-      return NextResponse.json({ error: created.error }, { status: 400 });
-    }
-
-    // Keep a lightweight interest row without the password.
-    const client = tryCreateServiceClient();
-    if (client) {
-      await insertWaitlistRow(client as SupabaseClient, {
-        email,
-        username,
-        full_name: fullName,
-        phone,
-        country,
-        plan: planId,
-        source,
-        marketing_opt_in: Boolean(body.marketingOptIn),
-        age_confirmed: true,
-        accept_terms: true,
-        accept_privacy: true,
-        accept_disclaimer: true,
-        password_provided: true,
-      });
-    }
-
-    return NextResponse.json({
-      ok: true,
-      status: "accepted",
-      message: "Account created. You can sign in now.",
-    });
+  const source = rawSource.toLowerCase() === "admin" ? "pricing" : rawSource;
+  if (source === "signup") {
+    return NextResponse.json(
+      {
+        error: "Public account creation is closed. Request a beta invite at /beta.",
+      },
+      { status: 403 }
+    );
   }
 
   const row = {

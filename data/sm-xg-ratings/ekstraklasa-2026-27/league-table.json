@@ -1,0 +1,200 @@
+[
+  {
+    "team_sm_id": 11356,
+    "team": "Motor Lublin",
+    "matches": 18,
+    "goals": 27.0,
+    "ga": 32.0,
+    "xG": 36.2371,
+    "xGA": 25.063699999999997,
+    "goals_minus_xg": -9.237099999999998,
+    "number": 1
+  },
+  {
+    "team_sm_id": 302,
+    "team": "Lech Pozna\u0144",
+    "matches": 18,
+    "goals": 42.0,
+    "ga": 20.0,
+    "xG": 35.82329999999999,
+    "xGA": 24.8046,
+    "goals_minus_xg": 6.176700000000011,
+    "number": 2
+  },
+  {
+    "team_sm_id": 3270,
+    "team": "Rak\u00f3w Cz\u0119stochowa",
+    "matches": 18,
+    "goals": 34.0,
+    "ga": 35.0,
+    "xG": 35.466300000000004,
+    "xGA": 26.74029999999999,
+    "goals_minus_xg": -1.466300000000004,
+    "number": 3
+  },
+  {
+    "team_sm_id": 331,
+    "team": "Wis\u0142a Krak\u00f3w",
+    "matches": 18,
+    "goals": 26.0,
+    "ga": 26.0,
+    "xG": 34.384499999999996,
+    "xGA": 25.141000000000002,
+    "goals_minus_xg": -8.384499999999996,
+    "number": 4
+  },
+  {
+    "team_sm_id": 890,
+    "team": "Jagiellonia Bia\u0142ystok",
+    "matches": 18,
+    "goals": 24.0,
+    "ga": 24.0,
+    "xG": 32.6928,
+    "xGA": 30.581500000000002,
+    "goals_minus_xg": -8.692799999999998,
+    "number": 5
+  },
+  {
+    "team_sm_id": 3781,
+    "team": "G\u00f3rnik Zabrze",
+    "matches": 18,
+    "goals": 29.0,
+    "ga": 17.0,
+    "xG": 32.5693,
+    "xGA": 19.679199999999998,
+    "goals_minus_xg": -3.5692999999999984,
+    "number": 6
+  },
+  {
+    "team_sm_id": 1069,
+    "team": "Cracovia Krak\u00f3w",
+    "matches": 18,
+    "goals": 24.0,
+    "ga": 29.0,
+    "xG": 31.1366,
+    "xGA": 29.621000000000006,
+    "goals_minus_xg": -7.136600000000001,
+    "number": 7
+  },
+  {
+    "team_sm_id": 2764,
+    "team": "Katowice",
+    "matches": 18,
+    "goals": 34.0,
+    "ga": 25.0,
+    "xG": 30.5994,
+    "xGA": 31.409699999999997,
+    "goals_minus_xg": 3.4006000000000007,
+    "number": 8
+  },
+  {
+    "team_sm_id": 349,
+    "team": "Legia Warszawa",
+    "matches": 18,
+    "goals": 30.0,
+    "ga": 17.0,
+    "xG": 29.936,
+    "xGA": 22.885999999999996,
+    "goals_minus_xg": 0.06400000000000006,
+    "number": 9
+  },
+  {
+    "team_sm_id": 2482,
+    "team": "Piast Gliwice",
+    "matches": 18,
+    "goals": 31.0,
+    "ga": 23.0,
+    "xG": 29.908499999999997,
+    "xGA": 32.3979,
+    "goals_minus_xg": 1.0915000000000035,
+    "number": 10
+  },
+  {
+    "team_sm_id": 253056,
+    "team": "Wieczysta Krak\u00f3w",
+    "matches": 18,
+    "goals": 24.0,
+    "ga": 35.0,
+    "xG": 28.518300000000004,
+    "xGA": 36.2713,
+    "goals_minus_xg": -4.5183000000000035,
+    "number": 11
+  },
+  {
+    "team_sm_id": 3260,
+    "team": "Korona Kielce",
+    "matches": 18,
+    "goals": 19.0,
+    "ga": 27.0,
+    "xG": 27.825800000000008,
+    "xGA": 26.653799999999997,
+    "goals_minus_xg": -8.825800000000008,
+    "number": 12
+  },
+  {
+    "team_sm_id": 8761,
+    "team": "Widzew Lodz",
+    "matches": 18,
+    "goals": 27.0,
+    "ga": 26.0,
+    "xG": 26.3578,
+    "xGA": 33.6917,
+    "goals_minus_xg": 0.642199999999999,
+    "number": 13
+  },
+  {
+    "team_sm_id": 808,
+    "team": "Pogo\u0144 Szczecin",
+    "matches": 18,
+    "goals": 25.0,
+    "ga": 21.0,
+    "xG": 26.155499999999993,
+    "xGA": 29.2553,
+    "goals_minus_xg": -1.1554999999999929,
+    "number": 14
+  },
+  {
+    "team_sm_id": 3962,
+    "team": "\u015al\u0105sk Wroc\u0142aw",
+    "matches": 18,
+    "goals": 20.0,
+    "ga": 31.0,
+    "xG": 25.724699999999995,
+    "xGA": 36.394299999999994,
+    "goals_minus_xg": -5.724699999999995,
+    "number": 15
+  },
+  {
+    "team_sm_id": 1266,
+    "team": "Zag\u0142\u0119bie Lubin",
+    "matches": 18,
+    "goals": 22.0,
+    "ga": 22.0,
+    "xG": 25.0737,
+    "xGA": 34.8076,
+    "goals_minus_xg": -3.0736999999999988,
+    "number": 16
+  },
+  {
+    "team_sm_id": 2778,
+    "team": "Wis\u0142a P\u0142ock",
+    "matches": 18,
+    "goals": 19.0,
+    "ga": 28.0,
+    "xG": 24.9997,
+    "xGA": 34.62059999999999,
+    "goals_minus_xg": -5.999700000000001,
+    "number": 17
+  },
+  {
+    "team_sm_id": 3191,
+    "team": "Radomiak Radom",
+    "matches": 18,
+    "goals": 19.0,
+    "ga": 38.0,
+    "xG": 24.6455,
+    "xGA": 38.0353,
+    "goals_minus_xg": -5.645499999999998,
+    "number": 18
+  }
+]

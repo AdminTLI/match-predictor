@@ -9,7 +9,8 @@ export type GlpmMetricSource =
   | "sportmonks"
   | "wyscout"
   | "understat"
-  | "xgscore";
+  | "xgscore"
+  | "footystats";
 
 export type GlpmProviderPayloadsTable = {
   Row: {

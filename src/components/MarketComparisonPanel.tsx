@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { UpgradePrompt } from "@/components/billing/UpgradePrompt";
+import { useBillingMe } from "@/components/billing/useBillingMe";
 import { computeValueEdges } from "@/lib/prediction/odds-value";
 import type { PredictionResult } from "@/lib/types/prediction";
 
@@ -17,6 +19,9 @@ export function MarketComparisonPanel({ result }: { result: PredictionResult }) 
   const [homeOdds, setHomeOdds] = useState("");
   const [drawOdds, setDrawOdds] = useState("");
   const [awayOdds, setAwayOdds] = useState("");
+  const { data: billing } = useBillingMe();
+  const allowed =
+    !billing || Boolean(billing.features.allowPredictValueSection);
 
   const analysis = useMemo(() => {
     const home = parseOddsInput(homeOdds);
@@ -33,6 +38,16 @@ export function MarketComparisonPanel({ result }: { result: PredictionResult }) 
       { home, draw, away }
     );
   }, [homeOdds, drawOdds, awayOdds, result]);
+
+  if (!allowed) {
+    return (
+      <UpgradePrompt
+        title="Market comparison is on Edge and Oracle"
+        body="Upgrade to compare bookmaker odds against model fair prices and edge on this match."
+        className="rounded-2xl border border-white/20 bg-white/40 dark:border-slate-700/60 dark:bg-slate-900/40"
+      />
+    );
+  }
 
   return (
     <div className="rounded-2xl border border-white/20 bg-white/40 p-4 dark:border-slate-700/60 dark:bg-slate-900/40">

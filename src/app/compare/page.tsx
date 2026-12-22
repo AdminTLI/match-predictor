@@ -27,7 +27,7 @@ const ROWS = [
   {
     topic: "Workflow",
     tipster: "Follow the tip",
-    us: "Compare model vs book, then decide - Bet / Watch / Pass language stays informational",
+    us: "Compare model vs book, then decide - Flag / Watch / Pass language stays informational",
   },
   {
     topic: "Markets",
@@ -56,7 +56,32 @@ export default function ComparePage() {
         level="h1"
       />
 
-      <div className="mt-10 overflow-x-auto table-h-scroll">
+      <ul className="mt-10 space-y-3 md:hidden">
+        {ROWS.map((row) => (
+          <li
+            key={row.topic}
+            className="rounded-2xl border border-glass-border bg-surface/40 px-4 py-3"
+          >
+            <p className="text-sm font-semibold text-foreground">{row.topic}</p>
+            <dl className="mt-3 space-y-2 text-sm">
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+                  Typical tipster
+                </dt>
+                <dd className="mt-1 text-slate-600 dark:text-slate-400">{row.tipster}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-widest text-muted">
+                  {BRAND_NAME}
+                </dt>
+                <dd className="mt-1 text-foreground">{row.us}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-10 hidden overflow-x-auto table-h-scroll md:block">
         <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-glass-border text-[11px] font-semibold uppercase tracking-widest text-muted">
@@ -81,10 +106,10 @@ export default function ComparePage() {
 
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
-          href="/signup"
+          href="/beta"
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
-          Request beta access
+          Join Beta
         </Link>
         <Link
           href="/methodology"

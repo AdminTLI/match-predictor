@@ -33,7 +33,7 @@ export async function GET(req: Request) {
         { teams },
         {
           headers: {
-            "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+            "Cache-Control": "private, max-age=60",
           },
         }
       );
@@ -60,7 +60,10 @@ export async function GET(req: Request) {
       );
     }
 
-    return NextResponse.json({ teams });
+    return NextResponse.json(
+      { teams },
+      { headers: { "Cache-Control": "private, max-age=60" } }
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to load teams";
     return NextResponse.json({ error: message }, { status: 500 });

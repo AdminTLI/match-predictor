@@ -1,9 +1,9 @@
 /**
  * Re-ingest recent finished matches that still lack SportMonks provider team xG.
  *
- * Used by daily cron (morning / results / night refresh) so Championship,
- * Eerste Divisie, Ekstraklasa, and every other product league permanently save
- * type-5304 Expected Goals once SportMonks publishes them after FT.
+ * Used by daily cron (morning / results / night refresh) so every product
+ * league permanently saves type-5304 Expected Goals for matches that finished
+ * in the last ~24 hours (today + yesterday) once SportMonks publishes them.
  *
  * Historical proxy rows are left alone until SM returns data; provider overlays
  * (xgscore / understat / sportmonks) are never targeted.
@@ -29,7 +29,7 @@ type Client = SupabaseClient<Database>;
 export type EnrichRecentExpectedXgOptions = {
   supabase: Client;
   client?: SportmonksClient;
-  /** Look back this many calendar days from `asOf` (default 5). */
+  /** Look back this many calendar days from `asOf` (default 2 = today + yesterday). */
   sinceDays?: number;
   /** Anchor date YYYY-MM-DD (default today UTC). */
   asOf?: string;
@@ -68,7 +68,7 @@ export async function enrichRecentExpectedXg(
   const client = options.client ?? createSportmonksClient({ bulkMode: true });
   const asOf =
     options.asOf ?? formatDateInTimeZone(new Date(), "UTC");
-  const sinceDays = Math.max(1, options.sinceDays ?? 5);
+  const sinceDays = Math.max(1, options.sinceDays ?? 2);
   const sinceDate = addCalendarDays(asOf, -(sinceDays - 1));
   const leagueIds = options.leagueIds ?? DEFAULT_GLPM_LEAGUE_IDS;
   const seasonIds = options.seasonIds ?? DEFAULT_GLPM_SEASON_IDS_2026_27;
@@ -137,8 +137,9 @@ export async function enrichRecentExpectedXg(
     for (const mid of slice) {
       const rows = byMatch.get(mid) ?? [];
       // Missing stats rows count as gaps (re-ingest will create them).
-      const hasProvider = rows.some((r) => isProviderXgRow(r));
-      if (!hasProvider) gapIds.push(mid);
+      const providerRows = rows.filter((r) => isProviderXgRow(r));
+      // Both team rows must have real xG; one-sided fill still counts as a gap.
+      if (providerRows.length < 2) gapIds.push(mid);
     }
   }
 

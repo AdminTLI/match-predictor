@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-12-13T19:42:04.242Z",
+  "jobs": [
+    {
+      "seasonId": 28083,
+      "untilDate": "2026-09-07",
+      "asOfDate": "2026-09-06",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP epl-2026-sm-xg: only 3 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 30,
+      "ms": 63809
+    },
+    {
+      "seasonId": 28083,
+      "untilDate": "2026-09-14",
+      "asOfDate": "2026-09-13",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP epl-2026-sm-xg: only 4 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 39,
+      "ms": 4425
+    },
+    {
+      "seasonId": 28083,
+      "untilDate": "2026-09-21",
+      "asOfDate": "2026-09-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP epl-2026-sm-xg: only 5 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 50,
+      "ms": 4151
+    },
+    {
+      "seasonId": 28083,
+      "untilDate": "2026-09-28",
+      "asOfDate": "2026-09-27",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP epl-2026-sm-xg: only 5 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 50,
+      "ms": 4022
+    },
+    {
+      "seasonId": 28083,
+      "untilDate": "2026-10-05",
+      "asOfDate": "2026-10-04",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP epl-2026-sm-xg: only 5 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 50,
+      "ms": 4466
+    }
+  ]
+}

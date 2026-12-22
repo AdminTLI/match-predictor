@@ -21,9 +21,11 @@ import {
   LIVE_POLL_AFTER_KICKOFF_MS,
   LIVE_POLL_LEAD_MS,
   SM_FIXTURE_STATE_INPLAY,
+  SM_STATE,
 } from "./constants";
 import { enrichFinishedMatches } from "./enrich-finished";
 import { formatRoundLabel, leagueMetaFromPayload } from "./league-meta";
+import { parseLiveClock } from "./clock";
 import { mapFixtureLiveExtras } from "./map-timeline";
 import { placeholderLiveScoresBoard } from "./placeholders";
 import { currentGoalsFromScores } from "./score-from-payload";
@@ -107,26 +109,20 @@ function logoFromPayload(
 function liveStatusLabel(row: MatchRow): string {
   const raw = row.status?.trim();
   if (raw) return raw;
-  if (row.state_id === 2) return "1st Half";
-  if (row.state_id === 3) return "HT";
-  if (row.state_id === 4) return "2nd Half";
-  if (row.state_id === 6 || row.state_id === 21) return "ET";
-  if (row.state_id === 22) return "Pens";
+  if (row.state_id === SM_STATE.INPLAY_1ST_HALF) return "1st Half";
+  if (row.state_id === SM_STATE.HT) return "HT";
+  if (row.state_id === SM_STATE.INPLAY_2ND_HALF) return "2nd Half";
+  if (
+    row.state_id === SM_STATE.INPLAY_ET ||
+    row.state_id === SM_STATE.EXTRA_TIME_BREAK ||
+    row.state_id === SM_STATE.INPLAY_ET_2ND_HALF
+  ) {
+    return "ET";
+  }
+  if (row.state_id === SM_STATE.INPLAY_PENALTIES || row.state_id === SM_STATE.PEN_BREAK) {
+    return "Pens";
+  }
   return "Live";
-}
-
-function minuteFromPayload(payload: unknown): number | null {
-  const fix = payload as {
-    periods?: Array<{
-      ticking?: boolean;
-      minutes?: number | null;
-      time_added?: number | null;
-    }>;
-  } | null;
-  const periods = fix?.periods ?? [];
-  const active = periods.find((p) => p.ticking) ?? periods[periods.length - 1];
-  if (active?.minutes == null) return null;
-  return Math.round(active.minutes + (active.time_added ?? 0));
 }
 
 function isLiveBoardCandidate(row: MatchRow, nowMs: number): boolean {
@@ -181,6 +177,13 @@ function mapRow(row: MatchRow, options?: { asResult?: boolean; nowMs?: number })
     options?.asResult === true ||
     (options?.nowMs != null && looksFinishedScoreboardRow(row, options.nowMs));
   const durationMinutes = row.duration_minutes ?? payload?.length ?? 90;
+  const liveClock = asResult
+    ? null
+    : parseLiveClock({
+        stateId: row.state_id,
+        status: row.status ?? liveStatusLabel(row),
+        payload: row.payload,
+      });
 
   const payloadHome = currentGoalsFromScores(payload?.scores, row.home_team_sm_id);
   const payloadAway = currentGoalsFromScores(payload?.scores, row.away_team_sm_id);
@@ -204,7 +207,8 @@ function mapRow(row: MatchRow, options?: { asResult?: boolean; nowMs?: number })
     homeScore: payloadHome ?? row.home_score ?? 0,
     awayScore: payloadAway ?? row.away_score ?? 0,
     statusLabel: asResult ? finishedStatusLabel(row) : liveStatusLabel(row),
-    minute: asResult ? durationMinutes : minuteFromPayload(row.payload),
+    clockLabel: asResult ? finishedStatusLabel(row) : liveClock?.label ?? null,
+    minute: asResult ? durationMinutes : liveClock?.elapsedMinute ?? null,
     durationMinutes,
     kickoffAt: row.kickoff_at,
     timeline: extras.timeline,

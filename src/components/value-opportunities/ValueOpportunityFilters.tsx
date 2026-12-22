@@ -345,7 +345,7 @@ export function ValueOpportunityFilters({
                   step={1}
                   placeholder="100"
                   value={value.bankroll}
-                  aria-label="Bankroll in euros for Kelly stake"
+                  aria-label="Bankroll in euros for Kelly size"
                   className="h-9 w-full min-w-0 rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums text-foreground placeholder:text-muted"
                   onChange={(e) => patch({ bankroll: e.target.value })}
                 />

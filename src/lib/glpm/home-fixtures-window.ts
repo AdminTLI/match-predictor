@@ -18,6 +18,23 @@ export function matchLocalYmd(match: GlpmHubUpcomingMatch): string | null {
   return null;
 }
 
+/** True once kickoff time has been reached. Unknown kickoff stays upcoming. */
+export function kickoffHasStarted(
+  kickoffAt: string | null | undefined,
+  now = new Date()
+): boolean {
+  if (!kickoffAt) return false;
+  const t = Date.parse(kickoffAt);
+  return Number.isFinite(t) && t <= now.getTime();
+}
+
+export function isUpcomingFixture(
+  match: Pick<GlpmHubUpcomingMatch, "kickoffAt">,
+  now = new Date()
+): boolean {
+  return !kickoffHasStarted(match.kickoffAt, now);
+}
+
 function addLocalDays(ymd: string, delta: number): string {
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(y!, (m ?? 1) - 1, (d ?? 1) + delta, 12, 0, 0);
@@ -36,6 +53,7 @@ export function upcomingWeekWindow(
   const last = addLocalDays(today, 7);
   const days = new Set<string>();
   for (const match of matches) {
+    if (!isUpcomingFixture(match, now)) continue;
     const ymd = matchLocalYmd(match);
     if (!ymd || ymd < today || ymd > last) continue;
     days.add(ymd);

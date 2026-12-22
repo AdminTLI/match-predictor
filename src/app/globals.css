@@ -189,6 +189,8 @@
 
 html {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--background);
   transition:
     background-color 500ms ease-in-out,
@@ -200,6 +202,9 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   min-height: 100vh;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   transition:
     background-color 500ms ease-in-out,
     color 500ms ease-in-out;
@@ -666,6 +671,112 @@ body {
     box-shadow:
       0 8px 32px rgba(0, 0, 0, 0.4),
       0 0 28px rgba(34, 211, 238, 0.35);
+  }
+
+  .join-beta-cta {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: #020617;
+    padding: 0.5rem 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    transition:
+      transform 220ms ease,
+      box-shadow 280ms ease,
+      letter-spacing 220ms ease;
+  }
+
+  [data-theme="dark"] .join-beta-cta {
+    background: #fff;
+    color: #020617;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .join-beta-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.28) 48%,
+      transparent 72%
+    );
+    transform: translateX(-120%);
+    transition: transform 520ms ease;
+  }
+
+  [data-theme="dark"] .join-beta-cta::before {
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(15, 23, 42, 0.12) 48%,
+      transparent 72%
+    );
+  }
+
+  .join-beta-arrow {
+    transition:
+      transform 220ms ease,
+      opacity 220ms ease;
+    opacity: 0.72;
+  }
+
+  .join-beta-cta:hover,
+  .join-beta-cta:focus-visible {
+    transform: translateY(-2px) scale(1.035);
+    letter-spacing: 0.01em;
+    box-shadow:
+      0 14px 36px rgba(15, 23, 42, 0.22),
+      0 0 26px color-mix(in srgb, var(--primary) 38%, transparent);
+  }
+
+  [data-theme="dark"] .join-beta-cta:hover,
+  [data-theme="dark"] .join-beta-cta:focus-visible {
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.4),
+      0 0 28px rgba(34, 211, 238, 0.38);
+  }
+
+  .join-beta-cta:hover::before,
+  .join-beta-cta:focus-visible::before {
+    transform: translateX(120%);
+  }
+
+  .join-beta-cta:hover .join-beta-arrow,
+  .join-beta-cta:focus-visible .join-beta-arrow {
+    transform: translateX(4px);
+    opacity: 1;
+  }
+
+  .join-beta-cta:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--primary) 70%, white);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .join-beta-cta,
+    .join-beta-cta::before,
+    .join-beta-arrow {
+      transition: none;
+    }
+
+    .join-beta-cta:hover,
+    .join-beta-cta:focus-visible,
+    .join-beta-cta:hover .join-beta-arrow,
+    .join-beta-cta:focus-visible .join-beta-arrow,
+    .join-beta-cta:hover::before,
+    .join-beta-cta:focus-visible::before {
+      transform: none;
+    }
   }
 
   .system-banner {
@@ -3046,4 +3157,112 @@ body {
 .recharts-tooltip-cursor {
   fill: transparent !important;
   stroke: none !important;
+}
+
+/* Adaptive site chrome: compact until the desktop cluster actually fits. */
+.site-nav {
+  position: relative;
+}
+
+.site-nav-compact {
+  display: flex;
+}
+
+.site-nav-desktop,
+.site-nav-desktop-app {
+  display: none;
+}
+
+.site-nav-drawer-root {
+  display: block;
+}
+
+.site-nav[data-nav-mode="desktop"] .site-nav-compact,
+.site-nav[data-nav-mode="desktop"] .site-nav-drawer-root {
+  display: none;
+}
+
+.site-nav[data-nav-mode="desktop"] .site-nav-desktop {
+  display: grid;
+}
+
+.site-nav[data-nav-mode="desktop"] .site-nav-desktop-app {
+  display: flex;
+}
+
+.site-nav[data-nav-mode="compact"] .site-nav-compact {
+  display: flex;
+}
+
+.site-nav[data-nav-mode="compact"] .site-nav-desktop,
+.site-nav[data-nav-mode="compact"] .site-nav-desktop-app {
+  display: flex;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  z-index: -1;
+  width: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.site-nav[data-nav-mode="compact"] .site-nav-drawer-root {
+  display: block;
+}
+
+/* Dropdowns sit inside a narrow trigger, so the shared glass max-width
+   would otherwise squeeze labels onto several lines. */
+.glass-surface.site-nav-menu {
+  width: max-content;
+  min-width: min(14rem, calc(100vw - 2rem));
+  max-width: min(22rem, calc(100vw - 2rem));
+  background-color: var(--background);
+}
+
+@media (min-width: 80rem) {
+  .site-nav[data-nav-mode="auto"] .site-nav-compact,
+  .site-nav[data-nav-mode="auto"] .site-nav-drawer-root {
+    display: none;
+  }
+
+  .site-nav[data-nav-mode="auto"] .site-nav-desktop {
+    display: grid;
+  }
+
+  .site-nav[data-nav-mode="auto"] .site-nav-desktop-app {
+    display: flex;
+  }
+}
+
+@media (max-width: 79.99rem) {
+  .site-nav[data-nav-mode="auto"] .site-nav-desktop,
+  .site-nav[data-nav-mode="auto"] .site-nav-desktop-app {
+    display: flex;
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    z-index: -1;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media print {
+  nav,
+  footer,
+  .no-print,
+  .app-bg {
+    display: none !important;
+  }
+
+  .legal-doc {
+    max-width: none;
+    padding: 0;
+  }
+
+  .legal-doc a {
+    color: inherit;
+    text-decoration: none;
+  }
 }

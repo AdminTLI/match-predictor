@@ -99,6 +99,18 @@ def main() -> int:
         help="Run pipeline on synthetic data (no Supabase)",
     )
     parser.add_argument("--no-artifacts", action="store_true")
+    parser.add_argument(
+        "--until-date",
+        type=str,
+        default=None,
+        help="Train only on matches with match_date strictly before YYYY-MM-DD",
+    )
+    parser.add_argument(
+        "--as-of-date",
+        type=str,
+        default=None,
+        help="Persist primaries with this as_of_date (YYYY-MM-DD)",
+    )
     args = parser.parse_args()
 
     from models.ratings.attack.pipeline import AttackRatingPipeline
@@ -133,6 +145,8 @@ def main() -> int:
     result = pipeline.run_from_supabase(
         client,
         season_id=args.season_id,
+        until_date=args.until_date,
+        as_of_date=args.as_of_date,
         dry_run=args.dry_run,
         persist_artifacts=not args.no_artifacts,
     )

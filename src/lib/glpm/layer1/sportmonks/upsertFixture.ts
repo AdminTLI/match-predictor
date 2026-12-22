@@ -41,6 +41,7 @@ const METRIC_SOURCES = new Set<string>([
   "wyscout",
   "understat",
   "xgscore",
+  "footystats",
 ]);
 
 function asMetricSource(value: string | null | undefined): GlpmMetricSource | null {
@@ -82,6 +83,7 @@ const PROVIDER_XG_SOURCES = new Set([
   "understat",
   "xgscore",
   "wyscout",
+  "footystats",
 ]);
 
 /** True when stored team xG came from a provider (not shot proxy). */

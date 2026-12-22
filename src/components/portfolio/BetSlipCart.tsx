@@ -104,7 +104,7 @@ export function BetSlipCart() {
         type="button"
         onClick={() => setCartOpen(true)}
         className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-[90] flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-slate-900 px-4 text-white shadow-lg transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-        aria-label={`Open bet slip (${slipItems.length})`}
+        aria-label={`Open tracking slip (${slipItems.length})`}
       >
         <ShoppingBasket className="h-5 w-5" />
         {slipItems.length > 0 ? (
@@ -117,7 +117,7 @@ export function BetSlipCart() {
           <button
             type="button"
             className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm dark:bg-black/60"
-            aria-label="Close bet slip"
+            aria-label="Close tracking slip"
             onClick={() => setCartOpen(false)}
           />
           <div
@@ -128,7 +128,7 @@ export function BetSlipCart() {
           >
             <div className="flex items-center justify-between gap-3 px-5 py-4">
               <h2 id="bet-slip-title" className="text-base font-bold text-slate-900 dark:text-white">
-                Bet Slip
+                Tracking slip
               </h2>
               <div className="flex items-center gap-2">
                 {slipItems.length ? (

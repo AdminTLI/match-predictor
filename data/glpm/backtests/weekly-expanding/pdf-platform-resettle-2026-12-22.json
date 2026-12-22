@@ -1,0 +1,311 @@
+{
+  "n": 89,
+  "stored": {
+    "hits": 59,
+    "hitRate": 0.6629213483146067,
+    "pnl": 5.2799999999999985,
+    "roi": 0.059325842696629195
+  },
+  "corrected": {
+    "hits": 56,
+    "hitRate": 0.6292134831460674,
+    "pnl": -0.009999999999999787,
+    "roi": -0.00011235955056179536
+  },
+  "scoreMismatchPicks": 25,
+  "uniqueScoreMismatchMatches": 14,
+  "hitFlips": [
+    {
+      "matchSmId": 19732585,
+      "date": "2026-12-13",
+      "rowId": "eh--3-a",
+      "market": "Away EH +3.0",
+      "stored": "0-0",
+      "actual": "5-0",
+      "storedHit": true,
+      "correctedHit": false,
+      "storedPnl": 0.74,
+      "correctedPnl": -1,
+      "odds": 1.74
+    },
+    {
+      "matchSmId": 19735082,
+      "date": "2026-12-13",
+      "rowId": "eh-2-h",
+      "market": "Home EH +2.0",
+      "stored": "0-0",
+      "actual": "0-3",
+      "storedHit": true,
+      "correctedHit": false,
+      "storedPnl": 0.41999999999999993,
+      "correctedPnl": -1,
+      "odds": 1.42
+    },
+    {
+      "matchSmId": 19735082,
+      "date": "2026-12-13",
+      "rowId": "ah-home-1.5",
+      "market": "Home AH +1.5",
+      "stored": "0-0",
+      "actual": "0-3",
+      "storedHit": true,
+      "correctedHit": false,
+      "storedPnl": 0.41999999999999993,
+      "correctedPnl": -1,
+      "odds": 1.42
+    },
+    {
+      "matchSmId": 19732578,
+      "date": "2026-12-19",
+      "rowId": "eh--3-a",
+      "market": "Away EH +3.0",
+      "stored": "2-0",
+      "actual": "3-0",
+      "storedHit": true,
+      "correctedHit": false,
+      "storedPnl": 0.9299999999999999,
+      "correctedPnl": -1,
+      "odds": 1.93
+    },
+    {
+      "matchSmId": 19715819,
+      "date": "2026-12-19",
+      "rowId": "ou-over-0.5",
+      "market": "Over 0.5",
+      "stored": "0-0",
+      "actual": "2-3",
+      "storedHit": false,
+      "correctedHit": true,
+      "storedPnl": -1,
+      "correctedPnl": 0.21999999999999997,
+      "odds": 1.22
+    }
+  ],
+  "scoreFixes": [
+    {
+      "matchSmId": 19713475,
+      "date": "2026-12-12",
+      "rowId": "eh--2-a",
+      "stored": "0-1",
+      "actual": "2-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19713475,
+      "date": "2026-12-12",
+      "rowId": "ah-away--1.5",
+      "stored": "0-1",
+      "actual": "2-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19732591,
+      "date": "2026-12-12",
+      "rowId": "eh--2-a",
+      "stored": "0-1",
+      "actual": "1-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19732591,
+      "date": "2026-12-12",
+      "rowId": "ah-away--1.5",
+      "stored": "0-1",
+      "actual": "1-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19713474,
+      "date": "2026-12-13",
+      "rowId": "eh--3-a",
+      "stored": "1-1",
+      "actual": "3-3",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19714565,
+      "date": "2026-12-13",
+      "rowId": "ah-away--1.5",
+      "stored": "0-0",
+      "actual": "2-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19732585,
+      "date": "2026-12-13",
+      "rowId": "eh--3-a",
+      "stored": "0-0",
+      "actual": "5-0",
+      "storedHit": true,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19713473,
+      "date": "2026-12-14",
+      "rowId": "eh--3-a",
+      "stored": "1-0",
+      "actual": "1-2",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19715828,
+      "date": "2026-12-11",
+      "rowId": "ah-away--1.5",
+      "stored": "3-0",
+      "actual": "4-0",
+      "storedHit": false,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19715834,
+      "date": "2026-12-11",
+      "rowId": "eh--3-a",
+      "stored": "3-0",
+      "actual": "4-0",
+      "storedHit": false,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19715837,
+      "date": "2026-12-11",
+      "rowId": "ou-over-0.5",
+      "stored": "4-1",
+      "actual": "6-2",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19715828,
+      "date": "2026-12-11",
+      "rowId": "dc-x2",
+      "stored": "3-0",
+      "actual": "4-0",
+      "storedHit": false,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19715828,
+      "date": "2026-12-11",
+      "rowId": "eh--2-a",
+      "stored": "3-0",
+      "actual": "4-0",
+      "storedHit": false,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19715828,
+      "date": "2026-12-11",
+      "rowId": "eh--1-a",
+      "stored": "3-0",
+      "actual": "4-0",
+      "storedHit": false,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19715828,
+      "date": "2026-12-11",
+      "rowId": "ah-away--0.5",
+      "stored": "3-0",
+      "actual": "4-0",
+      "storedHit": false,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19732591,
+      "date": "2026-12-12",
+      "rowId": "eh--3-a",
+      "stored": "0-1",
+      "actual": "1-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19735082,
+      "date": "2026-12-13",
+      "rowId": "eh-2-h",
+      "stored": "0-0",
+      "actual": "0-3",
+      "storedHit": true,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19735082,
+      "date": "2026-12-13",
+      "rowId": "ah-home-1.5",
+      "stored": "0-0",
+      "actual": "0-3",
+      "storedHit": true,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19713473,
+      "date": "2026-12-14",
+      "rowId": "eh--2-a",
+      "stored": "1-0",
+      "actual": "1-2",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19713473,
+      "date": "2026-12-14",
+      "rowId": "ah-away--1.5",
+      "stored": "1-0",
+      "actual": "1-2",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19722046,
+      "date": "2026-12-19",
+      "rowId": "eh--3-a",
+      "stored": "0-0",
+      "actual": "2-1",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19728907,
+      "date": "2026-12-19",
+      "rowId": "ah-away--1.5",
+      "stored": "0-0",
+      "actual": "3-2",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19732578,
+      "date": "2026-12-19",
+      "rowId": "eh--3-a",
+      "stored": "2-0",
+      "actual": "3-0",
+      "storedHit": true,
+      "correctedHit": false
+    },
+    {
+      "matchSmId": 19728907,
+      "date": "2026-12-19",
+      "rowId": "eh--2-a",
+      "stored": "0-0",
+      "actual": "3-2",
+      "storedHit": true,
+      "correctedHit": true
+    },
+    {
+      "matchSmId": 19715819,
+      "date": "2026-12-19",
+      "rowId": "ou-over-0.5",
+      "stored": "0-0",
+      "actual": "2-3",
+      "storedHit": false,
+      "correctedHit": true
+    }
+  ]
+}

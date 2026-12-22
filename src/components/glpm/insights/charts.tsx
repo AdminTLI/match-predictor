@@ -851,6 +851,7 @@ export function CxFactorPanel({
       {!moved ? (
         <p className="type-meta">All multipliers at 1.000 - CX matches base.</p>
       ) : null}
+      <div className="table-h-scroll">
       <table className="w-full table-fixed text-sm">
         <thead>
           <tr className="border-b border-glass-border type-meta uppercase">
@@ -877,6 +878,7 @@ export function CxFactorPanel({
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

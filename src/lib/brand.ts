@@ -10,7 +10,7 @@ export const BRAND_HERO_EYEBROW = "Beyond expected goals";
 export const BRAND_HERO_SUBTITLE =
   "Generate win probabilities, expected goals, and match stat estimates with advanced form models and live context.";
 
-export const BRAND_CONTACT_EMAIL = "info@tradelinkinternational.nl";
+export const BRAND_CONTACT_EMAIL = "beyond.xg.support@gmail.com";
 
 /** Ensure the first visible word starts with a capital letter. */
 export function capitalizeTitle(title: string): string {

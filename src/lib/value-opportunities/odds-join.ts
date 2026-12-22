@@ -72,10 +72,22 @@ function eventKey(row: OddsSnapshotRow): string {
   ].join("|");
 }
 
-/** Prefer Toto; allow Pinnacle only for handicap board selections. */
+function isOddsPortalBook(book: string, source?: string | null): boolean {
+  const b = book.toLowerCase();
+  const s = String(source ?? "").toLowerCase();
+  return (
+    s === "oddsportal" ||
+    b.includes("oddsportal") ||
+    b === "bet365" ||
+    b.startsWith("op_")
+  );
+}
+
+/** Prefer Toto; allow Pinnacle only for handicap board selections. OddsPortal fills gaps. */
 export function isPreferredBookForSelection(
   selection: string,
-  book: string
+  book: string,
+  source?: string | null
 ): boolean {
   const b = book.toLowerCase();
   if (b === PROPLINE_BOOK_TOTO || b === "unibet_nl" || b === "upload") {
@@ -84,14 +96,15 @@ export function isPreferredBookForSelection(
   if (b === PROPLINE_BOOK_PINNACLE) {
     return isHandicapBoardRowId(selection);
   }
-  return false;
+  return isOddsPortalBook(book, source);
 }
 
-function bookRank(selection: string, book: string): number {
+function bookRank(selection: string, book: string, source?: string | null): number {
   const b = book.toLowerCase();
-  if (b === PROPLINE_BOOK_TOTO) return 3;
-  if (b === "unibet_nl" || b === "upload") return 2;
-  if (b === PROPLINE_BOOK_PINNACLE && isHandicapBoardRowId(selection)) return 1;
+  if (b === PROPLINE_BOOK_TOTO) return 4;
+  if (b === "unibet_nl" || b === "upload") return 3;
+  if (b === PROPLINE_BOOK_PINNACLE && isHandicapBoardRowId(selection)) return 2;
+  if (isOddsPortalBook(book, source)) return 1;
   return 0;
 }
 
@@ -192,7 +205,7 @@ export function buildPreMatchOddsIndex(
 
   const best = new Map<string, Cand>();
   for (const row of resolved) {
-    if (!isPreferredBookForSelection(row.selection, row.book)) continue;
+    if (!isPreferredBookForSelection(row.selection, row.book, row.source)) continue;
     const marketKey = valueRowIdToMarketKey(String(row.selection ?? ""));
     if (!marketKey) continue;
     const odds = Number(row.decimal_odds);
@@ -209,7 +222,7 @@ export function buildPreMatchOddsIndex(
 
     const key = `${row.match_sm_id}|${marketKey}`;
     const prev = best.get(key);
-    const rank = bookRank(row.selection, row.book);
+    const rank = bookRank(row.selection, row.book, row.source);
     const prevRank = prev ? bookRank("", prev.book) : -1;
     // Prefer better book; within same book prefer latest capture.
     if (
@@ -263,4 +276,26 @@ export function lookupBookOdds(
   marketKey: string
 ): number | null {
   return index.get(`${matchSmId}|${marketKey}`) ?? null;
+}
+
+/**
+ * Drop inverted OddsPortal/EH joins: a 90% model side cannot be 18.0 in a
+ * liquid football market. Used after the book is attached to a model prob.
+ */
+export function oddsAgreeWithModel(
+  modelProb: number,
+  bookOdds: number,
+  marketKey?: string
+): boolean {
+  if (!(bookOdds > 1) || !(modelProb > 0 && modelProb < 1)) return false;
+  const implied = 1 / bookOdds;
+  if (modelProb >= 0.7 && implied <= 0.4) return false;
+  if (modelProb <= 0.3 && implied >= 0.6) return false;
+  if (bookOdds >= 12 && modelProb >= 0.55) return false;
+  const edge = modelProb * bookOdds - 1;
+  const handicap = Boolean(marketKey?.includes("handicap"));
+  if (handicap && edge > 0.3) return false;
+  if (edge > 0.5) return false;
+  if (Math.abs(modelProb - implied) > 0.35) return false;
+  return true;
 }

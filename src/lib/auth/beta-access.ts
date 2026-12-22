@@ -127,7 +127,7 @@ export async function createBetaAccess(
 }
 
 export type BetaLoginResult =
-  | { ok: true; username: string; role: AppUserRole }
+  | { ok: true; userId: string; username: string; email: string; role: AppUserRole }
   | { ok: false; code: "invalid" | "pending" | "rejected" | "unavailable" };
 
 export async function verifyBetaCredentials(
@@ -180,7 +180,9 @@ export async function verifyBetaCredentials(
 
   return {
     ok: true,
+    userId: data.id,
     username: data.username,
+    email: data.email,
     role: resolveAppUserRole(data),
   };
 }

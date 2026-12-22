@@ -1,0 +1,122 @@
+{
+  "generatedAt": "2026-12-22T19:10:01.610Z",
+  "jobs": [
+    {
+      "seasonId": 28083,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Arsenal                      A  78.2 D  78.2 FR  62.9  qual  73.2  xG  30.7 xGA  19.9 |    5. Chelsea                      A  60.8 D  66.7 FR  90.0  qual  72.5  xG  22.7 xGA  24.1 | Upserted 20 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 101578
+    },
+    {
+      "seasonId": 27903,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Norwich City                 A  72.6 D  72.6 FR 100.0  qual  81.7  xG  34.7 xGA  29.9 |    5. Sheffield United             A  57.4 D  74.8 FR  87.5  qual  73.2  xG  28.8 xGA  29.0 | Upserted 24 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 72 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 106931
+    },
+    {
+      "seasonId": 27958,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Ajax                         A  78.3 D  73.0 FR  75.5  qual  75.6  xG  36.7 xGA  24.9 |    5. SC Heerenveen                A  68.0 D  75.5 FR  70.5  qual  71.3  xG  29.5 xGA  24.6 | Upserted 18 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 54 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 103418
+    },
+    {
+      "seasonId": 28037,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. VVV-Venlo                    A  66.3 D  63.7 FR  89.8  qual  73.3  xG  31.0 xGA  33.3 |    5. Almere City                  A  82.8 D  55.8 FR  79.5  qual  72.7  xG  38.2 xGA  35.9 | Upserted 20 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 106024
+    },
+    {
+      "seasonId": 28321,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. FC Bayern München            A  80.6 D  80.6 FR  60.4  qual  73.9  xG  36.5 xGA  17.5 |    5. FC Augsburg                  A  75.1 D  51.9 FR  88.0  qual  71.7  xG  29.3 xGA  29.0 | Upserted 18 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 54 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 110837
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Roma                         A  83.9 D  71.4 FR  73.5  qual  76.2  xG  37.3 xGA  21.7 |    5. Juventus                     A  62.9 D  92.0 FR  71.4  qual  75.4  xG  24.3 xGA  13.5 | Upserted 20 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 114252
+    },
+    {
+      "seasonId": 27965,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Sevilla                      A  63.1 D  76.5 FR  85.3  qual  75.0  xG  24.5 xGA  21.3 |    5. Athletic Club                A  69.3 D  83.9 FR  62.9  qual  72.0  xG  26.7 xGA  18.0 | Upserted 20 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 156017
+    },
+    {
+      "seasonId": 27919,
+      "untilDate": "2026-12-14",
+      "asOfDate": "2026-12-13",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Legia Warszawa               A  65.8 D  82.9 FR  73.8  qual  74.2  xG  29.9 xGA  22.9 |    5. Katowice                     A  68.5 D  57.9 FR  86.5  qual  70.9  xG  30.6 xGA  31.4 | Upserted 18 vectors @ 2026-12-13 (sm_xg_expanding_v1) | Upserted 54 expanding A/D/FR primaries @ 2026-12-13",
+        "source": "sm_xg"
+      },
+      "ms": 118740
+    },
+    {
+      "seasonId": 27919,
+      "untilDate": "2026-12-21",
+      "asOfDate": "2026-12-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Raków Częstochowa            A  82.9 D  71.1 FR  71.1  qual  75.0  xG  35.5 xGA  26.7 |    5. Katowice                     A  68.5 D  60.5 FR  86.5  qual  71.8  xG  30.6 xGA  31.4 | Upserted 18 vectors @ 2026-12-20 (sm_xg_expanding_v1) | Upserted 54 expanding A/D/FR primaries @ 2026-12-20",
+        "source": "sm_xg"
+      },
+      "ms": 114361
+    }
+  ]
+}

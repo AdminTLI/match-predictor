@@ -1,0 +1,218 @@
+{
+  "key": "eerste-2026-sm-xg",
+  "season_sm_id": 28037,
+  "competition_sm_id": 74,
+  "as_of_date": "2026-12-20",
+  "model_version": "sm_xg_expanding_v1",
+  "teams_imported": 20,
+  "max_matches": 20,
+  "provider_fill_rate": 1.0,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Heracles Almelo",
+      "quality_overall": 96.61,
+      "r_attack": 100.0,
+      "r_defence": 89.82,
+      "r_finishing": 100.0,
+      "xg": 49.51,
+      "xga": 23.36
+    },
+    {
+      "rank": 2,
+      "team": "RKC Waalwijk",
+      "quality_overall": 79.65,
+      "r_attack": 86.32,
+      "r_defence": 86.32,
+      "r_finishing": 66.32,
+      "xg": 41.27,
+      "xga": 25.64
+    },
+    {
+      "rank": 3,
+      "team": "NAC Breda",
+      "quality_overall": 79.0,
+      "r_attack": 89.82,
+      "r_defence": 100.0,
+      "r_finishing": 47.19,
+      "xg": 45.37,
+      "xga": 22.1
+    },
+    {
+      "rank": 4,
+      "team": "VVV-Venlo",
+      "quality_overall": 73.27,
+      "r_attack": 66.32,
+      "r_defence": 63.68,
+      "r_finishing": 89.82,
+      "xg": 31.02,
+      "xga": 33.27
+    },
+    {
+      "rank": 5,
+      "team": "Almere City",
+      "quality_overall": 72.69,
+      "r_attack": 82.81,
+      "r_defence": 55.79,
+      "r_finishing": 79.47,
+      "xg": 38.2,
+      "xga": 35.87
+    },
+    {
+      "rank": 6,
+      "team": "Jong AZ",
+      "quality_overall": 71.23,
+      "r_attack": 55.79,
+      "r_defence": 71.58,
+      "r_finishing": 86.32,
+      "xg": 29.26,
+      "xga": 32.15
+    },
+    {
+      "rank": 7,
+      "team": "FC Emmen",
+      "quality_overall": 66.32,
+      "r_attack": 79.47,
+      "r_defence": 66.32,
+      "r_finishing": 53.16,
+      "xg": 36.83,
+      "xga": 33.09
+    },
+    {
+      "rank": 8,
+      "team": "FC Volendam",
+      "quality_overall": 65.79,
+      "r_attack": 76.84,
+      "r_defence": 43.68,
+      "r_finishing": 76.84,
+      "xg": 35.68,
+      "xga": 38.06
+    },
+    {
+      "rank": 9,
+      "team": "Helmond Sport",
+      "quality_overall": 64.8,
+      "r_attack": 58.42,
+      "r_defence": 53.16,
+      "r_finishing": 82.81,
+      "xg": 29.81,
+      "xga": 36.46
+    },
+    {
+      "rank": 10,
+      "team": "Jong Ajax",
+      "quality_overall": 64.56,
+      "r_attack": 71.58,
+      "r_defence": 50.53,
+      "r_finishing": 71.58,
+      "xg": 33.58,
+      "xga": 36.72
+    },
+    {
+      "rank": 11,
+      "team": "TOP Oss",
+      "quality_overall": 61.93,
+      "r_attack": 50.53,
+      "r_defence": 61.05,
+      "r_finishing": 74.21,
+      "xg": 28.37,
+      "xga": 34.16
+    },
+    {
+      "rank": 12,
+      "team": "FC Dordrecht",
+      "quality_overall": 60.52,
+      "r_attack": 43.68,
+      "r_defence": 79.47,
+      "r_finishing": 58.42,
+      "xg": 26.28,
+      "xga": 28.64
+    },
+    {
+      "rank": 13,
+      "team": "Roda JC Kerkrade",
+      "quality_overall": 60.18,
+      "r_attack": 47.19,
+      "r_defence": 82.81,
+      "r_finishing": 50.53,
+      "xg": 27.26,
+      "xga": 28.3
+    },
+    {
+      "rank": 14,
+      "team": "MVV Maastricht",
+      "quality_overall": 59.36,
+      "r_attack": 40.18,
+      "r_defence": 74.21,
+      "r_finishing": 63.68,
+      "xg": 23.28,
+      "xga": 31.32
+    },
+    {
+      "rank": 15,
+      "team": "Vitesse",
+      "quality_overall": 57.89,
+      "r_attack": 53.16,
+      "r_defence": 76.84,
+      "r_finishing": 43.68,
+      "xg": 28.53,
+      "xga": 29.16
+    },
+    {
+      "rank": 16,
+      "team": "De Graafschap",
+      "quality_overall": 57.6,
+      "r_attack": 63.68,
+      "r_defence": 68.95,
+      "r_finishing": 40.18,
+      "xg": 30.69,
+      "xga": 32.36
+    },
+    {
+      "rank": 17,
+      "team": "Jong PSV",
+      "quality_overall": 52.34,
+      "r_attack": 61.05,
+      "r_defence": 40.18,
+      "r_finishing": 55.79,
+      "xg": 30.19,
+      "xga": 38.86
+    },
+    {
+      "rank": 18,
+      "team": "Jong FC Utrecht",
+      "quality_overall": 50.0,
+      "r_attack": 68.95,
+      "r_defence": 20.0,
+      "r_finishing": 61.05,
+      "xg": 32.37,
+      "xga": 42.53
+    },
+    {
+      "rank": 19,
+      "team": "FC Eindhoven",
+      "quality_overall": 49.12,
+      "r_attack": 20.0,
+      "r_defence": 58.42,
+      "r_finishing": 68.95,
+      "xg": 21.61,
+      "xga": 34.79
+    },
+    {
+      "rank": 20,
+      "team": "FC Den Bosch",
+      "quality_overall": 47.13,
+      "r_attack": 74.21,
+      "r_defence": 47.19,
+      "r_finishing": 20.0,
+      "xg": 35.42,
+      "xga": 37.71
+    }
+  ],
+  "dry_run": false,
+  "finished_matches": 200,
+  "matches_with_provider_xg": 200,
+  "matches_with_usable_xg": 200,
+  "matches_with_proxy_only": 0,
+  "usable_fill_rate": 1.0
+}

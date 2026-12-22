@@ -1,6 +1,8 @@
 "use client";
 
 import { Star } from "lucide-react";
+import Link from "next/link";
+import { useBillingMe } from "@/components/billing/useBillingMe";
 import { usePortfolioOptional } from "@/components/portfolio/PortfolioProvider";
 import type { FollowMatchInput } from "@/components/portfolio/types";
 
@@ -17,8 +19,25 @@ export function FollowMatchButton({
   allowFollow?: boolean;
 }) {
   const portfolio = usePortfolioOptional();
+  const { data: billing } = useBillingMe();
   if (!portfolio?.ready) return null;
   if (!allowFollow) return null;
+
+  const canTrack =
+    !billing || Boolean(billing.features.allowTrackMatches);
+  if (billing && !canTrack) {
+    return (
+      <Link
+        href="/billing#plans"
+        className={`inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200/80 bg-white/70 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300 ${
+          compact ? "h-9 px-2" : "min-h-11 px-3"
+        } ${className}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        Unlock
+      </Link>
+    );
+  }
 
   const following = portfolio.followedMatchIds.has(match.matchSmId);
 

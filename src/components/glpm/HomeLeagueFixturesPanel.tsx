@@ -1,13 +1,17 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { GlpmUpcomingFlipCard } from "@/components/glpm/GlpmUpcomingFixturesSection";
 import { HomeLeagueTabs } from "@/components/glpm/HomeLeagueTabs";
 import { HorizontalScrollRail } from "@/components/glpm/HorizontalScrollRail";
 import type { GlpmHubUpcomingMatch } from "@/lib/glpm/hub-types";
-import { matchLocalYmd, upcomingWeekWindow } from "@/lib/glpm/home-fixtures-window";
+import {
+  isUpcomingFixture,
+  matchLocalYmd,
+  upcomingWeekWindow,
+} from "@/lib/glpm/home-fixtures-window";
 import { DISPLAY_LOCALE, formatCalendarDateLongLocal } from "@/lib/utils/kickoff-display";
 
 export type HomeFixturesLeague = {
@@ -70,19 +74,28 @@ export function HomeLeagueFixturesPanel({
 }) {
   const tabs = leagues.map((l) => ({ id: l.leagueName, label: l.leagueName }));
   const [activeId, setActiveId] = useState(tabs[0]?.id ?? "");
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const active = leagues.find((l) => l.leagueName === activeId) ?? leagues[0] ?? null;
+  const upcomingMatches = useMemo(
+    () => (active ? active.matches.filter((m) => isUpcomingFixture(m, now)) : []),
+    [active, now]
+  );
 
   const dayWindow = useMemo(
-    () => (active ? upcomingWeekWindow(active.matches) : []),
-    [active]
+    () => upcomingWeekWindow(upcomingMatches, now),
+    [now, upcomingMatches]
   );
 
   const byDay = useMemo(() => {
-    if (!active) return new Map<string, GlpmHubUpcomingMatch[]>();
     const map = new Map<string, GlpmHubUpcomingMatch[]>();
     for (const day of dayWindow) map.set(day, []);
-    for (const m of active.matches) {
+    for (const m of upcomingMatches) {
       const ymd = matchLocalYmd(m);
       if (!ymd || !map.has(ymd)) continue;
       map.get(ymd)!.push(m);
@@ -95,7 +108,7 @@ export function HomeLeagueFixturesPanel({
       });
     }
     return map;
-  }, [active, dayWindow]);
+  }, [dayWindow, upcomingMatches]);
 
   const hubHref =
     active?.competitionId != null
@@ -120,7 +133,7 @@ export function HomeLeagueFixturesPanel({
         <h2 className="type-section-title">Upcoming Fixtures</h2>
         {isMarketing ? (
           <Link
-            href="/signup"
+            href="/beta"
             className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden />

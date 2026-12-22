@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { GlpmHubUpcomingMatch } from "@/lib/glpm/hub-types";
-import { localYmd, upcomingWeekWindow } from "@/lib/glpm/home-fixtures-window";
+import {
+  isUpcomingFixture,
+  localYmd,
+  upcomingWeekWindow,
+} from "@/lib/glpm/home-fixtures-window";
 
 function match(
   partial: Pick<GlpmHubUpcomingMatch, "matchSmId" | "kickoffAt" | "date">
@@ -46,6 +50,18 @@ describe("upcomingWeekWindow", () => {
     expect(days.every((d) => d >= today)).toBe(true);
   });
 
+  it("drops a matchday whose only fixtures have already kicked off", () => {
+    const now = new Date("2026-09-13T16:00:00.000Z");
+    const days = upcomingWeekWindow(
+      [
+        match({ matchSmId: 1, kickoffAt: "2026-09-13T14:00:00.000Z", date: "2026-09-13" }),
+        match({ matchSmId: 2, kickoffAt: "2026-09-14T19:00:00.000Z", date: "2026-09-14" }),
+      ],
+      now
+    );
+    expect(days).toEqual([localYmd(new Date("2026-09-14T19:00:00.000Z"))]);
+  });
+
   it("groups by local calendar day from kickoffAt even if match.date is stale", () => {
     const now = new Date("2026-09-13T12:00:00.000Z");
     const kickoffAt = "2026-09-14T16:30:00.000Z";
@@ -54,5 +70,23 @@ describe("upcomingWeekWindow", () => {
       now
     );
     expect(days).toEqual([localYmd(new Date(kickoffAt))]);
+  });
+});
+
+describe("isUpcomingFixture", () => {
+  it("removes a fixture once kickoff has been reached", () => {
+    const now = new Date("2026-09-13T15:00:00.000Z");
+    expect(
+      isUpcomingFixture(
+        match({ matchSmId: 1, kickoffAt: "2026-09-13T14:59:00.000Z", date: "2026-09-13" }),
+        now
+      )
+    ).toBe(false);
+    expect(
+      isUpcomingFixture(
+        match({ matchSmId: 2, kickoffAt: "2026-09-13T15:01:00.000Z", date: "2026-09-13" }),
+        now
+      )
+    ).toBe(true);
   });
 });

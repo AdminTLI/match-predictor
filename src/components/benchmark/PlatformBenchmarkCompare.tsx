@@ -292,22 +292,20 @@ function TopValueSection({
   picks: PlatformTopValuePick[];
   unlocked: boolean;
 }) {
-  const rows =
-    picks.length > 0
-      ? picks
-      : Array.from({ length: 5 }).map((_, i) => ({
-          matchSmId: i,
-          homeTeamName: "Home",
-          awayTeamName: "Away",
-          kickoffAt: null,
-          marketLabel: "Market",
-          family: null,
-          bookOdds: 1.9,
-          ovrScore: 80,
-          reliabilityScore: 70,
-          combinedScore: 150,
-          rowId: `placeholder-${i}`,
-        }));
+  const placeholderRows = Array.from({ length: 5 }).map((_, i) => ({
+    matchSmId: i,
+    homeTeamName: "Home",
+    awayTeamName: "Away",
+    kickoffAt: null as string | null,
+    marketLabel: "Market",
+    family: null as string | null,
+    bookOdds: 1.9,
+    ovrScore: 80,
+    reliabilityScore: 70,
+    combinedScore: 150,
+    rowId: `placeholder-${i}`,
+  }));
+  const rows = picks.length > 0 ? picks : unlocked ? [] : placeholderRows;
 
   return (
     <section className="relative mt-2 overflow-hidden rounded-2xl border border-glass-border bg-surface/40">
@@ -334,40 +332,47 @@ function TopValueSection({
           }
           aria-hidden={!unlocked}
         >
-          <ul className="divide-y divide-glass-border/70">
-            {rows.map((pick, index) => (
-              <li
-                key={`${pick.matchSmId}-${pick.rowId}`}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">
-                    <span className="mr-2 text-xs font-bold text-muted">
-                      #{index + 1}
+          {unlocked && picks.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-muted">
+              No open value picks in the current window. Open the Value board
+              for the full slate.
+            </p>
+          ) : (
+            <ul className="divide-y divide-glass-border/70">
+              {rows.map((pick, index) => (
+                <li
+                  key={`${pick.matchSmId}-${pick.rowId}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      <span className="mr-2 text-xs font-bold text-muted">
+                        #{index + 1}
+                      </span>
+                      {pick.homeTeamName} vs {pick.awayTeamName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted">
+                      {pick.marketLabel}
+                      {pick.family ? ` · ${pick.family}` : ""}
+                      {" · "}
+                      {formatKickoff(pick.kickoffAt)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tabular-nums">
+                    <span className="rounded-full border border-glass-border px-2.5 py-1">
+                      OVR {Math.round(pick.ovrScore)}
                     </span>
-                    {pick.homeTeamName} vs {pick.awayTeamName}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted">
-                    {pick.marketLabel}
-                    {pick.family ? ` · ${pick.family}` : ""}
-                    {" · "}
-                    {formatKickoff(pick.kickoffAt)}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tabular-nums">
-                  <span className="rounded-full border border-glass-border px-2.5 py-1">
-                    OVR {Math.round(pick.ovrScore)}
-                  </span>
-                  <span className="rounded-full border border-glass-border px-2.5 py-1">
-                    Rel {Math.round(pick.reliabilityScore)}
-                  </span>
-                  <span className="rounded-full bg-slate-900 px-2.5 py-1 text-white dark:bg-emerald-500 dark:text-slate-950">
-                    @{pick.bookOdds.toFixed(2)}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+                    <span className="rounded-full border border-glass-border px-2.5 py-1">
+                      Rel {Math.round(pick.reliabilityScore)}
+                    </span>
+                    <span className="rounded-full bg-slate-900 px-2.5 py-1 text-white dark:bg-emerald-500 dark:text-slate-950">
+                      @{pick.bookOdds.toFixed(2)}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
 

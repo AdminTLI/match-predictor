@@ -113,10 +113,10 @@ export default async function LeagueMarketingPage({
 
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
-          href="/signup"
+          href="/beta"
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
-          Request beta access
+          Join Beta
         </Link>
         <Link
           href="/features"

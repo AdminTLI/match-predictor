@@ -1,0 +1,198 @@
+{
+  "key": "ekstraklasa-2026-sm-xg",
+  "season_sm_id": 27919,
+  "competition_sm_id": 453,
+  "as_of_date": "2026-12-20",
+  "model_version": "sm_xg_expanding_v1",
+  "teams_imported": 18,
+  "max_matches": 18,
+  "provider_fill_rate": 1.0,
+  "leaderboard_preview": [
+    {
+      "rank": 1,
+      "team": "Lech Pozna\u0144",
+      "quality_overall": 88.47,
+      "r_attack": 86.47,
+      "r_defence": 82.94,
+      "r_finishing": 96.0,
+      "xg": 35.82,
+      "xga": 24.8
+    },
+    {
+      "rank": 2,
+      "team": "G\u00f3rnik Zabrze",
+      "quality_overall": 78.53,
+      "r_attack": 73.76,
+      "r_defence": 96.0,
+      "r_finishing": 65.82,
+      "xg": 32.57,
+      "xga": 19.68
+    },
+    {
+      "rank": 3,
+      "team": "Legia Warszawa",
+      "quality_overall": 76.24,
+      "r_attack": 65.82,
+      "r_defence": 86.47,
+      "r_finishing": 76.42,
+      "xg": 29.94,
+      "xga": 22.89
+    },
+    {
+      "rank": 4,
+      "team": "Rak\u00f3w Cz\u0119stochowa",
+      "quality_overall": 75.05,
+      "r_attack": 82.94,
+      "r_defence": 71.11,
+      "r_finishing": 71.11,
+      "xg": 35.47,
+      "xga": 26.74
+    },
+    {
+      "rank": 5,
+      "team": "Katowice",
+      "quality_overall": 71.82,
+      "r_attack": 68.47,
+      "r_defence": 60.53,
+      "r_finishing": 86.47,
+      "xg": 30.6,
+      "xga": 31.41
+    },
+    {
+      "rank": 6,
+      "team": "Wis\u0142a Krak\u00f3w",
+      "quality_overall": 68.47,
+      "r_attack": 79.41,
+      "r_defence": 76.42,
+      "r_finishing": 49.59,
+      "xg": 34.38,
+      "xga": 25.14
+    },
+    {
+      "rank": 7,
+      "team": "Piast Gliwice",
+      "quality_overall": 68.0,
+      "r_attack": 63.18,
+      "r_defence": 57.88,
+      "r_finishing": 82.94,
+      "xg": 29.91,
+      "xga": 32.4
+    },
+    {
+      "rank": 8,
+      "team": "Motor Lublin",
+      "quality_overall": 66.47,
+      "r_attack": 96.0,
+      "r_defence": 79.41,
+      "r_finishing": 24.0,
+      "xg": 36.24,
+      "xga": 25.06
+    },
+    {
+      "rank": 9,
+      "team": "Pogo\u0144 Szczecin",
+      "quality_overall": 64.94,
+      "r_attack": 52.58,
+      "r_defence": 68.47,
+      "r_finishing": 73.76,
+      "xg": 26.16,
+      "xga": 29.26
+    },
+    {
+      "rank": 10,
+      "team": "Widzew Lodz",
+      "quality_overall": 63.3,
+      "r_attack": 55.24,
+      "r_defence": 55.24,
+      "r_finishing": 79.41,
+      "xg": 26.36,
+      "xga": 33.69
+    },
+    {
+      "rank": 11,
+      "team": "Cracovia Krak\u00f3w",
+      "quality_overall": 63.17,
+      "r_attack": 71.11,
+      "r_defence": 65.82,
+      "r_finishing": 52.58,
+      "xg": 31.14,
+      "xga": 29.62
+    },
+    {
+      "rank": 12,
+      "team": "Jagiellonia Bia\u0142ystok",
+      "quality_overall": 61.89,
+      "r_attack": 76.42,
+      "r_defence": 63.18,
+      "r_finishing": 46.06,
+      "xg": 32.69,
+      "xga": 30.58
+    },
+    {
+      "rank": 13,
+      "team": "Korona Kielce",
+      "quality_overall": 58.06,
+      "r_attack": 57.88,
+      "r_defence": 73.76,
+      "r_finishing": 42.53,
+      "xg": 27.83,
+      "xga": 26.65
+    },
+    {
+      "rank": 14,
+      "team": "Wieczysta Krak\u00f3w",
+      "quality_overall": 56.59,
+      "r_attack": 60.53,
+      "r_defence": 46.06,
+      "r_finishing": 63.18,
+      "xg": 28.52,
+      "xga": 36.27
+    },
+    {
+      "rank": 15,
+      "team": "Zag\u0142\u0119bie Lubin",
+      "quality_overall": 54.71,
+      "r_attack": 46.06,
+      "r_defence": 49.59,
+      "r_finishing": 68.47,
+      "xg": 25.07,
+      "xga": 34.81
+    },
+    {
+      "rank": 16,
+      "team": "Wis\u0142a P\u0142ock",
+      "quality_overall": 50.12,
+      "r_attack": 42.53,
+      "r_defence": 52.58,
+      "r_finishing": 55.24,
+      "xg": 25.0,
+      "xga": 34.62
+    },
+    {
+      "rank": 17,
+      "team": "\u015al\u0105sk Wroc\u0142aw",
+      "quality_overall": 50.0,
+      "r_attack": 49.59,
+      "r_defence": 42.53,
+      "r_finishing": 57.88,
+      "xg": 25.72,
+      "xga": 36.39
+    },
+    {
+      "rank": 18,
+      "team": "Radomiak Radom",
+      "quality_overall": 36.18,
+      "r_attack": 24.0,
+      "r_defence": 24.0,
+      "r_finishing": 60.53,
+      "xg": 24.65,
+      "xga": 38.04
+    }
+  ],
+  "dry_run": false,
+  "finished_matches": 162,
+  "matches_with_provider_xg": 162,
+  "matches_with_usable_xg": 162,
+  "matches_with_proxy_only": 0,
+  "usable_fill_rate": 1.0
+}

@@ -284,10 +284,10 @@ export function NationalClubStyleOddsPanel({
       tipBody={
         <>
           Model % is the Graham grid price. Confidence compares that band to past locked
-          results. Stake is fractional Kelly on the historical hit rate, shown in euros for
-          your bankroll. Action is one shared rule for every market: Bet only when
+          results. Size is fractional Kelly on the historical hit rate, shown in euros for
+          your bankroll. Action is one shared rule for every market: Flag only when
           Moderate/Strong history clears Kelly; Watch for weak history or model-only edges;
-          Pass otherwise.
+          Pass otherwise. Labels are research triage, not a call to wager.
         </>
       }
     >

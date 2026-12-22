@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolvePortfolioOwner } from "@/lib/auth/resolve-owner";
+import { requireBillingFeature } from "@/lib/billing/require-feature";
 import { isFinishedScoreboardRow } from "@/lib/glpm/live-scores/board";
 import { portfolioServiceClient, type MatchFollowRow } from "@/lib/portfolio/db";
 import { mapFollow } from "@/lib/portfolio/mappers";
@@ -10,6 +11,13 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const owner = await resolvePortfolioOwner(request);
   if (!owner.ok) return owner.response;
+
+  const gate = await requireBillingFeature(
+    owner.owner.userId,
+    owner.owner.role,
+    "allowTrackMatches"
+  );
+  if (!gate.ok) return gate.response;
 
   const client = portfolioServiceClient();
   if (!client) {
@@ -36,6 +44,13 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const owner = await resolvePortfolioOwner(request);
   if (!owner.ok) return owner.response;
+
+  const gate = await requireBillingFeature(
+    owner.owner.userId,
+    owner.owner.role,
+    "allowTrackMatches"
+  );
+  if (!gate.ok) return gate.response;
 
   const client = portfolioServiceClient();
   if (!client) {

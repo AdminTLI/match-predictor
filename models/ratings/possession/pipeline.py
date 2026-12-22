@@ -100,6 +100,8 @@ class PossessionRatingPipeline:
         client,
         *,
         season_id: Optional[int] = None,
+        until_date: Optional[str] = None,
+        as_of_date: Optional[str] = None,
         dry_run: bool = False,
         persist_artifacts: bool = True,
     ) -> PossessionPipelineResult:
@@ -109,7 +111,7 @@ class PossessionRatingPipeline:
             upsert_possession_ratings,
         )
 
-        match_frame = load_match_team_frame(client, season_id=season_id)
+        match_frame = load_match_team_frame(client, season_id=season_id, until_date=until_date)
         if match_frame.empty:
             raise ValueError("No GLPM match team stats found for the requested season")
 
@@ -124,6 +126,11 @@ class PossessionRatingPipeline:
 
         if not team_summary_discriminates(result.team_summary, "rating_possession"):
             return result
+        if as_of_date is not None:
+            if hasattr(result, "team_summary"):
+                result.team_summary["as_of_date"] = as_of_date
+            if hasattr(result, "player_summary"):
+                result.player_summary["as_of_date"] = as_of_date
         upsert_possession_ratings(
             client,
             result.team_summary,

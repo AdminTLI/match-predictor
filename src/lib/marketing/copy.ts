@@ -75,8 +75,8 @@ export const VALIDATION_METRICS: ValidationMetric[] = [
   },
   {
     label: "Access",
-    value: "Sign up",
-    detail: "Create credentials and sign in - choose Pulse, Edge, or Oracle",
+    value: "Join Beta",
+    detail: "Request an invite. No account is created from the beta form",
   },
 ];
 

@@ -38,6 +38,10 @@ export async function POST(request: NextRequest) {
 
 /** Status check, or run sync when called by Vercel Cron (GET + Bearer secret). */
 export async function GET(request: NextRequest) {
+  if (!isAuthorized(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const status = await getSyncStatus();
 
   if (isAuthorized(request) && request.nextUrl.searchParams.get("run") === "true") {

@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, COVERAGE_LEAGUES } from "@/lib/marketing/copy";
-import { PRICING_PLANS, PRICING_TRIAL_DAYS } from "@/lib/marketing/pricing";
+import { PRICING_PLANS } from "@/lib/marketing/pricing";
 import { buildMarketingMetadata, faqPageJsonLd } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
@@ -135,11 +135,12 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "Do you publish live tips or match prediction pages?",
     plain:
-      "No public tip lists or match-slug tip pages. Live model cards stay behind beta access. Public pages teach research framing.",
+      "No public tip lists or match-slug tip pages. The public homepage can show fixture teasers such as predicted xG and fair odds. Full value-board, predict tools, and research hubs stay behind invited sign-in.",
     a: (
       <>
-        No public tip lists or match-slug tip pages. Live model cards stay behind beta access.
-        Public{" "}
+        No public tip lists or match-slug tip pages. The public homepage can show fixture teasers
+        such as predicted xG and fair odds. Full value-board, predict tools, and research hubs stay
+        behind invited sign-in. Public{" "}
         <Link href="/guides" className="font-semibold text-primary underline">
           guides
         </Link>{" "}
@@ -152,15 +153,43 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
     ),
   },
   {
+    q: "Can I share my account or scrape the Service?",
+    plain:
+      "No. Accounts are personal. Scraping, bots, API abuse, and piping outputs into automated betting tools or competing models are not allowed.",
+    a: (
+      <>
+        No. Accounts are personal. Scraping,
+        bots, API abuse, and piping outputs into automated betting tools or competing models are not
+        allowed. See the{" "}
+        <Link href="/terms" className="font-semibold text-primary underline">
+          Terms of Use
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "Can I resell picks or get a commercial licence?",
+    plain: `No resale or syndication without a separate written commercial licence. There is no public API. Contact ${CONTACT_EMAIL} for commercial requests.`,
+    a: (
+      <>
+        No resale or syndication without a separate written commercial licence. There is no public
+        API. Contact{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary underline">
+          {CONTACT_EMAIL}
+        </a>{" "}
+        for commercial requests.
+      </>
+    ),
+  },
+  {
     q: "What is included in each tier?",
     plain: PRICING_PLANS.map((p) => `${p.name}: ${p.tagline}`).join(" "),
     a: (
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {PRICING_PLANS.map((plan) => (
           <li key={plan.id}>
-            <span className="font-semibold text-foreground">
-              {plan.name} ({plan.priceLabel}/mo or {plan.priceAnnualLabel}/yr)
-            </span>
+            <span className="font-semibold text-foreground">{plan.name}</span>
             : {plan.tagline}
           </li>
         ))}
@@ -169,29 +198,38 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   },
   {
     q: "Do you offer annual pricing?",
-    plain: "Yes. Annual billing is priced as 10 months (2 months free versus monthly).",
-    a: "Yes. Annual billing is priced as 10 months (2 months free versus monthly). Toggle monthly/annual on the pricing page.",
+    plain:
+      "Approved testers use the beta at no charge. Monthly and annual prices will be published after beta.",
+    a: "Approved testers use the beta at no charge. Pulse, Edge, and Oracle are listed on the pricing page. Monthly and annual prices will be published after beta.",
   },
   {
-    q: `Do you offer a free trial?`,
-    plain: `A ${PRICING_TRIAL_DAYS}-day free trial is planned for every paid tier after beta approval.`,
-    a: `A ${PRICING_TRIAL_DAYS}-day free trial is planned for every paid tier after beta approval. No card capture on the beta request form.`,
+    q: "How do cancellation and the 14-day withdrawal right work?",
+    plain:
+      "You can cancel in the billing portal. Paid digital access starts only after you request immediate access and acknowledge that the 14-day withdrawal right ends once access begins.",
+    a: "You can cancel in the Stripe billing portal. Cancel is as easy as subscribe. Because paid access is digital content supplied immediately, checkout asks you to request that access starts at once and to acknowledge that you lose the 14-day EU withdrawal right once access begins.",
+  },
+  {
+    q: "Do you offer an intro offer?",
+    plain:
+      "The beta is free for approved testers. There is no paid intro during beta. Request an invite at /beta.",
+    a: "The beta is free for approved testers. There is no paid intro during beta. Request an invite on the Join Beta page. We review applications and email selected testers.",
   },
   {
     q: "How does beta access work?",
     plain:
-      "Request access on signup. We review applications and set your account to accepted before you can sign in.",
+      "Request a beta invite at /beta. Approved testers use the product at no charge. We review applications. Sending the form does not create an account.",
     a: (
       <>
-        Request access on{" "}
-        <Link href="/signup" className="font-semibold text-primary underline">
-          signup
-        </Link>
-        . We review applications and mark accounts accepted before you can{" "}
+        Request an invite on the{" "}
+        <Link href="/beta" className="font-semibold text-primary underline">
+          Join Beta
+        </Link>{" "}
+        page. Approved testers use the product at no charge. We review applications and email
+        selected testers. Sending the form does not create an account. Only invited users can{" "}
         <Link href="/login" className="font-semibold text-primary underline">
           sign in
         </Link>
-        . Pending accounts cannot use the app yet.
+        .
       </>
     ),
   },
@@ -257,10 +295,10 @@ export default function FaqPage() {
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
-          href="/signup"
+          href="/beta"
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
-          Request beta access
+          Join Beta
         </Link>
         <Link
           href="/guides"

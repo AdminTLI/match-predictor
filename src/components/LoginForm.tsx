@@ -13,6 +13,8 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [challengeRequired, setChallengeRequired] = useState(false);
+  const [humanAck, setHumanAck] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,11 +26,14 @@ export function LoginForm() {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, humanAck }),
       });
 
+      const data = (await response.json().catch(() => null)) as
+        | { error?: string; needsLegalAccept?: boolean; challengeRequired?: boolean }
+        | null;
       if (!response.ok) {
-        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        if (data?.challengeRequired) setChallengeRequired(true);
         setError(data?.error ?? "Invalid username or password");
         return;
       }
@@ -36,6 +41,10 @@ export function LoginForm() {
       const destination = safeInternalPath(searchParams.get("next"), "/home");
       // Full load so the new session cookie is sent. Client navigation can reuse
       // logged-out prefetches of /home that middleware redirected back to /login.
+      if (data?.needsLegalAccept) {
+        window.location.replace(`/legal/accept?next=${encodeURIComponent(destination)}`);
+        return;
+      }
       window.location.replace(destination);
       return;
     } catch {
@@ -97,6 +106,18 @@ export function LoginForm() {
           />
         </div>
 
+        {challengeRequired ? (
+          <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={humanAck}
+              onChange={(event) => setHumanAck(event.target.checked)}
+              className="mt-1"
+            />
+            <span>Confirm you are signing in as a person.</span>
+          </label>
+        ) : null}
+
         {error ? (
           <p
             role="alert"
@@ -117,20 +138,20 @@ export function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-muted">
         New here?{" "}
-        <Link href="/signup" className="font-semibold text-primary hover:underline">
-          Create account
+        <Link href="/beta" className="font-semibold text-primary hover:underline">
+          Join Beta
         </Link>
       </p>
       <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
-        By signing in you agree to our{" "}
+        Sign-in requires a separate agreement to the current{" "}
         <Link href="/terms" className="underline underline-offset-2">
-          Terms
+          Terms of Use
         </Link>
-        ,{" "}
+        . See also{" "}
         <Link href="/privacy" className="underline underline-offset-2">
           Privacy
-        </Link>
-        , and{" "}
+        </Link>{" "}
+        and the{" "}
         <Link href="/disclaimer" className="underline underline-offset-2">
           Disclaimer
         </Link>

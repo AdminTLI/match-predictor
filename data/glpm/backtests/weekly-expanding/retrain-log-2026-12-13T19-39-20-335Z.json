@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-12-13T19:39:20.335Z",
+  "jobs": [
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-08-24",
+      "asOfDate": "2026-08-23",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 1 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 8,
+      "ms": 3744
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-08-31",
+      "asOfDate": "2026-08-30",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 2 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 18,
+      "ms": 3111
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-09-07",
+      "asOfDate": "2026-09-06",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 3 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 28,
+      "ms": 3601
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-09-14",
+      "asOfDate": "2026-09-13",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 4 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 37,
+      "ms": 3705
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-09-21",
+      "asOfDate": "2026-09-20",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 5 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 50,
+      "ms": 3569
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-09-28",
+      "asOfDate": "2026-09-27",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 5 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 50,
+      "ms": 3939
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-10-05",
+      "asOfDate": "2026-10-04",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "sm_xg failed (SKIP serie_a-2026-sm-xg: only 5 matches (min 6)\n); standings fallback: ",
+        "source": "standings"
+      },
+      "finishedBefore": 50,
+      "ms": 3800
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-10-12",
+      "asOfDate": "2026-10-11",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Roma                         A  69.0 D  66.8 FR  59.5  qual  65.1  xG  14.6 xGA   6.7 |    5. Juventus                     A  65.0 D  72.0 FR  58.0  qual  65.0  xG  10.3 xGA   3.5 | Upserted 20 vectors @ 2026-10-11 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-10-11",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 58,
+      "ms": 4070
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-10-19",
+      "asOfDate": "2026-10-18",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Lazio                        A  60.4 D  64.0 FR  74.0  qual  66.1  xG  10.3 xGA   9.1 |    5. Juventus                     A  65.9 D  74.0 FR  56.7  qual  65.5  xG  11.6 xGA   4.1 | Upserted 20 vectors @ 2026-10-18 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-10-18",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 68,
+      "ms": 3774
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-10-26",
+      "asOfDate": "2026-10-25",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Lazio                        A  62.5 D  66.7 FR  71.9  qual  67.1  xG  12.2 xGA   9.9 |    5. Juventus                     A  63.6 D  76.0 FR  59.4  qual  66.3  xG  12.3 xGA   5.1 | Upserted 20 vectors @ 2026-10-25 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-10-25",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 80,
+      "ms": 3791
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-11-02",
+      "asOfDate": "2026-11-01",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. AC Milan                     A  67.1 D  73.2 FR  73.2  qual  71.1  xG  16.0 xGA  11.1 |    5. Juventus                     A  64.5 D  80.0 FR  56.6  qual  67.0  xG  14.9 xGA   7.2 | Upserted 20 vectors @ 2026-11-01 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-11-01",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 98,
+      "ms": 4355
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-11-09",
+      "asOfDate": "2026-11-08",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. AC Milan                     A  60.6 D  74.5 FR  76.4  qual  70.5  xG  16.6 xGA  12.3 |    5. Como                         A  70.7 D  67.8 FR  59.1  qual  65.9  xG  19.1 xGA  14.1 | Upserted 20 vectors @ 2026-11-08 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-11-08",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 110,
+      "ms": 4598
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-11-16",
+      "asOfDate": "2026-11-15",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. AC Milan                     A  60.6 D  74.5 FR  76.4  qual  70.5  xG  16.6 xGA  12.3 |    5. Como                         A  70.7 D  67.8 FR  59.1  qual  65.9  xG  19.1 xGA  14.1 | Upserted 20 vectors @ 2026-11-15 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-11-15",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 110,
+      "ms": 4181
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-11-23",
+      "asOfDate": "2026-11-22",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Lazio                        A  65.4 D  73.7 FR  77.9  qual  72.3  xG  19.0 xGA  14.5 |    5. Juventus                     A  67.0 D  84.0 FR  63.8  qual  71.6  xG  19.0 xGA  11.0 | Upserted 20 vectors @ 2026-11-22 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-11-22",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 119,
+      "ms": 4268
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-11-30",
+      "asOfDate": "2026-11-29",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. Lazio                        A  69.2 D  72.7 FR  79.4  qual  73.8  xG  20.7 xGA  15.6 |    5. Como                         A  71.0 D  74.8 FR  71.0  qual  72.2  xG  21.1 xGA  15.5 | Upserted 20 vectors @ 2026-11-29 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-11-29",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 128,
+      "ms": 4749
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-12-07",
+      "asOfDate": "2026-12-06",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. AC Milan                     A  64.4 D  80.9 FR  80.9  qual  75.4  xG  21.6 xGA  14.6 |    5. Juventus                     A  62.6 D  88.0 FR  70.0  qual  73.5  xG  20.8 xGA  12.6 | Upserted 20 vectors @ 2026-12-06 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-12-06",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 138,
+      "ms": 4261
+    },
+    {
+      "seasonId": 27895,
+      "untilDate": "2026-12-14",
+      "asOfDate": "2026-12-13",
+      "overlay": {
+        "attempted": true,
+        "ok": true,
+        "exitCode": 0,
+        "detail": "   4. AC Milan                     A  60.7 D  80.9 FR  80.9  qual  74.2  xG  21.6 xGA  14.6 |    5. Juventus                     A  58.9 D  88.0 FR  70.0  qual  72.3  xG  20.8 xGA  12.6 | Upserted 20 vectors @ 2026-12-13 (sm_xg_expanding_v1) | Upserted 60 expanding A/D/FR primaries @ 2026-12-13",
+        "source": "sm_xg"
+      },
+      "finishedBefore": 148,
+      "ms": 4707
+    }
+  ]
+}

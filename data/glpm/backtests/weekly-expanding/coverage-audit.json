@@ -1,0 +1,96 @@
+{
+  "generatedAt": "2026-12-13T19:28:55.292Z",
+  "finishedMatches": 1156,
+  "oddsRows": 191937,
+  "bySeason": {
+    "27895": {
+      "league": "Serie A",
+      "finished": 147,
+      "withAnyXg": 144,
+      "withProviderXg": 109,
+      "fill": 0.7414965986394558,
+      "first": "2026-08-22",
+      "last": "2026-12-13"
+    },
+    "27903": {
+      "league": "Championship",
+      "finished": 252,
+      "withAnyXg": 251,
+      "withProviderXg": 118,
+      "fill": 0.46825396825396826,
+      "first": "2026-08-14",
+      "last": "2026-12-13"
+    },
+    "27958": {
+      "league": "Eredivisie",
+      "finished": 143,
+      "withAnyXg": 137,
+      "withProviderXg": 52,
+      "fill": 0.36363636363636365,
+      "first": "2026-08-07",
+      "last": "2026-12-13"
+    },
+    "27965": {
+      "league": "La Liga",
+      "finished": 160,
+      "withAnyXg": 157,
+      "withProviderXg": 23,
+      "fill": 0.14375,
+      "first": "2026-08-15",
+      "last": "2026-12-13"
+    },
+    "28037": {
+      "league": "Eerste Divisie",
+      "finished": 188,
+      "withAnyXg": 188,
+      "withProviderXg": 128,
+      "fill": 0.6808510638297872,
+      "first": "2026-08-07",
+      "last": "2026-12-11"
+    },
+    "28083": {
+      "league": "Premier League",
+      "finished": 149,
+      "withAnyXg": 144,
+      "withProviderXg": 105,
+      "fill": 0.7046979865771812,
+      "first": "2026-08-21",
+      "last": "2026-12-13"
+    },
+    "28321": {
+      "league": "Bundesliga",
+      "finished": 117,
+      "withAnyXg": 114,
+      "withProviderXg": 85,
+      "fill": 0.7264957264957265,
+      "first": "2026-08-28",
+      "last": "2026-12-13"
+    }
+  },
+  "oddsBySource": {
+    "propline": {
+      "rows": 131719,
+      "matches": 221,
+      "min": "2026-11-30",
+      "max": "2026-12-13"
+    },
+    "odds_api": {
+      "rows": 13520,
+      "matches": 0,
+      "min": "2026-12-01",
+      "max": "2026-12-13"
+    },
+    "upload": {
+      "rows": 349,
+      "matches": 9,
+      "min": "2026-12-09",
+      "max": "2026-12-09"
+    },
+    "oddsportal": {
+      "rows": 46349,
+      "matches": 1317,
+      "min": "2026-07-24",
+      "max": "2026-12-13"
+    }
+  }
+}

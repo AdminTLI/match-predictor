@@ -52,7 +52,7 @@ export const GUIDE_PAGES: GuidePage[] = [
         heading: "Why researchers compare model and book",
         paragraphs: [
           "A model probability alone does not tell you whether a price is interesting. A 55% home win can still look expensive if the book only offers 1.60. The same 55% can look informative if the book offers 2.05.",
-          "BeyondxG frames that comparison as research: fair odds, edge language, and triage labels such as Bet / Watch / Pass. Those labels organise attention. They are not instructions to wager.",
+          "BeyondxG frames that comparison as research: fair odds, edge language, and triage labels such as Flag / Watch / Pass. Those labels organise attention. They are not instructions to wager.",
         ],
         bullets: [
           "Fair odds = 1 ÷ model probability",
@@ -188,7 +188,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     description:
       "How BeyondxG Value Opportunities organise model edge, confidence, and triage language for football research without selling tipster certainty.",
     summary:
-      "Value Opportunities are a research layer: confidence context, informational edge, and Bet / Watch / Pass triage - not guaranteed value and not stake orders.",
+      "Value Opportunities are a research layer: confidence context, informational edge, and Flag / Watch / Pass triage - not guaranteed value and not stake orders.",
     sections: [
       {
         heading: "Research layer, not a lock list",
@@ -200,7 +200,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       {
         heading: "What sits inside the layer",
         paragraphs: [
-          "Publicly we describe categories: confidence tiers from locked evaluations, edge versus book when prices exist, fractional Kelly-style sizing language with caps, and Bet / Watch / Pass actions as filters.",
+          "Publicly we describe categories: confidence tiers from locked evaluations, edge versus book when prices exist, fractional Kelly-style sizing language with caps, and Flag / Watch / Pass actions as filters.",
           "Exact thresholds stay private. Publishing every knob would invite people to treat the product as a mechanical printer of bets, which is the opposite of the research positioning.",
         ],
         bullets: [
@@ -272,7 +272,7 @@ export const GUIDE_PAGES: GuidePage[] = [
       {
         q: "Does BeyondxG publish live BTTS tips?",
         plain:
-          "No public tip pages. Live model cards stay behind beta access. Public pages teach the research framing.",
+          "No public tip pages. Homepage fixture teasers can show predicted xG and fair odds. Full value-board and predict tools stay behind invited sign-in. Public pages teach the research framing.",
       },
     ],
     relatedTools: ["poisson-xg", "expected-value"],

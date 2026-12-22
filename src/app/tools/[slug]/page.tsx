@@ -160,10 +160,10 @@ export default async function ToolPage({
             Methodology
           </Link>
           <Link
-            href="/signup"
+            href="/beta"
             className="rounded-full bg-slate-950 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
           >
-            Request beta access
+            Join Beta
           </Link>
         </div>
       </section>

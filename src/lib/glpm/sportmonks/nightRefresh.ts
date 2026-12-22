@@ -153,26 +153,11 @@ export async function runGlpmNightRefresh(
       notes: ["Refresh already done for this matchday"],
     };
   }
-  if (window?.empty_matchday) {
-    if (!dryRun) {
-      const patched = await patchDailySyncWindow(supabase, matchDate, {
-        refresh_done: true,
-        refresh_summary: { skipped: true, reason: "empty_matchday" },
-      });
-      if (!patched) {
-        notes.push(`No daily sync window for ${matchDate} — empty matchday note only`);
-      }
-    }
-    return {
-      ok: true,
-      matchDate,
-      timeZone,
-      dryRun,
-      seasonsTrained: [],
-      seasonsSkipped: [],
-      train: [],
-      notes: [...notes, "Empty matchday — refresh marked done"],
-    };
+  const emptyMatchday = Boolean(window?.empty_matchday);
+  if (emptyMatchday) {
+    notes.push(
+      "Empty matchday — skip 7-engine fit; still overlay + assemble all product seasons from stored xG"
+    );
   }
 
   // Before train: pull SportMonks team xG for recent finished proxy-only rows
@@ -183,9 +168,9 @@ export async function runGlpmNightRefresh(
       supabase,
       client: createSportmonksClient({ bulkMode: true }),
       asOf: matchDate,
-      sinceDays: 5,
+      sinceDays: 2,
       dryRun,
-      limit: 80,
+      limit: 300,
       buildFeatures: false,
     });
     notes.push(...enrich.notes);
@@ -195,7 +180,7 @@ export async function runGlpmNightRefresh(
     );
   }
 
-  const preferredByLeague = Object.values(SM_SEASON_2026_27);
+  const preferredByLeague = DEFAULT_GLPM_SEASON_IDS_2026_27;
 
   let playedSeasonIds =
     options.seasonIds ??
@@ -221,8 +206,15 @@ export async function runGlpmNightRefresh(
     }
   }
 
-  const candidates =
-    playedSeasonIds.length > 0 ? playedSeasonIds : preferredByLeague;
+  const playedSet = new Set(playedSeasonIds);
+  const candidates = options.seasonIds?.length
+    ? options.seasonIds
+    : [
+        ...playedSeasonIds.filter((id) => preferredByLeague.includes(id)),
+        ...preferredByLeague.filter((id) => !playedSet.has(id)),
+      ];
+  const skipEngines =
+    emptyMatchday && !options.seasonIds && playedSeasonIds.length === 0;
 
   const seasonsTrained: number[] = [];
   const seasonsSkipped: Array<{ seasonId: number; reason: string }> = [];
@@ -230,12 +222,12 @@ export async function runGlpmNightRefresh(
 
   if (options.skipTrain) {
     notes.push("skipTrain=true");
-  } else if (!playedSeasonIds.length && !options.seasonIds) {
-    notes.push("No finished fixtures on slate — skipping train");
-    for (const s of DEFAULT_GLPM_SEASON_IDS_2026_27) {
-      seasonsSkipped.push({ seasonId: s, reason: "no_finished_on_matchday" });
-    }
   } else {
+    notes.push(
+      skipEngines
+        ? "Overlay-only for all product seasons (no finished matchday fixtures)"
+        : "Full 7-engine train on every product season with finished matches (entire season tables, not a subsample)"
+    );
     const leagueBySeason = new Map<number, number>([
       [SM_SEASON_2026_27.PREMIER_LEAGUE, SM_LEAGUE.PREMIER_LEAGUE],
       [SM_SEASON_2026_27.EREDIVISIE, SM_LEAGUE.EREDIVISIE],
@@ -275,22 +267,31 @@ export async function runGlpmNightRefresh(
       }
 
       let seasonOk = true;
-      for (const script of TRAIN_SCRIPTS) {
-        const out = await runNpm(script, ["--season-id", String(seasonId)], cwd);
-        const ok = out.status === 0;
+      if (!skipEngines) {
+        for (const script of TRAIN_SCRIPTS) {
+          const out = await runNpm(script, ["--season-id", String(seasonId)], cwd);
+          const ok = out.status === 0;
+          trainLog.push({
+            seasonId,
+            script,
+            ok,
+            detail: ok ? undefined : (out.stderr || out.stdout).slice(-500),
+          });
+          if (!ok) {
+            seasonOk = false;
+            notes.push(`FAILED ${script} season ${seasonId}`);
+            break;
+          }
+        }
+        if (!seasonOk) continue;
+      } else {
         trainLog.push({
           seasonId,
-          script,
-          ok,
-          detail: ok ? undefined : (out.stderr || out.stdout).slice(-500),
+          script: "(engines)",
+          ok: true,
+          detail: "skipped engines (empty matchday overlay-only)",
         });
-        if (!ok) {
-          seasonOk = false;
-          notes.push(`FAILED ${script} season ${seasonId}`);
-          break;
-        }
       }
-      if (!seasonOk) continue;
 
       const assemble = await runNpm(
         "glpm:assemble-vectors",
@@ -311,24 +312,25 @@ export async function runGlpmNightRefresh(
         continue;
       }
 
-      const bayes = await runNpm(
-        "glpm:bayesian-update",
-        ["--season-id", String(seasonId), "--half-life", "90"],
-        cwd
-      );
-      trainLog.push({
-        seasonId,
-        script: "glpm:bayesian-update",
-        ok: bayes.status === 0,
-        detail:
-          bayes.status === 0
-            ? "ok"
-            : `warning: ${(bayes.stderr || bayes.stdout).slice(-300)}`,
-      });
-      // Bayesian failure is non-fatal (same as league-run).
+      if (!skipEngines) {
+        const bayes = await runNpm(
+          "glpm:bayesian-update",
+          ["--season-id", String(seasonId), "--half-life", "90"],
+          cwd
+        );
+        trainLog.push({
+          seasonId,
+          script: "glpm:bayesian-update",
+          ok: bayes.status === 0,
+          detail:
+            bayes.status === 0
+              ? "ok"
+              : `warning: ${(bayes.stderr || bayes.stdout).slice(-300)}`,
+        });
+        // Bayesian failure is non-fatal (same as league-run).
+      }
 
-      // Proxy-only SportMonks xG trains invert A/D/FR. Re-apply season overlays
-      // (SM provider xG for all product leagues 26/27; GF/GA standings fallback).
+      // Rebuild A/D/FR from all stored provider-grade xG (SM, xGscore, FootyStats, …).
       const overlay = await reapplySeasonRatingOverlay(seasonId, cwd);
       if (overlay.attempted) {
         trainLog.push({
@@ -395,7 +397,7 @@ export async function runGlpmNightRefresh(
       predictions = await runGlpmUpcomingPredictionSnapshots({
         client: supabase,
         force: true,
-        maxPerCompetition: 48,
+        maxPerCompetition: 96,
       });
       notes.push(
         `Upcoming predictions written=${predictions.predictionsWritten} attempted=${predictions.fixturesAttempted}`

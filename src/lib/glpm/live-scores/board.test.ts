@@ -67,7 +67,7 @@ describe("looksFinishedScoreboardRow", () => {
       looksFinishedScoreboardRow(
         row({
           sm_id: 3,
-          state_id: 4,
+          state_id: 22,
           status: "2nd Half",
           kickoff_at: kickoff,
           home_score: 1,
@@ -88,7 +88,7 @@ describe("splitDayResults", () => {
   it("keeps today's FT matches out of live and lists yesterday across leagues", () => {
     const live = row({
       sm_id: 10,
-      state_id: 4,
+      state_id: 22,
       status: "2nd Half",
       kickoff_at: "2026-09-04T18:30:00Z",
       home_score: 1,

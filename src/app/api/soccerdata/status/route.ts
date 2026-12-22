@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/require-session";
 import { fetchSoccerdataAvailableLeagues } from "@/lib/api/soccerdata/service";
 import {
   getSoccerdataCacheDir,
@@ -9,7 +10,10 @@ import {
 } from "@/lib/config/soccerdata";
 import { UpstreamApiError } from "@/lib/types/prediction";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   if (!isSoccerdataEnabled()) {
     return NextResponse.json({
       ok: false,

@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-13T19:45:14.375Z",
+  "n": 61693,
+  "train": 43185,
+  "hold": 18508,
+  "rawHoldoutBrier": 0.1751624196325804,
+  "calibratedHoldoutBrier": 0.1750735264998681,
+  "deployRecommended": false,
+  "note": "Do not replace live Reliability/pUsed yet. Sample or holdout gain is not enough.",
+  "knots": 375
+}

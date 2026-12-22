@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { redactPredictUiPayload } from "@/lib/glpm/redact-predict";
 import { runGlpmPredict } from "@/lib/glpm/run-predict";
 import type { MatchContext } from "@/lib/glpm/engine";
 
@@ -11,7 +12,13 @@ function getClient() {
 }
 
 export async function POST(req: Request) {
-  const auth = await requireSession(req);
+  const auth = await guardProductApi(req, {
+    route: "/api/glpm/predict",
+    limit: 20,
+    windowMs: 60_000,
+    feature: "allowPredictCore",
+    allowUnpaidPartial: true,
+  });
   if (!auth.ok) return auth.response;
 
   try {
@@ -49,7 +56,9 @@ export async function POST(req: Request) {
       persist: body.persist !== false,
     });
 
-    return NextResponse.json(result);
+    return NextResponse.json(redactPredictUiPayload(result), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "GLPM prediction failed";
     const status = message.includes("No GLPM rating vector") ? 404 : 500;

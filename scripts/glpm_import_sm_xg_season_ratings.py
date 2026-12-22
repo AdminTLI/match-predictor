@@ -29,7 +29,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from glpm_import_understat_season import percentile_scores  # noqa: E402
 
 MODEL_VERSION = "sm_xg_season_v1"
-PROVIDER_FILL_BAR = 0.70
+# Usable stored xG (SportMonks, xGscore, FootyStats, Understat, Wyscout).
+# Shot-proxy rows are still excluded. 30% is enough to prefer xG over GF/GA.
+USABLE_XG_FILL_BAR = 0.30
+PROVIDER_SOURCES = frozenset(
+    {"sportmonks", "understat", "xgscore", "wyscout", "footystats"}
+)
 EARLY_FULL_MATCHES = 20.0
 
 SEASONS = [
@@ -161,56 +166,54 @@ def rest(
 
 def _is_proxy_xg(payload: Any, xg_source: Any = None) -> bool | None:
     """
-    Return True if shot-proxy, False if provider-grade, None if unknown.
-    Prefer explicit payload.xg_proxy; treat known provider sources as non-proxy.
+    Return True if shot-proxy, False if stored provider-grade xG, None if unknown.
+    Manual imports (xGscore / FootyStats / Understat) count as provider-grade
+    even when xg_source is null and provenance lives only on payload.
     """
-    if isinstance(xg_source, str) and xg_source.lower() in (
-        "sportmonks",
-        "understat",
-        "xgscore",
-        "wyscout",
-    ):
+    if isinstance(xg_source, str) and xg_source.lower() in PROVIDER_SOURCES:
         return False
     if not isinstance(payload, dict):
         return None
+    if payload.get("xg_from_xgscore") is True:
+        return False
+    if payload.get("xg_from_footystats") is True:
+        return False
+    if payload.get("xg_from_understat") is True:
+        return False
+    provider = payload.get("xg_provider")
+    if isinstance(provider, str) and provider.lower() in PROVIDER_SOURCES:
+        return False
     if isinstance(payload.get("xg_proxy"), bool):
         return bool(payload["xg_proxy"])
-    provider = payload.get("xg_provider")
-    if isinstance(provider, str) and provider.lower() in (
-        "sportmonks",
-        "understat",
-        "xgscore",
-        "wyscout",
-    ):
-        return False
     if isinstance(payload.get("xg_from_proxy"), bool):
         return bool(payload["xg_from_proxy"])
     return None
 
 
 def build_table_from_provider_xg(
-    env: dict[str, str], season_id: int
+    env: dict[str, str],
+    season_id: int,
+    *,
+    until_date: str | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    matches = (
-        rest(
-            env,
-            "GET",
-            (
-                f"glpm_matches?season_id=eq.{season_id}"
-                "&home_score=not.is.null&away_score=not.is.null"
-                "&select=sm_id,home_team_sm_id,away_team_sm_id,home_score,away_score"
-                "&limit=2000"
-            ),
-        )
-        or []
+    query = (
+        f"glpm_matches?season_id=eq.{season_id}"
+        "&home_score=not.is.null&away_score=not.is.null"
+        "&select=sm_id,match_date,home_team_sm_id,away_team_sm_id,home_score,away_score"
+        "&limit=2000"
     )
+    if until_date:
+        query += f"&match_date=lt.{until_date[:10]}"
+    matches = rest(env, "GET", query) or []
     match_by_id = {int(m["sm_id"]): m for m in matches if m.get("sm_id") is not None}
     match_ids = list(match_by_id.keys())
     meta = {
         "finished_matches": len(match_ids),
         "matches_with_provider_xg": 0,
+        "matches_with_usable_xg": 0,
         "matches_with_proxy_only": 0,
         "provider_fill_rate": 0.0,
+        "usable_fill_rate": 0.0,
     }
     if not match_ids:
         return [], meta
@@ -268,8 +271,14 @@ def build_table_from_provider_xg(
             provider_rows = [
                 r
                 for r in with_xg
-                if _is_proxy_xg(r.get("payload"), r.get("xg_source")) is not True
+                if _is_proxy_xg(r.get("payload"), r.get("xg_source")) is False
             ]
+            if not provider_rows:
+                provider_rows = [
+                    r
+                    for r in with_xg
+                    if _is_proxy_xg(r.get("payload"), r.get("xg_source")) is not True
+                ]
             m = match_by_id.get(mid, {})
             home_id = int(m["home_team_sm_id"]) if m else None
             away_id = int(m["away_team_sm_id"]) if m else None
@@ -305,8 +314,11 @@ def build_table_from_provider_xg(
                         s["ga"] += hs
 
     meta["matches_with_provider_xg"] = provider_matches
+    meta["matches_with_usable_xg"] = provider_matches
     meta["matches_with_proxy_only"] = proxy_only_matches
-    meta["provider_fill_rate"] = provider_matches / len(match_ids) if match_ids else 0.0
+    fill = provider_matches / len(match_ids) if match_ids else 0.0
+    meta["provider_fill_rate"] = fill
+    meta["usable_fill_rate"] = fill
 
     teams = rest(env, "GET", "glpm_teams?select=sm_id,name&limit=2000") or []
     name_by_id = {int(t["sm_id"]): str(t["name"]) for t in teams}
@@ -333,19 +345,32 @@ def build_table_from_provider_xg(
     return rows, meta
 
 
-def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) -> dict[str, Any]:
+def import_season(
+    cfg: dict[str, Any],
+    env: dict[str, str],
+    *,
+    dry_run: bool,
+    until_date: str | None = None,
+    as_of_override: str | None = None,
+) -> dict[str, Any]:
     season_id = int(cfg["season_sm_id"])
     min_matches = int(cfg.get("min_matches") or 10)
-    table, fill_meta = build_table_from_provider_xg(env, season_id)
+    table, fill_meta = build_table_from_provider_xg(
+        env, season_id, until_date=until_date
+    )
 
-    fill = float(fill_meta.get("provider_fill_rate") or 0.0)
-    if fill < PROVIDER_FILL_BAR:
+    fill = float(
+        fill_meta.get("usable_fill_rate")
+        or fill_meta.get("provider_fill_rate")
+        or 0.0
+    )
+    if fill < USABLE_XG_FILL_BAR:
         return {
             "key": cfg["key"],
             "skipped": True,
             "reason": (
-                f"provider fill {fill:.1%} < {PROVIDER_FILL_BAR:.0%} "
-                f"({fill_meta.get('matches_with_provider_xg')}/"
+                f"usable stored xG fill {fill:.1%} < {USABLE_XG_FILL_BAR:.0%} "
+                f"({fill_meta.get('matches_with_usable_xg') or fill_meta.get('matches_with_provider_xg')}/"
                 f"{fill_meta.get('finished_matches')} matches)"
             ),
             **fill_meta,
@@ -395,7 +420,13 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
         as_of = str(x.get("as_of_date") or "")
         if as_of > latest_as_of:
             latest_as_of = as_of
-    as_of_date = latest_as_of
+    if as_of_override:
+        as_of_date = as_of_override[:10]
+    elif until_date:
+        as_of_date = until_date[:10]
+    else:
+        as_of_date = latest_as_of
+    model_version = "sm_xg_expanding_v1" if until_date else MODEL_VERSION
 
     now = datetime.now(timezone.utc).isoformat()
     upserts = []
@@ -445,8 +476,8 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
                 "r_defence": r_defence,
                 "r_finishing": r_finishing,
                 "quality_overall": quality,
-                "method": "sm_provider_xg_percentile_within_league",
-                "note": "SportMonks Expected Goals (5304) season aggregates + early shrink",
+                "method": "stored_xg_percentile_within_league",
+                "note": "Stored team xG (SportMonks / xGscore / FootyStats / Understat / Wyscout), not shot proxy",
             },
         }
         upserts.append(
@@ -462,7 +493,7 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
                 "r_pressing": r_pr,
                 "r_finishing": r_finishing,
                 "metadata": meta,
-                "model_version": MODEL_VERSION,
+                "model_version": model_version,
                 "updated_at": now,
             }
         )
@@ -490,7 +521,7 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
         "season_sm_id": season_id,
         "competition_sm_id": cfg["competition_sm_id"],
         "as_of_date": as_of_date,
-        "model_version": MODEL_VERSION,
+        "model_version": model_version,
         "teams_imported": len(upserts),
         "max_matches": max_mp,
         "provider_fill_rate": fill,
@@ -505,10 +536,11 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
         json.dumps(table, indent=2), encoding="utf-8"
     )
 
-    print(f"\n=== {cfg['label']} season {season_id} (SM provider xG overlay) ===")
+    print(f"\n=== {cfg['label']} season {season_id} (stored xG overlay) ===")
     print(
-        f"  provider fill {fill:.1%} "
-        f"({fill_meta.get('matches_with_provider_xg')}/{fill_meta.get('finished_matches')})"
+        f"  usable stored xG fill {fill:.1%} "
+        f"({fill_meta.get('matches_with_usable_xg') or fill_meta.get('matches_with_provider_xg')}/"
+        f"{fill_meta.get('finished_matches')})"
     )
     for row in preview[:5]:
         print(
@@ -528,7 +560,40 @@ def import_season(cfg: dict[str, Any], env: dict[str, str], *, dry_run: bool) ->
         upserts,
         prefer="resolution=merge-duplicates,return=minimal",
     )
-    print(f"Upserted {len(upserts)} vectors @ {as_of_date} ({MODEL_VERSION})")
+    print(f"Upserted {len(upserts)} vectors @ {as_of_date} ({model_version})")
+
+    primary_rows: list[dict[str, Any]] = []
+    matches_used_by_team = {int(r["team_sm_id"]): int(r["matches"]) for r in table}
+    for u in upserts:
+        tid = int(u["team_sm_id"])
+        mp = matches_used_by_team.get(tid, 0)
+        for rtype, key in (
+            ("attack", "r_attack"),
+            ("defence", "r_defence"),
+            ("finishing", "r_finishing"),
+        ):
+            primary_rows.append(
+                {
+                    "team_sm_id": tid,
+                    "season_id": season_id,
+                    "rating_type": rtype,
+                    "as_of_date": as_of_date,
+                    "rating": u[key],
+                    "confidence": 0.7,
+                    "variance": 16.0,
+                    "matches_used": mp,
+                    "model_version": model_version,
+                    "updated_at": now,
+                }
+            )
+    rest(
+        env,
+        "POST",
+        "glpm_team_primary_ratings?on_conflict=team_sm_id,season_id,rating_type,as_of_date",
+        primary_rows,
+        prefer="resolution=merge-duplicates,return=minimal",
+    )
+    print(f"Upserted {len(primary_rows)} expanding A/D/FR primaries @ {as_of_date}")
     return manifest
 
 
@@ -537,6 +602,8 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--season-id", type=int, default=None)
     parser.add_argument("--all", action="store_true")
+    parser.add_argument("--until-date", type=str, default=None)
+    parser.add_argument("--as-of-date", type=str, default=None)
     args = parser.parse_args()
 
     env = load_env()
@@ -556,7 +623,13 @@ def main() -> int:
     skipped = 0
     for cfg in configs:
         try:
-            result = import_season(cfg, env, dry_run=args.dry_run)
+            result = import_season(
+                cfg,
+                env,
+                dry_run=args.dry_run,
+                until_date=args.until_date,
+                as_of_override=args.as_of_date,
+            )
             if result.get("skipped"):
                 skipped += 1
                 print(f"SKIP {cfg['key']}: {result.get('reason')}")

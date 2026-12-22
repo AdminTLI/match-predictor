@@ -6,7 +6,6 @@ import {
   planPeriodLabel,
   planPriceLabel,
   PRICING_PLANS,
-  PRICING_TRIAL_DAYS,
   type PricingBilling,
   type PricingPlanId,
 } from "@/lib/marketing/pricing";
@@ -16,19 +15,30 @@ type PricingCardsProps = {
   ctaHref?: (planId: PricingPlanId, billing: PricingBilling) => string;
   showBillingToggle?: boolean;
   defaultBilling?: PricingBilling;
+  /** When true, CTAs are buttons that call onPlanSelect instead of links. */
+  onPlanSelect?: (planId: PricingPlanId, billing: PricingBilling) => void;
+  ctaLabel?: (planId: PricingPlanId) => string;
+  /** @deprecated Intro is rendered on the pricing page hero. */
+  showIntroNote?: boolean;
+  /** Public marketing: hide euro amounts and the monthly/annual toggle. */
+  hidePrices?: boolean;
 };
 
 export function PricingCards({
   selectedPlan,
-  ctaHref = (planId, billing) => `/signup?plan=${planId}&billing=${billing}`,
+  ctaHref = (planId, billing) => `/beta?plan=${planId}&billing=${billing}`,
   showBillingToggle = true,
   defaultBilling = "monthly",
+  onPlanSelect,
+  ctaLabel,
+  hidePrices = false,
 }: PricingCardsProps) {
   const [billing, setBilling] = useState<PricingBilling>(defaultBilling);
+  const billingToggleVisible = showBillingToggle && !hidePrices;
 
   return (
     <div>
-      {showBillingToggle ? (
+      {billingToggleVisible ? (
         <div className="mb-8 flex justify-center px-1">
           <div
             className="glass-chip inline-flex max-w-full flex-wrap justify-center rounded-full p-1"
@@ -67,35 +77,47 @@ export function PricingCards({
         {PRICING_PLANS.map((plan) => {
           const highlighted = plan.highlighted;
           const isSelected = selectedPlan === plan.id;
+          const label = ctaLabel?.(plan.id) ?? (onPlanSelect ? plan.cta : "Join Beta");
           return (
             <article
               key={plan.id}
               className={`pricing-card glass-surface relative flex flex-col rounded-3xl p-5 sm:p-6 transition duration-300 ${
-                highlighted ? "pricing-card-featured ring-2 ring-primary/40 md:col-span-2 lg:col-span-1" : ""
+                highlighted
+                  ? "pricing-card-featured ring-2 ring-primary/40"
+                  : ""
               } ${isSelected ? "outline outline-2 outline-offset-2 outline-primary" : ""}`}
             >
-              {highlighted ? (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-950 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white dark:bg-white dark:text-slate-950">
-                  Most popular
+              {plan.badge ? (
+                <span
+                  className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
+                    highlighted
+                      ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                      : "bg-primary/15 text-primary"
+                  }`}
+                >
+                  {plan.badge}
                 </span>
               ) : null}
               <div>
                 <h3 className="text-xl font-bold text-foreground">{plan.name}</h3>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{plan.tagline}</p>
-                <p className="mt-5 flex flex-wrap items-baseline gap-1">
-                  <span className="text-4xl font-bold tracking-tight text-foreground">
-                    {planPriceLabel(plan, billing)}
-                  </span>
-                  <span className="text-sm text-muted">{planPeriodLabel(billing)}</span>
-                </p>
-                {billing === "annual" ? (
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                    Equivalent to {plan.priceLabel}/mo billed yearly
+                {hidePrices ? (
+                  <p className="mt-5 text-2xl font-bold tracking-tight text-foreground">
+                    Free in beta
                   </p>
-                ) : null}
-                <p className="mt-2 text-xs font-medium text-primary">
-                  {PRICING_TRIAL_DAYS}-day free trial after beta approval
-                </p>
+                ) : (
+                  <>
+                    <p className="mt-5 flex flex-wrap items-baseline gap-1">
+                      <span className="text-4xl font-bold tracking-tight text-foreground">
+                        {planPriceLabel(plan, billing)}
+                      </span>
+                      <span className="text-sm text-muted">{planPeriodLabel(billing)}</span>
+                    </p>
+                    {billing === "annual" ? (
+                      <p className="mt-1 text-xs text-muted">{plan.priceLabel}/mo billed yearly</p>
+                    ) : null}
+                  </>
+                )}
               </div>
               <ul className="mt-6 flex-1 space-y-2.5">
                 {plan.features.map((feature) => (
@@ -108,16 +130,30 @@ export function PricingCards({
                   </li>
                 ))}
               </ul>
-              <Link
-                href={ctaHref(plan.id, billing)}
-                className={`mt-8 flex min-h-11 items-center justify-center rounded-full py-3 text-center text-sm font-bold transition ${
-                  highlighted
-                    ? "chromatic-cta bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                    : "border border-glass-border bg-surface text-foreground hover:bg-surface-hover"
-                }`}
-              >
-                {plan.cta}
-              </Link>
+              {onPlanSelect ? (
+                <button
+                  type="button"
+                  onClick={() => onPlanSelect(plan.id, billing)}
+                  className={`mt-8 flex min-h-11 w-full items-center justify-center rounded-full py-3 text-center text-sm font-bold transition ${
+                    highlighted
+                      ? "chromatic-cta bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                      : "border border-glass-border bg-surface text-foreground hover:bg-surface-hover"
+                  }`}
+                >
+                  {label}
+                </button>
+              ) : (
+                <Link
+                  href={ctaHref(plan.id, billing)}
+                  className={`mt-8 flex min-h-11 items-center justify-center rounded-full py-3 text-center text-sm font-bold transition ${
+                    highlighted
+                      ? "chromatic-cta bg-slate-950 text-white dark:bg-white dark:text-slate-950"
+                      : "border border-glass-border bg-surface text-foreground hover:bg-surface-hover"
+                  }`}
+                >
+                  {label}
+                </Link>
+              )}
             </article>
           );
         })}

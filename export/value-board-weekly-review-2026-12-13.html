@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Value Board weekly review - 13 Dec 2026</title>
+<style>
+:root {
+  --ink: #16181d;
+  --muted: #5a6572;
+  --line: #d7dde5;
+  --soft: #f3f5f7;
+  --ok: #0f6e56;
+  --ok-soft: #e7f4ef;
+  --warn: #9a6700;
+  --warn-soft: #fff8e6;
+  --bad: #a12828;
+  --accent: #1a5276;
+  --card: #ffffff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.65;
+  color: var(--ink);
+  background: #fff;
+}
+@page { size: A4; margin: 22mm 18mm 26mm 18mm; }
+.doc { max-width: 172mm; margin: 0 auto; }
+h1 {
+  font-size: 22pt;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0 0 0.4em;
+}
+h1.chapter {
+  font-size: 18pt;
+  margin: 0 0 0.75em;
+  padding-bottom: 0.35em;
+  border-bottom: 2px solid var(--ink);
+}
+h2 { font-size: 13.5pt; margin: 1.5em 0 0.5em; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 1.2em 0 0.4em; page-break-after: avoid; }
+p { margin: 0 0 0.9em; }
+ul, ol { margin: 0 0 1.05em; padding-left: 1.35em; }
+li { margin: 0.3em 0; }
+.chapter-break { page-break-before: always; padding-top: 2mm; }
+.keep { page-break-inside: avoid; }
+.meta { color: var(--muted); font-size: 10pt; margin: 0 0 1.3em; }
+.subtitle {
+  font-size: 13pt;
+  color: var(--muted);
+  margin: 0 0 1.1em;
+  font-weight: 400;
+}
+.callout {
+  margin: 1.1em 0 1.3em;
+  padding: 0.95em 1.1em;
+  background: var(--soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  page-break-inside: avoid;
+}
+.callout.do { border-left-color: var(--ok); background: var(--ok-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout .label {
+  display: block;
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.35em;
+}
+.callout p:last-child { margin-bottom: 0; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin: 1em 0 1.3em; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.95em 1.05em;
+  page-break-inside: avoid;
+}
+.card.wide { grid-column: 1 / -1; }
+.card .num { font-size: 18pt; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.card .num.ok { color: var(--ok); }
+.card .num.bad { color: var(--bad); }
+.card .kicker {
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.25em;
+}
+.card p { margin: 0.4em 0 0; font-size: 10.5pt; color: #2a3340; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  margin: 0.6em 0 1.1em;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 7px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: var(--soft); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.steps { counter-reset: step; list-style: none; padding-left: 0; }
+.steps li {
+  counter-increment: step;
+  margin: 0.7em 0;
+  padding-left: 2.4em;
+  position: relative;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 9.5pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.small { font-size: 10pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>How to use the Value board after this review</h1>
+<p class="subtitle">A plain-English guide for anyone who logs into the platform. You do not need any backend or code.</p>
+<p class="meta">Written 13 Dec 2026. Covers the 2026/27 season so far, plus your real tickets from 1 Dec.</p>
+
+<div class="callout do">
+  <span class="label">What to do this week</span>
+  <p>On <strong>Value</strong>, keep tickets with <strong>Overall 70 or higher</strong> and <strong>Reliability 60 or higher</strong>. Take at most <strong>two tickets on the same match</strong>. Stake <strong>€2.50</strong> each. If you want fewer, safer tickets, raise Reliability to <strong>70</strong>.</p>
+</div>
+
+<p>The rest of this note explains what those numbers mean, what we checked, and why we are not raising stakes.</p>
+
+<h1 class="chapter chapter-break">1. Where this lives on the site</h1>
+<p>After you log in, open <strong>Value</strong>. That page is a list of suggested bets. Each row is one selection on one match (for example Home win, Over 2.5, or a handicap).</p>
+<p>The columns that matter for this review:</p>
+<ul>
+  <li><strong>Overall</strong> (sometimes called OVR). A 0 to 100 score for “does our chance look better than the book’s price?”</li>
+  <li><strong>Reliability</strong>. A 0 to 100 score for “have similar picks actually won often enough in the past?”</li>
+  <li><strong>Action</strong>. Bet, Watch, or Pass. Treat Watch as optional. Do not treat Pass as a bet.</li>
+  <li><strong>Odds</strong>. The price we compared against. Prefer the same book you actually bet (Toto when it is there).</li>
+</ul>
+<p>You can filter the table with Overall, Reliability, minimum odds, and action. That is all this review is about: which filter settings still make sense.</p>
+
+<div class="callout">
+  <span class="label">Two scores, two jobs</span>
+  <p><strong>Overall</strong> asks: is the price attractive? <strong>Reliability</strong> asks: has this kind of pick been trustworthy? A high Overall with low Reliability is a shiny price on a shaky history. That is the trap.</p>
+</div>
+
+<h1 class="chapter chapter-break">2. What we tested (in one story)</h1>
+<p>Imagine you only used Value, once a week, from August until now. Each Monday you pick a filter using only weeks that have already finished. You lock that filter and use it on the new week. You never peek at next week’s results to choose this week’s rule.</p>
+<p>That is the honest test. It answers: “If we had followed a rule in real time, would it have made money?”</p>
+<p>We also looked at a less honest test: pick the best-looking rule after seeing the whole season. Those numbers look prettier. They are not a plan. They are a warning that almost any grid can look clever after the fact.</p>
+
+<div class="cards">
+  <div class="card">
+    <div class="kicker">Honest weekly test</div>
+    <div class="num ok">+12.7%</div>
+    <p>Return on money staked. 301 tickets, 62% won, worst dip about €17 on a €1,000 start with €2.50 stakes.</p>
+  </div>
+  <div class="card">
+    <div class="kicker">Your real book from 1 Dec</div>
+    <div class="num ok">+18.3%</div>
+    <p>51 settled tickets, 38 won and 13 lost, +€23 on €127.50 staked at €2.50 a time.</p>
+  </div>
+  <div class="card">
+    <div class="kicker">Same dates on Value, Rel 60</div>
+    <div class="num">+0.7%</div>
+    <p>If you had taken every Overall 70 / Reliability 60 ticket from 1 Dec, profit was almost flat (67 tickets).</p>
+  </div>
+  <div class="card">
+    <div class="kicker">Same dates, Rel 70</div>
+    <div class="num ok">+24.5%</div>
+    <p>Much smaller list (23 tickets), 87% won. Better quality, not proof you should size up.</p>
+  </div>
+</div>
+
+<div class="callout warn">
+  <span class="label">Read this before you size up</span>
+  <p>Two weeks of real tickets is a short sample. Many of those tickets were two or three covers on the same match, so they win or lose together. A 75% hit rate can still be one bad weekend away from looking ordinary.</p>
+</div>
+
+<h1 class="chapter chapter-break">3. Settings to use on Value</h1>
+<ol class="steps">
+  <li>Set <strong>Overall</strong> minimum to <strong>70</strong>.</li>
+  <li>Set <strong>Reliability</strong> minimum to <strong>60</strong>. Use <strong>70</strong> if you want a shorter list.</li>
+  <li>Do not take a row with high Overall and Reliability under 60. Overall alone is not enough.</li>
+  <li>Cap at <strong>two tickets per match</strong>. If three handicaps all look good, pick the two with the highest Reliability (or skip the extra cover).</li>
+  <li>Stake <strong>€2.50</strong>. Do not switch to €10, €25, or a large Kelly stake on this evidence.</li>
+  <li>Optional: hide very short prices (under 1.40) if you do not like thin payouts on heavy favourites.</li>
+  <li>Be extra careful with Both Teams to Score and Over/Under. Prefer Double Chance and handicaps when you have to choose.</li>
+</ol>
+
+<div class="callout do keep">
+  <span class="label">Simple default</span>
+  <p>Overall ≥ 70, Reliability ≥ 60, at most 2 rows per match, €2.50 flat. That is the live default until the next monthly review.</p>
+</div>
+
+<p>The automatic “pick a new rule every week” idea did make money over the season (+12.7%). It also kept sliding toward Reliability 50, and it lost the week of 7 Dec. Do not copy that moving target. Stay on the stable filter above.</p>
+
+<h1 class="chapter chapter-break">4. How the season looked with that default</h1>
+<p>If you had used Overall ≥ 70 and Reliability ≥ 60, €2.50 a ticket, on the cleaned price list:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rule</th>
+      <th class="num">Tickets</th>
+      <th class="num">Won</th>
+      <th class="num">Return</th>
+      <th class="num">Profit</th>
+      <th class="num">Worst dip</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Overall 70 + Rel 60</td>
+      <td class="num">164</td>
+      <td class="num">65%</td>
+      <td class="num">+12%</td>
+      <td class="num">+€49</td>
+      <td class="num">€20</td>
+    </tr>
+    <tr>
+      <td>Same, Rel 70</td>
+      <td class="num">29</td>
+      <td class="num">86%</td>
+      <td class="num">+22%</td>
+      <td class="num">+€16</td>
+      <td class="num">€6</td>
+    </tr>
+    <tr>
+      <td>Same, max 2 per match</td>
+      <td class="num">161</td>
+      <td class="num">66%</td>
+      <td class="num">+14%</td>
+      <td class="num">+€57</td>
+      <td class="num">€15</td>
+    </tr>
+    <tr>
+      <td>Odds 1.40 or longer</td>
+      <td class="num">148</td>
+      <td class="num">64%</td>
+      <td class="num">+13%</td>
+      <td class="num">+€49</td>
+      <td class="num">€19</td>
+    </tr>
+    <tr>
+      <td>Bet + moderate/strong + 5% edge</td>
+      <td class="num">289</td>
+      <td class="num">68%</td>
+      <td class="num">+10%</td>
+      <td class="num">+€76</td>
+      <td class="num">€19</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small">Return means profit divided by money staked, not growth of the whole bankroll. Stakes were always €2.50. Worst dip is the largest drop from a peak, in euros.</p>
+
+<h2>By market type (Overall 70 + Rel 60)</h2>
+<table>
+  <thead>
+    <tr><th>Market on Value</th><th class="num">Tickets</th><th class="num">Won</th><th class="num">Return</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Asian handicap</td><td class="num">54</td><td class="num">70%</td><td class="num">+21%</td></tr>
+    <tr><td>European handicap</td><td class="num">39</td><td class="num">74%</td><td class="num">+18%</td></tr>
+    <tr><td>Double chance</td><td class="num">31</td><td class="num">55%</td><td class="num">+7%</td></tr>
+    <tr><td>Over / Under</td><td class="num">40</td><td class="num">55%</td><td class="num">-2%</td></tr>
+    <tr><td>Both teams to score</td><td class="num">0</td><td class="num">-</td><td class="num">-</td></tr>
+    <tr><td>Home / Draw / Away</td><td class="num">0</td><td class="num">-</td><td class="num">-</td></tr>
+  </tbody>
+</table>
+<p>Zero tickets on 1X2 and BTTS under this filter means those markets almost never cleared both scores at once. Over/Under did, and it lost a little. If you have to skip something, skip goals markets first.</p>
+
+<h2>By league (same filter)</h2>
+<table>
+  <thead>
+    <tr><th>League</th><th class="num">Tickets</th><th class="num">Won</th><th class="num">Return</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Premier League</td><td class="num">15</td><td class="num">93%</td><td class="num">+59%</td></tr>
+    <tr><td>Championship</td><td class="num">22</td><td class="num">73%</td><td class="num">+27%</td></tr>
+    <tr><td>Eerste Divisie</td><td class="num">14</td><td class="num">71%</td><td class="num">+24%</td></tr>
+    <tr><td>Serie A</td><td class="num">32</td><td class="num">66%</td><td class="num">+12%</td></tr>
+    <tr><td>Eredivisie</td><td class="num">18</td><td class="num">61%</td><td class="num">+6%</td></tr>
+    <tr><td>La Liga</td><td class="num">24</td><td class="num">58%</td><td class="num">+2%</td></tr>
+    <tr><td>Bundesliga</td><td class="num">39</td><td class="num">51%</td><td class="num">-9%</td></tr>
+  </tbody>
+</table>
+<p>Premier League looks brilliant on 15 tickets. That is too few to treat as a special league rule. Bundesliga is the only product league that lost on this filter. You can still bet it, but do not loosen Reliability there to “get more volume.”</p>
+
+<h1 class="chapter chapter-break">5. Your tickets from 1 December</h1>
+<p>From 1 Dec you logged 51 settled bets at €2.50: 38 wins, 13 losses, +€23. Average odds about 1.62. About one in five prices were shorter than 1.40. Seven tickets were still pending when this was written.</p>
+<p>That is close to the old “good week” story, but look at the stacking:</p>
+<ul>
+  <li>18 matches had two or three tickets (Liverpool-Sunderland, Villa-Everton, Hull-Forest, Frosinone-Inter, and others).</li>
+  <li>Those extra covers often win together. They are not 18 independent ideas.</li>
+  <li>On the full Value list from 1 Dec, Reliability 60 was almost break-even. Reliability 70 stayed profitable on a smaller set.</li>
+</ul>
+<div class="callout warn">
+  <span class="label">Practical habit</span>
+  <p>If you already have two tickets on a match, stop. Do not add a third handicap “because Overall is 80.” Drop duplicates in the tracker if the same selection was entered twice.</p>
+</div>
+
+<h1 class="chapter chapter-break">6. What we are not doing</h1>
+<ul>
+  <li><strong>We are not raising stakes.</strong> Kelly, €10, and €25 all scale the same pattern. If the pattern is still noisy, bigger stakes only make the dip bigger.</li>
+  <li><strong>We are not chasing the prettiest table.</strong> Rules like Overall 80 and Reliability 75 won about 19 tickets at a very high hit rate. That is a postcard, not a season plan.</li>
+  <li><strong>We are not changing how Bet / Watch / Pass is labelled</strong> until we have a longer Toto-priced sample.</li>
+  <li><strong>We are not treating 90%+ returns as real.</strong> An earlier draft mixed up some handicap prices (a 98% chance showing at 18.0). Those rows were removed. The numbers in this PDF are the cleaned version.</li>
+</ul>
+
+<div class="callout">
+  <span class="label">Why the first report felt confusing</span>
+  <p>It mixed three things: (1) an automatic weekly rule picker, (2) “best of season” tables that peek at the future, and (3) your live book. Only (1) and (3) should drive what you click on Value. This PDF keeps the action first, and parks the rest as context.</p>
+</div>
+
+<h1 class="chapter chapter-break">7. Limits you should know (still in plain English)</h1>
+<p>The model is not a crystal ball, and this review is not a full “retrain every week” movie of the whole season.</p>
+<ul>
+  <li>We replayed matches with the ratings that existed, plus weekly team-strength snapshots where we could write them. A full rebuild of every engine for every league and every week did not finish. So some earlier weeks still “know” a bit more than they should. That usually makes results look a little too kind. Treat +12% as an upper-ish figure, not a promise.</li>
+  <li>Not every Value row had a usable book price. We only scored rows with a sensible pre-match price. Bad handicap matches (price and chance pointing opposite ways) were dropped.</li>
+  <li>Toto coverage is mainly the December window. Earlier weeks lean on other books. Your live process should still prefer Toto when Value shows it.</li>
+  <li>We tested a extra “smoothing” of the model’s percentages. It did not clearly improve accuracy, so Value will keep using the current Reliability method.</li>
+</ul>
+
+<h1 class="chapter chapter-break">8. Cheat sheet</h1>
+<table>
+  <thead>
+    <tr><th>Word on Value</th><th>What it means for you</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Overall (OVR)</td><td>How good the price looks versus our chance. High is attractive, not automatically safe.</td></tr>
+    <tr><td>Reliability</td><td>How well similar past picks have actually landed. This is the brake pedal.</td></tr>
+    <tr><td>Edge</td><td>Our chance minus the chance implied by the odds, in percent. Nice to have; Reliability still comes first.</td></tr>
+    <tr><td>Action: Bet</td><td>The row cleared the board’s own suggestion rules. Still apply your Overall / Reliability filters.</td></tr>
+    <tr><td>Action: Watch</td><td>Interesting, not a must-bet. Fine to skip.</td></tr>
+    <tr><td>Hit rate</td><td>Share of tickets that won. High hit rate on 1.20 prices can still make little money.</td></tr>
+    <tr><td>Return / ROI</td><td>Profit divided by total staked. +12% on €2.50 tickets is slow, which is the point.</td></tr>
+    <tr><td>Worst dip</td><td>The ugliest run from a high-water mark. About €15-€20 at €2.50. Ten times the stake makes a €150-€200 dip.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout do keep">
+  <span class="label">Keep this sentence</span>
+  <p>On Value: Overall at least 70, Reliability at least 60 (70 if you want fewer bets), two tickets per match, €2.50. Do not size up until we have more than two weeks of Toto-priced results that still look like this.</p>
+</div>
+
+<p class="small">This note is for operators of the logged-in platform. It is not betting advice for the public site. Next review: after another month of settled Value tickets, or sooner if Reliability 60 stays flat while Reliability 70 stays ahead.</p>
+
+</div>
+</body>
+</html>

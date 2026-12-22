@@ -10,6 +10,7 @@ import { MatchEventBadge } from "@/components/portfolio/EventChips";
 import { usePortfolioOptional } from "@/components/portfolio/PortfolioProvider";
 import { HomeMatchdayResults } from "./HomeMatchdayResults";
 import { HorizontalScrollRail } from "./HorizontalScrollRail";
+import { matchClockLabel } from "@/lib/glpm/live-scores/clock";
 import {
   LeagueFlag,
   MatchCrest,
@@ -24,18 +25,22 @@ function MiniLiveCard({
   match,
   onOpen,
   showLeague = false,
+  showTrackedEvents = true,
 }: {
   match: LiveScoreMatch;
   onOpen: () => void;
   showLeague?: boolean;
+  showTrackedEvents?: boolean;
 }) {
   return (
     <article className="flex h-full min-h-[14rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-glass-border bg-surface/50 transition hover:bg-surface/80">
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-2.5 px-3 pt-4 pb-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 active:scale-[0.995]"
-        aria-label={`${match.homeTeamName} ${match.homeScore} - ${match.awayScore} ${match.awayTeamName}, ${match.statusLabel}${match.minute != null ? ` ${match.minute}'` : ""}. Open match details.`}
+        className={`flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-2.5 px-3 pt-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 active:scale-[0.995] ${
+          showTrackedEvents ? "pb-2" : "pb-3"
+        }`}
+        aria-label={`${match.homeTeamName} ${match.homeScore} - ${match.awayScore} ${match.awayTeamName}, ${matchClockLabel(match, "live")}. Open match details.`}
       >
         <MatchStatusPillCompact match={match} phase="live" />
         {showLeague ? (
@@ -60,13 +65,15 @@ function MiniLiveCard({
           {match.awayTeamName}
         </p>
       </button>
-      <MatchEventBadge
-        matchSmId={match.matchSmId}
-        matchPhase="live"
-        liveHomeScore={match.homeScore}
-        liveAwayScore={match.awayScore}
-        className="flex justify-center px-2 pb-3"
-      />
+      {showTrackedEvents ? (
+        <MatchEventBadge
+          matchSmId={match.matchSmId}
+          matchPhase="live"
+          liveHomeScore={match.homeScore}
+          liveAwayScore={match.awayScore}
+          className="flex justify-center px-2 pb-3"
+        />
+      ) : null}
     </article>
   );
 }
@@ -150,7 +157,7 @@ export function HomeLiveScoresPanel({
   const portfolio = usePortfolioOptional();
   const isPreview = board.source === "placeholder";
   const isMarketing = variant === "marketing";
-  const followed = portfolio?.followedMatchIds;
+  const followed = isMarketing ? undefined : portfolio?.followedMatchIds;
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
 
   const liveMatches = useMemo(() => {
@@ -235,6 +242,7 @@ export function HomeLiveScoresPanel({
                     <MiniLiveCard
                       match={match}
                       showLeague
+                      showTrackedEvents={!isMarketing}
                       onOpen={() => setSelectedMatchId(match.matchSmId)}
                     />
                   </li>
@@ -272,6 +280,7 @@ export function HomeLiveScoresPanel({
                       <li key={match.matchSmId} className="home-live-league-rail-card">
                         <MiniLiveCard
                           match={match}
+                          showTrackedEvents={!isMarketing}
                           onOpen={() => setSelectedMatchId(match.matchSmId)}
                         />
                       </li>
@@ -296,7 +305,9 @@ export function HomeLiveScoresPanel({
         }
         hideHeader
       >
-        {selectedMatch ? <MatchDetailBody match={selectedMatch} phase="live" /> : null}
+        {selectedMatch ? (
+          <MatchDetailBody match={selectedMatch} phase="live" variant={variant} />
+        ) : null}
       </SheetOverlay>
 
       <HomeMatchdayResults

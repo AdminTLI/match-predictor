@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { getMatchProplineOdds } from "@/lib/propline/get-match-odds";
 import { proplineSportForLeagueSmId } from "@/lib/propline/config";
 import { getStoredTotoMatchOdds } from "@/lib/propline/snapshots";
@@ -16,6 +17,14 @@ export const dynamic = "force-dynamic";
  * returns the matched fixture. Ekstraklasa uses persisted HTML uploads only.
  */
 export async function GET(req: Request) {
+  const guard = await guardProductApi(req, {
+    route: "/api/odds/value-opportunities",
+    limit: 30,
+    windowMs: 60_000,
+    allowUnpaidPartial: true,
+  });
+  if (!guard.ok) return guard.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const leagueSmIdRaw = searchParams.get("leagueSmId");

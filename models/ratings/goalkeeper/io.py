@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 import pandas as pd
 
-from models.ratings.match_status import finished_matches, is_finished_status
+from models.ratings.match_status import finished_matches, is_finished_status, matches_before
 
 PAGE_SIZE = 1000
 MODEL_VERSION = "gk_v1"
@@ -51,6 +51,7 @@ def _load_gk_proxy_frame_from_team_stats(
     client,
     *,
     season_id: Optional[int] = None,
+    until_date: Optional[str] = None,
 ) -> pd.DataFrame:
     """
     Build GK player-match rows from team stats + lineup GK ids in stored payloads.
@@ -66,6 +67,7 @@ def _load_gk_proxy_frame_from_team_stats(
         return pd.DataFrame()
 
     rows: list[dict[str, Any]] = []
+    matches = matches_before(matches, until_date)
     for m in matches:
         if not is_finished_status(m.get("status")):
             continue
@@ -156,17 +158,21 @@ def load_gk_player_frame(
     client,
     *,
     season_id: Optional[int] = None,
+    until_date: Optional[str] = None,
 ) -> pd.DataFrame:
     """
     Load GK player-match rows joined with match metadata and as-of Defence ratings.
     """
-    matches = finished_matches(
-        _paginate(
-            client,
-            "glpm_matches",
-            "sm_id, season_id, match_date, kickoff_at, home_team_sm_id, away_team_sm_id, duration_minutes, status",
-            {"season_id": season_id} if season_id is not None else None,
-        )
+    matches = matches_before(
+        finished_matches(
+            _paginate(
+                client,
+                "glpm_matches",
+                "sm_id, season_id, match_date, kickoff_at, home_team_sm_id, away_team_sm_id, duration_minutes, status",
+                {"season_id": season_id} if season_id is not None else None,
+            )
+        ),
+        until_date,
     )
     if not matches:
         return pd.DataFrame()
@@ -183,7 +189,9 @@ def load_gk_player_frame(
         stats_df = stats_df[stats_df["is_goalkeeper"] == True].copy()  # noqa: E712
 
     if stats_df.empty:
-        stats_df = _load_gk_proxy_frame_from_team_stats(client, season_id=season_id)
+        stats_df = _load_gk_proxy_frame_from_team_stats(
+            client, season_id=season_id, until_date=until_date
+        )
 
     if stats_df.empty:
         return pd.DataFrame()

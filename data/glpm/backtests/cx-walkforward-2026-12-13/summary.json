@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-13T19:46:29.472Z",
+  "seasonIds": [
+    28083,
+    27958,
+    27903,
+    27895,
+    28321,
+    27965,
+    28037
+  ],
+  "totalLines": 43092,
+  "matches": 1026,
+  "withOdds": 19990,
+  "bySeasonLabel": {
+    "25/26": 0,
+    "26/27": 43092
+  },
+  "byFamily": {
+    "win_probability": 3078,
+    "btts": 2052,
+    "goals_over_under": 8208,
+    "double_chance": 3078,
+    "european_handicap": 18468,
+    "asian_handicap": 8208
+  },
+  "byLeague": {
+    "Premier League": 5964,
+    "Championship": 9576,
+    "Eredivisie": 5544,
+    "Eerste Divisie": 5880,
+    "Bundesliga": 4662,
+    "Serie A": 5880,
+    "La Liga": 5586
+  },
+  "oddsCoverage": {
+    "snapshotRows": 191937,
+    "distinctEvents": 1627,
+    "linkedById": 1371,
+    "linkedByFuzzy": 129,
+    "unresolvedEvents": 127,
+    "indexEntries": 42890,
+    "matchesWithOdds": 1335,
+    "bySeason": {
+      "27895": {
+        "matches": 148,
+        "selections": 4791
+      },
+      "27903": {
+        "matches": 252,
+        "selections": 8008
+      },
+      "27919": {
+        "matches": 159,
+        "selections": 4943
+      },
+      "27958": {
+        "matches": 143,
+        "selections": 4750
+      },
+      "27965": {
+        "matches": 161,
+        "selections": 5184
+      },
+      "28037": {
+        "matches": 188,
+        "selections": 6135
+      },
+      "28083": {
+        "matches": 149,
+        "selections": 4945
+      },
+      "28321": {
+        "matches": 117,
+        "selections": 3910
+      },
+      "unknown": {
+        "matches": 18,
+        "selections": 224
+      }
+    }
+  },
+  "skipForm": true
+}

@@ -58,8 +58,9 @@ export default async function ReportsPage() {
           Reports
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          League-run and methodology exports. Signed links expire after a few
-          minutes - refresh this page if a download fails.
+          League-run and methodology exports. Narrative reports may be AI-assisted
+          or AI-generated and remain research text, not betting advice. Signed links
+          expire after a few minutes. Refresh this page if a download fails.
         </p>
       </section>
 

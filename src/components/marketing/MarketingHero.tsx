@@ -1,4 +1,5 @@
 import { BrandLogo } from "@/components/BrandLogo";
+import { JoinBetaButton } from "@/components/marketing/JoinBetaButton";
 import { LeagueLogoCarousel } from "@/components/marketing/LeagueLogoCarousel";
 import { BRAND_HERO_EYEBROW } from "@/lib/brand";
 import { LANDING_HEADLINE, LANDING_SUPPORT } from "@/lib/marketing/copy";
@@ -53,13 +54,19 @@ export function MarketingHero() {
         <p className="mx-auto mt-8 max-w-3xl text-sm leading-relaxed text-slate-500 dark:text-slate-400 sm:text-base sm:leading-7">
           {LANDING_SUPPORT}
         </p>
+        <div className="mt-7 flex flex-col items-center gap-3.5">
+          <JoinBetaButton />
+          <p className="text-xs text-slate-400 dark:text-slate-500">
+            Request an invite. No account is created today.
+          </p>
+        </div>
       </div>
 
       <div className="mx-auto mt-12 max-w-3xl sm:mt-14">
         <LeagueLogoCarousel />
       </div>
 
-      <p className="mx-auto mt-10 max-w-fit px-2 text-center text-[11px] leading-snug text-slate-400 sm:whitespace-nowrap sm:text-xs dark:text-slate-500">
+      <p className="mx-auto mt-10 max-w-3xl px-2 text-center text-[11px] leading-snug text-slate-400 sm:text-xs dark:text-slate-500">
         Estimates for entertainment and research only. Not betting or financial advice. Past results are not indicative of future results. 18+. See{" "}
         <Link
           href="/disclaimer"

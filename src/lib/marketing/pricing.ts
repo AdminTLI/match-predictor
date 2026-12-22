@@ -10,12 +10,22 @@ export type PricingPlan = {
   priceAnnualEur: number;
   priceAnnualLabel: string;
   tagline: string;
+  /** Featured / most selected visual emphasis. */
   highlighted?: boolean;
+  /** Distinct from highlighted - best value badge. */
+  bestValue?: boolean;
+  badge?: string | null;
   features: string[];
   cta: string;
 };
 
-export const PRICING_TRIAL_DAYS = 14;
+/** Paid intro access after €1 Checkout (not a free trial). */
+export const PRICING_INTRO_DAYS = 14;
+export const PRICING_INTRO_PRICE_EUR = 1;
+export const PRICING_INTRO_PRICE_LABEL = "€1";
+
+/** @deprecated Use PRICING_INTRO_DAYS - kept for any lingering imports. */
+export const PRICING_TRIAL_DAYS = PRICING_INTRO_DAYS;
 
 /** Annual = 10× monthly (2 months free). */
 export const ANNUAL_MONTHS_BILLED = 10;
@@ -37,53 +47,54 @@ export const PRICING_PLANS: PricingPlan[] = [
     priceLabel: formatEur(4.99),
     priceAnnualEur: annualPrice(4.99),
     priceAnnualLabel: formatEur(annualPrice(4.99)),
-    tagline: "Core match intel for everyday fixtures.",
+    tagline: "Live, upcoming, and core predict.",
     features: [
-      "App hub with live scores and upcoming fixtures",
-      "Limited league coverage",
-      "1X2, BTTS, and O/U model lines",
-      "Basic prediction history",
-      `${PRICING_TRIAL_DAYS}-day free trial`,
+      "Live scores and fixtures",
+      "Core /predict",
+      "Value board: Kickoff, Match, Selection",
     ],
-    cta: "Create account",
+    cta: "Choose Pulse",
   },
   {
     id: "edge",
     name: "Edge",
-    priceMonthlyEur: 14.99,
-    priceLabel: formatEur(14.99),
-    priceAnnualEur: annualPrice(14.99),
-    priceAnnualLabel: formatEur(annualPrice(14.99)),
-    tagline: "Full league workflow for sharper research.",
-    highlighted: true,
-    features: [
-      "Everything in Pulse",
-      "Full League Hub access across eight leagues",
-      "Handicaps and props where available",
-      "Fair odds, +EV compare, and Value Opportunities",
-      "Full prediction history",
-      `${PRICING_TRIAL_DAYS}-day free trial`,
-    ],
-    cta: "Create account",
-  },
-  {
-    id: "oracle",
-    name: "Oracle",
     priceMonthlyEur: 29.99,
     priceLabel: formatEur(29.99),
     priceAnnualEur: annualPrice(29.99),
     priceAnnualLabel: formatEur(annualPrice(29.99)),
-    tagline: "Full stack plus AI research assistant.",
+    tagline: "Value research and match tracking.",
+    highlighted: true,
+    badge: "Most selected",
+    features: [
+      "Everything in Pulse",
+      "Value on /predict",
+      "Full /value board",
+      "Track matches",
+    ],
+    cta: "Choose Edge",
+  },
+  {
+    id: "oracle",
+    name: "Oracle",
+    priceMonthlyEur: 149.99,
+    priceLabel: formatEur(149.99),
+    priceAnnualEur: annualPrice(149.99),
+    priceAnnualLabel: formatEur(annualPrice(149.99)),
+    tagline: "Scores, portfolio, full stack.",
+    bestValue: true,
+    badge: "Best value",
     features: [
       "Everything in Edge",
-      "AI chat assistant for match Q&A and research prompts",
-      "Priority model refresh language",
-      "Recommendations framed as research-only estimates",
-      `${PRICING_TRIAL_DAYS}-day free trial`,
+      "Overall + Reliability",
+      "Portfolio",
+      "AI chat (soon)",
     ],
-    cta: "Create account",
+    cta: "Choose Oracle",
   },
 ];
+
+/** Short legal/marketing line for footers. */
+export const PRICING_INTRO_DISCLOSURE = `One intro per person and payment method. Ends after ${PRICING_INTRO_DAYS} days - no auto-renew. Annual plans are prepaid for the first year, then continue month-to-month.`;
 
 export function getPricingPlan(id: string | null | undefined): PricingPlan | undefined {
   if (!id) return undefined;
@@ -96,4 +107,8 @@ export function planPriceLabel(plan: PricingPlan, billing: PricingBilling): stri
 
 export function planPeriodLabel(billing: PricingBilling): string {
   return billing === "annual" ? "/ year" : "/ month";
+}
+
+export function entitlementLabelsForPlan(id: PricingPlanId): string[] {
+  return getPricingPlan(id)?.features.filter((f) => !f.startsWith("€")) ?? [];
 }

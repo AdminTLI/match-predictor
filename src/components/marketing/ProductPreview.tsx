@@ -51,7 +51,7 @@ export function ProductPreview() {
               Value Opportunities
             </p>
             <p className="mt-2 text-sm font-semibold text-foreground">
-              Confidence · Kelly stake · Bet / Watch / Pass
+              Confidence · Kelly size · Flag / Watch / Pass
             </p>
           </div>
         </div>

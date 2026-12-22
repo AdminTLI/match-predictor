@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Nav } from "@/components/Nav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { IntroExpiryBanner } from "@/components/billing/IntroExpiryBanner";
+import { PlanSelectionGate } from "@/components/billing/PlanSelectionGate";
 import { PortfolioProvider } from "@/components/portfolio/PortfolioProvider";
 import { BetSlipCart } from "@/components/portfolio/BetSlipCart";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
@@ -108,13 +110,12 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script
+      <body className="relative flex min-h-full min-w-0 max-w-full flex-col overflow-x-clip text-foreground">
+        <Script
           id="theme-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
-      </head>
-      <body className="relative flex min-h-full flex-col text-foreground">
         <JsonLd data={[organizationJsonLd(), softwareApplicationJsonLd(), websiteJsonLd()]} />
         <ThemeProvider>
           <PortfolioProvider>
@@ -122,12 +123,13 @@ export default function RootLayout({
               <div className="app-bg-gradient absolute inset-0" />
             </div>
             <Nav />
+            <IntroExpiryBanner />
             <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden">{children}</main>
             <SiteFooter />
             <BetSlipCart />
+            <PlanSelectionGate />
           </PortfolioProvider>
         </ThemeProvider>
-        <Analytics />
       </body>
     </html>
   );

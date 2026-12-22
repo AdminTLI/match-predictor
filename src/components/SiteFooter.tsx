@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { CONTACT_EMAIL, FOOTER_DISCLAIMER } from "@/lib/marketing/copy";
+import { legalIdentityLine } from "@/lib/legal/identity";
 import { FOOTER_COLUMNS, isMarketingPath } from "@/lib/marketing/routes";
 import { PAGE_MAX_WIDTH_CLASS } from "@/lib/layout";
 
@@ -19,7 +20,7 @@ export function SiteFooter() {
             </p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-600 dark:text-cyan-400"
+              className="mt-3 inline-flex min-h-11 max-w-full items-center break-all text-sm font-semibold text-indigo-600 dark:text-cyan-400"
             >
               {CONTACT_EMAIL}
             </a>
@@ -48,7 +49,7 @@ export function SiteFooter() {
         </div>
 
         <p className="mt-8 border-t border-slate-200/60 pt-6 text-center text-xs leading-relaxed text-slate-500 dark:border-slate-800/60 dark:text-slate-500">
-          © {year} {BRAND_NAME}. {FOOTER_DISCLAIMER}
+          © {year} {legalIdentityLine()}. {FOOTER_DISCLAIMER}
         </p>
       </div>
     </footer>

@@ -110,9 +110,22 @@ export function reapplyUnderstatSeasonOverlay(
   );
 }
 
+export type OverlayCutoffOpts = {
+  untilDate?: string;
+  asOfDate?: string;
+};
+
+function cutoffArgs(opts?: OverlayCutoffOpts): string[] {
+  const args: string[] = [];
+  if (opts?.untilDate) args.push("--until-date", opts.untilDate);
+  if (opts?.asOfDate) args.push("--as-of-date", opts.asOfDate);
+  return args;
+}
+
 export function reapplySmXgSeasonOverlay(
   seasonId: number,
-  cwd: string
+  cwd: string,
+  opts?: OverlayCutoffOpts
 ): Promise<SeasonOverlayResult> {
   if (!smXgSeasonOverlayAvailable(seasonId)) {
     return Promise.resolve({ attempted: false, ok: true });
@@ -120,12 +133,14 @@ export function reapplySmXgSeasonOverlay(
   return runPython(cwd, "scripts/glpm_import_sm_xg_season_ratings.py", [
     "--season-id",
     String(seasonId),
+    ...cutoffArgs(opts),
   ]).then((r) => ({ ...r, source: "sm_xg" as const }));
 }
 
 export function reapplyStandingsSeasonOverlay(
   seasonId: number,
-  cwd: string
+  cwd: string,
+  opts?: OverlayCutoffOpts
 ): Promise<SeasonOverlayResult> {
   if (!standingsSeasonOverlayAvailable(seasonId)) {
     return Promise.resolve({ attempted: false, ok: true });
@@ -133,24 +148,30 @@ export function reapplyStandingsSeasonOverlay(
   return runPython(cwd, "scripts/glpm_import_standings_season_ratings.py", [
     "--season-id",
     String(seasonId),
+    ...cutoffArgs(opts),
   ]).then((r) => ({ ...r, source: "standings" as const }));
 }
 
 /**
  * Apply season A/D/FR overlay for this SportMonks season.
- * All product leagues 26/27: SM provider xG first; standings GF/GA if fill is low.
+ * All product leagues 26/27: stored team xG (SportMonks, xGscore, FootyStats,
+ * Understat, Wyscout) first; standings GF/GA only if usable fill is still low.
  */
 export async function reapplySeasonRatingOverlay(
   seasonId: number,
   cwd: string,
-  _opts?: { fromCache?: boolean; minMatches?: number }
+  _opts?: { fromCache?: boolean; minMatches?: number } & OverlayCutoffOpts
 ): Promise<SeasonOverlayResult> {
+  const cutoff: OverlayCutoffOpts = {
+    untilDate: _opts?.untilDate,
+    asOfDate: _opts?.asOfDate,
+  };
   if (smXgSeasonOverlayAvailable(seasonId)) {
-    const sm = await reapplySmXgSeasonOverlay(seasonId, cwd);
+    const sm = await reapplySmXgSeasonOverlay(seasonId, cwd, cutoff);
     if (sm.ok) return sm;
     // Fill bar miss (exit 2) or hard failure - try standings fallback.
     if (standingsSeasonOverlayAvailable(seasonId)) {
-      const standings = await reapplyStandingsSeasonOverlay(seasonId, cwd);
+      const standings = await reapplyStandingsSeasonOverlay(seasonId, cwd, cutoff);
       if (standings.attempted) {
         return {
           ...standings,
@@ -161,7 +182,7 @@ export async function reapplySeasonRatingOverlay(
     return sm;
   }
   if (standingsSeasonOverlayAvailable(seasonId)) {
-    return reapplyStandingsSeasonOverlay(seasonId, cwd);
+    return reapplyStandingsSeasonOverlay(seasonId, cwd, cutoff);
   }
   if (understatSeasonOverlayAvailable(seasonId)) {
     return reapplyUnderstatSeasonOverlay(seasonId, cwd, _opts);

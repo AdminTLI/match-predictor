@@ -10,7 +10,11 @@ from typing import Any, Optional
 
 import pandas as pd
 
-from models.ratings.match_status import drop_unrecorded_stat_rows, finished_matches
+from models.ratings.match_status import (
+    drop_unrecorded_stat_rows,
+    finished_matches,
+    matches_before,
+)
 
 PAGE_SIZE = 1000
 MODEL_VERSION = "pressing_v1"
@@ -62,14 +66,18 @@ def load_match_team_frame(
     client,
     *,
     season_id: Optional[int] = None,
+    until_date: Optional[str] = None,
 ) -> pd.DataFrame:
-    matches = finished_matches(
-        _paginate(
-            client,
-            "glpm_matches",
-            "sm_id, season_id, match_date, kickoff_at, home_team_sm_id, away_team_sm_id, duration_minutes, status",
-            {"season_id": season_id} if season_id is not None else None,
-        )
+    matches = matches_before(
+        finished_matches(
+            _paginate(
+                client,
+                "glpm_matches",
+                "sm_id, season_id, match_date, kickoff_at, home_team_sm_id, away_team_sm_id, duration_minutes, status",
+                {"season_id": season_id} if season_id is not None else None,
+            )
+        ),
+        until_date,
     )
     if not matches:
         return pd.DataFrame()

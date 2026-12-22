@@ -7,7 +7,12 @@ import {
   isGlpmHomeHubStale,
   loadGlpmHomeHubSnapshot,
 } from "@/lib/glpm/home-hub-snapshot";
+import { isUpcomingFixture } from "@/lib/glpm/home-fixtures-window";
 import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
+import {
+  loadGlpmStandingsForCompetition,
+  type GlpmLeagueStandings,
+} from "@/lib/glpm/load-standings";
 
 export const HOME_TARGET_LEAGUES = [
   "Premier League",
@@ -118,6 +123,55 @@ export function toFixturesLeagues(leagueBlocks: HomeLeagueBlock[]) {
     leagueName: block.leagueName,
     competitionId: block.payload?.competition?.smId ?? null,
     seasonId: block.payload?.season?.smId ?? null,
-    matches: block.payload?.upcoming ?? [],
+    matches: (block.payload?.upcoming ?? []).filter((m) => isUpcomingFixture(m)),
   }));
+}
+
+export function emptyHomeStandingsBlocks(
+  leagueNames: readonly string[] = HOME_TARGET_LEAGUES
+): GlpmLeagueStandings[] {
+  return leagueNames.map((name) => ({
+    leagueName: name,
+    competitionId: null,
+    seasonId: null,
+    seasonName: null,
+    rows: [],
+  }));
+}
+
+export async function loadHomeStandingsBlocks(
+  leagueBlocks: HomeLeagueBlock[]
+): Promise<GlpmLeagueStandings[]> {
+  const client = getClient();
+  return Promise.all(
+    leagueBlocks.map(async (block) => {
+      const competitionId = block.payload?.competition?.smId ?? null;
+      if (competitionId == null) {
+        return {
+          leagueName: block.leagueName,
+          competitionId: null,
+          seasonId: null,
+          seasonName: null,
+          rows: [],
+        };
+      }
+
+      const seasons = (block.payload?.seasons ?? []).filter(
+        (s) => s.competitionId === competitionId
+      );
+      // Prefer the upcoming schedule season (e.g. 2026/27) so standings match
+      // home fixtures during the off-season transition; fall back to finished.
+      const seasonId =
+        seasons.find((s) => s.hasUpcomingMatches)?.smId ??
+        seasons.find((s) => s.hasFinishedMatches)?.smId ??
+        block.payload?.season?.smId ??
+        null;
+
+      return loadGlpmStandingsForCompetition(client, {
+        competitionId,
+        leagueName: block.leagueName,
+        seasonId,
+      });
+    })
+  );
 }

@@ -31,7 +31,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 
-PROVIDER_SOURCES = frozenset({"sportmonks", "understat", "xgscore", "wyscout"})
+PROVIDER_SOURCES = frozenset(
+    {"sportmonks", "understat", "xgscore", "wyscout", "footystats"}
+)
 
 # Short xGscore labels / slug tokens -> DB-oriented aliases (normalized later).
 NAME_ALIASES: dict[str, list[str]] = {
@@ -259,6 +261,14 @@ def normalize_name(name: str) -> str:
         ("ö", "o"),
         ("ß", "ss"),
         ("ç", "c"),
+        ("ł", "l"),
+        ("ń", "n"),
+        ("ś", "s"),
+        ("ź", "z"),
+        ("ż", "z"),
+        ("ą", "a"),
+        ("ę", "e"),
+        ("ć", "c"),
         ("’", "'"),
         ("`", "'"),
     ]:

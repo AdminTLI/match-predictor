@@ -32,7 +32,7 @@ export function AddToSlipButton({
           ? "text-emerald-600 hover:bg-white/5 hover:text-foreground dark:text-emerald-400"
           : "text-muted hover:bg-white/5 hover:text-foreground"
       } ${className}`}
-      aria-label={inPortfolio ? "Add again to bet slip" : "Add to bet slip"}
+      aria-label={inPortfolio ? "Add again to tracking slip" : "Add to tracking slip"}
       title={
         inPortfolio
           ? "In portfolio - hover and click to add again with different book/stake"

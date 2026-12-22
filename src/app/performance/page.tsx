@@ -83,10 +83,10 @@ export default function PerformancePage() {
           Data sources
         </Link>
         <Link
-          href="/signup"
+          href="/beta"
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
-          Request beta access
+          Join Beta
         </Link>
       </div>
     </div>

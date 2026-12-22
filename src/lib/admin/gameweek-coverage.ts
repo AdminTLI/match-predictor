@@ -159,16 +159,19 @@ export async function loadGameweekCoverage(options?: {
     if (!chunk.length) continue;
     const entityKeys = chunk.map(String);
 
-    const [statsRes, eventsRes, featuresRes, payloadRes] = await Promise.all([
+    const [statsRes, eventRows, featuresRes, payloadRes] = await Promise.all([
       client
         .from("glpm_match_team_stats")
         .select("match_sm_id,xg_source,payload,is_home")
-        .in("match_sm_id", chunk)
-        .eq("is_home", true),
-      client
-        .from("glpm_match_events")
-        .select("match_sm_id")
         .in("match_sm_id", chunk),
+      // Many events per fixture; paginate or PostgREST's 1000-row cap
+      // undercounts whole leagues (dashboard was showing ~30% Events).
+      fetchAllRows<{ match_sm_id: number }>({
+        supabase: client,
+        table: "glpm_match_events",
+        select: "match_sm_id",
+        filter: (q) => q.in("match_sm_id", chunk),
+      }),
       client
         .from("glpm_match_team_features")
         .select("match_sm_id")
@@ -181,20 +184,26 @@ export async function loadGameweekCoverage(options?: {
     ]);
 
     if (statsRes.error) throw new Error(statsRes.error.message);
-    if (eventsRes.error) throw new Error(eventsRes.error.message);
     if (featuresRes.error) throw new Error(featuresRes.error.message);
-    // Count SportMonks + HTML/MHTML uploads (xgscore / understat / etc.) the
-    // same way the xG hub does - source column OR payload.xg_provider.
+    // Both team rows must be real xG (SportMonks, Understat, Wyscout,
+    // xGscore, or FootyStats HTML). One-sided fill does not count.
+    const providerByMatch = new Map<number, number>();
     for (const row of (statsRes.data ?? []) as Array<{
       match_sm_id: number;
       xg_source: string | null;
       payload: unknown;
     }>) {
       if (isProviderXgRow(row)) {
-        providerXg.add(row.match_sm_id);
+        providerByMatch.set(
+          row.match_sm_id,
+          (providerByMatch.get(row.match_sm_id) ?? 0) + 1
+        );
       }
     }
-    for (const row of (eventsRes.data ?? []) as Array<{ match_sm_id: number }>) {
+    for (const [matchId, n] of providerByMatch) {
+      if (n >= 2) providerXg.add(matchId);
+    }
+    for (const row of eventRows) {
       withEvents.add(row.match_sm_id);
     }
     for (const row of (featuresRes.data ?? []) as Array<{

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { UpgradePrompt } from "@/components/billing/UpgradePrompt";
+import { useBillingMe } from "@/components/billing/useBillingMe";
 import {
   InsightCard,
   InsightChapter,
@@ -704,6 +706,9 @@ export function GlpmInsightsDashboard({
   matchSmId?: number | null;
 }) {
   const [useCx, setUseCx] = useState(true);
+  const { data: billing } = useBillingMe();
+  const allowPredictValue =
+    !billing || Boolean(billing.features.allowPredictValueSection);
   const homeLabel = payload.base.homeTeam.name;
   const awayLabel = payload.base.awayTeam.name;
   const markets = useCx ? payload.cx : {
@@ -1359,50 +1364,65 @@ export function GlpmInsightsDashboard({
       </InsightChapter>
 
       <InsightChapter title="Value" glossaryKey="valueEdge">
-        <ValueOpportunitiesPanel
-          payload={payload}
-          useCx={useCx}
-          leagueSmId={leagueSmId}
-          matchSmId={matchSmId}
-        />
-
-        {payload.satellites.playerProps.lines.length ? (
-          <div className="min-w-0 lg:col-span-2">
-            <SectionTip
-              title="Player shots"
-              glossaryKey="playerProps"
-              className="mb-3"
+        {allowPredictValue ? (
+          <>
+            <ValueOpportunitiesPanel
+              payload={payload}
+              useCx={useCx}
+              leagueSmId={leagueSmId}
+              matchSmId={matchSmId}
             />
-            <DataTable minWidth="28rem">
-              <thead>
-                <tr>
-                  <th className="pr-2 text-left">Player</th>
-                  <th className="pr-2 text-left">Side</th>
-                  <th className="pr-2 text-left">Market</th>
-                  <th className="pr-2 text-right">Exp.</th>
-                  <th className="pr-2 text-right">O0.5</th>
-                  <th className="pr-2 text-right">O1.5</th>
-                  <th className="text-right">O2.5</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payload.satellites.playerProps.lines.slice(0, 16).map((line) => (
-                  <tr key={`${line.playerSmId}-${line.market}`}>
-                    <td className="pr-2 text-left font-medium">{line.playerName}</td>
-                    <td className="pr-2 text-left text-muted">
-                      {line.side === "home" ? homeLabel : awayLabel}
-                    </td>
-                    <td className="pr-2 text-left">{line.market}</td>
-                    <td className="pr-2 text-right">{fmt(line.expected, 2)}</td>
-                    <td className="pr-2 text-right">{pct(line.pOver05)}</td>
-                    <td className="pr-2 text-right">{pct(line.pOver15)}</td>
-                    <td className="text-right">{pct(line.pOver25)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
-          </div>
-        ) : null}
+
+            {payload.satellites.playerProps.lines.length ? (
+              <div className="min-w-0 lg:col-span-2">
+                <SectionTip
+                  title="Player shots"
+                  glossaryKey="playerProps"
+                  className="mb-3"
+                />
+                <DataTable minWidth="28rem">
+                  <thead>
+                    <tr>
+                      <th className="pr-2 text-left">Player</th>
+                      <th className="pr-2 text-left">Side</th>
+                      <th className="pr-2 text-left">Market</th>
+                      <th className="pr-2 text-right">Exp.</th>
+                      <th className="pr-2 text-right">O0.5</th>
+                      <th className="pr-2 text-right">O1.5</th>
+                      <th className="text-right">O2.5</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payload.satellites.playerProps.lines
+                      .slice(0, 16)
+                      .map((line) => (
+                        <tr key={`${line.playerSmId}-${line.market}`}>
+                          <td className="pr-2 text-left font-medium">
+                            {line.playerName}
+                          </td>
+                          <td className="pr-2 text-left text-muted">
+                            {line.side === "home" ? homeLabel : awayLabel}
+                          </td>
+                          <td className="pr-2 text-left">{line.market}</td>
+                          <td className="pr-2 text-right">
+                            {fmt(line.expected, 2)}
+                          </td>
+                          <td className="pr-2 text-right">{pct(line.pOver05)}</td>
+                          <td className="pr-2 text-right">{pct(line.pOver15)}</td>
+                          <td className="text-right">{pct(line.pOver25)}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </DataTable>
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <UpgradePrompt
+            title="Value opportunities are on Edge and Oracle"
+            body="Upgrade to unlock model odds, market odds, edge, and related value research on this match."
+          />
+        )}
       </InsightChapter>
 
       <p className="type-meta text-center">

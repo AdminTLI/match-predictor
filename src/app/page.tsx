@@ -3,14 +3,18 @@ import { Suspense } from "react";
 import { MarketingHero } from "@/components/marketing/MarketingHero";
 import { MarketingValueTeaser } from "@/components/marketing/MarketingValueTeaser";
 import { HomeLeagueFixturesPanel } from "@/components/glpm/HomeLeagueFixturesPanel";
+import { HomeLeagueStandingsPanel } from "@/components/glpm/HomeLeagueStandingsPanel";
 import {
   HomeLiveScoresFallback,
   HomeLiveScoresSection,
 } from "@/components/glpm/HomeLiveScoresSection";
+import { redactPublicValueTeaser } from "@/lib/benchmark/redact-teaser";
 import { loadTopValuePicksCached } from "@/lib/benchmark/top-value-picks";
 import {
   emptyHomeLeagueBlocks,
+  emptyHomeStandingsBlocks,
   loadHomeLeagueBlocks,
+  loadHomeStandingsBlocks,
   toFixturesLeagues,
 } from "@/lib/glpm/home-league-blocks";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
@@ -28,21 +32,30 @@ export const dynamic = "force-dynamic";
 
 export default async function LandingPage() {
   let fixturesLeagues = toFixturesLeagues(emptyHomeLeagueBlocks());
+  let standingsBlocks = emptyHomeStandingsBlocks();
   let valuePicks: Awaited<ReturnType<typeof loadTopValuePicksCached>> = [];
 
   try {
-    const [leagueBlocks, picks] = await Promise.all([
-      loadHomeLeagueBlocks().catch((error) => {
-        console.warn("[landing] league blocks load failed", error);
-        return emptyHomeLeagueBlocks();
-      }),
-      loadTopValuePicksCached(5).catch((error) => {
-        console.warn("[landing] value picks load failed", error);
-        return [];
+    const leagueBlocksP = loadHomeLeagueBlocks().catch((error) => {
+      console.warn("[landing] league blocks load failed", error);
+      return emptyHomeLeagueBlocks();
+    });
+    const picksP = loadTopValuePicksCached(5).catch((error) => {
+      console.warn("[landing] value picks load failed", error);
+      return [];
+    });
+    const leagueBlocks = await leagueBlocksP;
+    fixturesLeagues = toFixturesLeagues(leagueBlocks);
+
+    const [picks, standings] = await Promise.all([
+      picksP,
+      loadHomeStandingsBlocks(leagueBlocks).catch((error) => {
+        console.warn("[landing] standings load failed", error);
+        return emptyHomeStandingsBlocks();
       }),
     ]);
-    fixturesLeagues = toFixturesLeagues(leagueBlocks);
-    valuePicks = picks;
+    valuePicks = redactPublicValueTeaser(picks);
+    standingsBlocks = standings;
   } catch (error) {
     console.warn("[landing] load failed", error);
   }
@@ -59,6 +72,10 @@ export default async function LandingPage() {
 
       <section className="mt-14">
         <HomeLeagueFixturesPanel leagues={fixturesLeagues} variant="marketing" />
+      </section>
+
+      <section className="mt-14">
+        <HomeLeagueStandingsPanel leagues={standingsBlocks} variant="marketing" />
       </section>
 
       <section className="mt-14">

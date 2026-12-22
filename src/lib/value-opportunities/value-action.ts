@@ -30,7 +30,7 @@ const HAIRCUT_LEAGUE_IDS = new Set<number>([
 ]);
 
 export function formatValueAction(action: ValueAction): string {
-  if (action === "bet") return "Bet";
+  if (action === "bet") return "Flag";
   if (action === "watch") return "Watch";
   return "Pass";
 }
@@ -147,7 +147,7 @@ export function suggestValueAction(input: {
         action: "watch",
         label: formatValueAction("watch"),
         reason:
-          "Haircut side or league - need Strong history before Bet; Watch only for now.",
+          "Haircut side or league - need Strong history before Flag; Watch only for now.",
       };
     }
 
@@ -155,7 +155,7 @@ export function suggestValueAction(input: {
       return {
         action: "bet",
         label: formatValueAction("bet"),
-        reason: `${formatValueAction("bet")}: ${confidence.tier} history plus a Kelly stake at this book.`,
+          reason: `${formatValueAction("bet")}: ${confidence.tier} history plus a fractional Kelly size at this book.`,
       };
     }
     return {

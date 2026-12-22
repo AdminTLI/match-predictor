@@ -1,0 +1,222 @@
+[
+  {
+    "team_sm_id": 1403,
+    "team": "Heracles Almelo",
+    "matches": 20,
+    "goals": 66.0,
+    "ga": 21.0,
+    "xG": 49.50620000000001,
+    "xGA": 23.3591,
+    "goals_minus_xg": 16.493799999999993,
+    "number": 1
+  },
+  {
+    "team_sm_id": 637,
+    "team": "NAC Breda",
+    "matches": 20,
+    "goals": 43.0,
+    "ga": 27.0,
+    "xG": 45.37310000000001,
+    "xGA": 22.0978,
+    "goals_minus_xg": -2.373100000000008,
+    "number": 2
+  },
+  {
+    "team_sm_id": 814,
+    "team": "RKC Waalwijk",
+    "matches": 20,
+    "goals": 44.0,
+    "ga": 25.0,
+    "xG": 41.274899999999995,
+    "xGA": 25.637200000000004,
+    "goals_minus_xg": 2.7251000000000047,
+    "number": 3
+  },
+  {
+    "team_sm_id": 1433,
+    "team": "Almere City",
+    "matches": 20,
+    "goals": 44.0,
+    "ga": 27.0,
+    "xG": 38.1988,
+    "xGA": 35.8717,
+    "goals_minus_xg": 5.8012000000000015,
+    "number": 4
+  },
+  {
+    "team_sm_id": 2475,
+    "team": "FC Emmen",
+    "matches": 20,
+    "goals": 35.0,
+    "ga": 43.0,
+    "xG": 36.825100000000006,
+    "xGA": 33.091100000000004,
+    "goals_minus_xg": -1.8251000000000062,
+    "number": 5
+  },
+  {
+    "team_sm_id": 2396,
+    "team": "FC Volendam",
+    "matches": 20,
+    "goals": 41.0,
+    "ga": 34.0,
+    "xG": 35.68129999999999,
+    "xGA": 38.06380000000001,
+    "goals_minus_xg": 5.318700000000007,
+    "number": 6
+  },
+  {
+    "team_sm_id": 2385,
+    "team": "FC Den Bosch",
+    "matches": 20,
+    "goals": 31.0,
+    "ga": 39.0,
+    "xG": 35.4192,
+    "xGA": 37.711600000000004,
+    "goals_minus_xg": -4.4191999999999965,
+    "number": 7
+  },
+  {
+    "team_sm_id": 2783,
+    "team": "Jong Ajax",
+    "matches": 20,
+    "goals": 38.0,
+    "ga": 44.0,
+    "xG": 33.5788,
+    "xGA": 36.7216,
+    "goals_minus_xg": 4.421199999999999,
+    "number": 8
+  },
+  {
+    "team_sm_id": 2755,
+    "team": "Jong FC Utrecht",
+    "matches": 20,
+    "goals": 34.0,
+    "ga": 45.0,
+    "xG": 32.3737,
+    "xGA": 42.528299999999994,
+    "goals_minus_xg": 1.6263000000000005,
+    "number": 9
+  },
+  {
+    "team_sm_id": 2379,
+    "team": "VVV-Venlo",
+    "matches": 20,
+    "goals": 45.0,
+    "ga": 39.0,
+    "xG": 31.024400000000004,
+    "xGA": 33.265499999999996,
+    "goals_minus_xg": 13.975599999999996,
+    "number": 10
+  },
+  {
+    "team_sm_id": 1073,
+    "team": "De Graafschap",
+    "matches": 20,
+    "goals": 27.0,
+    "ga": 36.0,
+    "xG": 30.690800000000007,
+    "xGA": 32.3584,
+    "goals_minus_xg": -3.6908000000000065,
+    "number": 11
+  },
+  {
+    "team_sm_id": 2971,
+    "team": "Jong PSV",
+    "matches": 20,
+    "goals": 29.0,
+    "ga": 36.0,
+    "xG": 30.1925,
+    "xGA": 38.855900000000005,
+    "goals_minus_xg": -1.192499999999999,
+    "number": 12
+  },
+  {
+    "team_sm_id": 2460,
+    "team": "Helmond Sport",
+    "matches": 20,
+    "goals": 38.0,
+    "ga": 45.0,
+    "xG": 29.8099,
+    "xGA": 36.4567,
+    "goals_minus_xg": 8.190100000000001,
+    "number": 13
+  },
+  {
+    "team_sm_id": 3115,
+    "team": "Jong AZ",
+    "matches": 20,
+    "goals": 38.0,
+    "ga": 41.0,
+    "xG": 29.2561,
+    "xGA": 32.1527,
+    "goals_minus_xg": 8.7439,
+    "number": 14
+  },
+  {
+    "team_sm_id": 94,
+    "team": "Vitesse",
+    "matches": 20,
+    "goals": 26.0,
+    "ga": 29.0,
+    "xG": 28.5282,
+    "xGA": 29.1551,
+    "goals_minus_xg": -2.5281999999999982,
+    "number": 15
+  },
+  {
+    "team_sm_id": 2360,
+    "team": "TOP Oss",
+    "matches": 20,
+    "goals": 33.0,
+    "ga": 26.0,
+    "xG": 28.368600000000008,
+    "xGA": 34.15939999999999,
+    "goals_minus_xg": 4.631399999999992,
+    "number": 16
+  },
+  {
+    "team_sm_id": 2344,
+    "team": "Roda JC Kerkrade",
+    "matches": 20,
+    "goals": 25.0,
+    "ga": 24.0,
+    "xG": 27.2648,
+    "xGA": 28.297900000000002,
+    "goals_minus_xg": -2.264800000000001,
+    "number": 17
+  },
+  {
+    "team_sm_id": 822,
+    "team": "FC Dordrecht",
+    "matches": 20,
+    "goals": 26.0,
+    "ga": 46.0,
+    "xG": 26.278399999999998,
+    "xGA": 28.6407,
+    "goals_minus_xg": -0.27839999999999776,
+    "number": 18
+  },
+  {
+    "team_sm_id": 1731,
+    "team": "MVV Maastricht",
+    "matches": 20,
+    "goals": 26.0,
+    "ga": 47.0,
+    "xG": 23.276800000000005,
+    "xGA": 31.319900000000008,
+    "goals_minus_xg": 2.723199999999995,
+    "number": 19
+  },
+  {
+    "team_sm_id": 320,
+    "team": "FC Eindhoven",
+    "matches": 20,
+    "goals": 26.0,
+    "ga": 41.0,
+    "xG": 21.614600000000003,
+    "xGA": 34.7918,
+    "goals_minus_xg": 4.385399999999997,
+    "number": 20
+  }
+]

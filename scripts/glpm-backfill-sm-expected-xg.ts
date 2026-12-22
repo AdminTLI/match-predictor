@@ -129,11 +129,9 @@ async function main() {
       query = query.gte("match_date", sinceDate);
     }
 
-    if (limit && Number.isFinite(limit) && limit > 0) {
-      query = query.limit(limit);
-    }
-
-    const { data: matches, error } = await query;
+    // Load every finished fixture first. Applying --limit here used to drop the
+    // oldest Championship / Eerste / Ekstraklasa weeks that still only have proxy xG.
+    const { data: matches, error } = await query.limit(2000);
     if (error) throw new Error(error.message);
 
     let ids = [
@@ -212,6 +210,10 @@ async function main() {
         }
       }
       ids = gapIds;
+    }
+
+    if (limit && Number.isFinite(limit) && limit > 0) {
+      ids = ids.slice(0, limit);
     }
 
     console.log(

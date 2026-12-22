@@ -13,7 +13,8 @@ export const SPORTMONKS_CRON_LEGEND: readonly CronLegendItem[] = [
     label: "Daily sync morning",
     schedule: "30 3 * * *",
     source: "github_actions",
-    detail: "Ingest yesterday + today fixtures and open the matchday window.",
+    detail:
+      "Ingest yesterday + today fixtures, open the matchday window, and pull SportMonks team xG for finished matches in the last 24 hours.",
   },
   {
     id: "gha-auto",
@@ -21,7 +22,7 @@ export const SPORTMONKS_CRON_LEGEND: readonly CronLegendItem[] = [
     schedule: "*/15 8-23 * * * and :00/:15/:30/:45 0-2 UTC",
     source: "github_actions",
     detail:
-      "Dispatches lineup / results / refresh from glpm_daily_sync_windows dues.",
+      "Dispatches lineup / results / refresh from glpm_daily_sync_windows dues. Night refresh retrains every product league on the full season tables, overlays stored xG from SportMonks plus manual imports (xGscore / FootyStats / Understat), and re-fetches SportMonks xG for today and yesterday.",
   },
   {
     id: "vercel-schedules",

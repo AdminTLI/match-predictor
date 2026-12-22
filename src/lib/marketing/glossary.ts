@@ -42,7 +42,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
   {
     name: "Value Opportunities",
     description:
-      "BeyondxG research layer that combines model prices, confidence context, and triage language (Bet / Watch / Pass) for entertainment and research only.",
+      "BeyondxG research layer that combines model prices, confidence context, and triage language (Flag / Watch / Pass) for entertainment and research only.",
   },
   {
     name: "Calibration",

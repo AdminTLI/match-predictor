@@ -3,6 +3,7 @@ import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 import {
   isRelegationRank,
   standingZoneForRank,
+  standingZoneLabel,
   standingZonesForLeague,
 } from "@/lib/glpm/standings-zones";
 
@@ -54,6 +55,34 @@ describe("standings-zones", () => {
       competitionId: SM_LEAGUE.EERSTE_DIVISIE,
     });
     expect(eerste.championsLeague).toBeNull();
+    expect(eerste.promotion).toEqual({ from: 1, to: 1 });
+    expect(eerste.promotionPlayoff).toEqual({ from: 2, to: 8 });
     expect(eerste.relegationPlaces).toBe(0);
+  });
+
+  it("highlights Championship promotion to Premier League", () => {
+    const zones = standingZonesForLeague({ leagueName: "Championship" });
+    expect(zones.promotion).toEqual({ from: 1, to: 2 });
+    expect(zones.promotionPlayoff).toEqual({ from: 3, to: 6 });
+    expect(standingZoneForRank(1, 24, zones)).toBe("promotion");
+    expect(standingZoneForRank(2, 24, zones)).toBe("promotion");
+    expect(standingZoneForRank(3, 24, zones)).toBe("promotion_playoff");
+    expect(standingZoneForRank(6, 24, zones)).toBe("promotion_playoff");
+    expect(standingZoneForRank(7, 24, zones)).toBeNull();
+    expect(standingZoneForRank(22, 24, zones)).toBe("relegation");
+  });
+
+  it("highlights Eerste Divisie promotion to Eredivisie", () => {
+    const zones = standingZonesForLeague({ leagueName: "Eerste Divisie" });
+    expect(standingZoneForRank(1, 20, zones)).toBe("promotion");
+    expect(standingZoneForRank(2, 20, zones)).toBe("promotion_playoff");
+    expect(standingZoneForRank(8, 20, zones)).toBe("promotion_playoff");
+    expect(standingZoneForRank(9, 20, zones)).toBeNull();
+    expect(standingZoneLabel("promotion", "Championship")).toBe(
+      "Promotion to Premier League"
+    );
+    expect(standingZoneLabel("promotion", "Eerste Divisie")).toBe(
+      "Promotion to Eredivisie"
+    );
   });
 });

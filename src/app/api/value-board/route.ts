@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
+import { featuresForTest } from "@/lib/billing/entitlements-pure";
 import { loadValueBoardCached } from "@/lib/value-opportunities/board-load-cached";
+import { redactValueBoardPayload } from "@/lib/value-opportunities/redact-board";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 
 export const runtime = "nodejs";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 /**
  * GET /api/value-board
@@ -13,6 +16,14 @@ export const revalidate = 60;
  * Does not call PropLine.
  */
 export async function GET(req: Request) {
+  const guard = await guardProductApi(req, {
+    route: "/api/value-board",
+    limit: 30,
+    windowMs: 60_000,
+    allowUnpaidPartial: true,
+  });
+  if (!guard.ok) return guard.response;
+
   try {
     const { searchParams } = new URL(req.url);
     const windowHoursRaw = Number(searchParams.get("windowHours") ?? "168");
@@ -40,9 +51,14 @@ export async function GET(req: Request) {
       leagueSmId,
     });
 
-    return NextResponse.json(payload, {
+    const features =
+      guard.entitlements.effectiveTier === "free"
+        ? featuresForTest("pulse")
+        : guard.entitlements.features;
+
+    return NextResponse.json(redactValueBoardPayload(payload, features), {
       headers: {
-        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
+        "Cache-Control": "private, no-store",
       },
     });
   } catch (err) {

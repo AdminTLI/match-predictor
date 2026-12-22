@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-13T19:46:58.890Z",
+  "from": "2026-12-01",
+  "n": 51,
+  "pending": 7,
+  "wins": 38,
+  "losses": 13,
+  "hitRate": 0.7450980392156863,
+  "staked": 127.5,
+  "pnl": 23.37,
+  "roi": 0.18329411764705883,
+  "avgOdds": 1.6156862745098044,
+  "shortOddsShare": 0.19607843137254902,
+  "stackedMatches": 18,
+  "stackedExamples": [
+    {
+      "match": "Liverpool|Sunderland|2 Dec 26",
+      "n": 3
+    },
+    {
+      "match": "Aston Villa|Everton|2 Dec 26",
+      "n": 3
+    },
+    {
+      "match": "Hull City|Nottingham Forest|2 Dec 26",
+      "n": 3
+    },
+    {
+      "match": "Frosinone|Inter Milan|5 Dec 26",
+      "n": 3
+    },
+    {
+      "match": "Tottenham|Arsenal|6 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "Elversberg|VfB Stuttgart|6 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "SC Heerenveen|SC Cambuur|6 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "Go Ahead Eagles|FC Twente|6 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "Den Bosch|Jong Ajax|6 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "Real Betis|Athletico Madrid|6 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "Fiorentina|Cagliari|7 Dec 26",
+      "n": 2
+    },
+    {
+      "match": "Vitesse|Helmond|12 Dec 26",
+      "n": 2
+    }
+  ],
+  "walkforward": "4191 priced lines from 1 Dec",
+  "advice": [
+    "Cap correlated EH/AH on the same match (18 stacked tickets from 1 Dec).",
+    "Your 51 settled rows: 38W/13L, 74.5% hit, +18.3% ROI on €2.50. Rel≥70 on the Dec walk-forward (n=23) printed 87% hit and +24% ROI; Rel≥60 (n=67) was roughly flat.",
+    "Drop duplicate selections. Do not raise stake size on this two-week sample.",
+    "Min odds 1.40 is a small insurance vs 1.20-1.35 favorite covers, not a must if Rel≥70 is on."
+  ]
+}

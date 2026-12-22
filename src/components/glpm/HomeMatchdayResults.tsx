@@ -13,7 +13,14 @@ import {
   MatchStatusPillCompact,
 } from "./live-scores/MatchDetailBody";
 
-function FinishedMatchSummary({ match }: { match: LiveScoreMatch }) {
+function FinishedMatchSummary({
+  match,
+  variant = "app",
+}: {
+  match: LiveScoreMatch;
+  variant?: "app" | "marketing";
+}) {
+  const hidePortfolio = variant === "marketing";
   const [open, setOpen] = useState(false);
 
   return (
@@ -24,7 +31,9 @@ function FinishedMatchSummary({ match }: { match: LiveScoreMatch }) {
       >
         <button
           type="button"
-          className="flex w-full flex-1 flex-col px-2.5 pt-2.5 pb-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+          className={`flex w-full flex-1 flex-col px-2.5 pt-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 ${
+            hidePortfolio ? "pb-2.5" : "pb-1.5"
+          }`}
           onClick={() => setOpen(true)}
         >
           <div className="flex items-center justify-center gap-1.5">
@@ -47,13 +56,15 @@ function FinishedMatchSummary({ match }: { match: LiveScoreMatch }) {
           </p>
           <p className="mt-1 truncate text-center text-[10px] text-muted">{match.leagueName}</p>
         </button>
-        <MatchEventBadge
-          matchSmId={match.matchSmId}
-          matchPhase="finished"
-          liveHomeScore={match.homeScore}
-          liveAwayScore={match.awayScore}
-          className="flex justify-center px-2 pb-2.5"
-        />
+        {hidePortfolio ? null : (
+          <MatchEventBadge
+            matchSmId={match.matchSmId}
+            matchPhase="finished"
+            liveHomeScore={match.homeScore}
+            liveAwayScore={match.awayScore}
+            className="flex justify-center px-2 pb-2.5"
+          />
+        )}
       </article>
 
       <SheetOverlay
@@ -62,7 +73,7 @@ function FinishedMatchSummary({ match }: { match: LiveScoreMatch }) {
         title={`${match.homeTeamName} ${match.homeScore} - ${match.awayScore} ${match.awayTeamName}`}
         hideHeader
       >
-        <MatchDetailBody match={match} phase="finished" />
+        <MatchDetailBody match={match} phase="finished" variant={variant} />
       </SheetOverlay>
     </>
   );
@@ -71,16 +82,20 @@ function FinishedMatchSummary({ match }: { match: LiveScoreMatch }) {
 function YesterdayScoreChip({
   match,
   onOpen,
+  hidePortfolio = false,
 }: {
   match: LiveScoreMatch;
   onOpen: () => void;
+  hidePortfolio?: boolean;
 }) {
   return (
     <article className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-glass-border bg-surface/50 transition hover:bg-surface/80">
       <button
         type="button"
         onClick={onOpen}
-        className="w-full flex-1 px-3 pt-3 pb-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+        className={`w-full flex-1 px-3 pt-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 ${
+          hidePortfolio ? "pb-2.5" : "pb-1.5"
+        }`}
         aria-label={`${match.leagueName}: ${match.homeTeamName} ${match.homeScore} - ${match.awayScore} ${match.awayTeamName}. Open match details.`}
       >
         <p className="flex items-center justify-center gap-1 truncate text-[10px] font-semibold uppercase tracking-wide text-muted">
@@ -101,13 +116,15 @@ function YesterdayScoreChip({
         </p>
         <p className="truncate text-center text-[11px] leading-snug text-muted">{match.awayTeamName}</p>
       </button>
-      <MatchEventBadge
-        matchSmId={match.matchSmId}
-        matchPhase="finished"
-        liveHomeScore={match.homeScore}
-        liveAwayScore={match.awayScore}
-        className="flex justify-center px-2 pb-2.5"
-      />
+      {hidePortfolio ? null : (
+        <MatchEventBadge
+          matchSmId={match.matchSmId}
+          matchPhase="finished"
+          liveHomeScore={match.homeScore}
+          liveAwayScore={match.awayScore}
+          className="flex justify-center px-2 pb-2.5"
+        />
+      )}
     </article>
   );
 }
@@ -160,7 +177,7 @@ export function HomeMatchdayResults({
           >
             {finishedToday.map((match) => (
               <li key={match.matchSmId} className="home-live-league-rail-card">
-                <FinishedMatchSummary match={match} />
+                <FinishedMatchSummary match={match} variant={variant} />
               </li>
             ))}
           </HorizontalScrollRail>
@@ -184,6 +201,7 @@ export function HomeMatchdayResults({
               <li key={match.matchSmId} className="home-results-rail-card">
                 <YesterdayScoreChip
                   match={match}
+                  hidePortfolio={isMarketing}
                   onOpen={() => setSelectedYesterdayId(match.matchSmId)}
                 />
               </li>
@@ -200,7 +218,11 @@ export function HomeMatchdayResults({
             hideHeader
           >
             {selectedYesterday ? (
-              <MatchDetailBody match={selectedYesterday} phase="finished" />
+              <MatchDetailBody
+                match={selectedYesterday}
+                phase="finished"
+                variant={variant}
+              />
             ) : null}
           </SheetOverlay>
         </section>

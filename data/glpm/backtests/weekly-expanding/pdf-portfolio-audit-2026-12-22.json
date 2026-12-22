@@ -1,0 +1,530 @@
+{
+  "generatedAt": "2026-12-22T19:04:20.648Z",
+  "admin": {
+    "adminAccounts": 2,
+    "follows": 17,
+    "slipItems": 2,
+    "positions": 29,
+    "summary": {
+      "counts": {
+        "open": 0,
+        "settled": 29,
+        "archived": 0,
+        "total": 29
+      },
+      "openStake": 0,
+      "settledStake": 42.5,
+      "settledPnl": -5.1850000000000005,
+      "hitRate": 0.5517241379310345,
+      "roi": -0.12200000000000001,
+      "byLeague": [
+        {
+          "key": "384",
+          "label": "Serie A",
+          "count": 11,
+          "stake": 17,
+          "pnl": 8.48,
+          "hits": 11,
+          "settled": 11,
+          "hitRate": 1
+        },
+        {
+          "key": "564",
+          "label": "La Liga",
+          "count": 10,
+          "stake": 13,
+          "pnl": -3.0849999999999995,
+          "hits": 4,
+          "settled": 10,
+          "hitRate": 0.4
+        },
+        {
+          "key": "74",
+          "label": "Eerste Divisie",
+          "count": 3,
+          "stake": 6,
+          "pnl": -6,
+          "hits": 0,
+          "settled": 3,
+          "hitRate": 0
+        },
+        {
+          "key": "8",
+          "label": "Premier League",
+          "count": 2,
+          "stake": 2,
+          "pnl": -2,
+          "hits": 0,
+          "settled": 2,
+          "hitRate": 0
+        },
+        {
+          "key": "82",
+          "label": "Bundesliga",
+          "count": 2,
+          "stake": 3.5,
+          "pnl": -3.5,
+          "hits": 0,
+          "settled": 2,
+          "hitRate": 0
+        },
+        {
+          "key": "72",
+          "label": "Eredivisie",
+          "count": 1,
+          "stake": 1,
+          "pnl": 0.9199999999999999,
+          "hits": 1,
+          "settled": 1,
+          "hitRate": 1
+        }
+      ],
+      "byFamily": [
+        {
+          "key": "European handicap",
+          "label": "European handicap",
+          "count": 17,
+          "stake": 21.5,
+          "pnl": -3.4600000000000004,
+          "hits": 9,
+          "settled": 17,
+          "hitRate": 0.5294117647058824
+        },
+        {
+          "key": "Asian handicap",
+          "label": "Asian handicap",
+          "count": 11,
+          "stake": 18.5,
+          "pnl": 0.7750000000000004,
+          "hits": 7,
+          "settled": 11,
+          "hitRate": 0.6363636363636364
+        },
+        {
+          "key": "Double chance",
+          "label": "Double chance",
+          "count": 1,
+          "stake": 2.5,
+          "pnl": -2.5,
+          "hits": 0,
+          "settled": 1,
+          "hitRate": 0
+        }
+      ],
+      "byBookmaker": [
+        {
+          "key": "toto",
+          "label": "Toto",
+          "count": 29,
+          "stake": 42.5,
+          "pnl": -5.1850000000000005,
+          "hits": 16,
+          "settled": 29,
+          "hitRate": 0.5517241379310345
+        }
+      ]
+    },
+    "audit": {
+      "checkedSettled": 29,
+      "hitMismatch": 0,
+      "pnlMismatch": 0,
+      "scoreMismatch": 0,
+      "unsettledFinished": 0,
+      "unsupported": 0,
+      "issues": [],
+      "issueCount": 0
+    }
+  },
+  "platform": {
+    "total": 89,
+    "open": 0,
+    "settled": 89,
+    "void": 0,
+    "firstQualifiedAt": "2026-12-02T19:30:00+00:00",
+    "lastQualifiedAt": "2026-12-19T14:00:51.258+00:00",
+    "firstSettledAt": "2026-12-02T19:30:00+00:00",
+    "lastSettledAt": "2026-12-20T14:53:21.562+00:00",
+    "aggregate": {
+      "settled": 89,
+      "hits": 59,
+      "hitRate": 0.6629213483146067,
+      "settledStake": 89,
+      "settledPnl": 5.2799999999999985,
+      "roi": 0.059325842696629195,
+      "openCount": 0,
+      "avgOdds": 1.6628089887640456
+    },
+    "qualifyFails": 0,
+    "qualifyFailSamples": [],
+    "stakeFails": 0,
+    "stackedMatchCount": 28,
+    "stackedPickCount": 72,
+    "maxPicksOnOneMatch": 5,
+    "stackedSettledMatches": 28,
+    "byLeague": {
+      "Serie A": {
+        "n": 24,
+        "hits": 20,
+        "hitRate": 0.8333333333333334,
+        "pnl": 8.159999999999998,
+        "roi": 0.3399999999999999
+      },
+      "La Liga": {
+        "n": 19,
+        "hits": 9,
+        "hitRate": 0.47368421052631576,
+        "pnl": -3.1400000000000006,
+        "roi": -0.16526315789473686
+      },
+      "Eerste Divisie": {
+        "n": 17,
+        "hits": 8,
+        "hitRate": 0.47058823529411764,
+        "pnl": -5.01,
+        "roi": -0.29470588235294115
+      },
+      "Premier League": {
+        "n": 13,
+        "hits": 8,
+        "hitRate": 0.6153846153846154,
+        "pnl": -0.9999999999999996,
+        "roi": -0.07692307692307689
+      },
+      "Bundesliga": {
+        "n": 7,
+        "hits": 7,
+        "hitRate": 1,
+        "pnl": 3.9999999999999996,
+        "roi": 0.5714285714285714
+      },
+      "Eredivisie": {
+        "n": 6,
+        "hits": 4,
+        "hitRate": 0.6666666666666666,
+        "pnl": 0.71,
+        "roi": 0.11833333333333333
+      },
+      "Championship": {
+        "n": 3,
+        "hits": 3,
+        "hitRate": 1,
+        "pnl": 1.56,
+        "roi": 0.52
+      }
+    },
+    "byFamily": {
+      "European handicap": {
+        "n": 49,
+        "hits": 34,
+        "hitRate": 0.6938775510204082,
+        "pnl": 3.91,
+        "roi": 0.07979591836734694
+      },
+      "Asian handicap": {
+        "n": 32,
+        "hits": 20,
+        "hitRate": 0.625,
+        "pnl": 1.6900000000000002,
+        "roi": 0.052812500000000005
+      },
+      "Double chance": {
+        "n": 4,
+        "hits": 2,
+        "hitRate": 0.5,
+        "pnl": -0.5800000000000001,
+        "roi": -0.14500000000000002
+      },
+      "Goals O/U": {
+        "n": 4,
+        "hits": 3,
+        "hitRate": 0.75,
+        "pnl": 0.26,
+        "roi": 0.065
+      }
+    },
+    "weekly": {
+      "2026-11-30": {
+        "n": 38,
+        "hits": 32,
+        "pnl": 13.59,
+        "hitRate": 0.8421052631578947,
+        "roi": 0.3576315789473684
+      },
+      "2026-12-07": {
+        "n": 37,
+        "hits": 17,
+        "pnl": -9.75,
+        "hitRate": 0.4594594594594595,
+        "roi": -0.2635135135135135
+      },
+      "2026-12-14": {
+        "n": 14,
+        "hits": 10,
+        "pnl": 1.4400000000000004,
+        "hitRate": 0.7142857142857143,
+        "roi": 0.10285714285714288
+      }
+    },
+    "audit": {
+      "checkedSettled": 89,
+      "hitMismatch": 5,
+      "pnlMismatch": 5,
+      "scoreMismatch": 25,
+      "unsettledFinished": 0,
+      "unsupported": 0,
+      "issues": [
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19713475,
+          "rowId": "eh--2-a",
+          "stored": "0-1",
+          "actual": "2-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19713475,
+          "rowId": "ah-away--1.5",
+          "stored": "0-1",
+          "actual": "2-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19732591,
+          "rowId": "eh--2-a",
+          "stored": "0-1",
+          "actual": "1-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19732591,
+          "rowId": "ah-away--1.5",
+          "stored": "0-1",
+          "actual": "1-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19713474,
+          "rowId": "eh--3-a",
+          "stored": "1-1",
+          "actual": "3-3"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19714565,
+          "rowId": "ah-away--1.5",
+          "stored": "0-0",
+          "actual": "2-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19732585,
+          "rowId": "eh--3-a",
+          "stored": "0-0",
+          "actual": "5-0"
+        },
+        {
+          "kind": "hit_mismatch",
+          "matchSmId": 19732585,
+          "rowId": "eh--3-a",
+          "storedHit": true,
+          "recomputedHit": false,
+          "score": "5-0"
+        },
+        {
+          "kind": "pnl_mismatch",
+          "matchSmId": 19732585,
+          "rowId": "eh--3-a",
+          "storedPnl": 0.74,
+          "expectedPnl": -1
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19713473,
+          "rowId": "eh--3-a",
+          "stored": "1-0",
+          "actual": "1-2"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715828,
+          "rowId": "ah-away--1.5",
+          "stored": "3-0",
+          "actual": "4-0"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715834,
+          "rowId": "eh--3-a",
+          "stored": "3-0",
+          "actual": "4-0"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715837,
+          "rowId": "ou-over-0.5",
+          "stored": "4-1",
+          "actual": "6-2"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715828,
+          "rowId": "dc-x2",
+          "stored": "3-0",
+          "actual": "4-0"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715828,
+          "rowId": "eh--2-a",
+          "stored": "3-0",
+          "actual": "4-0"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715828,
+          "rowId": "eh--1-a",
+          "stored": "3-0",
+          "actual": "4-0"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715828,
+          "rowId": "ah-away--0.5",
+          "stored": "3-0",
+          "actual": "4-0"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19732591,
+          "rowId": "eh--3-a",
+          "stored": "0-1",
+          "actual": "1-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19735082,
+          "rowId": "eh-2-h",
+          "stored": "0-0",
+          "actual": "0-3"
+        },
+        {
+          "kind": "hit_mismatch",
+          "matchSmId": 19735082,
+          "rowId": "eh-2-h",
+          "storedHit": true,
+          "recomputedHit": false,
+          "score": "0-3"
+        },
+        {
+          "kind": "pnl_mismatch",
+          "matchSmId": 19735082,
+          "rowId": "eh-2-h",
+          "storedPnl": 0.41999999999999993,
+          "expectedPnl": -1
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19735082,
+          "rowId": "ah-home-1.5",
+          "stored": "0-0",
+          "actual": "0-3"
+        },
+        {
+          "kind": "hit_mismatch",
+          "matchSmId": 19735082,
+          "rowId": "ah-home-1.5",
+          "storedHit": true,
+          "recomputedHit": false,
+          "score": "0-3"
+        },
+        {
+          "kind": "pnl_mismatch",
+          "matchSmId": 19735082,
+          "rowId": "ah-home-1.5",
+          "storedPnl": 0.41999999999999993,
+          "expectedPnl": -1
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19713473,
+          "rowId": "eh--2-a",
+          "stored": "1-0",
+          "actual": "1-2"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19713473,
+          "rowId": "ah-away--1.5",
+          "stored": "1-0",
+          "actual": "1-2"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19722046,
+          "rowId": "eh--3-a",
+          "stored": "0-0",
+          "actual": "2-1"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19728907,
+          "rowId": "ah-away--1.5",
+          "stored": "0-0",
+          "actual": "3-2"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19732578,
+          "rowId": "eh--3-a",
+          "stored": "2-0",
+          "actual": "3-0"
+        },
+        {
+          "kind": "hit_mismatch",
+          "matchSmId": 19732578,
+          "rowId": "eh--3-a",
+          "storedHit": true,
+          "recomputedHit": false,
+          "score": "3-0"
+        },
+        {
+          "kind": "pnl_mismatch",
+          "matchSmId": 19732578,
+          "rowId": "eh--3-a",
+          "storedPnl": 0.9299999999999999,
+          "expectedPnl": -1
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19728907,
+          "rowId": "eh--2-a",
+          "stored": "0-0",
+          "actual": "3-2"
+        },
+        {
+          "kind": "stored_score_mismatch",
+          "matchSmId": 19715819,
+          "rowId": "ou-over-0.5",
+          "stored": "0-0",
+          "actual": "2-3"
+        },
+        {
+          "kind": "hit_mismatch",
+          "matchSmId": 19715819,
+          "rowId": "ou-over-0.5",
+          "storedHit": false,
+          "recomputedHit": true,
+          "score": "2-3"
+        },
+        {
+          "kind": "pnl_mismatch",
+          "matchSmId": 19715819,
+          "rowId": "ou-over-0.5",
+          "storedPnl": -1,
+          "expectedPnl": 0.21999999999999997
+        }
+      ],
+      "issueCount": 35
+    }
+  }
+}

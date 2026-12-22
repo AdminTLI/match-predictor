@@ -11,6 +11,7 @@ import type {
 } from "@/lib/glpm/live-scores/types";
 import { FollowMatchButton } from "@/components/portfolio/FollowMatchButton";
 import { TrackedEventsPanel } from "@/components/portfolio/EventChips";
+import { matchClockLabel } from "@/lib/glpm/live-scores/clock";
 import { PredictedVsActualPanel } from "../PredictedVsActualPanel";
 import { TimelineEventIcon } from "./TimelineEventIcon";
 
@@ -509,10 +510,12 @@ function MatchMetricsStrip({
   home,
   away,
   title,
+  includeXg = true,
 }: {
   home: LiveScoreSideMetrics;
   away: LiveScoreSideMetrics;
   title: string;
+  includeXg?: boolean;
 }) {
   const rows: Array<{ label: string; home: string; away: string }> = [
     {
@@ -530,12 +533,14 @@ function MatchMetricsStrip({
       home: formatMetric(home.corners),
       away: formatMetric(away.corners),
     },
-    {
+  ];
+  if (includeXg) {
+    rows.push({
       label: "xG",
       home: formatMetric(home.xg, 2),
       away: formatMetric(away.xg, 2),
-    },
-  ];
+    });
+  }
 
   const hasAny = [home, away].some(
     (m) =>
@@ -543,7 +548,7 @@ function MatchMetricsStrip({
       m.shots != null ||
       m.shotsOnTarget != null ||
       m.corners != null ||
-      m.xg != null
+      (includeXg && m.xg != null)
   );
   if (!hasAny) return null;
 
@@ -568,17 +573,19 @@ function MatchMetricsStrip({
   );
 }
 
-/** Short clock labels so the live pill fits beside crests on narrow screens. */
-function compactLiveStatus(statusLabel: string): string {
+function compactFinishedStatus(statusLabel: string): string {
   const raw = statusLabel.trim();
   const lower = raw.toLowerCase();
-  if (lower === "1st half" || lower === "first half") return "1H";
-  if (lower === "2nd half" || lower === "second half") return "2H";
-  if (lower === "half time" || lower === "ht") return "HT";
   if (lower === "full time" || lower === "ft" || lower === "finished") return "FT";
-  if (lower === "et" || lower.startsWith("extra")) return "ET";
-  if (lower.includes("pen")) return "PEN";
-  if (lower === "live") return "LIVE";
+  if (lower === "et" || lower.startsWith("extra") || lower === "aet") return "AET";
+  if (
+    lower === "pen" ||
+    lower === "pens" ||
+    lower === "penalties" ||
+    lower === "after penalties"
+  ) {
+    return "Pens";
+  }
   return raw.length > 6 ? raw.slice(0, 5) : raw;
 }
 
@@ -591,13 +598,11 @@ function MatchStatusPill({
   phase: "live" | "finished";
   compact?: boolean;
 }) {
-  const statusShort = compactLiveStatus(match.statusLabel);
-  const clockAria =
-    phase === "live" && match.minute != null
-      ? `${match.statusLabel} ${match.minute}'`
-      : match.statusLabel;
+  const clock = matchClockLabel(match, phase);
+  const clockAria = clock;
 
   if (phase === "finished") {
+    const statusShort = compactFinishedStatus(match.statusLabel);
     return (
       <span
         className={`inline-flex items-center justify-center whitespace-nowrap rounded-full bg-slate-500/15 font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300 ${
@@ -625,17 +630,7 @@ function MatchStatusPill({
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-70" />
         <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.9)]" />
       </span>
-      <span className="tabular-nums">
-        {statusShort}
-        {match.minute != null ? (
-          <>
-            <span className="mx-0.5 text-rose-500/70 dark:text-rose-300/70" aria-hidden>
-              ·
-            </span>
-            {match.minute}&apos;
-          </>
-        ) : null}
-      </span>
+      <span className="tabular-nums">{clock}</span>
     </span>
   );
 }
@@ -663,10 +658,13 @@ export function MatchStatusPillCompact({
 export function MatchDetailBody({
   match,
   phase,
+  variant = "app",
 }: {
   match: LiveScoreMatch;
   phase: "live" | "finished";
+  variant?: "app" | "marketing";
 }) {
+  const hidePortfolio = variant === "marketing";
   const metrics = metricsFromMatch(match);
 
   return (
@@ -674,7 +672,7 @@ export function MatchDetailBody({
       <div className="relative">
         <div
           className={`min-w-0 space-y-1.5 text-center ${
-            phase === "finished" ? "px-1" : "px-10"
+            phase === "finished" || hidePortfolio ? "px-1" : "px-10"
           }`}
         >
           <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
@@ -687,7 +685,7 @@ export function MatchDetailBody({
             {match.roundLabel}
           </p>
         </div>
-        {phase !== "finished" ? (
+        {phase !== "finished" && !hidePortfolio ? (
           <div className="absolute right-0 top-0">
             <FollowMatchButton compact match={followInput(match)} allowFollow />
           </div>
@@ -724,12 +722,14 @@ export function MatchDetailBody({
         complete={phase === "finished"}
       />
 
-      <TrackedEventsPanel
-        matchSmId={match.matchSmId}
-        matchPhase={phase}
-        liveHomeScore={match.homeScore}
-        liveAwayScore={match.awayScore}
-      />
+      {hidePortfolio ? null : (
+        <TrackedEventsPanel
+          matchSmId={match.matchSmId}
+          matchPhase={phase}
+          liveHomeScore={match.homeScore}
+          liveAwayScore={match.awayScore}
+        />
+      )}
 
       <EventDetailsList
         events={match.timeline}
@@ -740,6 +740,9 @@ export function MatchDetailBody({
         home={metrics.home}
         away={metrics.away}
         title={phase === "finished" ? "Match stats" : "Live match stats"}
+        includeXg={
+          phase === "finished" || metrics.home.xg != null || metrics.away.xg != null
+        }
       />
 
       {phase === "finished" ? <PredictedVsActualPanel match={match} /> : null}

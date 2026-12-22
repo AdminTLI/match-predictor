@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { HomeLeagueTabs } from "@/components/glpm/HomeLeagueTabs";
 import type { GlpmStandingRow } from "@/lib/glpm/hub-types";
 import {
   standingZoneForRank,
+  standingZoneLabel,
   standingZonesForLeague,
   type StandingZoneKind,
 } from "@/lib/glpm/standings-zones";
@@ -25,18 +27,17 @@ const ZONE_ROW_CLASS: Record<StandingZoneKind, string> = {
     "bg-orange-500/10 dark:bg-orange-400/15 shadow-[inset_3px_0_0_0] shadow-orange-500/50",
   conference_league:
     "bg-emerald-500/10 dark:bg-emerald-400/15 shadow-[inset_3px_0_0_0] shadow-emerald-500/50",
+  promotion:
+    "bg-violet-500/10 dark:bg-violet-400/15 shadow-[inset_3px_0_0_0] shadow-violet-500/50",
+  promotion_playoff:
+    "bg-amber-500/10 dark:bg-amber-400/15 shadow-[inset_3px_0_0_0] shadow-amber-500/50",
   relegation:
     "bg-rose-500/10 dark:bg-rose-400/15 shadow-[inset_3px_0_0_0] shadow-rose-500/50",
 };
 
-const ZONE_LABEL: Record<StandingZoneKind, string> = {
-  champions_league: "UEFA Champions League",
-  europa_league: "UEFA Europa League",
-  conference_league: "UEFA Conference League",
-  relegation: "Relegation",
-};
-
 const ZONE_LEGEND: Array<{ kind: StandingZoneKind; swatch: string }> = [
+  { kind: "promotion", swatch: "bg-violet-500/40" },
+  { kind: "promotion_playoff", swatch: "bg-amber-500/40" },
   { kind: "champions_league", swatch: "bg-sky-500/40" },
   { kind: "europa_league", swatch: "bg-orange-500/40" },
   { kind: "conference_league", swatch: "bg-emerald-500/40" },
@@ -70,44 +71,50 @@ function FormDots({ form }: { form: GlpmStandingRow["form"] }) {
 function RankMovement({ row }: { row: GlpmStandingRow }) {
   const movement = row.rankMovement ?? "new";
   const places = Math.abs(row.rankDelta ?? 0);
+  const up = movement === "up" && places > 0;
+  const down = movement === "down" && places > 0;
 
-  if (movement === "up" && places > 0) {
-    return (
-      <span
-        className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"
-        aria-label={`Moved up ${places} ${places === 1 ? "place" : "places"}`}
-        title={`Up ${places}`}
-      >
-        <span aria-hidden="true">▲</span>
-        <span className="tabular-nums">{places}</span>
-      </span>
-    );
-  }
-
-  if (movement === "down" && places > 0) {
-    return (
-      <span
-        className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400"
-        aria-label={`Moved down ${places} ${places === 1 ? "place" : "places"}`}
-        title={`Down ${places}`}
-      >
-        <span aria-hidden="true">▼</span>
-        <span className="tabular-nums">{places}</span>
-      </span>
-    );
-  }
-
-  return null;
+  return (
+    <span
+      className={`inline-flex h-4 w-8 shrink-0 items-center gap-0.5 text-[10px] font-semibold ${
+        up
+          ? "text-emerald-600 dark:text-emerald-400"
+          : down
+            ? "text-rose-600 dark:text-rose-400"
+            : "invisible"
+      }`}
+      aria-hidden={!up && !down}
+      aria-label={
+        up
+          ? `Moved up ${places} ${places === 1 ? "place" : "places"}`
+          : down
+            ? `Moved down ${places} ${places === 1 ? "place" : "places"}`
+            : undefined
+      }
+      title={up ? `Up ${places}` : down ? `Down ${places}` : undefined}
+    >
+      <span aria-hidden="true">{down ? "▼" : "▲"}</span>
+      <span className="w-4 tabular-nums">{up || down ? places : 0}</span>
+    </span>
+  );
 }
 
 function StandingsZoneLegend({
+  leagueName,
   showEuropean,
+  showPromotion,
+  showPromotionPlayoff,
   showRelegation,
 }: {
+  leagueName: string;
   showEuropean: boolean;
+  showPromotion: boolean;
+  showPromotionPlayoff: boolean;
   showRelegation: boolean;
 }) {
   const items = ZONE_LEGEND.filter((item) => {
+    if (item.kind === "promotion") return showPromotion;
+    if (item.kind === "promotion_playoff") return showPromotionPlayoff;
     if (item.kind === "relegation") return showRelegation;
     return showEuropean;
   });
@@ -121,7 +128,7 @@ function StandingsZoneLegend({
             className={`inline-block h-2.5 w-2.5 rounded-sm ${item.swatch}`}
             aria-hidden="true"
           />
-          <span>{ZONE_LABEL[item.kind]}</span>
+          <span>{standingZoneLabel(item.kind, leagueName)}</span>
         </li>
       ))}
     </ul>
@@ -133,11 +140,13 @@ function StandingsTable({
   seasonId,
   competitionId,
   leagueName,
+  variant,
 }: {
   rows: GlpmStandingRow[];
   seasonId: number | null;
   competitionId: number | null;
   leagueName: string;
+  variant: "app" | "marketing";
 }) {
   if (!rows.length) {
     return (
@@ -151,29 +160,34 @@ function StandingsTable({
   const showEuropean = Boolean(
     zones.championsLeague || zones.europaLeague || zones.conferenceLeague
   );
+  const showPromotion = Boolean(zones.promotion);
+  const showPromotionPlayoff = Boolean(zones.promotionPlayoff);
   const showRelegation = zones.relegationPlaces > 0;
 
   return (
     <div>
       <StandingsZoneLegend
+        leagueName={leagueName}
         showEuropean={showEuropean}
+        showPromotion={showPromotion}
+        showPromotionPlayoff={showPromotionPlayoff}
         showRelegation={showRelegation}
       />
-      <div className="table-h-scroll overflow-hidden rounded-2xl border border-glass-border bg-surface/40">
-        <table className="w-full min-w-[36rem] text-left text-xs sm:text-sm">
+      <div className="table-h-scroll overflow-y-hidden rounded-2xl border border-glass-border bg-surface/40">
+        <table className="w-full min-w-[40rem] table-fixed text-left text-xs sm:text-sm">
           <thead>
             <tr className="border-b border-glass-border text-muted">
-              <th className="pb-2.5 pl-3 pr-2 pt-3 font-semibold">#</th>
+              <th className="w-[4.75rem] pb-2.5 pl-3 pr-1 pt-3 font-semibold">#</th>
               <th className="pb-2.5 pr-3 pt-3 font-semibold">Team</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">P</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">W</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">D</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">L</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">GF</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">GA</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">GD</th>
-              <th className="px-1 pb-2.5 pt-3 text-center font-semibold">Pts</th>
-              <th className="pb-2.5 pl-2 pt-3 font-semibold">Form</th>
+              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">P</th>
+              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">W</th>
+              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">D</th>
+              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">L</th>
+              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">GF</th>
+              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">GA</th>
+              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">GD</th>
+              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">Pts</th>
+              <th className="w-[5.75rem] pb-2.5 pl-2 pr-3 pt-3 font-semibold">Form</th>
             </tr>
           </thead>
           <tbody>
@@ -192,21 +206,28 @@ function StandingsTable({
                   className={`border-b border-glass-border/60 last:border-0 ${
                     zone ? ZONE_ROW_CLASS[zone] : ""
                   }`}
-                  title={zone ? ZONE_LABEL[zone] : undefined}
+                  title={zone ? standingZoneLabel(zone, leagueName) : undefined}
                 >
-                  <td className="py-2.5 pl-3 pr-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="tabular-nums text-muted">{row.rank}</span>
+                  <td className="w-[4.75rem] py-2.5 pl-3 pr-1">
+                    <span className="flex items-center gap-1">
+                      <span className="w-5 shrink-0 tabular-nums text-muted">{row.rank}</span>
                       <RankMovement row={row} />
                     </span>
                   </td>
-                  <td className="py-2.5 pr-3">
-                    <Link
-                      href={compareHref}
-                      className="whitespace-nowrap font-semibold text-foreground hover:text-primary hover:underline"
-                    >
-                      {row.teamName}
-                    </Link>
+                  <td className="min-w-0 py-2.5 pr-3">
+                    {variant === "marketing" ? (
+                      <span className="block truncate font-semibold text-foreground" title={row.teamName}>
+                        {row.teamName}
+                      </span>
+                    ) : (
+                      <Link
+                        href={compareHref}
+                        className="block truncate font-semibold text-foreground hover:text-primary hover:underline"
+                        title={row.teamName}
+                      >
+                        {row.teamName}
+                      </Link>
+                    )}
                   </td>
                   <td className="px-1 py-2.5 text-center tabular-nums">{row.played}</td>
                   <td className="px-1 py-2.5 text-center tabular-nums">{row.won}</td>
@@ -233,20 +254,45 @@ function StandingsTable({
 
 export function HomeLeagueStandingsPanel({
   leagues,
+  variant = "app",
 }: {
   leagues: HomeStandingsLeague[];
+  /** Marketing home: signup CTA instead of League xG hub link. */
+  variant?: "app" | "marketing";
 }) {
   const tabs = leagues.map((l) => ({ id: l.leagueName, label: l.leagueName }));
   const [activeId, setActiveId] = useState(tabs[0]?.id ?? "");
   const active = leagues.find((l) => l.leagueName === activeId) ?? leagues[0] ?? null;
+  const isMarketing = variant === "marketing";
+  const hubHref =
+    active?.competitionId != null
+      ? `/league?competitionId=${active.competitionId}${
+          active.seasonId != null ? `&seasonId=${active.seasonId}` : ""
+        }`
+      : "/league";
 
   return (
     <div className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="type-section-title">League Standings</h2>
-        {active?.seasonName ? (
-          <p className="text-xs text-muted">{active.seasonName}</p>
-        ) : null}
+        <div>
+          <h2 className="type-section-title">League Standings</h2>
+          {active?.seasonName ? (
+            <p className="mt-1 text-xs text-muted">{active.seasonName}</p>
+          ) : null}
+        </div>
+        {isMarketing ? (
+          <Link
+            href="/beta"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+          >
+            <Lock className="h-3.5 w-3.5" aria-hidden />
+            Unlock League xG
+          </Link>
+        ) : (
+          <Link href={hubHref} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+            League xG →
+          </Link>
+        )}
       </div>
       {tabs.length ? (
         <HomeLeagueTabs
@@ -265,6 +311,7 @@ export function HomeLeagueStandingsPanel({
             seasonId={active.seasonId}
             competitionId={active.competitionId}
             leagueName={active.leagueName}
+            variant={variant}
           />
         ) : (
           <p className="text-sm text-muted">No standings available yet.</p>

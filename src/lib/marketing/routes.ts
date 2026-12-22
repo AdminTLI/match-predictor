@@ -16,11 +16,13 @@ export const MARKETING_PATHS = [
   "/guides",
   "/tools",
   "/leagues",
+  "/beta",
   "/signup",
   "/login",
   "/terms",
   "/privacy",
   "/disclaimer",
+  "/cookies",
 ] as const;
 
 export type MarketingPath = (typeof MARKETING_PATHS)[number];
@@ -39,7 +41,7 @@ export function isMarketingPath(pathname: string): boolean {
   return false;
 }
 
-/** Indexable marketing URLs for sitemap (excludes login/signup). */
+/** Indexable marketing URLs for sitemap (excludes login and legacy signup). */
 export function getIndexableMarketingPaths(): string[] {
   const paths = [
     "/",
@@ -55,9 +57,11 @@ export function getIndexableMarketingPaths(): string[] {
     "/guides",
     "/tools",
     "/leagues",
+    "/beta",
     "/terms",
     "/privacy",
     "/disclaimer",
+    "/cookies",
     ...GUIDE_PAGES.map((guide) => `/guides/${guide.slug}`),
     ...TOOL_PAGES.map((tool) => `/tools/${tool.slug}`),
     ...LEAGUE_PAGES.map((league) => `/leagues/${league.slug}`),
@@ -114,6 +118,7 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
   { href: "/league", label: "xG" },
   { href: "/value", label: "Value" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/billing", label: "Billing" },
   {
     label: "Tournaments",
     children: [
@@ -139,6 +144,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: "/league", label: "xG" },
       { href: "/value", label: "Value board" },
       { href: "/portfolio", label: "Portfolio" },
+      { href: "/billing", label: "Billing" },
       { href: "/predictions", label: "History" },
       { href: "/reports", label: "Reports" },
     ],
@@ -172,7 +178,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: "/about", label: "About" },
       { href: "/pricing", label: "Pricing" },
       { href: "/faq", label: "FAQ" },
-      { href: "/signup", label: "Sign up" },
+      { href: "/beta", label: "Join Beta" },
       { href: "/login", label: "Sign in" },
     ],
   },
@@ -180,7 +186,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     title: "Legal",
     links: [
       { href: "/privacy", label: "Privacy policy" },
-      { href: "/terms", label: "Terms & conditions" },
+      { href: "/terms", label: "Terms of Use" },
+      { href: "/cookies", label: "Cookie notice" },
       { href: "/disclaimer", label: "Disclaimer" },
     ],
   },

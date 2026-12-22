@@ -60,7 +60,7 @@ const VO_POINTS = [
   "Confidence tiers calibrated from locked historical evaluations (Strong / Moderate / Weak / None style language).",
   "Edge vs book when prices are available - informational, not a stake order.",
   "Fractional Kelly-style sizing language with bankroll caps - you decide whether to act.",
-  "Bet / Watch / Pass actions as a triage filter, not advice to wager.",
+  "Flag / Watch / Pass actions as a triage filter, not advice to wager.",
 ];
 
 export default function MethodologyPage() {
@@ -82,8 +82,8 @@ export default function MethodologyPage() {
       <section className="mt-12 max-w-3xl space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
         <h2 className="text-xl font-bold text-foreground">Who, how, and why</h2>
         <p>
-          <span className="font-semibold text-foreground">Who:</span> {BRAND_NAME} is built by
-          Tradelink International for adults researching club football markets. Contact{" "}
+          <span className="font-semibold text-foreground">Who:</span> {BRAND_NAME} is operated from
+          Breda, The Netherlands, for adults researching club football markets. Contact{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary underline">
             {CONTACT_EMAIL}
           </a>

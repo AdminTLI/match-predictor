@@ -99,8 +99,9 @@ export function XgCompletenessPanel({
       title="xG Completeness"
       tip={
         <p>
-          Share of finished fixtures with real (non-proxy) xG from SportMonks,
-          Understat, Wyscout, or xGscore HTML/MHTML uploads. Pass bar is{" "}
+          Share of finished fixtures with real (non-proxy) xG on both teams from
+          SportMonks, Understat, Wyscout, xGscore, or FootyStats HTML. Pass bar
+          is{" "}
           {Math.round(kpis.passBar * 100)}%. Expand a league to see which
           gameweeks still need xG.
         </p>

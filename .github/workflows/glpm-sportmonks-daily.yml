@@ -10,8 +10,10 @@ name: GLPM SportMonks daily sync
 # SM returns data; schedules cron skips expected but preserve-on-reingest keeps
 # provider xG forever.
 #
-# Night refresh (refresh phase) trains engines, runs glpm:backfill-vs-style for
-# CX style-lift charts, then force-writes upcoming GLPM prediction snapshots.
+# Night refresh (refresh phase) trains engines for every product season with
+# finished matches (full season tables, not a subsample), overlays stored xG
+# from SportMonks plus manual imports, runs glpm:backfill-vs-style for CX
+# style-lift charts, then force-writes upcoming GLPM prediction snapshots.
 #
 # Required secrets:
 #   SPORTMONKS_API_TOKEN

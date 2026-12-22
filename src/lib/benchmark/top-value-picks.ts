@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
+import { PLATFORM_BENCHMARK_OVR_MIN } from "@/lib/benchmark/constants";
 import {
   benchmarkServiceClient,
   type PlatformBenchmarkPickRow,
@@ -8,6 +9,7 @@ import {
   invalidateValueBoardProcessCache,
   loadValueBoardCached,
 } from "@/lib/value-opportunities/board-load-cached";
+import type { ValueBoardRow } from "@/lib/value-opportunities/board-load";
 
 export type PlatformTopValuePick = {
   matchSmId: number;
@@ -80,35 +82,75 @@ export async function loadTopPlatformValuePicks(
   );
 }
 
+export type TopValueBoardRow = Pick<
+  ValueBoardRow,
+  | "matchSmId"
+  | "homeTeam"
+  | "awayTeam"
+  | "kickoffAt"
+  | "market"
+  | "family"
+  | "bookOdds"
+  | "ovrScore"
+  | "reliabilityScore"
+  | "rowId"
+>;
+
+function boardRowToTopPick(row: TopValueBoardRow): PlatformTopValuePick {
+  const ovr = row.ovrScore ?? 0;
+  const rel = row.reliabilityScore ?? 0;
+  return {
+    matchSmId: row.matchSmId,
+    homeTeamName: row.homeTeam,
+    awayTeamName: row.awayTeam,
+    kickoffAt: row.kickoffAt,
+    marketLabel: row.market,
+    family: row.family,
+    bookOdds: row.bookOdds ?? 0,
+    ovrScore: ovr,
+    reliabilityScore: rel,
+    combinedScore: ovr + rel,
+    rowId: row.rowId,
+  };
+}
+
+function isPricedBoardRow(row: TopValueBoardRow): boolean {
+  return (
+    row.bookOdds != null && Number.isFinite(row.bookOdds) && row.bookOdds > 1
+  );
+}
+
 /**
- * Top qualifying rows from the live Value Board (OVR ≥ 70, Rel ≥ 60).
+ * Rank live board rows for the home / marketing teaser.
+ * Prefer platform-qualifying picks (OVR ≥ 70, Rel ≥ 60). When none qualify,
+ * still surface the strongest priced rows so the teaser is not blank.
+ */
+export function selectTopValuePicksFromBoardRows(
+  rows: TopValueBoardRow[],
+  limit = 5
+): PlatformTopValuePick[] {
+  const priced = rows.filter(isPricedBoardRow);
+  const qualifying = priced.filter(qualifiesForPlatformBenchmark);
+  const highOvr = priced.filter(
+    (row) => (row.ovrScore ?? 0) >= PLATFORM_BENCHMARK_OVR_MIN
+  );
+  const pool = qualifying.length
+    ? qualifying
+    : highOvr.length
+      ? highOvr
+      : priced;
+  return rankTopValuePicks(pool.map(boardRowToTopPick), limit);
+}
+
+/**
+ * Top rows from the live Value Board, ranked by OVR + Reliability.
  * Used to build the home / marketing teaser after odds warm crons.
  */
 export async function loadTopValuePicksFromBoard(
   limit = 5
 ): Promise<PlatformTopValuePick[]> {
   const board = await loadValueBoardCached({});
-  const picks = board.rows
-    .filter(qualifiesForPlatformBenchmark)
-    .map((row) => {
-      const ovr = row.ovrScore ?? 0;
-      const rel = row.reliabilityScore ?? 0;
-      return {
-        matchSmId: row.matchSmId,
-        homeTeamName: row.homeTeam,
-        awayTeamName: row.awayTeam,
-        kickoffAt: row.kickoffAt,
-        marketLabel: row.market,
-        family: row.family,
-        bookOdds: row.bookOdds ?? 0,
-        ovrScore: ovr,
-        reliabilityScore: rel,
-        combinedScore: ovr + rel,
-        rowId: row.rowId,
-      };
-    });
-
-  const ranked = rankTopValuePicks(picks, limit);
+  const ranked = selectTopValuePicksFromBoardRows(board.rows, limit);
   if (ranked.length) return ranked;
   return loadTopPlatformValuePicks(limit);
 }
@@ -121,7 +163,7 @@ export function loadTopValuePicksCached(limit = 5): Promise<PlatformTopValuePick
   const safeLimit = Math.max(1, Math.min(limit, 10));
   return unstable_cache(
     async () => loadTopValuePicksFromBoard(safeLimit),
-    ["value-top-picks-v1", String(safeLimit)],
+    ["value-top-picks-v2", String(safeLimit)],
     {
       revalidate: 6 * 60 * 60,
       tags: [VALUE_TOP_PICKS_CACHE_TAG, "value-board"],
@@ -154,9 +196,12 @@ export function revalidateValueTopPicksCaches(opts?: {
 export function isOraclePlanAccess(input: {
   plan: string | null | undefined;
   role: string | null | undefined;
+  /** Prefer billing effective tier when available (intro maps to oracle). */
+  effectiveTier?: string | null | undefined;
 }): boolean {
   if (input.role === "admin") return true;
-  return String(input.plan ?? "").toLowerCase() === "oracle";
+  const tier = String(input.effectiveTier ?? input.plan ?? "").toLowerCase();
+  return tier === "oracle";
 }
 
 function rankTopValuePicks(

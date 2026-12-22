@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/require-session";
 import { SOCCERDATA_SOURCE_CATALOG } from "@/lib/api/soccerdata/registry";
 import {
   getSoccerdataCacheDir,
@@ -7,7 +8,10 @@ import {
   isSoccerdataEnabled,
 } from "@/lib/config/soccerdata";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const auth = await requireAdmin(request);
+  if (!auth.ok) return auth.response;
+
   return NextResponse.json({
     enabled: isSoccerdataEnabled(),
     docsUrl: "https://soccerdata.readthedocs.io/en/latest/intro.html",

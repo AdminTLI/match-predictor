@@ -1,0 +1,143 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  ACTIVE_SUBSCRIPTION_STATUSES,
+  INTRO_ACCESS_DAYS,
+} from "@/lib/billing/config";
+import {
+  featuresForTest,
+  resolveEffectiveAccess,
+} from "@/lib/billing/entitlements-pure";
+import type {
+  BillingInterval,
+  PaidPlanTier,
+  SubscriptionStatus,
+  UserEntitlements,
+} from "@/lib/billing/types";
+import { isPaidPlanTier } from "@/lib/billing/types";
+import { tryCreateServiceClient } from "@/lib/supabase";
+
+function daysLeftUntil(iso: string | null, now: Date): number | null {
+  if (!iso) return null;
+  const end = new Date(iso).getTime();
+  if (!Number.isFinite(end)) return null;
+  return Math.max(0, Math.ceil((end - now.getTime()) / (24 * 60 * 60 * 1000)));
+}
+
+type CustomerRow = {
+  stripe_customer_id: string | null;
+  intro_offer_used: boolean | null;
+  intro_started_at: string | null;
+  intro_ends_at: string | null;
+};
+
+type SubscriptionRow = {
+  status: string | null;
+  plan_tier: string | null;
+  billing_interval: string | null;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean | null;
+};
+
+export async function getUserEntitlements(
+  userId: string,
+  opts?: { role?: string; now?: Date; client?: SupabaseClient }
+): Promise<UserEntitlements | null> {
+  const client = opts?.client ?? tryCreateServiceClient();
+  if (!client) return null;
+
+  const now = opts?.now ?? new Date();
+  const role = opts?.role ?? "user";
+
+  // Admins bypass paid gates for operations.
+  if (role === "admin") {
+    return {
+      userId,
+      role,
+      effectiveTier: "oracle",
+      planTier: "oracle",
+      billingInterval: null,
+      subscriptionStatus: "active",
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+      introOfferUsed: true,
+      introActive: false,
+      introEndsAt: null,
+      introDaysLeft: null,
+      needsPlanSelection: false,
+      stripeCustomerId: null,
+      ctaHint: "manage",
+      features: featuresForTest("oracle"),
+    };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = client as any;
+
+  const { data: customer } = (await db
+    .from("billing_customers")
+    .select(
+      "stripe_customer_id,intro_offer_used,intro_started_at,intro_ends_at"
+    )
+    .eq("user_id", userId)
+    .maybeSingle()) as { data: CustomerRow | null };
+
+  const { data: subscription } = (await db
+    .from("billing_subscriptions")
+    .select(
+      "status,plan_tier,billing_interval,current_period_end,cancel_at_period_end"
+    )
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()) as { data: SubscriptionRow | null };
+
+  const introEndsAt = customer?.intro_ends_at ?? null;
+  const introOfferUsed = Boolean(customer?.intro_offer_used);
+  const introActive =
+    Boolean(introEndsAt) && new Date(introEndsAt as string).getTime() > now.getTime();
+
+  const subStatus = (subscription?.status ?? null) as SubscriptionStatus;
+  const hasActiveSub =
+    Boolean(subStatus) && ACTIVE_SUBSCRIPTION_STATUSES.has(String(subStatus));
+  const planTier: PaidPlanTier | null =
+    hasActiveSub && isPaidPlanTier(subscription?.plan_tier)
+      ? subscription!.plan_tier
+      : null;
+  const billingInterval =
+    hasActiveSub &&
+    (subscription?.billing_interval === "monthly" ||
+      subscription?.billing_interval === "annual")
+      ? (subscription.billing_interval as BillingInterval)
+      : null;
+
+  const access = resolveEffectiveAccess({
+    introActive,
+    introOfferUsed,
+    hasActiveSub,
+    planTier,
+  });
+
+  return {
+    userId,
+    role,
+    effectiveTier: access.effectiveTier,
+    planTier,
+    billingInterval,
+    subscriptionStatus: subStatus,
+    currentPeriodEnd: subscription?.current_period_end ?? null,
+    cancelAtPeriodEnd: Boolean(subscription?.cancel_at_period_end),
+    introOfferUsed,
+    introActive,
+    introEndsAt,
+    introDaysLeft: daysLeftUntil(introEndsAt, now),
+    needsPlanSelection: access.needsPlanSelection,
+    stripeCustomerId: customer?.stripe_customer_id ?? null,
+    ctaHint: access.ctaHint,
+    features: featuresForTest(access.effectiveTier),
+  };
+}
+
+export function introEndsAtFromNow(now = new Date()): string {
+  const end = new Date(now.getTime() + INTRO_ACCESS_DAYS * 24 * 60 * 60 * 1000);
+  return end.toISOString();
+}

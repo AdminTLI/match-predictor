@@ -62,7 +62,8 @@ function isProxyRow(row: MatchTeamStatRow): boolean {
     row.xg_source === "sportmonks" ||
     row.xg_source === "understat" ||
     row.xg_source === "xgscore" ||
-    row.xg_source === "wyscout"
+    row.xg_source === "wyscout" ||
+    row.xg_source === "footystats"
   ) {
     return false;
   }
@@ -73,7 +74,9 @@ function isProxyRow(row: MatchTeamStatRow): boolean {
   const payload = row.payload as { xg_proxy?: boolean; xg_provider?: string };
   if (
     typeof payload.xg_provider === "string" &&
-    ["sportmonks", "understat", "xgscore", "wyscout"].includes(payload.xg_provider)
+    ["sportmonks", "understat", "xgscore", "wyscout", "footystats"].includes(
+      payload.xg_provider
+    )
   ) {
     return false;
   }

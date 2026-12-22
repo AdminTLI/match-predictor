@@ -42,15 +42,15 @@ const FEATURES = [
   },
   {
     title: "Value Opportunities",
-    body: "Confidence tiers, historical edge context, Kelly-style stake sizing language, and Bet / Watch / Pass actions - research framing only.",
+    body: "Confidence tiers, historical edge context, Kelly-style sizing language, and Flag / Watch / Pass triage - research framing only.",
   },
   {
     title: "Prediction history & reports",
     body: "Keep a trail of generated cards and export research reports where available.",
   },
   {
-    title: "Oracle AI chat (tier)",
-    body: "Ask match questions and research prompts against platform context. Answers stay entertainment / research only.",
+    title: "Oracle AI chat (coming soon)",
+    body: "Ask match questions and research prompts against platform context. Included on Oracle - shipping soon. Answers stay entertainment / research only.",
   },
 ];
 
@@ -101,10 +101,10 @@ export default function FeaturesPage() {
 
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
-          href="/signup"
+          href="/beta"
           className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
         >
-          Request beta access
+          Join Beta
         </Link>
         <Link
           href="/methodology"

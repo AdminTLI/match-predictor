@@ -36,6 +36,14 @@ describe("teamNameSimilarity", () => {
   it("matches common club name variants", () => {
     expect(teamNameSimilarity("Ajax", "AFC Ajax")).toBeGreaterThan(0.8);
     expect(teamNameSimilarity("Bayern Munich", "FC Bayern München")).toBeGreaterThan(0.5);
+    expect(teamNameSimilarity("Nottingham", "Nottingham Forest")).toBeGreaterThan(0.8);
+    expect(teamNameSimilarity("Atl. Madrid", "Atletico Madrid")).toBeGreaterThan(0.8);
+    expect(teamNameSimilarity("Dep. A Coruna", "Deportivo La Coruna")).toBeGreaterThan(
+      0.8
+    );
+    expect(teamNameSimilarity("Wisla", "Wisła Kraków")).toBeGreaterThan(0.8);
+    expect(teamNameSimilarity("Slask Wroclaw", "Śląsk Wrocław")).toBeGreaterThan(0.8);
+    expect(teamNameSimilarity("Zaglebie", "Zagłębie Lubin")).toBeGreaterThan(0.8);
   });
 });
 

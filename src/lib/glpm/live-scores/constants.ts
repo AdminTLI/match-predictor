@@ -1,21 +1,27 @@
 /**
  * SportMonks in-play state_ids (subset used to gate live polling).
- * See https://docs.sportmonks.com/v3/entities/state
+ * See https://docs.sportmonks.com/v3/definitions/states
  */
-export const SM_FIXTURE_STATE_INPLAY = new Set([
-  2, // INPLAY_1ST_HALF
-  3, // HALF TIME
-  4, // INPLAY_2ND_HALF
-  6, // EXTRA TIME
-  9, // BREAK (ET)
-  21, // INPLAY_ET
-  22, // INPLAY_PENALTIES
-  23, // PENDING (sometimes used mid-window)
+import { SM_STATE } from "@/lib/sportmonks/fixture-states";
+
+export { SM_STATE };
+
+export const SM_FIXTURE_STATE_INPLAY: ReadonlySet<number> = new Set<number>([
+  SM_STATE.INPLAY_1ST_HALF,
+  SM_STATE.HT,
+  SM_STATE.BREAK,
+  SM_STATE.INPLAY_ET,
+  SM_STATE.INPLAY_PENALTIES,
+  SM_STATE.EXTRA_TIME_BREAK,
+  SM_STATE.INPLAY_2ND_HALF,
+  SM_STATE.INPLAY_ET_2ND_HALF,
+  SM_STATE.PEN_BREAK,
+  SM_STATE.PENDING,
 ]);
 
 /** Pre-match / soft live window states we still want to poll for. */
-export const SM_FIXTURE_STATE_LIVE_WINDOW = new Set([
-  1, // Not Started (within 15m of kickoff via livescores window)
+export const SM_FIXTURE_STATE_LIVE_WINDOW: ReadonlySet<number> = new Set<number>([
+  SM_STATE.NS,
   ...SM_FIXTURE_STATE_INPLAY,
 ]);
 

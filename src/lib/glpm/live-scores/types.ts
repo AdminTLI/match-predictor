@@ -29,7 +29,10 @@ export type LiveScoreTimelineEvent = {
   info: string | null;
 };
 
-/** Live team metrics available via statistics / xGFixture on the plan. */
+/**
+ * Live team metrics from statistics / xGFixture.
+ * Live xG (type 5304) needs SportMonks xG Advanced; xG Basic is post-match only.
+ */
 export type LiveScoreSideMetrics = {
   possessionPct: number | null;
   shots: number | null;
@@ -87,6 +90,8 @@ export type LiveScoreMatch = {
   awayScore: number;
   /** e.g. "1st Half", "HT", "2nd Half", "ET". */
   statusLabel: string;
+  /** Pill clock, e.g. "HT", "32'", "45'+2", "67'", "90'+3". */
+  clockLabel?: string | null;
   /** Elapsed minute when available from periods / events. */
   minute: number | null;
   /** Nominal match length for timeline scale (usually 90). */
