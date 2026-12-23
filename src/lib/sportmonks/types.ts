@@ -137,7 +137,12 @@ export type SmPredictedLineup = {
   team_id?: number;
   player_name?: string;
   position_id?: number;
+  detailed_position_id?: number;
   formation?: string;
+  formation_field?: string | null;
+  formation_position?: number | null;
+  jersey_number?: number | null;
+  type_id?: number;
   player?: { id?: number; display_name?: string };
 };
 
@@ -153,10 +158,15 @@ export type SmLineup = {
   team_id?: number;
   player_name?: string;
   position_id?: number;
+  detailed_position_id?: number;
   type_id?: number;
   jersey_number?: number;
+  formation_field?: string | null;
+  formation_position?: number | null;
   minutes?: number;
   position?: { id?: number; name?: string; code?: string };
+  detailedposition?: { id?: number; name?: string; code?: string };
+  detailedPosition?: { id?: number; name?: string; code?: string };
   player?: {
     id?: number;
     display_name?: string;
@@ -197,6 +207,8 @@ export type SmFixture = {
   lineups?: SmLineup[];
   sidelined?: SmSidelined[];
   predictedLineups?: SmPredictedLineup[];
+  /** SportMonks sometimes stores the predicted collection in lowercase. */
+  predictedlineups?: SmPredictedLineup[];
   metadata?: Array<{
     type_id?: number;
     values?: unknown;

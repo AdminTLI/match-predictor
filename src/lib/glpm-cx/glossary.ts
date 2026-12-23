@@ -148,19 +148,20 @@ export const GLPM_CX_GLOSSARY = {
   },
   weather: {
     label: "Weather context",
-    what: "Forecast conditions at the home venue around kickoff.",
-    how: "Stadium coordinates and kickoff hour when a fixture exists. Conditions are shown separately from the current CX weather multiplier, which stays unchanged until a chronological study.",
+    what: "Forecast conditions at the home venue from kickoff through 2.5 hours later.",
+    how: "Stadium coordinates and the match window when a fixture exists. Hover a time on the forecast graph to see precipitation. Conditions are shown separately from the current CX weather multiplier, which stays unchanged until a chronological study.",
     caveat: "Missing weather stays missing. Frozen GLPM predictions ignore weather.",
   },
   lineupImpact: {
     label: "Lineup availability impact",
-    what: "How confirmed or missing key players nudge each side’s expected goals.",
-    how: "Club-simplified CX model using recent minutes / goals / assists from available player rows and GK ratings when present. Unknown XI → multiplier 1.0 (provisional).",
+    what: "How the CX starting XI, including absences and likely replacements, nudges each side's expected goals.",
+    how: "CX uses the predicted XI until the official XI is confirmed, then the official XI. Custom XI edits stay on the pitch and do not change this multiplier. Player shot xG is minutes-weighted, shrunk toward position priors, and compared with the club's typical XI, including bench cameos. Missing preferred XI keeps the multiplier at 1.000.",
+    caveat: "The pitch may still show the next available XI when the preferred XI is missing.",
   },
   xgWaterfall: {
     label: "Base xG to CX-adjusted xG",
     what: "Context multipliers (rest, travel, weather, lineup, form) scale base xG. 1.000 means that factor does not move the projection.",
-    how: "Starts from frozen GLPM xG, then multiplies rest, travel, weather, and lineup independently per side. Form then nudges λ from recent team xG for/against vs this pair (last 6 matches, capped ±7%), only when both sides have at least 3 samples. Typical dry PL compares with ~7 days rest, travel under 500 km, and no confirmed XI stay at 1.000 on those factors; form can still move CX markets.",
+    how: "Starts from frozen GLPM xG, then multiplies rest, travel, and weather independently per side and mean-preserves totals. Lineup then scales λ from the player-xG residual, so absences can move Over/Under. Form then nudges λ from recent team xG for/against vs this pair (last 6 matches, capped ±7%), only when both sides have at least 3 samples. Typical dry PL compares with ~7 days rest, travel under 500 km, and no preferred XI stay at 1.000 on those factors; form can still move CX markets.",
   },
   finishingDelta: {
     label: "Finishing differential (Goals vs xG)",
@@ -175,9 +176,9 @@ export const GLPM_CX_GLOSSARY = {
     how: "Uses 2025/26 team rates until the current season has 20 finished matches (same n as Bayesian rating confidence). After that floor, empirical-Bayes shrinkage trains on current-season labeled corners/cards. Does not feed GLPM ratings.",
   },
   playerProps: {
-    label: "Player shots / SoT props (satellite)",
-    what: "Simple shot and shot-on-target lines for outfield players.",
-    how: "Minutes-weighted rates from the stats season (prior season until 20 current-season results). Satellite only - not part of GLPM.",
+    label: "Player shots, xG, and xA props (satellite)",
+    what: "Simple shot, shot-on-target, xG, and xA lines for the outfield players in the starting XI.",
+    how: "Minutes-weighted rates from the stats season (prior season until 20 current-season results), limited to the XI used for this prediction. xA appears when stored player xA is available. Satellite only - not part of GLPM.",
   },
   shotMarkets: {
     label: "Match shots / SoT (satellite)",

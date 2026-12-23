@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       persist: shouldPersist && !persistAsync,
       customLineup: body.customLineup ?? null,
     });
-    // Custom XI is display/audit only in this build; xG stays independent of injuries.
+    // Custom XI can change the displayed pitch only. CX lineup still uses official or predicted XI.
 
     if (shouldPersist && persistAsync) {
       after(async () => {

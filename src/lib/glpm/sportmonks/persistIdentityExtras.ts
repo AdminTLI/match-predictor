@@ -28,7 +28,9 @@ function isoOrNull(value: string | null | undefined): string | null {
 export function fixtureLineupConfirmed(fixture: SmFixture): boolean {
   for (const row of fixture.metadata ?? []) {
     const name = `${row.type?.developer_name ?? ""} ${row.type?.name ?? ""}`.toLowerCase();
-    if (!name.includes("lineup") || !name.includes("confirm")) continue;
+    const isConfirmMeta =
+      row.type_id === 572 || (name.includes("lineup") && name.includes("confirm"));
+    if (!isConfirmMeta) continue;
     const raw = row.values ?? row.value;
     if (raw === true || raw === 1 || raw === "true" || raw === "1") return true;
     const rec = asRecord(raw);

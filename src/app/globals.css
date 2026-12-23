@@ -3165,7 +3165,7 @@ body {
 }
 
 .site-nav-compact {
-  display: flex;
+  display: grid;
 }
 
 .site-nav-desktop,
@@ -3187,11 +3187,11 @@ body {
 }
 
 .site-nav[data-nav-mode="desktop"] .site-nav-desktop-app {
-  display: flex;
+  display: grid;
 }
 
 .site-nav[data-nav-mode="compact"] .site-nav-compact {
-  display: flex;
+  display: grid;
 }
 
 .site-nav[data-nav-mode="compact"] .site-nav-desktop,
@@ -3230,7 +3230,7 @@ body {
   }
 
   .site-nav[data-nav-mode="auto"] .site-nav-desktop-app {
-    display: flex;
+    display: grid;
   }
 }
 

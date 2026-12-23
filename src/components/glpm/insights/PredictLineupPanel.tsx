@@ -1,25 +1,165 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ResolvedXi, ResolvedXiPlayer } from "@/lib/glpm/resolve-default-xi";
 import { validateCustomXi } from "@/lib/glpm/estimated-xi";
-import { parseFormationCounts, type LineupBucket } from "@/lib/glpm/lineup-positions";
+import type { LineupBucket } from "@/lib/glpm/lineup-positions";
+import type { TeamAvailability } from "@/lib/glpm/availability";
+import type { CxLineupImpact, CxLineupPlayerDelta } from "@/lib/glpm-cx/lineup-impact";
+import { LineupPitch } from "@/components/glpm/insights/LineupPitch";
+import { LineupChanges } from "@/components/glpm/insights/SquadAbsencesPanel";
 
-const FORMATIONS = ["4-3-3", "4-2-3-1", "4-4-2", "3-5-2", "3-4-3", "5-3-2"];
+function displaySourceLabel(xi: ResolvedXi): string {
+  if (xi.source === "predicted") return "Predicted XI";
+  return xi.sourceLabel;
+}
 
-function XiList({ xi }: { xi: ResolvedXi }) {
-  if (!xi.players.length) {
-    return <p className="type-meta">{xi.unavailableReason ?? "Unavailable"}</p>;
+function xiKey(xi: ResolvedXi): string {
+  return [
+    xi.formation ?? "",
+    xi.source,
+    ...xi.players.map(
+      (player) =>
+        `${player.playerSmId}:${player.formationField ?? ""}:${player.bucket}`
+    ),
+  ].join("|");
+}
+
+function cloneXi(xi: ResolvedXi): ResolvedXi {
+  return {
+    ...xi,
+    players: xi.players.map((player) => ({ ...player })),
+  };
+}
+
+function withSlot(player: ResolvedXiPlayer, slot: ResolvedXiPlayer): ResolvedXiPlayer {
+  return {
+    ...player,
+    bucket: slot.bucket,
+    formationField: slot.formationField ?? null,
+    formationPosition: slot.formationPosition ?? null,
+    detailedPositionId: slot.detailedPositionId ?? null,
+    roleLabel: slot.roleLabel ?? null,
+  };
+}
+
+function swapIntoSlot(
+  starters: ResolvedXiPlayer[],
+  outgoingId: number,
+  incoming: ResolvedXiPlayer
+): ResolvedXiPlayer[] {
+  const outgoing = starters.find((player) => player.playerSmId === outgoingId);
+  if (!outgoing || outgoing.playerSmId === incoming.playerSmId) return starters;
+  const incomingStarter = starters.find((player) => player.playerSmId === incoming.playerSmId);
+  if (incomingStarter) {
+    return starters.map((player) => {
+      if (player.playerSmId === outgoing.playerSmId) return withSlot(incomingStarter, outgoing);
+      if (player.playerSmId === incomingStarter.playerSmId) return withSlot(outgoing, incomingStarter);
+      return player;
+    });
   }
+  return starters.map((player) =>
+    player.playerSmId === outgoing.playerSmId ? withSlot(incoming, outgoing) : player
+  );
+}
+
+function replacementName(delta: CxLineupPlayerDelta): string | null {
+  const named = delta.replacementName?.trim();
+  if (named) return named;
+  const match = delta.note?.match(/,\s+(.+?)\s+starts$/);
+  return match?.[1]?.trim() || null;
+}
+
+function sideChanges(
+  deltas: CxLineupPlayerDelta[] | undefined,
+  unavailableIds: Set<number>
+): Array<{ outId: number | null; outName: string; inName: string | null }> {
+  if (!deltas?.length) return [];
+  const rows: Array<{ outId: number | null; outName: string; inName: string | null }> = [];
+  for (const delta of deltas) {
+    if (delta.playerSmId != null && unavailableIds.has(delta.playerSmId)) continue;
+    const outName = delta.name?.trim();
+    if (!outName) continue;
+    rows.push({
+      outId: delta.playerSmId,
+      outName,
+      inName: replacementName(delta),
+    });
+    if (rows.length === 4) break;
+  }
+  return rows;
+}
+
+function unavailableReplacements(
+  deltas: CxLineupPlayerDelta[] | undefined,
+  unavailableIds: Set<number>
+): Map<number, string> {
+  const replacements = new Map<number, string>();
+  for (const delta of deltas ?? []) {
+    if (delta.playerSmId == null || !unavailableIds.has(delta.playerSmId)) continue;
+    const incoming = replacementName(delta);
+    if (incoming) replacements.set(delta.playerSmId, incoming);
+  }
+  return replacements;
+}
+
+function sideXgMult(value: number | undefined): string | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  if (Math.abs(value - 1) < 0.005) return null;
+  return `xG x${value.toFixed(3)}`;
+}
+
+function SideChanges({
+  changes,
+  xgMult,
+  align,
+}: {
+  changes: Array<{ outName: string; inName: string | null }>;
+  xgMult: string | null;
+  align: "left" | "right";
+}) {
+  if (!changes.length && !xgMult) return null;
   return (
-    <ul className="space-y-1 text-sm">
-      {xi.players.map((p) => (
-        <li key={p.playerSmId} className="flex justify-between gap-2">
-          <span>{p.playerName}</span>
-          <span className="text-muted">{p.bucket}</span>
-        </li>
-      ))}
-    </ul>
+    <div className={`mt-3 ${align === "right" ? "text-right" : "text-left"}`}>
+      {changes.length ? (
+        <>
+          <p className="text-xs font-semibold text-foreground">Replacements</p>
+          <ul className="mt-1.5 space-y-1">
+            {changes.map((change) => (
+              <li key={change.outName} className="text-xs leading-snug text-foreground">
+                {change.inName ? `${change.outName} out - ${change.inName} in` : `${change.outName} out`}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {xgMult ? (
+        <p className={`text-xs leading-snug text-foreground ${changes.length ? "mt-1.5" : ""}`}>
+          {xgMult}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function TeamHeading({
+  label,
+  xi,
+  align,
+  edited,
+}: {
+  label: string;
+  xi: ResolvedXi;
+  align: "left" | "right";
+  edited: boolean;
+}) {
+  return (
+    <div className={align === "right" ? "text-right" : "text-left"}>
+      <p className="text-base font-semibold text-foreground">{label}</p>
+      <p className="mt-0.5 text-xs leading-snug text-foreground">
+        {xi.formation ?? "Formation unavailable"} - {edited ? "Edited XI" : displaySourceLabel(xi)}
+      </p>
+    </div>
   );
 }
 
@@ -30,6 +170,9 @@ export function PredictLineupPanel({
   awayXi,
   homeSquad,
   awaySquad,
+  homeAvailability,
+  awayAvailability,
+  lineupImpact,
   onApplyCustom,
 }: {
   homeLabel: string;
@@ -38,40 +181,74 @@ export function PredictLineupPanel({
   awayXi: ResolvedXi;
   homeSquad: ResolvedXiPlayer[];
   awaySquad: ResolvedXiPlayer[];
+  homeAvailability?: TeamAvailability;
+  awayAvailability?: TeamAvailability;
+  lineupImpact?: CxLineupImpact | null;
   onApplyCustom: (next: {
     home: { formation: string; players: ResolvedXiPlayer[] };
     away: { formation: string; players: ResolvedXiPlayer[] };
   }) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [homeFormation, setHomeFormation] = useState(homeXi.formation ?? "4-3-3");
-  const [awayFormation, setAwayFormation] = useState(awayXi.formation ?? "4-3-3");
-  const [homePick, setHomePick] = useState<number[]>(homeXi.players.map((p) => p.playerSmId));
-  const [awayPick, setAwayPick] = useState<number[]>(awayXi.players.map((p) => p.playerSmId));
+  const [homeDraft, setHomeDraft] = useState(() => cloneXi(homeXi));
+  const [awayDraft, setAwayDraft] = useState(() => cloneXi(awayXi));
+  const [selected, setSelected] = useState<{ side: "home" | "away"; playerSmId: number } | null>(
+    null
+  );
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHomeDraft(cloneXi(homeXi));
+    setAwayDraft(cloneXi(awayXi));
+    setSelected(null);
+    setConfirmOpen(false);
+    setError(null);
+  }, [homeXi, awayXi]);
 
   const homePool = homeSquad.length ? homeSquad : homeXi.players;
   const awayPool = awaySquad.length ? awaySquad : awayXi.players;
-
-  const selectedHome = useMemo(
-    () => homePick.map((id) => homePool.find((p) => p.playerSmId === id)).filter(Boolean) as ResolvedXiPlayer[],
-    [homePick, homePool]
+  const homeOut = useMemo(
+    () => new Set((homeAvailability?.players ?? []).map((player) => player.playerSmId)),
+    [homeAvailability]
   );
-  const selectedAway = useMemo(
-    () => awayPick.map((id) => awayPool.find((p) => p.playerSmId === id)).filter(Boolean) as ResolvedXiPlayer[],
-    [awayPick, awayPool]
+  const awayOut = useMemo(
+    () => new Set((awayAvailability?.players ?? []).map((player) => player.playerSmId)),
+    [awayAvailability]
   );
 
-  function toggle(side: "home" | "away", id: number) {
-    const pick = side === "home" ? homePick : awayPick;
-    const setPick = side === "home" ? setHomePick : setAwayPick;
-    if (pick.includes(id)) setPick(pick.filter((x) => x !== id));
-    else if (pick.length < 11) setPick([...pick, id]);
+  const dirty = xiKey(homeDraft) !== xiKey(homeXi) || xiKey(awayDraft) !== xiKey(awayXi);
+  const selectedSide = selected?.side ?? null;
+  const selectedPlayer =
+    selectedSide === "home"
+      ? homeDraft.players.find((player) => player.playerSmId === selected?.playerSmId) ?? null
+      : selectedSide === "away"
+        ? awayDraft.players.find((player) => player.playerSmId === selected?.playerSmId) ?? null
+        : null;
+
+  function openSwap(side: "home" | "away", playerSmId: number) {
+    setSelected((current) =>
+      current?.side === side && current.playerSmId === playerSmId ? null : { side, playerSmId }
+    );
   }
 
-  function apply() {
-    const homeCheck = validateCustomXi({ formation: homeFormation, players: selectedHome });
-    const awayCheck = validateCustomXi({ formation: awayFormation, players: selectedAway });
+  function chooseReplacement(player: ResolvedXiPlayer) {
+    if (!selected) return;
+    const setter = selected.side === "home" ? setHomeDraft : setAwayDraft;
+    setter((current) => ({
+      ...current,
+      sourceLabel: "Edited XI",
+      players: swapIntoSlot(current.players, selected.playerSmId, player),
+    }));
+    setSelected(null);
+    setError(null);
+  }
+
+  function requestSave() {
+    if (!dirty) return;
+    const homeFormation = homeDraft.formation ?? homeXi.formation ?? "";
+    const awayFormation = awayDraft.formation ?? awayXi.formation ?? "";
+    const homeCheck = validateCustomXi({ formation: homeFormation, players: homeDraft.players });
+    const awayCheck = validateCustomXi({ formation: awayFormation, players: awayDraft.players });
     if (!homeCheck.ok) {
       setError(`${homeLabel}: ${homeCheck.reason}`);
       return;
@@ -81,133 +258,215 @@ export function PredictLineupPanel({
       return;
     }
     setError(null);
-    onApplyCustom({
-      home: { formation: homeFormation, players: selectedHome },
-      away: { formation: awayFormation, players: selectedAway },
-    });
-    setEditing(false);
+    setConfirmOpen(true);
   }
 
-  return (
-    <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div>
-          <p className="text-sm font-semibold">{homeLabel}</p>
-          <p className="type-meta mb-2">
-            {homeXi.sourceLabel}
-            {homeXi.formation ? ` · ${homeXi.formation}` : ""}
-          </p>
-          <XiList xi={homeXi} />
-        </div>
-        <div>
-          <p className="text-sm font-semibold">{awayLabel}</p>
-          <p className="type-meta mb-2">
-            {awayXi.sourceLabel}
-            {awayXi.formation ? ` · ${awayXi.formation}` : ""}
-          </p>
-          <XiList xi={awayXi} />
-        </div>
-      </div>
-      <p className="type-meta">Injury-adjusted xG is not applied in this build. The current club lineup multiplier stays as-is.</p>
-      {!editing ? (
-        <button
-          type="button"
-          className="rounded-full border border-glass-border px-4 py-2 text-sm font-semibold"
-          onClick={() => setEditing(true)}
-        >
-          Choose a custom lineup
-        </button>
-      ) : (
-        <div className="space-y-4 rounded-2xl border border-glass-border p-4">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <SideEditor
-              label={homeLabel}
-              formation={homeFormation}
-              onFormation={setHomeFormation}
-              pool={homePool}
-              pick={homePick}
-              onToggle={(id) => toggle("home", id)}
-            />
-            <SideEditor
-              label={awayLabel}
-              formation={awayFormation}
-              onFormation={setAwayFormation}
-              pool={awayPool}
-              pick={awayPick}
-              onToggle={(id) => toggle("away", id)}
-            />
-          </div>
-          {error ? <p className="text-sm text-rose-600">{error}</p> : null}
-          <div className="flex gap-2">
-            <button
-              type="button"
-              className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-slate-950"
-              onClick={apply}
-            >
-              Use custom XI
-            </button>
-            <button
-              type="button"
-              className="rounded-full border border-glass-border px-4 py-2 text-sm"
-              onClick={() => setEditing(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+  function confirmSave() {
+    const homeFormation = homeDraft.formation ?? homeXi.formation;
+    const awayFormation = awayDraft.formation ?? awayXi.formation;
+    if (!homeFormation || !awayFormation) return;
+    setConfirmOpen(false);
+    onApplyCustom({
+      home: { formation: homeFormation, players: homeDraft.players },
+      away: { formation: awayFormation, players: awayDraft.players },
+    });
+  }
+
+  const replacementPool = (selectedSide === "home" ? homePool : awayPool).filter((player) => {
+    const out = selectedSide === "home" ? homeOut : awayOut;
+    return player.playerSmId !== selectedPlayer?.playerSmId && !out.has(player.playerSmId);
+  });
+  const showSavedImpact = Boolean(lineupImpact?.confirmed) && !dirty;
+  const homeChanges = showSavedImpact ? sideChanges(lineupImpact?.homeDeltas, homeOut) : [];
+  const awayChanges = showSavedImpact ? sideChanges(lineupImpact?.awayDeltas, awayOut) : [];
+  const homeUnavailableSubs = showSavedImpact
+    ? unavailableReplacements(lineupImpact?.homeDeltas, homeOut)
+    : new Map<number, string>();
+  const awayUnavailableSubs = showSavedImpact
+    ? unavailableReplacements(lineupImpact?.awayDeltas, awayOut)
+    : new Map<number, string>();
+  const homeXgMult = showSavedImpact ? sideXgMult(lineupImpact?.homeMult) : null;
+  const awayXgMult = showSavedImpact ? sideXgMult(lineupImpact?.awayMult) : null;
+  const headings = (
+    <div className="flex items-end justify-between gap-4">
+      <TeamHeading
+        label={homeLabel}
+        xi={homeDraft}
+        align="left"
+        edited={xiKey(homeDraft) !== xiKey(homeXi)}
+      />
+      <TeamHeading
+        label={awayLabel}
+        xi={awayDraft}
+        align="right"
+        edited={xiKey(awayDraft) !== xiKey(awayXi)}
+      />
     </div>
   );
-}
-
-function SideEditor({
-  label,
-  formation,
-  onFormation,
-  pool,
-  pick,
-  onToggle,
-}: {
-  label: string;
-  formation: string;
-  onFormation: (v: string) => void;
-  pool: ResolvedXiPlayer[];
-  pick: number[];
-  onToggle: (id: number) => void;
-}) {
-  const counts = parseFormationCounts(formation);
-  return (
-    <div>
-      <p className="mb-2 text-sm font-semibold">{label}</p>
-      <select
-        className="mb-2 w-full rounded-xl border border-glass-border bg-background px-3 py-2 text-sm"
-        value={formation}
-        onChange={(e) => onFormation(e.target.value)}
+  const saveControls = (
+    <div className="flex flex-wrap items-center justify-end gap-3">
+      {dirty ? (
+        <button
+          type="button"
+          className="text-sm text-foreground underline-offset-2 hover:underline"
+          onClick={() => {
+            setHomeDraft(cloneXi(homeXi));
+            setAwayDraft(cloneXi(awayXi));
+            setSelected(null);
+            setError(null);
+          }}
+        >
+          Reset
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background disabled:cursor-not-allowed disabled:opacity-40"
+        disabled={!dirty}
+        onClick={requestSave}
       >
-        {FORMATIONS.map((f) => (
-          <option key={f} value={f}>
-            {f}
-          </option>
-        ))}
-      </select>
-      <p className="type-meta mb-2">
-        Pick 11. Need 1 GK
-        {counts ? ` · ${counts.DEF} DEF · ${counts.MID} MID · ${counts.FWD} FWD` : ""}. Selected {pick.length}/11.
-      </p>
-      <div className="max-h-56 space-y-1 overflow-auto">
-        {pool.map((p) => (
-          <label key={p.playerSmId} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={pick.includes(p.playerSmId)}
-              onChange={() => onToggle(p.playerSmId)}
-            />
-            <span>
-              {p.playerName} · {p.bucket as LineupBucket}
-            </span>
-          </label>
-        ))}
+        Save
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-3">
+        <div className="lg:hidden">{headings}</div>
+        <div className="lg:grid lg:grid-cols-[minmax(0,65%)_minmax(0,1fr)] lg:items-stretch lg:gap-5">
+          <LineupPitch
+            homeXi={homeDraft}
+            awayXi={awayDraft}
+            homeUnavailableIds={homeOut}
+            awayUnavailableIds={awayOut}
+            selectedHomeId={selectedSide === "home" ? selected?.playerSmId : null}
+            selectedAwayId={selectedSide === "away" ? selected?.playerSmId : null}
+            onSelectHome={(playerSmId) => openSwap("home", playerSmId)}
+            onSelectAway={(playerSmId) => openSwap("away", playerSmId)}
+          />
+          <div className="mt-4 flex flex-col lg:mt-0 lg:min-h-full">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="min-w-0 border-r border-glass-border pr-3">
+                <div className="hidden lg:block">
+                  <TeamHeading
+                    label={homeLabel}
+                    xi={homeDraft}
+                    align="left"
+                    edited={xiKey(homeDraft) !== xiKey(homeXi)}
+                  />
+                </div>
+                <div className="mt-3 lg:mt-3">
+                  <LineupChanges
+                    availability={homeAvailability}
+                    xiPlayers={homeDraft.players}
+                    iconSide="left"
+                    replacements={homeUnavailableSubs}
+                  />
+                </div>
+                <SideChanges changes={homeChanges} xgMult={homeXgMult} align="left" />
+              </div>
+              <div className="min-w-0 pl-1">
+                <div className="hidden lg:block">
+                  <TeamHeading
+                    label={awayLabel}
+                    xi={awayDraft}
+                    align="right"
+                    edited={xiKey(awayDraft) !== xiKey(awayXi)}
+                  />
+                </div>
+                <div className="mt-3">
+                  <LineupChanges
+                    availability={awayAvailability}
+                    xiPlayers={awayDraft.players}
+                    iconSide="right"
+                    replacements={awayUnavailableSubs}
+                  />
+                </div>
+                <SideChanges changes={awayChanges} xgMult={awayXgMult} align="right" />
+              </div>
+            </div>
+            <div className="mt-4 hidden lg:mt-auto lg:block lg:pt-4">{saveControls}</div>
+          </div>
+        </div>
+        {selectedPlayer && selectedSide ? (
+          <div className="rounded-2xl border border-glass-border p-3">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-sm font-semibold text-foreground">
+                Swap {selectedPlayer.playerName}
+                {selectedPlayer.roleLabel ? ` - ${selectedPlayer.roleLabel}` : ""}
+              </p>
+              <button
+                type="button"
+                className="text-sm text-foreground underline-offset-2 hover:underline"
+                onClick={() => setSelected(null)}
+              >
+                Close
+              </button>
+            </div>
+            <p className="mt-1 text-xs leading-snug text-foreground">
+              Choose another {selectedSide === "home" ? homeLabel : awayLabel} player for this spot.
+            </p>
+            <div className="mt-3 max-h-56 space-y-1 overflow-auto">
+              {replacementPool.map((player) => {
+                const starting =
+                  (selectedSide === "home" ? homeDraft : awayDraft).players.some(
+                    (starter) => starter.playerSmId === player.playerSmId
+                  );
+                return (
+                  <button
+                    key={player.playerSmId}
+                    type="button"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-left text-sm text-foreground hover:bg-foreground/5"
+                    onClick={() => chooseReplacement(player)}
+                  >
+                    <span>{player.playerName}</span>
+                    <span className="text-xs text-foreground/70">
+                      {starting ? "Starting" : "Bench"}
+                      {player.bucket ? ` - ${player.bucket as LineupBucket}` : ""}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
+      <div className="lg:hidden">{saveControls}</div>
+      {error ? <p className="text-right text-sm text-foreground">{error}</p> : null}
+      {confirmOpen ? (
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-sm sm:items-center">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="save-xi-title"
+            className="liquid-glass-panel w-full max-w-md rounded-2xl p-5"
+          >
+            <p id="save-xi-title" className="text-base font-semibold text-foreground">
+              Save starting XI
+            </p>
+            <p className="mt-2 text-sm leading-snug text-foreground">
+              Saving updates the displayed XI. CX xG stays on the official or predicted XI.
+            </p>
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
+                onClick={confirmSave}
+              >
+                Save and regenerate
+              </button>
+              <button
+                type="button"
+                className="text-sm text-foreground underline-offset-2 hover:underline"
+                onClick={() => setConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

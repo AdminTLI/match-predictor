@@ -39,7 +39,7 @@ export const GLPM_1X2_TEMPERATURE_DEFAULT = 1.12;
 
 export const GLPM_CALIBRATION_DEFAULTS: GlpmCalibrationConstants = {
   confidenceLayer: { ...EMPTY_CONFIDENCE_LAYER, markets: {} },
-  modelVersion: "glpm_cx_v1.2",
+  modelVersion: "glpm_cx_v1.3",
   marketModels: getDefaultMarketModelsConfig(),
   sharpShrink: { ...EMPTY_SHARP_SHRINK },
   oneXTwoTemperature: GLPM_1X2_TEMPERATURE_DEFAULT,

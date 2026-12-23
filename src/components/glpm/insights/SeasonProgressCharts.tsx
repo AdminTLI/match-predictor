@@ -2,7 +2,6 @@
 
 import {
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -10,6 +9,16 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartTooltip } from "@/components/glpm/insights/charts";
+import {
+  PREDICT_AXIS_TICK,
+  PREDICT_CHART_MARGIN,
+  PredictChartAxes,
+  PredictChartLegend,
+  PredictChartShell,
+  evenRankAxis,
+  niceLinearAxis,
+} from "@/components/glpm/insights/predict-chart-theme";
 import type { TeamSeasonProgress } from "@/lib/glpm/season-progress";
 
 const HOME = "var(--color-primary, #0ea5e9)";
@@ -34,6 +43,112 @@ function mergeProgress(home: TeamSeasonProgress, away: TeamSeasonProgress) {
   });
 }
 
+function maxRank(values: Array<number | null>): number {
+  const ranks = values.filter((value): value is number => value != null && Number.isFinite(value));
+  return ranks.length ? Math.max(...ranks) : 20;
+}
+
+function GameWeekTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ name?: string; value?: unknown; color?: string; dataKey?: string | number }>;
+  label?: string | number;
+}) {
+  return (
+    <ChartTooltip
+      active={active}
+      payload={payload}
+      label={label != null ? `Game Week ${label}` : undefined}
+      formatter={(value) => (Number.isFinite(value) ? String(value) : "-")}
+    />
+  );
+}
+
+function RankChart({
+  data,
+  homeKey,
+  awayKey,
+  homeName,
+  awayName,
+  title,
+  yLabel,
+}: {
+  data: ReturnType<typeof mergeProgress>;
+  homeKey: "homeActual" | "homeXg";
+  awayKey: "awayActual" | "awayXg";
+  homeName: string;
+  awayName: string;
+  yLabel: string;
+  title: string;
+}) {
+  const axis = evenRankAxis(
+    maxRank(data.flatMap((row) => [row[homeKey], row[awayKey]]))
+  );
+
+  return (
+    <PredictChartShell title={title}>
+    <PredictChartAxes xLabel="Game week" yLabel={yLabel}>
+    <div className="h-80">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data} margin={PREDICT_CHART_MARGIN}>
+          <CartesianGrid stroke="var(--divider)" vertical={false} />
+          <XAxis
+            dataKey="gameweek"
+            tick={PREDICT_AXIS_TICK}
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+            minTickGap={0}
+            padding={{ left: 18, right: 18 }}
+            tickFormatter={(value: number) => String(value)}
+          />
+          <YAxis
+            reversed
+            allowDecimals={false}
+            domain={axis.domain}
+            ticks={axis.ticks}
+            interval={0}
+            tick={PREDICT_AXIS_TICK}
+            axisLine={false}
+            tickLine={false}
+            width={28}
+          />
+          <Tooltip content={<GameWeekTooltip />} />
+          <Line
+            type="monotone"
+            dataKey={homeKey}
+            name={homeName}
+            stroke={HOME}
+            strokeWidth={1.75}
+            dot={false}
+            activeDot={{ r: 3.5, strokeWidth: 0 }}
+          />
+          <Line
+            type="monotone"
+            dataKey={awayKey}
+            name={awayName}
+            stroke={AWAY}
+            strokeWidth={1.75}
+            dot={false}
+            activeDot={{ r: 3.5, strokeWidth: 0 }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+    </PredictChartAxes>
+    <PredictChartLegend
+      payload={[
+        { value: homeName, color: HOME },
+        { value: awayName, color: AWAY },
+      ]}
+    />
+    </PredictChartShell>
+  );
+}
+
 export function SeasonProgressCharts({
   home,
   away,
@@ -46,56 +161,94 @@ export function SeasonProgressCharts({
     return <p className="type-meta">Season graphs need finished regular-season matches.</p>;
   }
 
+  const momentumAxis = niceLinearAxis(
+    data.flatMap((row) => [row.homeMomentum, row.awayMomentum]).filter(
+      (value): value is number => value != null
+    ),
+    { targetTicks: 4 }
+  );
+
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="min-w-0">
-        <p className="mb-2 text-sm font-semibold">Table rank</p>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-              <XAxis dataKey="gameweek" tick={{ fontSize: 11 }} />
-              <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Line type="monotone" dataKey="homeActual" name={`${home.teamName} table`} stroke={HOME} dot={false} />
-              <Line type="monotone" dataKey="awayActual" name={`${away.teamName} table`} stroke={AWAY} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <RankChart
+          data={data}
+          homeKey="homeActual"
+          awayKey="awayActual"
+          homeName={`${home.teamName} table`}
+          awayName={`${away.teamName} table`}
+          title="Table rank"
+          yLabel="League position (rank)"
+        />
       </div>
       <div className="min-w-0">
-        <p className="mb-2 text-sm font-semibold">xG table rank</p>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-              <XAxis dataKey="gameweek" tick={{ fontSize: 11 }} />
-              <YAxis reversed allowDecimals={false} domain={[1, "dataMax"]} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Line type="monotone" dataKey="homeXg" name={`${home.teamName} xG table`} stroke={HOME} dot={false} />
-              <Line type="monotone" dataKey="awayXg" name={`${away.teamName} xG table`} stroke={AWAY} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
+        <RankChart
+          data={data}
+          homeKey="homeXg"
+          awayKey="awayXg"
+          homeName={`${home.teamName} xG table`}
+          awayName={`${away.teamName} xG table`}
+          title="xG table rank"
+          yLabel="xG table position (rank)"
+        />
       </div>
       <div className="min-w-0 lg:col-span-2">
-        <p className="mb-2 text-sm font-semibold">Momentum (rolling 5-match xG difference)</p>
-        <p className="type-meta mb-2">Display only. This is not a model input. Last-6 form remains the CX form factor.</p>
-        <div className="h-64">
+        <PredictChartShell title="Momentum (rolling 5-match xG difference)">
+        <PredictChartAxes xLabel="Game week" yLabel="xG difference (xG)">
+        <div className="h-80">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-              <XAxis dataKey="gameweek" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Line type="monotone" dataKey="homeMomentum" name={home.teamName} stroke={HOME} dot={false} />
-              <Line type="monotone" dataKey="awayMomentum" name={away.teamName} stroke={AWAY} dot={false} />
+            <LineChart data={data} margin={PREDICT_CHART_MARGIN}>
+              <CartesianGrid stroke="var(--divider)" vertical={false} />
+              <XAxis
+                dataKey="gameweek"
+                tick={PREDICT_AXIS_TICK}
+                axisLine={false}
+                tickLine={false}
+                interval={0}
+                minTickGap={0}
+                padding={{ left: 18, right: 18 }}
+                tickFormatter={(value: number) => String(value)}
+              />
+              <YAxis
+                tick={PREDICT_AXIS_TICK}
+                axisLine={false}
+                tickLine={false}
+                width={40}
+                domain={momentumAxis.domain}
+                ticks={momentumAxis.ticks}
+                interval={0}
+                tickFormatter={(value: number) => value.toFixed(1)}
+              />
+              <Tooltip content={<GameWeekTooltip />} />
+              <Line
+                type="monotone"
+                dataKey="homeMomentum"
+                name={home.teamName}
+                stroke={HOME}
+                strokeWidth={1.75}
+                dot={false}
+                activeDot={{ r: 3.5, strokeWidth: 0 }}
+              />
+              <Line
+                type="monotone"
+                dataKey="awayMomentum"
+                name={away.teamName}
+                stroke={AWAY}
+                strokeWidth={1.75}
+                dot={false}
+                activeDot={{ r: 3.5, strokeWidth: 0 }}
+              />
             </LineChart>
           </ResponsiveContainer>
         </div>
+        </PredictChartAxes>
+        <PredictChartLegend
+          payload={[
+            { value: home.teamName, color: HOME },
+            { value: away.teamName, color: AWAY },
+          ]}
+        />
+        </PredictChartShell>
       </div>
     </div>
   );

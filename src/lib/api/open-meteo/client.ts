@@ -86,7 +86,8 @@ function forecastDaysForMatch(matchDate: string): number {
   if (!Number.isFinite(matchMs)) return 7;
 
   const daysUntil = Math.ceil((matchMs - Date.now()) / (24 * 60 * 60 * 1000));
-  return Math.min(16, Math.max(1, daysUntil + 1));
+  // Cover a late kickoff plus the 2.5 hour match window into the next UTC day.
+  return Math.min(16, Math.max(2, daysUntil + 2));
 }
 
 export async function fetchOpenMeteoForecast(

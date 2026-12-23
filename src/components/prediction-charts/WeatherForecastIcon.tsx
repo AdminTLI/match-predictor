@@ -26,7 +26,7 @@ export function WeatherForecastIcon({
   const kind = resolveWeatherIconKind({ weatherCode, condition });
   const Icon = weatherIconComponent(kind);
   const label = condition?.trim() || "Kickoff forecast";
-  const iconClass = className ?? `h-4 w-4 shrink-0 ${ICON_CLASS[kind]}`;
+  const iconClass = `${className ?? "h-4 w-4"} shrink-0 ${ICON_CLASS[kind]}`;
 
   return (
     <span title={label} className="inline-flex">

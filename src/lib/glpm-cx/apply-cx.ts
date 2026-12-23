@@ -4,7 +4,7 @@
  * so frozen GLPM predict path is never wired to these features.
  */
 
-export const CX_MODEL_VERSION = "glpm_cx_v1.2";
+export const CX_MODEL_VERSION = "glpm_cx_v1.3";
 
 export type CxContextConfig = {
   restBaselineDays: number;
@@ -163,19 +163,23 @@ export function applyCxToXg(args: {
   const homeLineup = args.home.lineupMult ?? 1;
   const awayLineup = args.away.lineupMult ?? 1;
 
-  const homeCombined = homeRest * homeTravel * homeAlt * homeWeather * homeLineup;
-  const awayCombined = awayRest * awayTravel * awayAlt * awayWeather * awayLineup;
+  const homeEnv = homeRest * homeTravel * homeAlt * homeWeather;
+  const awayEnv = awayRest * awayTravel * awayAlt * awayWeather;
 
   // Context dampers (rest/travel/weather/alt) systematically push Unders when ≤1.
-  // Preserve pre-CX total goals while keeping the post-multiplier home/away share
-  // (lineup can still move the split via combinedMult).
-  const rawHome = args.homeXg * homeCombined;
-  const rawAway = args.awayXg * awayCombined;
+  // Preserve pre-CX total goals while keeping the post-multiplier home/away share.
+  // Lineup is applied after mean-preserve so absences can move totals.
+  const rawHome = args.homeXg * homeEnv;
+  const rawAway = args.awayXg * awayEnv;
   const baseTotal = Math.max(1e-6, args.homeXg + args.awayXg);
   const rawTotal = Math.max(1e-6, rawHome + rawAway);
   const meanPreserveScale = baseTotal / rawTotal;
-  const homeXg = clampXg(rawHome * meanPreserveScale, config);
-  const awayXg = clampXg(rawAway * meanPreserveScale, config);
+  const homeBeforeLineup = clampXg(rawHome * meanPreserveScale, config);
+  const awayBeforeLineup = clampXg(rawAway * meanPreserveScale, config);
+  const homeXg = clampXg(homeBeforeLineup * homeLineup, config);
+  const awayXg = clampXg(awayBeforeLineup * awayLineup, config);
+  const homeCombined = homeEnv * meanPreserveScale * homeLineup;
+  const awayCombined = awayEnv * meanPreserveScale * awayLineup;
 
   const buildSteps = (
     base: number,
@@ -185,6 +189,7 @@ export function applyCxToXg(args: {
     weather: number,
     lineup: number,
     preserve: number,
+    beforeLineup: number,
     final: number
   ) => [
     { name: "GLPM base", value: base },
@@ -192,8 +197,9 @@ export function applyCxToXg(args: {
     { name: "× Travel", value: travel },
     { name: "× Altitude", value: alt },
     { name: "× Weather", value: weather },
-    { name: "× Lineup", value: lineup },
     { name: "× Mean-preserve", value: preserve },
+    { name: "After environment", value: beforeLineup },
+    { name: "× Lineup", value: lineup },
     { name: "CX xG", value: final },
   ];
 
@@ -209,7 +215,7 @@ export function applyCxToXg(args: {
       altitudeMult: homeAlt,
       weatherMult: homeWeather,
       lineupMult: homeLineup,
-      combinedMult: homeCombined * meanPreserveScale,
+      combinedMult: homeCombined,
       baseXg: args.homeXg,
       steps: buildSteps(
         args.homeXg,
@@ -219,6 +225,7 @@ export function applyCxToXg(args: {
         homeWeather,
         homeLineup,
         meanPreserveScale,
+        homeBeforeLineup,
         homeXg
       ),
     },
@@ -230,7 +237,7 @@ export function applyCxToXg(args: {
       altitudeMult: awayAlt,
       weatherMult: awayWeather,
       lineupMult: awayLineup,
-      combinedMult: awayCombined * meanPreserveScale,
+      combinedMult: awayCombined,
       baseXg: args.awayXg,
       steps: buildSteps(
         args.awayXg,
@@ -240,6 +247,7 @@ export function applyCxToXg(args: {
         awayWeather,
         awayLineup,
         meanPreserveScale,
+        awayBeforeLineup,
         awayXg
       ),
     },

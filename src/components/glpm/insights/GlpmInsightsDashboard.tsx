@@ -37,8 +37,7 @@ import {
 import type { GlpmCxPredictPayload } from "@/lib/glpm-cx/run-cx-predict";
 import { SeasonProgressCharts } from "@/components/glpm/insights/SeasonProgressCharts";
 import { PredictLineupPanel } from "@/components/glpm/insights/PredictLineupPanel";
-import { InjuryIcon } from "@/components/glpm/InjuryIcon";
-import Link from "next/link";
+import { MatchWeatherForecast } from "@/components/glpm/insights/MatchWeatherForecast";
 import { fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import { PRIMARY_LABELS, PRIMARY_ORDER } from "@/lib/glpm/engine";
 import {
@@ -101,7 +100,9 @@ function oddsLabel(p: number): string | null {
 }
 
 function formatStyle(raw: string): string {
-  return raw.replace(/_/g, " ");
+  return raw
+    .replace(/_/g, " ")
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
 function ScoreHeatmap({
@@ -857,11 +858,6 @@ export function GlpmInsightsDashboard({
           weatherSummary ??
           "No forecast nudge (needs heavy rain or high wind)",
       },
-      {
-        name: "Lineup",
-        multiplier: side.lineupMult,
-        detail: lineupSummary,
-      },
     ];
     let running = side.baseXg;
     const steps: CxFactorStep[] = [
@@ -884,7 +880,17 @@ export function GlpmInsightsDashboard({
       });
       running = next;
     }
-    // Form multiplies post-apply λ (after mean-preserve), not the raw product of the five factors.
+    const beforeLineup =
+      side.steps.find((step) => step.name === "After environment")?.value ??
+      (side.lineupMult ? postApplyXg / side.lineupMult : postApplyXg);
+    steps.push({
+      name: "Lineup",
+      multiplier: side.lineupMult,
+      xg: postApplyXg,
+      delta: postApplyXg - beforeLineup,
+      detail: lineupSummary,
+    });
+    // Form multiplies post-apply λ (after mean-preserve and lineup).
     running = postApplyXg;
     const formXg = Math.max(0.15, running * formMult);
     steps.push({
@@ -944,17 +950,6 @@ export function GlpmInsightsDashboard({
     <div className="min-w-0 max-w-full space-y-6">
       <InsightChapter title="Overview" glossaryKey="homeAwayXg">
         <div className="min-w-0 space-y-5 lg:col-span-2">
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <Link href={`/teams/${payload.base.homeTeam.smId}`} className="font-semibold text-primary underline-offset-2 hover:underline">
-              {homeLabel}
-              <InjuryIcon show={Boolean(payload.predictContext?.homeInjuryIcon)} />
-            </Link>
-            <span className="text-muted">vs</span>
-            <Link href={`/teams/${payload.base.awayTeam.smId}`} className="font-semibold text-accent underline-offset-2 hover:underline">
-              {awayLabel}
-              <InjuryIcon show={Boolean(payload.predictContext?.awayInjuryIcon)} />
-            </Link>
-          </div>
           <OutcomeBar
             home={markets.homeWin}
             draw={markets.draw}
@@ -1027,6 +1022,9 @@ export function GlpmInsightsDashboard({
                 homeLabel={homeLabel}
                 awayLabel={awayLabel}
               />
+              {payload.lineup.summary ? (
+                <p className="type-meta">{payload.lineup.summary}</p>
+              ) : null}
               <RestDaysCompare
                 homeDays={payload.context.homeRestDays}
                 awayDays={payload.context.awayRestDays}
@@ -1036,29 +1034,10 @@ export function GlpmInsightsDashboard({
                 awayLabel={awayLabel}
                 estimated={payload.context.restIsEstimated ?? true}
               />
-              <div className="mt-4 rounded-2xl border border-glass-border p-4">
-                <p className="text-sm font-semibold">Weather</p>
-                <p className="type-meta mt-1">
-                  {payload.context.weatherDisplay?.status === "available"
-                    ? `${payload.context.weatherDisplay.condition ?? "Forecast"}${
-                        payload.context.weatherDisplay.tempC != null
-                          ? ` · ${payload.context.weatherDisplay.tempC}°C`
-                          : ""
-                      }${
-                        payload.context.weatherDisplay.precipMm != null
-                          ? ` · ${payload.context.weatherDisplay.precipMm} mm`
-                          : ""
-                      }${
-                        payload.context.weatherDisplay.windKph != null
-                          ? ` · ${payload.context.weatherDisplay.windKph} km/h`
-                          : ""
-                      }`
-                    : payload.context.weatherSummary ?? "Weather unavailable"}
-                </p>
-                <p className="type-meta mt-1">
-                  Model effect: {payload.context.weatherDisplay?.modelEffect ?? "Current CX weather multiplier"}
-                </p>
-              </div>
+              <MatchWeatherForecast
+                weather={payload.context.weatherDisplay}
+                weatherSummary={payload.context.weatherSummary}
+              />
             </div>
           ) : null}
         </div>
@@ -1081,12 +1060,24 @@ export function GlpmInsightsDashboard({
         <div className="min-w-0 space-y-4 lg:col-span-2">
           {payload.predictContext ? (
             <PredictLineupPanel
+              key={useCx ? "cx-xi" : "base-xi"}
               homeLabel={homeLabel}
               awayLabel={awayLabel}
-              homeXi={payload.predictContext.homeXi}
-              awayXi={payload.predictContext.awayXi}
+              homeXi={
+                useCx
+                  ? payload.predictContext.homeXi
+                  : (payload.predictContext.homeBaseXi ?? payload.predictContext.homeXi)
+              }
+              awayXi={
+                useCx
+                  ? payload.predictContext.awayXi
+                  : (payload.predictContext.awayBaseXi ?? payload.predictContext.awayXi)
+              }
               homeSquad={payload.predictContext.homeSquad ?? payload.predictContext.homeXi.players}
               awaySquad={payload.predictContext.awaySquad ?? payload.predictContext.awayXi.players}
+              homeAvailability={payload.predictContext.homeAvailability}
+              awayAvailability={payload.predictContext.awayAvailability}
+              lineupImpact={useCx ? payload.lineup : null}
               onApplyCustom={(next) => onCustomLineup?.(next)}
             />
           ) : (
@@ -1185,7 +1176,38 @@ export function GlpmInsightsDashboard({
               )}
             </InsightCard>
 
-            <InsightCard title="Style" glossaryKey="styleMatchup">
+            <InsightCard
+              title="Style"
+              glossaryKey="styleMatchup"
+              tipBody={
+                <div className="max-w-xs space-y-2.5 text-xs leading-relaxed">
+                  <p className="text-foreground/95">
+                    Season-average possession and pressing for each side.
+                  </p>
+                  {payload.predictContext?.styleCallouts?.length ? (
+                    <ul className="space-y-1.5 text-muted">
+                      {payload.predictContext.styleCallouts.map((row) => {
+                        const team =
+                          row.teamSmId === payload.base.homeTeam.smId ? homeLabel : awayLabel;
+                        const style = formatStyle(row.style);
+                        const direction = row.liftPct >= 0 ? "more" : "less";
+                        return (
+                          <li key={`${row.teamSmId}-${row.style}`}>
+                            {team} tend to create {Math.abs(row.liftPct).toFixed(1)}% {direction} expected
+                            goals against {style} opponents ({row.n} matches
+                            {row.smallSample ? ", small sample" : ""}).
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="text-muted">
+                      Lower PPDA means a more intense press.
+                    </p>
+                  )}
+                </div>
+              }
+            >
               {hasStyleMetrics ? (
                 <StyleMetricsCompare
                   homeLabel={homeLabel}
@@ -1202,17 +1224,6 @@ export function GlpmInsightsDashboard({
               ) : (
                 <p className="type-meta">Possession / PPDA not available.</p>
               )}
-              {payload.predictContext?.styleCallouts?.length ? (
-                <ul className="mt-3 space-y-1 type-meta">
-                  {payload.predictContext.styleCallouts.map((row) => (
-                    <li key={`${row.teamSmId}-${row.style}`}>
-                      {row.teamSmId === payload.base.homeTeam.smId ? homeLabel : awayLabel} vs {row.vsLabel} style {row.style.replace(/_/g, " ")}: {row.liftPct >= 0 ? "+" : ""}
-                      {row.liftPct}% xG (n={row.n}, {row.seasonWindow}
-                      {row.smallSample ? ", small sample" : ""})
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
             </InsightCard>
           </div>
 
@@ -1387,32 +1398,34 @@ export function GlpmInsightsDashboard({
                 glossaryKey="asianHandicap"
                 className="mb-3"
               />
-              <DataTable>
-                <thead>
-                  <tr className="h-9">
-                    <th className="pr-2 text-left align-bottom">AH line</th>
-                    <th className="px-2 text-right align-bottom" colSpan={2}>
-                      Cover
-                    </th>
-                  </tr>
-                  <tr className="h-8">
-                    <th className="pr-2 text-left" />
-                    <th className="px-2 text-right">Home</th>
-                    <th className="pl-2 text-right">Away</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payload.cx.derived.asianHandicap.map((l) => (
-                    <tr key={l.line} className="h-10">
-                      <td className="pr-2 text-left font-medium">
-                        {l.line > 0 ? `+${l.line}` : l.line}
-                      </td>
-                      <td className="px-2 text-right">{pct(l.homeCover)}</td>
-                      <td className="pl-2 text-right">{pct(l.awayCover)}</td>
+              <div className="table-h-scroll">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="type-meta uppercase">
+                      <th className="pb-2 pr-3 text-left font-medium align-bottom">AH line</th>
+                      <th className="pb-2 px-2 text-right font-medium align-bottom" colSpan={2}>
+                        Cover
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </DataTable>
+                    <tr className="type-meta uppercase">
+                      <th className="pb-3 pr-3 text-left font-medium" />
+                      <th className="pb-3 px-2 text-right font-medium">Home</th>
+                      <th className="pb-3 pl-2 text-right font-medium">Away</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {payload.cx.derived.asianHandicap.map((l) => (
+                      <tr key={l.line} className="h-10">
+                        <td className="py-2.5 pr-3 text-left font-medium tabular-nums">
+                          {l.line > 0 ? `+${l.line}` : l.line}
+                        </td>
+                        <td className="py-2.5 px-2 text-right tabular-nums">{pct(l.homeCover)}</td>
+                        <td className="py-2.5 pl-2 text-right tabular-nums">{pct(l.awayCover)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
             <div className="min-w-0">
               <SectionTip
@@ -1456,7 +1469,7 @@ export function GlpmInsightsDashboard({
             {payload.satellites.playerProps.lines.length ? (
               <div className="min-w-0 lg:col-span-2">
                 <SectionTip
-                  title="Player shots"
+                  title="Player projections"
                   glossaryKey="playerProps"
                   className="mb-3"
                 />
@@ -1473,9 +1486,7 @@ export function GlpmInsightsDashboard({
                     </tr>
                   </thead>
                   <tbody>
-                    {payload.satellites.playerProps.lines
-                      .slice(0, 16)
-                      .map((line) => (
+                    {payload.satellites.playerProps.lines.map((line) => (
                         <tr key={`${line.playerSmId}-${line.market}`}>
                           <td className="pr-2 text-left font-medium">
                             {line.playerName}
@@ -1483,7 +1494,15 @@ export function GlpmInsightsDashboard({
                           <td className="pr-2 text-left text-muted">
                             {line.side === "home" ? homeLabel : awayLabel}
                           </td>
-                          <td className="pr-2 text-left">{line.market}</td>
+                          <td className="pr-2 text-left">
+                            {line.market === "shots_on_target"
+                              ? "Shots on target"
+                              : line.market === "xg"
+                                ? "xG"
+                                : line.market === "xa"
+                                  ? "xA"
+                                  : "Shots"}
+                          </td>
                           <td className="pr-2 text-right">
                             {fmt(line.expected, 2)}
                           </td>

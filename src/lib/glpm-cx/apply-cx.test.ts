@@ -27,4 +27,26 @@ describe("applyCxToXg mean-preserve", () => {
     // Share should still favor home after dampers + renormalize.
     expect(result.homeXg).toBeGreaterThan(result.awayXg);
   });
+
+  it("lets lineup change total expected goals after mean-preserve", () => {
+    const result = applyCxToXg({
+      homeXg: 1.4,
+      awayXg: 1.1,
+      home: {
+        restDays: 7,
+        travelKm: 0,
+        weatherMult: 1,
+        lineupMult: 0.9,
+      },
+      away: {
+        restDays: 7,
+        travelKm: 0,
+        weatherMult: 1,
+        lineupMult: 1,
+      },
+    });
+    expect(result.homeXg + result.awayXg).toBeLessThan(1.4 + 1.1 - 0.05);
+    expect(result.homeXg).toBeCloseTo(1.4 * 0.9, 5);
+    expect(result.awayXg).toBeCloseTo(1.1, 5);
+  });
 });

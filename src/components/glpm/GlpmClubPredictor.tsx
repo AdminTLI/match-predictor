@@ -18,7 +18,6 @@ import type { GlpmPickerBootstrap } from "@/lib/glpm/load-teams-for-season";
 import type { EntityType } from "@/lib/types/football-lookup";
 import { sanitizeUserFacingMessage } from "@/lib/api/user-facing-messages";
 import { isPriorGlpmSeasonId } from "@/lib/sportmonks/constants";
-import { AvailabilityStrip } from "@/components/glpm/AvailabilityStrip";
 import { SelectMenu } from "@/components/ui/SelectMenu";
 
 const GlpmInsightsDashboard = dynamic(
@@ -369,7 +368,6 @@ export function GlpmClubPredictor({
   return (
     <div className="w-full space-y-8">
       <PageHero eyebrow="Graham League Prediction Model" title="Club matchup" />
-      <AvailabilityStrip homeTeamId={homeTeamId} awayTeamId={awayTeamId} seasonId={seasonId} />
 
       <form
         onSubmit={handleSubmit}

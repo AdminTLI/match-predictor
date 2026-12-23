@@ -118,7 +118,6 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
   { href: "/league", label: "xG" },
   { href: "/value", label: "Value" },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/billing", label: "Billing" },
   {
     label: "Tournaments",
     children: [
@@ -126,6 +125,15 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
       { href: "/world-cup", label: "World Cup 2026" },
     ],
   },
+] as const;
+
+/** Account pages opened from the settings menu, not the primary nav. */
+export const APP_ACCOUNT_LINKS: readonly { href: string; label: string }[] = [
+  { href: "/billing", label: "Billing" },
+  { href: "/predictions", label: "History" },
+  { href: "/reports", label: "Reports" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/faq", label: "Help" },
 ] as const;
 
 export type FooterLink = { href: string; label: string };

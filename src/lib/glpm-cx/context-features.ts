@@ -15,6 +15,10 @@ import { resolveHubMatchWeather } from "@/lib/glpm/hub-weather";
 import { isRegularSeasonMatch } from "@/lib/glpm/regular-season";
 import { persistWeatherSnapshot } from "@/lib/glpm/weather-snapshot";
 import { fetchOpenMeteoForecast, mapOpenMeteoToWeatherForecast } from "@/lib/api/open-meteo/client";
+import {
+  buildMatchWeatherTimeline,
+  type MatchWeatherTimeline,
+} from "@/lib/prediction/match-weather-timeline";
 
 type Client = SupabaseClient<Database>;
 
@@ -274,6 +278,9 @@ export type CxBuiltFeatures = {
     windKph: number | null;
     modelEffect: string;
     source: string | null;
+    kickoffAt?: string | null;
+    endsAt?: string | null;
+    timeline?: MatchWeatherTimeline["slots"] | null;
   };
   home: {
     restDays: number | null;
@@ -361,6 +368,9 @@ export async function buildCxContextFeatures(
     windKph: null,
     modelEffect: "No live weather multiplier",
     source: null,
+    kickoffAt: venue.kickoffAt,
+    endsAt: null,
+    timeline: null,
   };
   if (hasFixture) {
     try {
@@ -414,6 +424,7 @@ export async function buildCxContextFeatures(
             precipitationMm: mapped.precipMm ?? null,
             windSpeedKph: mapped.windKph ?? null,
           };
+          const timeline = buildMatchWeatherTimeline(forecast, instant);
           weatherDisplay = {
             status: "available",
             condition: mapped.condition ?? weatherDisplay.condition,
@@ -422,6 +433,9 @@ export async function buildCxContextFeatures(
             windKph: mapped.windKph ?? null,
             modelEffect: "No live weather multiplier",
             source: "open-meteo",
+            kickoffAt: timeline?.kickoffAt ?? instant,
+            endsAt: timeline?.endsAt ?? null,
+            timeline: timeline?.slots ?? null,
           };
           await persistWeatherSnapshot(client, {
             matchSmId: opts.matchSmId ?? null,

@@ -21,6 +21,13 @@ import { fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import type { FinishingDifferential } from "@/lib/glpm/load-insight-ratings";
 import { resolveTeamLogo } from "@/lib/data/team-logos";
 import type { EntityType } from "@/lib/types/football-lookup";
+import {
+  PREDICT_AXIS_TICK,
+  PREDICT_CHART_MARGIN,
+  PredictChartAxes,
+  PredictChartLegend,
+  PredictChartShell,
+} from "@/components/glpm/insights/predict-chart-theme";
 
 const HOME_COLOR = "var(--color-primary, #0ea5e9)";
 const AWAY_COLOR = "var(--color-accent, #f97316)";
@@ -126,40 +133,23 @@ export function DualRadarChart({
     ...d,
     axis: RADAR_SHORT[d.dimension] ?? d.dimension,
   }));
-  const gaps = data.map((row) => ({
-    ...row,
-    gap: Math.abs(row.home - row.away),
-    leader: row.home === row.away ? "even" : row.home > row.away ? "home" : "away",
-  }));
-  const homeLeads = gaps.filter((r) => r.leader === "home").length;
-  const awayLeads = gaps.filter((r) => r.leader === "away").length;
-  const biggest = [...gaps].sort((a, b) => b.gap - a.gap)[0];
-  const summary =
-    homeLeads === awayLeads
-      ? `Even profile (${homeLeads} each)`
-      : homeLeads > awayLeads
-        ? `${homeLabel} leads ${homeLeads}/${gaps.length}`
-        : `${awayLabel} leads ${awayLeads}/${gaps.length}`;
-  const gapNote =
-    biggest && biggest.gap >= 1
-      ? ` · largest gap ${biggest.dimension} (+${biggest.gap.toFixed(1)})`
-      : "";
 
   return (
-    <div>
+    <PredictChartShell title="Team ratings">
+      <PredictChartAxes xLabel="Team Skill" yLabel="Rating (0-100)">
       <div className="h-72 w-full sm:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <RRadarChart data={plot} cx="50%" cy="52%" outerRadius="68%" margin={{ top: 8, right: 16, bottom: 8, left: 16 }}>
             <PolarGrid stroke="currentColor" className="text-foreground/12" gridType="polygon" />
             <PolarAngleAxis
               dataKey="axis"
-              tick={{ fill: "currentColor", fontSize: 11, fontWeight: 600 }}
-              className="text-foreground/80"
+              tick={{ fill: "var(--muted)", fontSize: 10, fontWeight: 500 }}
             />
             <PolarRadiusAxis
               angle={90}
               domain={[0, max]}
-              tick={false}
+              tickCount={5}
+              tick={{ fill: "var(--muted)", fontSize: 10 }}
               axisLine={false}
             />
             <Radar
@@ -178,20 +168,18 @@ export function DualRadarChart({
               fillOpacity={0.14}
               strokeWidth={2}
             />
-            <Legend
-              wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
-              iconType="circle"
-              iconSize={8}
-            />
             <Tooltip content={<ChartTooltip formatter={(v) => v.toFixed(1)} />} />
           </RRadarChart>
         </ResponsiveContainer>
       </div>
-      <p className="type-meta mt-1 text-center">
-        {summary}
-        {gapNote}
-      </p>
-    </div>
+      </PredictChartAxes>
+      <PredictChartLegend
+        payload={[
+          { value: homeLabel, color: HOME_COLOR },
+          { value: awayLabel, color: AWAY_COLOR },
+        ]}
+      />
+    </PredictChartShell>
   );
 }
 
@@ -1035,26 +1023,44 @@ export function OuLadderBars({
   data: Array<{ line: string; over: number; under: number }>;
 }) {
   return (
-    <div className="h-64 w-full min-w-0 lg:h-72">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-foreground/10" />
-          <XAxis dataKey="line" tick={{ fontSize: 11 }} />
-          <YAxis
-            tick={{ fontSize: 11 }}
-            domain={[0, 100]}
-            tickFormatter={(v) => `${v}%`}
-          />
-          <Tooltip
-            cursor={CHART_CURSOR}
-            content={<ChartTooltip formatter={(v) => `${v.toFixed(1)}%`} />}
-          />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-          <Bar dataKey="over" name="Over" fill={HOME_COLOR} radius={4} />
-          <Bar dataKey="under" name="Under" fill={MUTED_COLOR} radius={4} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <PredictChartShell title="Over/under by goal line">
+      <PredictChartAxes xLabel="Goal Line" yLabel="Probability (%)">
+      <div className="h-80 w-full min-w-0">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={PREDICT_CHART_MARGIN}>
+            <CartesianGrid stroke="var(--divider)" vertical={false} />
+            <XAxis
+              dataKey="line"
+              tick={PREDICT_AXIS_TICK}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              tick={PREDICT_AXIS_TICK}
+              axisLine={false}
+              tickLine={false}
+              width={36}
+              domain={[0, 100]}
+              ticks={[0, 25, 50, 75, 100]}
+              tickFormatter={(v) => `${v}%`}
+            />
+            <Tooltip
+              cursor={CHART_CURSOR}
+              content={<ChartTooltip formatter={(v) => `${v.toFixed(1)}%`} />}
+            />
+            <Bar dataKey="over" name="Over" fill={HOME_COLOR} radius={4} />
+            <Bar dataKey="under" name="Under" fill={MUTED_COLOR} radius={4} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      </PredictChartAxes>
+      <PredictChartLegend
+        payload={[
+          { value: "Over", color: HOME_COLOR },
+          { value: "Under", color: MUTED_COLOR },
+        ]}
+      />
+    </PredictChartShell>
   );
 }
 
@@ -1144,37 +1150,37 @@ export function TeamTotalsTable({
     <div className="table-h-scroll">
       <table className="w-full min-w-[28rem] text-sm">
         <thead>
-          <tr className="border-b border-glass-border type-meta uppercase h-9">
-            <th className="py-2 pr-2 text-left font-medium align-bottom">Line</th>
-            <th className="py-2 px-2 text-right font-medium text-primary align-bottom" colSpan={2}>
+          <tr className="type-meta uppercase">
+            <th className="pb-2 pr-3 text-left font-medium align-bottom">Line</th>
+            <th className="pb-2 px-2 text-right font-medium text-primary align-bottom" colSpan={2}>
               {homeLabel}
             </th>
-            <th className="py-2 pl-2 text-right font-medium text-accent align-bottom" colSpan={2}>
+            <th className="pb-2 pl-2 text-right font-medium text-accent align-bottom" colSpan={2}>
               {awayLabel}
             </th>
           </tr>
-          <tr className="border-b border-glass-border type-meta uppercase h-8">
-            <th className="py-1.5 pr-2 text-left font-medium" />
-            <th className="py-1.5 px-2 text-right font-medium">Over</th>
-            <th className="py-1.5 px-2 text-right font-medium">Under</th>
-            <th className="py-1.5 px-2 text-right font-medium">Over</th>
-            <th className="py-1.5 pl-2 text-right font-medium">Under</th>
+          <tr className="type-meta uppercase">
+            <th className="pb-3 pr-3 text-left font-medium" />
+            <th className="pb-3 px-2 text-right font-medium">Over</th>
+            <th className="pb-3 px-2 text-right font-medium">Under</th>
+            <th className="pb-3 px-2 text-right font-medium">Over</th>
+            <th className="pb-3 pl-2 text-right font-medium">Under</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.line} className="border-b border-glass-border/50 h-10">
-              <td className="py-2 pr-2 tabular-nums font-medium">{row.line}</td>
-              <td className="py-2 px-2 text-right tabular-nums">
+            <tr key={row.line} className="h-10">
+              <td className="py-2.5 pr-3 tabular-nums font-medium">{row.line}</td>
+              <td className="py-2.5 px-2 text-right tabular-nums">
                 {(row.homeOver * 100).toFixed(1)}%
               </td>
-              <td className="py-2 px-2 text-right tabular-nums text-muted">
+              <td className="py-2.5 px-2 text-right tabular-nums text-muted">
                 {(row.homeUnder * 100).toFixed(1)}%
               </td>
-              <td className="py-2 px-2 text-right tabular-nums">
+              <td className="py-2.5 px-2 text-right tabular-nums">
                 {(row.awayOver * 100).toFixed(1)}%
               </td>
-              <td className="py-2 pl-2 text-right tabular-nums text-muted">
+              <td className="py-2.5 pl-2 text-right tabular-nums text-muted">
                 {(row.awayUnder * 100).toFixed(1)}%
               </td>
             </tr>

@@ -80,6 +80,35 @@ describe("glpm-cx applyCxToXg", () => {
     expect(out.homeXg + out.awayXg).toBeCloseTo(4, 5);
   });
 
+  it("applies lineup after mean-preserve so totals can move", () => {
+    const out = applyCxToXg({
+      homeXg: 2,
+      awayXg: 2,
+      home: {
+        restDays: 1,
+        travelKm: 0,
+        restMult: 0.9,
+        travelMult: 1,
+        altitudeMult: 1,
+        weatherMult: 1,
+        lineupMult: 0.9,
+      },
+      away: {
+        restDays: 7,
+        travelKm: 2000,
+        restMult: 1,
+        travelMult: 0.95,
+        altitudeMult: 1,
+        weatherMult: 1,
+        lineupMult: 1,
+      },
+    });
+    const scale = 4 / (1.8 + 1.9);
+    expect(out.homeXg).toBeCloseTo(1.8 * scale * 0.9, 5);
+    expect(out.awayXg).toBeCloseTo(1.9 * scale, 5);
+    expect(out.homeXg + out.awayXg).toBeLessThan(4);
+  });
+
   it("computes rest/travel helpers", () => {
     expect(cxRestDaysMultiplier(7)).toBe(1);
     expect(cxRestDaysMultiplier(1)).toBeLessThan(1);
