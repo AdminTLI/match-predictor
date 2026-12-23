@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/admin/ops", label: "Ops" },
   { href: "/admin/performance", label: "Performance" },
+  { href: "/admin/availability", label: "Availability" },
 ] as const;
 
 export function AdminTabs() {

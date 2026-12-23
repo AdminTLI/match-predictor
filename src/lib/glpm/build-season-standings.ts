@@ -10,6 +10,7 @@ import {
   fingerprintFinishedResults,
   type FinishedResultFingerprintInput,
 } from "@/lib/glpm/standings-movement";
+import { loadFinishedSeasonMatches } from "@/lib/glpm/load-regular-season-matches";
 
 type Client = SupabaseClient<Database>;
 
@@ -23,17 +24,10 @@ export async function buildSeasonStandingsFromMatches(
   client: Client,
   seasonId: number
 ): Promise<SeasonStandingsBuild> {
-  const [{ data: finished }, { data: allSeasonMatches }, { data: vectorRows }, { data: teams }] =
+  const finished = await loadFinishedSeasonMatches(client, seasonId);
+
+  const [{ data: allSeasonMatches }, { data: vectorRows }, { data: teams }] =
     await Promise.all([
-      client
-        .from("glpm_matches")
-        .select(
-          "sm_id,home_team_sm_id,away_team_sm_id,home_score,away_score,match_date,kickoff_at"
-        )
-        .eq("season_id", seasonId)
-        .not("home_score", "is", null)
-        .not("away_score", "is", null)
-        .limit(800),
       client
         .from("glpm_matches")
         .select("home_team_sm_id,away_team_sm_id")
@@ -67,7 +61,7 @@ export async function buildSeasonStandingsFromMatches(
   }));
 
   const finishedFingerprintInputs: FinishedResultFingerprintInput[] = [];
-  const matchInputs = (finished ?? [])
+  const matchInputs = finished
     .filter((m) => m.home_score != null && m.away_score != null)
     .map((m) => {
       const homeScore = Number(m.home_score);

@@ -260,6 +260,9 @@ export type GlpmMatchesTable = {
     duration_minutes: number | null;
     payload: unknown;
     synced_at: string;
+    stage_sm_id: number | null;
+    stage_name: string | null;
+    stage_type: string | null;
   };
   Insert: {
     sm_id: number;
@@ -282,6 +285,9 @@ export type GlpmMatchesTable = {
     duration_minutes?: number | null;
     payload?: unknown;
     synced_at?: string;
+    stage_sm_id?: number | null;
+    stage_name?: string | null;
+    stage_type?: string | null;
   };
   Update: Partial<GlpmMatchesTable["Insert"]>;
   Relationships: [];
@@ -934,6 +940,8 @@ export type GlpmCxPredictionHistoryTable = {
     model_version: string;
     executed_at: string;
     created_at: string;
+    lineup_used: unknown;
+    lineup_source: string | null;
   };
   Insert: {
     id?: string;
@@ -957,6 +965,8 @@ export type GlpmCxPredictionHistoryTable = {
     model_version?: string;
     executed_at?: string;
     created_at?: string;
+    lineup_used?: unknown;
+    lineup_source?: string | null;
   };
   Update: Partial<GlpmCxPredictionHistoryTable["Insert"]>;
   Relationships: [];
@@ -1413,4 +1423,238 @@ export type GlpmTables = {
   glpm_standings_current: GlpmStandingsCurrentTable;
   glpm_standings_snapshots: GlpmStandingsSnapshotsTable;
   glpm_daily_sync_windows: GlpmDailySyncWindowsTable;
+  glpm_player_availability: GlpmPlayerAvailabilityTable;
+  glpm_availability_feed_status: GlpmAvailabilityFeedStatusTable;
+  glpm_match_lineup_history: GlpmMatchLineupHistoryTable;
+  glpm_player_match_xg: GlpmPlayerMatchXgTable;
+  glpm_player_xg_coverage: GlpmPlayerXgCoverageTable;
+  glpm_weather_forecast_snapshots: GlpmWeatherForecastSnapshotsTable;
+  glpm_availability_overrides: GlpmAvailabilityOverridesTable;
+};
+
+export type GlpmPlayerAvailabilityTable = {
+  Row: {
+    id: number;
+    team_sm_id: number;
+    player_sm_id: number;
+    fixture_sm_id: number | null;
+    season_id: number | null;
+    source: string;
+    category: string | null;
+    reason: string | null;
+    start_at: string | null;
+    end_at: string | null;
+    completed: boolean | null;
+    retrieved_at: string;
+    payload: unknown;
+  };
+  Insert: {
+    id?: number;
+    team_sm_id: number;
+    player_sm_id: number;
+    fixture_sm_id?: number | null;
+    season_id?: number | null;
+    source?: string;
+    category?: string | null;
+    reason?: string | null;
+    start_at?: string | null;
+    end_at?: string | null;
+    completed?: boolean | null;
+    retrieved_at?: string;
+    payload?: unknown;
+  };
+  Update: Partial<GlpmPlayerAvailabilityTable["Insert"]>;
+  Relationships: [];
+};
+
+export type GlpmAvailabilityFeedStatusTable = {
+  Row: {
+    team_sm_id: number;
+    fixture_sm_id: number | null;
+    season_id: number | null;
+    published: boolean;
+    record_count: number;
+    retrieved_at: string;
+    source: string;
+  };
+  Insert: {
+    team_sm_id: number;
+    fixture_sm_id?: number | null;
+    season_id?: number | null;
+    published?: boolean;
+    record_count?: number;
+    retrieved_at?: string;
+    source?: string;
+  };
+  Update: Partial<GlpmAvailabilityFeedStatusTable["Insert"]>;
+  Relationships: [];
+};
+
+export type GlpmMatchLineupHistoryTable = {
+  Row: {
+    id: number;
+    match_sm_id: number;
+    team_sm_id: number;
+    season_id: number | null;
+    player_sm_id: number;
+    player_name: string | null;
+    position_id: number | null;
+    position_bucket: string | null;
+    jersey_number: number | null;
+    started: boolean;
+    minutes: number | null;
+    formation: string | null;
+    lineup_confirmed: boolean;
+    kickoff_at: string | null;
+    source: string;
+    retrieved_at: string;
+  };
+  Insert: {
+    id?: number;
+    match_sm_id: number;
+    team_sm_id: number;
+    season_id?: number | null;
+    player_sm_id: number;
+    player_name?: string | null;
+    position_id?: number | null;
+    position_bucket?: string | null;
+    jersey_number?: number | null;
+    started?: boolean;
+    minutes?: number | null;
+    formation?: string | null;
+    lineup_confirmed?: boolean;
+    kickoff_at?: string | null;
+    source?: string;
+    retrieved_at?: string;
+  };
+  Update: Partial<GlpmMatchLineupHistoryTable["Insert"]>;
+  Relationships: [];
+};
+
+export type GlpmPlayerMatchXgTable = {
+  Row: {
+    match_sm_id: number;
+    player_sm_id: number;
+    team_sm_id: number | null;
+    season_id: number | null;
+    xg: number | null;
+    minutes: number | null;
+    source: string;
+    retrieved_at: string;
+    payload: unknown;
+  };
+  Insert: {
+    match_sm_id: number;
+    player_sm_id: number;
+    team_sm_id?: number | null;
+    season_id?: number | null;
+    xg?: number | null;
+    minutes?: number | null;
+    source?: string;
+    retrieved_at?: string;
+    payload?: unknown;
+  };
+  Update: Partial<GlpmPlayerMatchXgTable["Insert"]>;
+  Relationships: [];
+};
+
+export type GlpmPlayerXgCoverageTable = {
+  Row: {
+    season_id: number;
+    competition_id: number | null;
+    finished_regular_matches: number;
+    matches_with_player_xg: number;
+    coverage: number;
+    checked_at: string;
+  };
+  Insert: {
+    season_id: number;
+    competition_id?: number | null;
+    finished_regular_matches?: number;
+    matches_with_player_xg?: number;
+    coverage?: number;
+    checked_at?: string;
+  };
+  Update: Partial<GlpmPlayerXgCoverageTable["Insert"]>;
+  Relationships: [];
+};
+
+export type GlpmWeatherForecastSnapshotsTable = {
+  Row: {
+    id: number;
+    match_sm_id: number | null;
+    venue_sm_id: number | null;
+    latitude: number | null;
+    longitude: number | null;
+    kickoff_at: string | null;
+    forecast_hour: string | null;
+    retrieved_at: string;
+    lead_hours: number | null;
+    temp_c: number | null;
+    precip_mm: number | null;
+    wind_kph: number | null;
+    humidity: number | null;
+    condition: string | null;
+    weather_code: number | null;
+    source: string;
+    observed_proxy: boolean;
+  };
+  Insert: {
+    id?: number;
+    match_sm_id?: number | null;
+    venue_sm_id?: number | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    kickoff_at?: string | null;
+    forecast_hour?: string | null;
+    retrieved_at?: string;
+    lead_hours?: number | null;
+    temp_c?: number | null;
+    precip_mm?: number | null;
+    wind_kph?: number | null;
+    humidity?: number | null;
+    condition?: string | null;
+    weather_code?: number | null;
+    source?: string;
+    observed_proxy?: boolean;
+  };
+  Update: Partial<GlpmWeatherForecastSnapshotsTable["Insert"]>;
+  Relationships: [];
+};
+
+export type GlpmAvailabilityOverridesTable = {
+  Row: {
+    id: string;
+    team_sm_id: number;
+    player_sm_id: number | null;
+    match_sm_id: number | null;
+    kind: "availability" | "lineup";
+    status: string | null;
+    lineup_json: unknown;
+    source_url: string;
+    author: string;
+    note: string | null;
+    created_at: string;
+    expires_at: string;
+    expired_at: string | null;
+    audit: unknown;
+  };
+  Insert: {
+    id?: string;
+    team_sm_id: number;
+    player_sm_id?: number | null;
+    match_sm_id?: number | null;
+    kind: "availability" | "lineup";
+    status?: string | null;
+    lineup_json?: unknown;
+    source_url: string;
+    author: string;
+    note?: string | null;
+    created_at?: string;
+    expires_at: string;
+    expired_at?: string | null;
+    audit?: unknown;
+  };
+  Update: Partial<GlpmAvailabilityOverridesTable["Insert"]>;
+  Relationships: [];
 };

@@ -23,6 +23,7 @@ import {
 import { upsertProviderPayload } from "../upsertPayload";
 import { currentGoalsFromScores } from "@/lib/glpm/live-scores/score-from-payload";
 import { resolveSportmonksKickoff } from "@/lib/glpm/sportmonks/matchday";
+import { persistFixtureIdentityExtras } from "@/lib/glpm/sportmonks/persistIdentityExtras";
 import type { GlpmMetricSource } from "../../types";
 
 type Client = SupabaseClient<Database>;
@@ -281,6 +282,12 @@ export function mapSportmonksFixture(fixture: SmFixture): MatchInsert {
     duration_minutes: fixture.length ?? 90,
     payload: fixture as unknown,
     synced_at: new Date().toISOString(),
+    stage_sm_id: fixture.stage_id ?? fixture.stage?.id ?? null,
+    stage_name: fixture.stage?.name ?? null,
+    stage_type:
+      typeof fixture.stage?.type === "string"
+        ? fixture.stage.type
+        : fixture.stage?.type?.name ?? fixture.stage?.type?.developer_name ?? null,
   };
 }
 
@@ -536,7 +543,15 @@ export async function upsertSportmonksFixtureBundle(
   const { error: matchErr } = await supabase
     .from("glpm_matches")
     .upsert(match, { onConflict: "sm_id" });
-  if (matchErr) throw new Error(`upsert match failed: ${matchErr.message}`);
+  if (matchErr) {
+    if (/stage_/i.test(matchErr.message)) {
+      const { stage_sm_id: _a, stage_name: _b, stage_type: _c, ...withoutStage } = match;
+      const retry = await supabase.from("glpm_matches").upsert(withoutStage, { onConflict: "sm_id" });
+      if (retry.error) throw new Error(`upsert match failed: ${retry.error.message}`);
+    } else {
+      throw new Error(`upsert match failed: ${matchErr.message}`);
+    }
+  }
 
   const mapped = mapSportmonksTeamStats({
     fixture,
@@ -574,6 +589,8 @@ export async function upsertSportmonksFixtureBundle(
       .upsert(events, { onConflict: "event_id" });
     if (evErr) throw new Error(`upsert events failed: ${evErr.message}`);
   }
+
+  await persistFixtureIdentityExtras(supabase, fixture);
 
   return { match, stats, eventCount: events.length };
 }

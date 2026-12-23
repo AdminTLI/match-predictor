@@ -33,6 +33,10 @@ export async function POST(req: Request) {
       persist?: boolean;
       /** Persist after response (default true when persist !== false). */
       persistAsync?: boolean;
+      customLineup?: {
+        home?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: "GK" | "DEF" | "MID" | "FWD" }> };
+        away?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: "GK" | "DEF" | "MID" | "FWD" }> };
+      } | null;
     };
 
     const fixtureKey = `${body.homeTeamSmId ?? ""}:${body.awayTeamSmId ?? ""}:${body.matchSmId ?? ""}`;
@@ -80,7 +84,9 @@ export async function POST(req: Request) {
       seasonId: body.seasonId ?? null,
       matchSmId: body.matchSmId ?? null,
       persist: shouldPersist && !persistAsync,
+      customLineup: body.customLineup ?? null,
     });
+    // Custom XI is display/audit only in this build; xG stays independent of injuries.
 
     if (shouldPersist && persistAsync) {
       after(async () => {

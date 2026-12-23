@@ -10,6 +10,6 @@ export function loadEnvLocal(): void {
     if (!t || t.startsWith("#") || !t.includes("=")) continue;
     const [key, ...rest] = t.split("=");
     const val = rest.join("=").trim().replace(/^["']|["']$/g, "");
-    if (key && !(key in process.env)) process.env[key] = val;
+    if (key && !process.env[key]) process.env[key] = val;
   }
 }

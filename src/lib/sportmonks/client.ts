@@ -73,10 +73,15 @@ export const PLAN_FIXTURE_INCLUDE = [
   "periods",
   "lineups",
   "lineups.details.type",
+  "lineups.xGLineup",
   "xGFixture",
   "sport",
   "participants",
   "sidelined",
+  "sidelined.sideline",
+  "sidelined.player",
+  "sidelined.type",
+  "predictedLineups",
   "referees",
   "formations",
   "scores",
@@ -112,6 +117,8 @@ export function sanitizeFixtureInclude(include: string): string {
         (PLAN_FIXTURE_INCLUDE_SET.has(p) ||
           p.startsWith("lineups.") ||
           p.startsWith("events.") ||
+          p.startsWith("sidelined.") ||
+          p === "predictedLineups" ||
           p === "xGFixture")
     );
   return parts.length > 0 ? parts.join(";") : PLAN_FIXTURE_INCLUDE;
@@ -372,6 +379,65 @@ export class SportmonksClient {
     options?: { maxPages?: number }
   ) {
     return this.listAllPages<SmXgFixtureRow>("/expected/fixtures", query, options);
+  }
+
+  /** Player-level expected metrics (xG Basic). Type 5304 is expected goals. */
+  listExpectedLineupStats(
+    query?: Record<string, string | number | boolean | undefined>,
+    options?: { maxPages?: number }
+  ) {
+    return this.listAllPages<SmXgFixtureRow & { player_id?: number }>(
+      "/expected/lineups",
+      query,
+      options
+    );
+  }
+
+  async getExpectedLineupStatsByFixtureIds(
+    fixtureIds: number[],
+    options?: { chunkSize?: number; maxScanPages?: number }
+  ): Promise<Array<SmXgFixtureRow & { player_id?: number }>> {
+    const unique = [...new Set(fixtureIds.filter((id) => Number.isFinite(id) && id > 0))];
+    if (!unique.length) return [];
+    const want = new Set(unique);
+    const out: Array<SmXgFixtureRow & { player_id?: number }> = [];
+    const hits = new Set<number>();
+    const take = (row: SmXgFixtureRow & { player_id?: number }) => {
+      const fid = Number(row.fixture_id);
+      if (!want.has(fid)) return;
+      if (Number(row.type_id) !== 5304) return;
+      out.push(row);
+      hits.add(fid);
+    };
+    const allHave = () => unique.every((id) => hits.has(id));
+    const chunkSize = options?.chunkSize ?? 25;
+    for (const chunk of chunkIds(unique, chunkSize)) {
+      const res = await this.get<SmApiResponse<Array<SmXgFixtureRow & { player_id?: number }>>>(
+        "/expected/lineups",
+        { filters: `fixtureIds:${chunk.join(",")}`, per_page: 50 }
+      );
+      for (const row of Array.isArray(res.data) ? res.data : []) take(row);
+    }
+    if (allHave()) return out;
+    const maxScanPages = options?.maxScanPages ?? 80;
+    let cursor: string | undefined;
+    for (let pageIdx = 0; pageIdx < maxScanPages; pageIdx += 1) {
+      const pageQuery: Record<string, string | number | boolean | undefined> = cursor
+        ? { cursor }
+        : { per_page: 50 };
+      const res = await this.get<SmApiResponse<Array<SmXgFixtureRow & { player_id?: number }>>>(
+        "/expected/lineups",
+        pageQuery
+      );
+      const page = Array.isArray(res.data) ? res.data : [];
+      if (!page.length) break;
+      for (const row of page) take(row);
+      if (allHave()) break;
+      const next = sportmonksNextCursorToken(res.pagination?.next_cursor);
+      if (!res.pagination?.has_more || !next) break;
+      cursor = next;
+    }
+    return out;
   }
 
   /**

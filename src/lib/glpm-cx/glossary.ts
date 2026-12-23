@@ -17,7 +17,7 @@ export type GlossaryEntry = {
 export const GLPM_CX_GLOSSARY = {
   modelBadge: {
     label: "GLPM vs GLPM-CX",
-    what: "GLPM is the locked club model (ratings → xG → Dixon-Coles). GLPM-CX is a separate Contextual Extension that starts from that base and adjusts for rest, travel, altitude, weather, lineup, and recency form.",
+    what: "GLPM is the locked club model (ratings → xG → Dixon-Coles). GLPM-CX is a separate Contextual Extension that starts from that base and adjusts for rest, travel, weather, lineup, and recency form.",
     how: "CX never retrains the seven rating engines or changes GLPM interaction weights. It multiplies base expected goals, then re-runs Dixon-Coles only.",
   },
   homeAwayXg: {
@@ -143,14 +143,14 @@ export const GLPM_CX_GLOSSARY = {
   },
   altitude: {
     label: "Venue altitude",
-    what: "Whether the pitch altitude may disadvantage the away side.",
-    how: "Uses glpm_venues.altitude_m when present. Above the CX threshold, only the away λ is scaled.",
+    what: "Club Predict does not apply altitude.",
+    how: "Club league Predict keeps altitude multipliers at 1 and does not show altitude. Venue altitude stays stored for national and World Cup products.",
   },
   weather: {
     label: "Weather context",
     what: "Forecast conditions at the home venue around kickoff.",
-    how: "Open-Meteo forecast (same source as hub weather). CX nudges total goals for light rain (≥0.5 mm/h), heavier rain (≥2 mm/h), or high wind (≥35 km/h).",
-    caveat: "Weather is contextual display + CX only. Frozen GLPM predictions ignore weather.",
+    how: "Stadium coordinates and kickoff hour when a fixture exists. Conditions are shown separately from the current CX weather multiplier, which stays unchanged until a chronological study.",
+    caveat: "Missing weather stays missing. Frozen GLPM predictions ignore weather.",
   },
   lineupImpact: {
     label: "Lineup availability impact",
@@ -159,8 +159,8 @@ export const GLPM_CX_GLOSSARY = {
   },
   xgWaterfall: {
     label: "Base xG to CX-adjusted xG",
-    what: "Context multipliers (rest, travel, altitude, weather, lineup, form) scale base xG. 1.000 means that factor does not move the projection.",
-    how: "Starts from frozen GLPM xG, then multiplies rest, travel, altitude, weather, and lineup independently per side. Form then nudges λ from recent team xG for/against vs this pair (last 6 matches, capped ±7%), only when both sides have at least 3 samples. Typical dry PL compares with ~7 days rest, travel under 500 km, and no confirmed XI stay at 1.000 on those factors; form can still move CX markets.",
+    what: "Context multipliers (rest, travel, weather, lineup, form) scale base xG. 1.000 means that factor does not move the projection.",
+    how: "Starts from frozen GLPM xG, then multiplies rest, travel, weather, and lineup independently per side. Form then nudges λ from recent team xG for/against vs this pair (last 6 matches, capped ±7%), only when both sides have at least 3 samples. Typical dry PL compares with ~7 days rest, travel under 500 km, and no confirmed XI stay at 1.000 on those factors; form can still move CX markets.",
   },
   finishingDelta: {
     label: "Finishing differential (Goals vs xG)",

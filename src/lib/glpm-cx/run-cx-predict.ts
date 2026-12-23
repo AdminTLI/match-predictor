@@ -67,6 +67,12 @@ import {
   loadGlpmCalibrationConfig,
 } from "@/lib/glpm/glpm-calibration-config";
 import type { ConfidenceLayerConfig } from "@/lib/value-opportunities/confidence-layer";
+import { loadTeamAvailability, hasAbsenceInSquad } from "@/lib/glpm/availability";
+import { resolveTeamDefaultXi, type ResolvedXi } from "@/lib/glpm/resolve-default-xi";
+import { loadSeasonProgress, type TeamSeasonProgress } from "@/lib/glpm/season-progress";
+import { buildStyleCallouts, type StyleCallout } from "@/lib/glpm/style-callouts";
+import { validateCustomXi } from "@/lib/glpm/estimated-xi";
+import type { LineupBucket } from "@/lib/glpm/lineup-positions";
 
 type Client = SupabaseClient<Database>;
 
@@ -125,6 +131,18 @@ export type GlpmCxPredictPayload = {
   seasonCompareNote: string | null;
   /** Per-league Value Opportunities confidence layer (null when not yet calibrated). */
   confidenceLayer: ConfidenceLayerConfig | null;
+  predictContext: {
+    homeAvailability: Awaited<ReturnType<typeof loadTeamAvailability>>;
+    awayAvailability: Awaited<ReturnType<typeof loadTeamAvailability>>;
+    homeXi: ResolvedXi;
+    awayXi: ResolvedXi;
+    homeInjuryIcon: boolean;
+    awayInjuryIcon: boolean;
+    seasonProgress: { home: TeamSeasonProgress; away: TeamSeasonProgress } | null;
+    styleCallouts: StyleCallout[];
+    homeSquad: ResolvedXi["players"];
+    awaySquad: ResolvedXi["players"];
+  };
 };
 
 export type GlpmCxPriorSeasonCompare = {
@@ -224,6 +242,10 @@ export async function runGlpmCxPredict(
     vectorSeasonFallback?: boolean;
     homeVector?: import("@/lib/glpm/load-vectors").LoadedRatingVector | null;
     awayVector?: import("@/lib/glpm/load-vectors").LoadedRatingVector | null;
+    customLineup?: {
+      home?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: LineupBucket }> };
+      away?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: LineupBucket }> };
+    } | null;
   }
 ): Promise<GlpmCxPredictPayload> {
   const fixtureSeasonId = input.seasonId ?? null;
@@ -683,13 +705,37 @@ export async function runGlpmCxPredict(
     },
     disclosure: {
       title: "GLPM Contextual Extension",
-      body: "GLPM-CX builds on frozen GLPM base ratings and xG. Rest, travel, altitude, weather, lineup, and capped recency form multipliers are applied only in this extension, then Dixon-Coles markets are re-derived. GLPM core engines are unchanged.",
+      body: "GLPM-CX builds on frozen GLPM base ratings and xG. Rest, travel, weather, lineup, and capped recency form multipliers are applied only in this extension, then Dixon-Coles markets are re-derived. GLPM core engines are unchanged.",
     },
     executedAt: new Date().toISOString(),
     predictionId: null,
     priorSeasonCompare,
     seasonCompareNote,
     confidenceLayer,
+    predictContext: await buildPredictContext(client, {
+      homeTeamSmId: input.homeTeamSmId,
+      awayTeamSmId: input.awayTeamSmId,
+      seasonId,
+      matchSmId: input.matchSmId ?? null,
+      homeName: base.homeTeam.name,
+      awayName: base.awayTeam.name,
+      homeStyles: inferStyleLabels({
+        labels: base.homeTeam.style?.labels ?? [],
+        ratings: base.homeTeam.ratings,
+        avgPossession: base.homeTeam.style?.avgPossession ?? null,
+        avgPpda: base.homeTeam.style?.avgPpda ?? null,
+      }),
+      awayStyles: inferStyleLabels({
+        labels: base.awayTeam.style?.labels ?? [],
+        ratings: base.awayTeam.ratings,
+        avgPossession: base.awayTeam.style?.avgPossession ?? null,
+        avgPpda: base.awayTeam.style?.avgPpda ?? null,
+      }),
+      homeVs,
+      awayVs,
+      customLineup: input.customLineup ?? null,
+      lite: Boolean(input.lite),
+    }),
   };
 
   if (input.persist !== false) {
@@ -746,6 +792,9 @@ export async function persistGlpmCxPrediction(
         form: payload.form,
         context: payload.context,
         lineup: payload.lineup,
+        lineupUsed: payload.predictContext
+          ? { home: payload.predictContext.homeXi, away: payload.predictContext.awayXi }
+          : null,
         eventMlActive: payload.satellites.events.mlActive,
         shotMarkets: {
           homeShots: payload.satellites.shots.homeShots,
@@ -763,9 +812,190 @@ export async function persistGlpmCxPrediction(
       },
       model_version: CX_MODEL_VERSION,
       executed_at: payload.executedAt || new Date().toISOString(),
+      lineup_used: payload.predictContext
+        ? { home: payload.predictContext.homeXi, away: payload.predictContext.awayXi }
+        : null,
+      lineup_source: payload.predictContext
+        ? `${payload.predictContext.homeXi.source}/${payload.predictContext.awayXi.source}`
+        : null,
     })
     .select("id")
     .maybeSingle();
-  if (error || !data?.id) return null;
+  if (error || !data?.id) {
+    if (error && /lineup_/i.test(error.message)) {
+      const retry = await client
+        .from("glpm_cx_prediction_history")
+        .insert({
+          match_sm_id: input.matchSmId ?? null,
+          home_team_sm_id: input.homeTeamSmId,
+          away_team_sm_id: input.awayTeamSmId,
+          season_id: seasonId,
+          base_home_xg: payload.base.homeXg,
+          base_away_xg: payload.base.awayXg,
+          home_xg: payload.cx.homeXg,
+          away_xg: payload.cx.awayXg,
+          home_win_pct: payload.cx.homeWin,
+          draw_pct: payload.cx.draw,
+          away_win_pct: payload.cx.awayWin,
+          btts_yes_pct: payload.cx.bttsYes,
+          btts_no_pct: payload.cx.bttsNo,
+          over_under: payload.cx.overUnder,
+          score_matrix: payload.cx.scoreMatrix,
+          breakdown: {
+            apply: payload.apply,
+            form: payload.form,
+            context: payload.context,
+            lineup: payload.lineup,
+            lineupUsed: payload.predictContext
+              ? { home: payload.predictContext.homeXi, away: payload.predictContext.awayXi }
+              : null,
+          },
+          model_version: CX_MODEL_VERSION,
+          executed_at: payload.executedAt || new Date().toISOString(),
+        })
+        .select("id")
+        .maybeSingle();
+      if (retry.error || !retry.data?.id) return null;
+      return String(retry.data.id);
+    }
+    return null;
+  }
   return String(data.id);
+}
+
+async function buildPredictContext(
+  client: Client,
+  input: {
+    homeTeamSmId: number;
+    awayTeamSmId: number;
+    seasonId: number | null;
+    matchSmId: number | null;
+    homeName: string;
+    awayName: string;
+    homeStyles: string[];
+    awayStyles: string[];
+    homeVs: Array<{ style: string; liftPct: number; n: number }>;
+    awayVs: Array<{ style: string; liftPct: number; n: number }>;
+    customLineup: {
+      home?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: LineupBucket }> };
+      away?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: LineupBucket }> };
+    } | null;
+    lite: boolean;
+  }
+): Promise<GlpmCxPredictPayload["predictContext"]> {
+  const [homeAvailability, awayAvailability, homeDefault, awayDefault] = await Promise.all([
+    loadTeamAvailability(client, input.homeTeamSmId, input.matchSmId),
+    loadTeamAvailability(client, input.awayTeamSmId, input.matchSmId),
+    resolveTeamDefaultXi(client, {
+      teamSmId: input.homeTeamSmId,
+      seasonId: input.seasonId,
+      matchSmId: input.matchSmId,
+    }),
+    resolveTeamDefaultXi(client, {
+      teamSmId: input.awayTeamSmId,
+      seasonId: input.seasonId,
+      matchSmId: input.matchSmId,
+    }),
+  ]);
+
+  const applyCustom = (
+    fallback: ResolvedXi,
+    custom?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: LineupBucket }> }
+  ): ResolvedXi => {
+    if (!custom) return fallback;
+    const check = validateCustomXi({ formation: custom.formation, players: custom.players });
+    if (!check.ok) return fallback;
+    return {
+      source: "custom",
+      sourceLabel: "Custom XI",
+      formation: custom.formation,
+      players: custom.players.map((p) => ({
+        playerSmId: p.playerSmId,
+        playerName: p.playerName ?? `Player ${p.playerSmId}`,
+        bucket: p.bucket,
+      })),
+      unavailableReason: null,
+    };
+  };
+
+  const homeXi = applyCustom(homeDefault, input.customLineup?.home);
+  const awayXi = applyCustom(awayDefault, input.customLineup?.away);
+
+  let seasonProgress: GlpmCxPredictPayload["predictContext"]["seasonProgress"] = null;
+  if (!input.lite && input.seasonId != null) {
+    try {
+      seasonProgress = await loadSeasonProgress(client, {
+        seasonId: input.seasonId,
+        homeTeamSmId: input.homeTeamSmId,
+        awayTeamSmId: input.awayTeamSmId,
+      });
+    } catch {
+      seasonProgress = null;
+    }
+  }
+
+  const homeSquadPlayers = await loadSquadPlayers(client, input.homeTeamSmId, input.seasonId, homeXi);
+  const awaySquadPlayers = await loadSquadPlayers(client, input.awayTeamSmId, input.seasonId, awayXi);
+  const homeSquad = [
+    ...homeSquadPlayers.map((p) => p.playerSmId),
+    ...homeAvailability.players.map((p) => p.playerSmId),
+  ];
+  const awaySquad = [
+    ...awaySquadPlayers.map((p) => p.playerSmId),
+    ...awayAvailability.players.map((p) => p.playerSmId),
+  ];
+
+  return {
+    homeAvailability,
+    awayAvailability,
+    homeXi,
+    awayXi,
+    homeInjuryIcon: hasAbsenceInSquad(homeAvailability, homeSquad) || homeAvailability.players.length > 0,
+    awayInjuryIcon: hasAbsenceInSquad(awayAvailability, awaySquad) || awayAvailability.players.length > 0,
+    seasonProgress,
+    homeSquad: homeSquadPlayers,
+    awaySquad: awaySquadPlayers,
+    styleCallouts: buildStyleCallouts({
+      homeTeamSmId: input.homeTeamSmId,
+      awayTeamSmId: input.awayTeamSmId,
+      homeName: input.homeName,
+      awayName: input.awayName,
+      homeStyles: input.homeStyles,
+      awayStyles: input.awayStyles,
+      homeVs: input.homeVs.map((r) => ({ ...r, meanXgFor: 0, overallMeanXgFor: 0 })),
+      awayVs: input.awayVs.map((r) => ({ ...r, meanXgFor: 0, overallMeanXgFor: 0 })),
+      seasonLabel: input.seasonId != null ? `Season ${input.seasonId}` : "Current season",
+    }),
+  };
+}
+
+async function loadSquadPlayers(
+  client: Client,
+  teamSmId: number,
+  seasonId: number | null,
+  xi: ResolvedXi
+): Promise<ResolvedXi["players"]> {
+  const byId = new Map(xi.players.map((p) => [p.playerSmId, p] as const));
+  try {
+    let q = client
+      .from("glpm_match_lineup_history")
+      .select("player_sm_id,player_name,position_bucket")
+      .eq("team_sm_id", teamSmId)
+      .limit(400);
+    if (seasonId != null) q = q.eq("season_id", seasonId);
+    const { data } = await q;
+    for (const row of data ?? []) {
+      if (byId.has(row.player_sm_id)) continue;
+      const bucket = row.position_bucket;
+      if (bucket !== "GK" && bucket !== "DEF" && bucket !== "MID" && bucket !== "FWD") continue;
+      byId.set(row.player_sm_id, {
+        playerSmId: row.player_sm_id,
+        playerName: row.player_name ?? `Player ${row.player_sm_id}`,
+        bucket,
+      });
+    }
+  } catch {
+    // History table may not exist until the migration is applied.
+  }
+  return [...byId.values()];
 }

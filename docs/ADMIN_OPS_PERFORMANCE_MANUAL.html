@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BeyondxG Admin Manual - Ops and Performance</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.55;
+      color: #1a1a1a;
+      margin: 0;
+    }
+    h1 { font-size: 22pt; margin: 0 0 0.3em; line-height: 1.2; }
+    h2 {
+      font-size: 14.5pt;
+      margin: 1.5em 0 0.45em;
+      padding-top: 0.25em;
+      border-top: 1px solid #ddd;
+      page-break-after: avoid;
+    }
+    h3 { font-size: 12pt; margin: 1.15em 0 0.35em; page-break-after: avoid; }
+    h4 { font-size: 10.8pt; margin: 0.95em 0 0.3em; page-break-after: avoid; }
+    p, li { orphans: 3; widows: 3; }
+    ul, ol { padding-left: 1.35em; }
+    li { margin: 0.18em 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin: 0.7em 0 1.1em;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f3f4f6; font-weight: 600; }
+    .cover-kicker {
+      color: #4338ca;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 0.4em;
+    }
+    .muted { color: #555; }
+    .callout {
+      border: 1px solid #d6d3d1;
+      background: #fafaf9;
+      border-left: 4px solid #4338ca;
+      padding: 10px 12px;
+      margin: 0.9em 0 1.1em;
+      page-break-inside: avoid;
+    }
+    .warn {
+      border: 1px solid #f1c0c0;
+      background: #fff7f7;
+      border-left: 4px solid #b91c1c;
+      padding: 10px 12px;
+      margin: 0.9em 0 1.1em;
+      page-break-inside: avoid;
+    }
+    .ok {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      border-left: 4px solid #15803d;
+      padding: 10px 12px;
+      margin: 0.9em 0 1.1em;
+      page-break-inside: avoid;
+    }
+    figure {
+      margin: 0.8em 0 1.2em;
+      page-break-inside: avoid;
+    }
+    img {
+      width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+    }
+    figcaption {
+      font-size: 8.5pt;
+      color: #555;
+      margin-top: 0.35em;
+    }
+    .toc a { color: #1a5276; text-decoration: none; }
+    .small { font-size: 9.2pt; }
+    code {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 9pt;
+      background: #f5f5f5;
+      padding: 0.05em 0.3em;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <p class="cover-kicker">Internal co-founder manual</p>
+  <h1>How to read the Admin panel</h1>
+  <p class="muted">Ops and Performance pages. Written for a co-founder who does not need statistics, analytics, or code language.</p>
+  <p><strong>Snapshot:</strong> Wednesday 23 December 2026, about 11:40 Gulf Standard Time.<br />
+  <strong>Where we looked:</strong> the local admin site and the live site at beyondxg.com.<br />
+  <strong>Default Performance view used below:</strong> last 30 days, Reliability 60 or higher, odds family All.</p>
+
+  <div class="callout">
+    <strong>How to use this manual.</strong> Each section first explains what the screen is for, then what goes into the numbers, then how a change can move those numbers, then what the screen is showing right now. The current numbers are a photograph of one moment. Refreshing the page can change them after new matches finish or a sync job runs.
+  </div>
+
+  <h2>Contents</h2>
+  <ol class="toc">
+    <li><a href="#start">Start here: what these two pages are for</a></li>
+    <li><a href="#words">Plain-language word list</a></li>
+    <li><a href="#ops">Ops page, section by section</a></li>
+    <li><a href="#perf">Performance page, section by section</a></li>
+    <li><a href="#changes">How changes move the numbers</a></li>
+    <li><a href="#now">What the pages are showing right now</a></li>
+    <li><a href="#watch">What to watch, and what not to over-read</a></li>
+  </ol>
+
+  <h2 id="start">1. Start here: what these two pages are for</h2>
+  <p>The Admin area has two tabs.</p>
+  <ul>
+    <li><strong>Ops</strong> asks: is the football data arriving, complete, and up to date?</li>
+    <li><strong>Performance</strong> asks: how have the platform's qualifying research picks done, and how does that compare with beta users' portfolios?</li>
+  </ul>
+  <p>Neither page is a betting slip and neither page is customer advice. The Performance page is a research ledger. It records what the platform would have marked if it had taken every qualifying pick at a flat 1 euro stake.</p>
+  <p>The public Performance page on the marketing site is a different, public view. This manual is only about the internal Admin tabs.</p>
+  <p>You need an admin login. If you are not signed in as admin, the site sends you away from these pages.</p>
+
+  <h3>Local site and live site</h3>
+  <p>On this snapshot, after a fresh reload, the local admin pages and the live admin pages showed the same Ops and Performance numbers. Both are reading the same live database. If the two sites ever disagree, treat that as a warning: one of them may be running older code, or a page may have loaded while a data job was still writing.</p>
+  <div class="callout">
+    During the first look on 23 December, Gameweek Storage briefly showed gaps in Bundesliga, Serie A, and Eredivisie. A few minutes later, after reload, both local and live showed those gaps closed and every finished match fully stored. The current-outcomes chapter uses the reloaded view. This is a useful lesson: Ops numbers can move while ingest jobs are still writing.
+  </div>
+
+  <h2 id="words">2. Plain-language word list</h2>
+  <table>
+    <tr><th>Word on the screen</th><th>What it means in ordinary language</th></tr>
+    <tr><td>Fixture / match</td><td>One football game.</td></tr>
+    <tr><td>Finished</td><td>The match has a home score and an away score stored.</td></tr>
+    <tr><td>Gameweek</td><td>A numbered round of a league season, such as Gameweek 15.</td></tr>
+    <tr><td>Matchday</td><td>A calendar date that may contain fixtures from several leagues.</td></tr>
+    <tr><td>xG</td><td>Expected goals. A measure of chance quality, not the actual goals scored.</td></tr>
+    <tr><td>Real / provider xG</td><td>xG that came from a data provider, not a homemade stand-in number.</td></tr>
+    <tr><td>Proxy xG</td><td>A stand-in xG used when the real provider number is missing. Ops does not count proxy xG as complete.</td></tr>
+    <tr><td>Events</td><td>The match timeline: goals, cards, substitutions, and similar incidents.</td></tr>
+    <tr><td>L2 features</td><td>Calculated match ingredients built from stats, such as shot quality and pressing measures. The model uses these later.</td></tr>
+    <tr><td>Raw payload</td><td>The original provider file saved for that match, kept so we can rebuild or audit later.</td></tr>
+    <tr><td>OVR</td><td>A 0 to 100 score for how attractive a priced pick looks. It rises when the model likes the pick more than the bookmaker price does. A pick needs OVR 70 or higher to enter the platform ledger.</td></tr>
+    <tr><td>Reliability</td><td>A 0 to 100 score for how much past evidence sits behind that kind of pick. It is not the same as "this pick will win". The default ledger lane needs Reliability 60 or higher.</td></tr>
+    <tr><td>Qualifying pick</td><td>A Value Board row that cleared the OVR and Reliability bars and had a usable bookmaker price. Once recorded, that row is frozen. Later price moves do not rewrite the original pick.</td></tr>
+    <tr><td>Settled</td><td>The match is over and the pick has been marked won or lost.</td></tr>
+    <tr><td>Open</td><td>The pick is recorded and the match is not settled yet.</td></tr>
+    <tr><td>Hit rate</td><td>Share of settled picks that won. 66% means about 2 out of 3 won.</td></tr>
+    <tr><td>ROI</td><td>Return compared with money staked. Plus 5.9% means the ledger is up 5.9 cents per euro staked. Minus 18.5% means it is down 18.5 cents per euro staked.</td></tr>
+    <tr><td>Decimal odds</td><td>A price such as 1.79. If a 1 euro pick wins at 1.79, the profit is 0.79 euro. If it loses, the loss is 1 euro.</td></tr>
+    <tr><td>Expected P&amp;L</td><td>What the model thought the picks were worth, in euros, if its probabilities were exactly right.</td></tr>
+    <tr><td>Actual P&amp;L</td><td>What the settled picks really made or lost.</td></tr>
+    <tr><td>CLV</td><td>Closing-line value. A comparison between the price recorded when the pick qualified and a later price near kickoff. Read the CLV chapter before trusting the percentage.</td></tr>
+    <tr><td>Calibration gap</td><td>The model's average predicted chance, minus how often that kind of pick actually happened. A gap near zero means the forecasts and the results lined up.</td></tr>
+    <tr><td>Lane</td><td>The Reliability filter at the top of Performance. The default lane is Reliability 60 or higher. The stricter lane is 70 or higher.</td></tr>
+    <tr><td>Window</td><td>The time filter: last 7 days, last 30 days, this season, or all history. It filters by the day a pick was settled, not by kickoff.</td></tr>
+  </table>
+
+  <h2 id="ops">3. Ops page, section by section</h2>
+  <p>Ops is a health check for the data engine. If Ops is unhealthy, later model numbers and Performance numbers can be late, thin, or based on incomplete matches.</p>
+
+  <h3>3.1 Sync Health</h3>
+  <figure>
+    <img src="admin-manual-assets/ops-sync-health.png" alt="Ops Sync Health section" />
+    <figcaption>Local Ops, Sync Health, 23 December 2026. The live site showed the same picture.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> It shows whether the four daily data jobs have succeeded recently, and whether any matchday step is overdue.</p>
+  <p><strong>The four jobs</strong></p>
+  <ul>
+    <li><strong>Morning.</strong> Refreshes the schedule and squad picture, opens the day's match window, and pulls provider xG for recently finished matches.</li>
+    <li><strong>Lineup.</strong> Collects confirmed lineups before kickoff.</li>
+    <li><strong>Results.</strong> Collects final scores and the first post-match ingest.</li>
+    <li><strong>Refresh.</strong> Follow-up stats after results. The night refresh also retrains league models and updates the platform ledger.</li>
+  </ul>
+  <p><strong>The four headline numbers</strong></p>
+  <ul>
+    <li><strong>Fresh phases.</strong> How many of the four jobs last succeeded within 18 hours.</li>
+    <li><strong>Need attention.</strong> How many jobs are aging (18 to 48 hours), stale (more than 48 hours), or have never succeeded.</li>
+    <li><strong>Stale windows.</strong> How many matchday steps passed their due time without being marked done.</li>
+    <li><strong>Failed hints.</strong> A count of failure numbers found inside the job summary notes. Zero means those notes did not report failures. It is not a full audit of every fixture.</li>
+  </ul>
+  <p><strong>The colour chips</strong></p>
+  <ul>
+    <li><strong>Fresh</strong> means the last success was within 18 hours.</li>
+    <li><strong>Aging</strong> means 18 to 48 hours.</li>
+    <li><strong>Stale</strong> means more than 48 hours.</li>
+    <li><strong>Never</strong> means no success is recorded in the lookback window.</li>
+  </ul>
+  <p>The lookback is 14 days back and 7 days ahead. Empty matchdays are ignored when the page decides the "last success", so a blank day cannot pretend to be a real successful job.</p>
+  <p><strong>What can change these numbers.</strong> A successful morning, lineup, results, or refresh job turns a chip Fresh. A missed due time creates a stale window. If scores land in the database through another path, the page can quietly mark lineup and results done so the schedule stops looking overdue. Refresh is only auto-closed after its due time has passed. That flag can look Done even if the heavier night retrain did not actually run. If Refresh was closed that way, a catch-up night refresh may still be needed.</p>
+  <div class="ok">
+    <strong>Right now.</strong> Fresh phases 3. Need attention 1. Stale windows 0. Failed hints 0. Morning is Stale: last success 21 December, 05:00 local time, for matchday Monday 21 December. Lineup, Results, and Refresh are Fresh: last success 23 December, 01:38 local time, still labelled with matchday 21 December. There are no overdue sync windows. This is a quiet midweek picture, not a broken results pipeline. Morning looks old because the last recorded morning success is more than two days ago, and 22 and 23 December are empty matchdays.
+  </div>
+
+  <h3>3.2 Collection Schedule</h3>
+  <figure>
+    <img src="admin-manual-assets/ops-collection-schedule.png" alt="Ops Collection Schedule section" />
+    <figcaption>Collection Schedule for the 15-day window around 23 December 2026.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> It is the day-by-day checklist for lineup, results, and refresh.</p>
+  <p>The page keeps matchdays from 14 days ago through 7 days ahead. Each row is one calendar date. You can filter All, In progress, or Overdue. Expanding a row shows due times, kickoff span, and how many lineups were confirmed.</p>
+  <p><strong>Headline numbers</strong></p>
+  <ul>
+    <li><strong>Matchdays.</strong> Dates in the window, including empty days.</li>
+    <li><strong>Complete.</strong> Dates with fixtures where lineup, results, and refresh are all done.</li>
+    <li><strong>Overdue.</strong> Dates where at least one of those three steps is past due and not done.</li>
+    <li><strong>Empty days.</strong> Dates with no fixtures. These show n/a, not failure.</li>
+    <li><strong>Fixtures in window.</strong> Total fixtures on non-empty days.</li>
+  </ul>
+  <p><strong>Chip meanings.</strong> Done is green. Pending is amber. Overdue is red. n/a is grey and belongs to empty days. Refresh stays Pending until Results is done, even if the refresh due time has not arrived.</p>
+  <p><strong>The usual timetable, in UTC.</strong> Morning sync runs at 03:30. Matchday auto phases run every 15 minutes from 08:00 to 23:00, and also at quarter-hour marks from midnight to 02:00. A wider weekly schedule refresh runs Mondays at 04:00. Standings recompute daily at 04:30. Live scores are polled during match windows.</p>
+  <p><strong>What can change these numbers.</strong> A new fixture appearing on a previously empty day turns n/a into Pending. A missed lineup or results due time turns a chip red and raises Overdue. Completing refresh turns the day Complete. Empty days do not count as Complete.</p>
+  <div class="ok">
+    <strong>Right now.</strong> 15 matchdays, 11 complete, 0 overdue, 4 empty days, 157 fixtures in the window. The empty days are 10, 15, 22, and 23 December. Today, 23 December, is marked Today and Empty. Every day that had fixtures is fully Done for lineup, results, and refresh. The busy days were 12 December (32 fixtures) and 19 December (33 fixtures).
+  </div>
+
+  <h3>3.3 xG Completeness</h3>
+  <figure>
+    <img src="admin-manual-assets/ops-xg.png" alt="Ops xG Completeness section" />
+    <figcaption>xG Completeness. All eight leagues are at 100% real xG on finished matches.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> The model is built around chance quality. If finished matches only have stand-in xG, later ratings and predictions rest on weaker ingredients.</p>
+  <p>A match counts as having real xG only when <em>both</em> teams have provider xG. One-sided fill does not count. Accepted provider sources include SportMonks, Understat, Wyscout, xGscore, and FootyStats. The pass bar is 70%. A league Passes if at least 70% of its finished matches have real xG on both sides. The bar on each league row also marks 70%. Green means 95% or better. Amber means at least the pass bar but under 95%. Red means under the pass bar.</p>
+  <p><strong>Headline numbers</strong></p>
+  <ul>
+    <li><strong>Leagues, Passing, Below bar.</strong> How many tracked 2026/27 leagues clear the 70% bar.</li>
+    <li><strong>GWs missing xG.</strong> Finished gameweeks under 95% real xG. This is stricter than the 70% league pass bar. A league can Pass and still have a gameweek below 95%.</li>
+    <li><strong>Overall xG coverage.</strong> Finished matches with real xG, divided by all finished matches.</li>
+    <li><strong>Pass bar.</strong> The 70% league rule.</li>
+  </ul>
+  <p>You can filter All leagues or Below bar. Expanding a league lists gameweeks still under 95%.</p>
+  <p><strong>What can change these numbers.</strong> A finished match without provider xG lowers that league's percentage. Importing real xG for both teams raises it. A newly finished match with missing xG can create a "GW missing xG" even if the league still Passes. Changing the season filter on Gameweek Storage also filters this xG list, because both sections share the same coverage load.</p>
+  <div class="ok">
+    <strong>Right now.</strong> 8 leagues, 8 passing, 0 below bar, 0 gameweeks missing xG, overall coverage 100.0%, pass bar 70%. Finished matches with real xG: Bundesliga 126/126, Championship 264/264, Eerste Divisie 200/200, Ekstraklasa 162/162, Eredivisie 151/151, La Liga 172/172, Premier League 160/160, Serie A 160/160. This is a clean xG picture.
+  </div>
+
+  <h3>3.4 Gameweek Storage</h3>
+  <figure>
+    <img src="admin-manual-assets/ops-storage.png" alt="Ops Gameweek Storage section" />
+    <figcaption>Gameweek Storage overview. Green dots are finished gameweeks with complete layers. Grey dots are gameweeks with no finished matches yet.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> xG is only one stored layer. This section checks four layers on finished matches:</p>
+  <ul>
+    <li><strong>xG.</strong> Real provider xG on both teams.</li>
+    <li><strong>Events.</strong> At least one timeline event stored for the match.</li>
+    <li><strong>Features.</strong> The calculated L2 feature row exists.</li>
+    <li><strong>Payload.</strong> The raw provider file for the match is saved.</li>
+  </ul>
+  <p>League percentages are weighted by finished matches, not by a simple average of gameweeks. A gameweek with a gap is any finished gameweek under 95% on any of the four layers. Green is 95% or better, amber is 70% to 95%, red is under 70%.</p>
+  <p><strong>Headline numbers</strong></p>
+  <ul>
+    <li><strong>Leagues with gaps / GWs with gaps.</strong> Where a finished gameweek is incomplete on any layer.</li>
+    <li><strong>Finished GWs / Finished fixtures.</strong> How much of the season has scores.</li>
+    <li><strong>Avg xG coverage.</strong> The average of gameweek xG percentages. This can differ slightly from the xG Completeness overall figure, because one is an average of gameweeks and the other is a share of matches.</li>
+  </ul>
+  <p>The Season dropdown can narrow the page to one league season. Gaps only hides complete leagues. Expanding a league shows every gameweek. Clicking a gameweek tile shows exact counts.</p>
+  <p><strong>What can change these numbers.</strong> A finished match missing events, features, or payload creates a gap even if xG is complete. Feature rows are built after stats exist, so Features can lag xG. A backfill job can close gaps without any new match finishing. Choosing one season hides the other leagues and changes every headline in this section and in xG Completeness.</p>
+  <div class="ok">
+    <strong>Right now.</strong> 8 leagues, 0 leagues with gaps, 0 gameweeks with gaps, 141 finished gameweeks, 1,395 finished fixtures, average xG coverage 100.0%. Every league is marked Complete, with xG, Events, Features, and Payload all at 100% on finished matches. Unfinished fixtures are not scored as gaps. Grey dots are later gameweeks that have not finished yet.
+  </div>
+  <table>
+    <tr><th>League</th><th>Season span shown</th><th>Finished / fixtures</th><th>Status now</th></tr>
+    <tr><td>Bundesliga</td><td>GW 1-19</td><td>126 / 171</td><td>Complete</td></tr>
+    <tr><td>Championship</td><td>GW 1-46</td><td>264 / 552</td><td>Complete</td></tr>
+    <tr><td>Eerste Divisie</td><td>GW 1-38</td><td>200 / 380</td><td>Complete</td></tr>
+    <tr><td>Ekstraklasa</td><td>GW 1-34</td><td>162 / 306</td><td>Complete</td></tr>
+    <tr><td>Eredivisie</td><td>GW 1-34</td><td>151 / 306</td><td>Complete</td></tr>
+    <tr><td>La Liga</td><td>GW 1-38</td><td>172 / 380</td><td>Complete</td></tr>
+    <tr><td>Premier League</td><td>GW 1-38</td><td>160 / 380</td><td>Complete</td></tr>
+    <tr><td>Serie A</td><td>GW 1-22</td><td>160 / 220</td><td>Complete</td></tr>
+  </table>
+
+  <h3>3.5 Data Freshness</h3>
+  <figure>
+    <img src="admin-manual-assets/ops-freshness.png" alt="Ops Data Freshness section" />
+    <figcaption>Data Freshness is empty. No unfinished match past kickoff is currently missing xG or events.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> It lists the oldest matches whose kickoff has passed, that still do not have both scores stored, and that are still missing real xG or events. The list is capped at 40 rows.</p>
+  <p>A match leaves this list when scores arrive, or when the missing xG and events arrive. A match that already has both scores is not listed here, even if some other storage layer is missing. Those cases belong in Gameweek Storage.</p>
+  <p><strong>What can change these numbers.</strong> Kickoff passing on a live or delayed match can add a row. Scores landing, or xG and events landing, remove a row. If this list fills up after a busy Saturday, results or post-match ingest is behind.</p>
+  <div class="ok">
+    <strong>Right now.</strong> No rows yet. Nothing past kickoff is waiting on scores plus missing xG or events.
+  </div>
+
+  <h3>3.6 Local and live Ops on this snapshot</h3>
+  <figure>
+    <img src="admin-manual-assets/live-ops-sync.png" alt="Live Ops Sync Health" />
+    <figcaption>Live beyondxg.com Ops, same Sync Health and Collection Schedule numbers as local.</figcaption>
+  </figure>
+  <p>After reload, live Ops matched local Ops: Morning stale, the other three phases fresh, no overdue windows, 100% xG, no storage gaps, empty freshness list.</p>
+
+  <h2 id="perf">4. Performance page, section by section</h2>
+  <p>Performance is the research ledger for qualifying platform picks, plus a combined view of beta portfolio positions.</p>
+  <figure>
+    <img src="admin-manual-assets/perf-ledger.png" alt="Performance qualifying ledger" />
+    <figcaption>Default Performance view: Reliability 60 or higher, last 30 days.</figcaption>
+  </figure>
+
+  <h3>4.1 The filters at the top</h3>
+  <p>Two filters sit above the numbers.</p>
+  <ul>
+    <li><strong>Reliability lane.</strong> OVR is always 70 or higher. You then choose Reliability 60 or higher, or 70 or higher. The default is 60.</li>
+    <li><strong>Time window.</strong> 7 days, 30 days, Season, or All. The default is 30 days. Season starts on 1 August 2026. The window uses the settlement time, not kickoff.</li>
+  </ul>
+  <p>These filters change the platform ledger, the market and league tables, EV vs actual, CLV, and the open-picks list. They do <em>not</em> change portfolio totals by Reliability, because portfolio rows are not stored with those scores. The time window does change which settled portfolio rows are counted. Open counts are always the current open set, not the historical window.</p>
+  <p>Two later sections ignore these filters: Average odds through the week, and Calibration gaps.</p>
+
+  <h3>4.2 How a pick enters the ledger</h3>
+  <ol>
+    <li>The Value Board prices a market row.</li>
+    <li>OVR is scored from two ingredients: how far the model probability sits above the bookmaker's implied chance, and how large the expected value is at that price. Each ingredient can contribute up to 50 points. The total is capped at 100.</li>
+    <li>Reliability is scored from past evidence for similar picks: a cautious lower bound on the historical hit rate, plus a boost as the sample grows toward 40 past cases. No history means Reliability 0.</li>
+    <li>If OVR is at least 70, Reliability is at least 60, and a bookmaker price exists, the pick can be written to the platform ledger at a flat 1 euro stake.</li>
+    <li>The first write wins. If the same match and market later look different, the original recorded odds, OVR, and Reliability stay frozen.</li>
+    <li>When the match has a final score, the pick is marked won or lost. A win pays stake times (odds minus 1). A loss is minus the stake. Postponed, cancelled, or abandoned matches are voided at zero profit.</li>
+  </ol>
+  <p>This sync and settle work runs with the night refresh and with the portfolio settle job. If those jobs fail, Open can stay high after matches have finished, and Settled will lag.</p>
+
+  <h3>4.3 Qualifying ledger</h3>
+  <p><strong>What the six numbers mean</strong></p>
+  <ul>
+    <li><strong>Settled.</strong> Qualifying picks settled inside the chosen window and lane.</li>
+    <li><strong>Hit rate.</strong> Wins divided by settled picks.</li>
+    <li><strong>ROI.</strong> Total profit or loss divided by total settled stake. Because every platform pick is 1 euro, this is also profit per pick.</li>
+    <li><strong>Open.</strong> Current qualifying picks still waiting, in the chosen lane. Not limited to the time window.</li>
+    <li><strong>Avg odds.</strong> Average recorded price across settled picks in the window plus current open picks in the lane.</li>
+    <li><strong>Stake at risk.</strong> Sum of stakes on those open picks. On the platform ledger this is usually equal to the Open count, because each stake is 1 euro.</li>
+  </ul>
+  <p><strong>What can change these numbers.</strong> A new qualifying pick raises Open and Stake at risk. Settlement moves a pick from Open to Settled and updates hit rate and ROI. A short-priced winner adds less profit than a longer-priced winner. Raising the lane to Reliability 70 drops weaker-history picks and usually shrinks Settled. Switching from 30 days to 7 days drops older settlements.</p>
+  <div class="callout">
+    <strong>Right now, default view.</strong> Settled 89. Hit rate 66.3% (59 wins). ROI +5.9%. Open 1. Average odds 1.66. Stake at risk 1 euro. On 89 one-euro picks, +5.9% ROI is +5.28 euro. That is a modest profit on a still-small sample, not a proven long-run edge.
+  </div>
+
+  <h3>4.4 Platform vs portfolios</h3>
+  <p><strong>What this section is for.</strong> It compares the platform's flat 1 euro qualifying ledger with all beta portfolio positions combined. There is no per-user breakdown.</p>
+  <p>Portfolio ROI uses each user's own stake, not a flat 1 euro. A few larger stakes can move portfolio ROI more than many small ones. Portfolio rows are not filtered by OVR or Reliability. Anonymised archived rows are left out.</p>
+  <p>The chart shows cumulative ROI by settlement day. If one side has no settlement on a date, the line holds its previous value.</p>
+  <p><strong>What can change these numbers.</strong> Users adding or settling portfolio positions changes portfolio hit rate and ROI. Platform settlement changes the platform line. Changing the Reliability lane changes the platform line only. Changing the time window changes both settled sets.</p>
+  <div class="callout">
+    <strong>Right now.</strong> Portfolio settled 57. Portfolio hit rate 52.6%. Portfolio ROI -18.5%. Portfolio open 0. Those 57 settled positions used 112.50 euro of stake in total, so this is not a 1 euro flat book. The chart shows the platform line staying modestly above zero after an early spike, while the portfolio line spent much of the period deep in the red and then recovered toward -18.5%. The two lines are not a like-for-like contest: different picks, different stakes, and no Reliability filter on the portfolio side.
+  </div>
+
+  <h3>4.5 By market and By league</h3>
+  <figure>
+    <img src="admin-manual-assets/perf-ev.png" alt="By league and EV vs actual" />
+    <figcaption>By league table, then EV vs actual return.</figcaption>
+  </figure>
+  <p>These tables split the same settled and open platform picks by market family and by league. They use the active window and Reliability lane.</p>
+  <p><strong>What can change these numbers.</strong> One extra settled pick can swing a small league or market a long way. A 100% hit rate on 3 or 7 picks is a small-sample result, not proof that the league is solved. Open counts show where unfinished qualifying picks sit.</p>
+  <table>
+    <tr><th>Market</th><th>Settled</th><th>Hit rate</th><th>ROI</th><th>Open</th></tr>
+    <tr><td>European handicap</td><td>49</td><td>69.4%</td><td>+8.0%</td><td>0</td></tr>
+    <tr><td>Asian handicap</td><td>32</td><td>62.5%</td><td>+5.3%</td><td>1</td></tr>
+    <tr><td>Double chance</td><td>4</td><td>50.0%</td><td>-14.5%</td><td>0</td></tr>
+    <tr><td>Goals O/U</td><td>4</td><td>75.0%</td><td>+6.5%</td><td>0</td></tr>
+  </table>
+  <table>
+    <tr><th>League</th><th>Settled</th><th>Hit rate</th><th>ROI</th><th>Open</th></tr>
+    <tr><td>Serie A</td><td>24</td><td>83.3%</td><td>+34.0%</td><td>0</td></tr>
+    <tr><td>La Liga</td><td>19</td><td>47.4%</td><td>-16.5%</td><td>0</td></tr>
+    <tr><td>Eerste Divisie</td><td>17</td><td>47.1%</td><td>-29.5%</td><td>0</td></tr>
+    <tr><td>Premier League</td><td>13</td><td>61.5%</td><td>-7.7%</td><td>0</td></tr>
+    <tr><td>Bundesliga</td><td>7</td><td>100.0%</td><td>+57.1%</td><td>0</td></tr>
+    <tr><td>Eredivisie</td><td>6</td><td>66.7%</td><td>+11.8%</td><td>0</td></tr>
+    <tr><td>Championship</td><td>3</td><td>100.0%</td><td>+52.0%</td><td>1</td></tr>
+  </table>
+  <div class="callout">
+    <strong>How to read this now.</strong> Most of the ledger is handicap picks: 81 of 89 settled rows. Serie A is carrying a large share of the profit. La Liga and Eerste Divisie are the weak pockets. Bundesliga and Championship look perfect only because the samples are tiny. Ekstraklasa does not appear, which means no qualifying settled pick from that league is in this window and lane. Do not treat a missing league as a silent success.
+  </div>
+
+  <h3>4.6 EV vs actual return</h3>
+  <p><strong>What this section is for.</strong> Expected P&amp;L asks: if the model's probabilities were exactly right, what profit should these 1 euro picks have produced at the recorded prices? Actual P&amp;L is what they really produced.</p>
+  <p>For each settled pick, expected profit is stake times (model probability times odds, minus 1). A pick can have positive expected value and still lose. Over many picks, if the model is honest, actual results should wander around the expected line rather than live far below it forever.</p>
+  <p>The chart is cumulative by settlement day. Expected and actual can start close and then separate.</p>
+  <p><strong>What can change these numbers.</strong> A cluster of unexpected losses pulls Actual down while Expected keeps rising if the model still liked those prices. A cluster of wins can push Actual above Expected for a while. Changing the lane or window rebuilds both totals from a different set of picks. A missing or invalid model probability can leave a pick in Actual but out of Expected.</p>
+  <div class="warn">
+    <strong>Right now.</strong> Expected P&amp;L +33.00 euro. Actual P&amp;L +5.28 euro. Settled N 89. The model expected about 33 euro of profit. The ledger made about 5 euro. The chart shows the two lines together through 6 December, then Actual falls while Expected keeps climbing, including a dip below zero around 12 December before recovering. This does not by itself prove the model is wrong. 89 picks is still a short run, and football results are noisy. It does mean the ledger has not yet earned the profit the prices implied.
+  </div>
+
+  <h3>4.7 Average odds through the week</h3>
+  <figure>
+    <img src="admin-manual-assets/perf-clv.png" alt="Average odds chart and CLV section" />
+    <figcaption>Average odds through the week, family All, then Closing-line value.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> It shows the average decimal price in the odds archive, grouped by how many hours before kickoff the snapshot was taken. The chart looks back 168 hours, which is one week. Snapshots can also include a few hours after kickoff.</p>
+  <p>This section ignores the Reliability lane and the 7d / 30d / Season / All filter. The only control here is the family switch: All, 1X2, O/U, or BTTS.</p>
+  <p>The horizontal axis is reversed in the sense that kickoff approaches toward the left. Prices further from kickoff sit toward the right. Each point is a 3-hour bucket. Thin buckets can jump around.</p>
+  <p><strong>What can change these numbers.</strong> More snapshots make the line smoother. If the archive mostly captured longer-priced markets, the All line sits higher. Switching to BTTS usually lowers the average, because those prices are often nearer 2.00. A missing archive makes the line short or empty even if the ledger itself is healthy.</p>
+  <div class="callout">
+    <strong>Right now, family All.</strong> The line runs from about 4.10 at roughly 102 hours before kickoff down toward about 2.9 to 3.0 nearer kickoff. That All average is higher than a typical match-result price, because All includes longer markets, not only 1X2, O/U, and BTTS. On the same snapshot, 1X2 averages sat mostly around 2.5 to 3.1, O/U around 2.2 to 2.9, and BTTS around 1.9 to 2.0. Some buckets are thin, especially BTTS. Coverage depends on how densely prices were archived.
+  </div>
+
+  <h3>4.8 Closing-line value</h3>
+  <p><strong>What this section is for.</strong> It tries to answer: did the recorded pick price look better or worse than a later price near kickoff?</p>
+  <p>The page takes settled qualifying picks in the current window and lane, then looks for the last odds snapshot before kickoff. Coverage is the share of those picks that found a usable closing snapshot.</p>
+  <div class="warn">
+    <strong>Read the formula, not the help-text slogan.</strong> The number on the page is closing odds divided by the recorded odds, minus 1. If a pick was recorded at 2.00 and the later snapshot is 2.20, the page shows +10%. If the later snapshot is 1.80, the page shows a negative number. In ordinary betting talk, "beating the close" usually means you got the longer price. This dashboard's sign follows the formula above. The small help text currently describes the more common betting meaning, which does not match the formula. Trust the formula.
+  </div>
+  <p><strong>The five headline numbers.</strong> Settled is the ledger count. Covered is how many of those found a closing snapshot. Coverage is Covered divided by Settled. Mean CLV is the average of the covered picks only. Beat close is the share of covered picks whose CLV number is above zero.</p>
+  <p><strong>What can change these numbers.</strong> A denser odds archive raises Coverage and can change Mean CLV a lot, because uncovered picks are ignored. A mismatched snapshot, for example a closing price from the wrong market, can create huge CLV values that are not real. Changing the lane or window changes which settled picks are scored.</p>
+  <div class="warn">
+    <strong>Right now.</strong> Settled 89. Covered 10. Coverage 11.2%. Mean CLV +96.6%. Beat close 80.0%. Only 10 of 89 picks had a usable closing snapshot. Serie A (24 picks) and Bundesliga (7 picks) have no coverage at all. Goals O/U shows +286.7% from 2 covered picks, and Eerste Divisie shows +188.5% from 4 covered picks. Those sizes are not believable as ordinary price movement. Combined with 11.2% coverage, this section is not yet fit for a confident judgement. Treat it as an archive-quality warning first, and as a pricing score only after coverage is high and the matching looks sane.
+  </div>
+  <table>
+    <tr><th>League</th><th>N</th><th>Covered</th><th>Mean CLV</th><th>Beat close</th></tr>
+    <tr><td>Serie A</td><td>24</td><td>0</td><td>-</td><td>-</td></tr>
+    <tr><td>La Liga</td><td>19</td><td>1</td><td>-39.4%</td><td>0.0%</td></tr>
+    <tr><td>Eerste Divisie</td><td>17</td><td>4</td><td>+188.5%</td><td>100.0%</td></tr>
+    <tr><td>Premier League</td><td>13</td><td>1</td><td>-10.8%</td><td>0.0%</td></tr>
+    <tr><td>Bundesliga</td><td>7</td><td>0</td><td>-</td><td>-</td></tr>
+    <tr><td>Eredivisie</td><td>6</td><td>2</td><td>+73.0%</td><td>100.0%</td></tr>
+    <tr><td>Championship</td><td>3</td><td>2</td><td>+58.1%</td><td>100.0%</td></tr>
+  </table>
+
+  <h3>4.9 Calibration gaps</h3>
+  <figure>
+    <img src="admin-manual-assets/perf-calibration.png" alt="Calibration gaps table" />
+    <figcaption>Calibration gaps. The first rows are tiny samples, sorted by league name and then by the size of the gap.</figcaption>
+  </figure>
+  <p><strong>What this section is for.</strong> Calibration asks whether events happen about as often as the model said. If the model says 40% and similar cases happen 40% of the time, the gap is near zero. A positive gap means the model was more confident than the results. A negative gap means the results happened more often than the model said.</p>
+  <p>This table is <em>not</em> the qualifying ledger. It is a broader market-evaluation table. It ignores the Reliability lane and the time window. The page shows at most 80 rows. Source "live" means the rows were built from stored market evaluations. If those are missing, the page can fall back to a saved baseline file.</p>
+  <p><strong>What can change these numbers.</strong> New evaluated matches change hit rate and gap. A market with N = 1 can show a 70% gap after a single miss. That is noise. Gaps become meaningful only when N is large. If a league is missing from the table, it has no usable evaluation rows in the current load.</p>
+  <div class="warn">
+    <strong>Right now.</strong> Source is live. There are 316 market rows, but the largest N on any row is 7. The first 80 rows on screen are all tiny samples, almost all N of 6 or less. The visible leagues are Bundesliga, Championship, Eredivisie, Premier League, and Serie A. La Liga, Eerste Divisie, and Ekstraklasa are not in this table. The first row, Bundesliga Asian handicap away -0.5, shows N = 1, hit rate 0%, average prediction 70.1%, gap +70.1%. That is one match, not a calibration verdict. Do not retune the model from this table until each important market has a much larger N.
+  </div>
+
+  <h3>4.10 Open qualifying picks</h3>
+  <figure>
+    <img src="admin-manual-assets/perf-open-picks.png" alt="Open qualifying picks table" />
+    <figcaption>The single open qualifying pick in the default lane.</figcaption>
+  </figure>
+  <p>This list shows still-open ledger rows for the active Reliability lane, soonest kickoff first, up to 50 rows. Move is current board odds minus the odds recorded when the pick first qualified. Positive means the price is now longer. Zero means unchanged. A dash means no current price was found.</p>
+  <p><strong>What can change these numbers.</strong> A new qualifying pick appears here. Settlement removes it. A price move changes Move but does not rewrite the recorded Odds. Raising the lane to Reliability 70 can hide a pick whose Reliability is between 60 and 69.</p>
+  <div class="ok">
+    <strong>Right now.</strong> One open pick: 26 December, 19:00 local time, Blackburn Rovers vs Birmingham City, Home Asian handicap +0.5, Championship, OVR 93, Reliability 62, odds 1.79, move 0.00, stake 1. Because Reliability is 62, this pick is in the default lane and disappears if you switch to Reliability 70 or higher.
+  </div>
+
+  <h3>4.11 Local and live Performance on this snapshot</h3>
+  <figure>
+    <img src="admin-manual-assets/live-perf-ledger.png" alt="Live Performance ledger" />
+    <figcaption>Live Performance default view, matching the local ledger numbers.</figcaption>
+  </figure>
+
+  <h2 id="changes">5. How changes move the numbers</h2>
+  <p>This is the practical map from "something changed" to "which screen moves".</p>
+  <table>
+    <tr><th>If this happens</th><th>What you should see</th></tr>
+    <tr><td>Morning sync fails for more than two days</td><td>Morning chip turns Stale. Need attention rises. Schedule and xG refresh can lag.</td></tr>
+    <tr><td>A matchday due time passes with lineup or results not done</td><td>Stale windows rise. Collection Schedule shows Overdue and a red chip.</td></tr>
+    <tr><td>Scores land, but the night refresh did not really run</td><td>Refresh may still show Done after the due time, because the page can close the flag. Model retraining and ledger updates may still be behind.</td></tr>
+    <tr><td>A finished match is missing real xG on one team</td><td>xG Completeness falls. Gameweek Storage xG falls. The match does not count as complete xG.</td></tr>
+    <tr><td>Events or feature jobs lag behind scores</td><td>xG can still be 100% while Gameweek Storage shows Events or Features gaps.</td></tr>
+    <tr><td>A match kicks off and scores are late</td><td>Data Freshness can list it if xG or events are also missing.</td></tr>
+    <tr><td>You change Gameweek Storage season</td><td>xG Completeness and storage headlines shrink to that season.</td></tr>
+    <tr><td>A new Value Board row clears OVR 70 and Reliability 60</td><td>After the ledger sync, Open and Stake at risk rise, and the pick appears in Open qualifying picks.</td></tr>
+    <tr><td>That match finishes and settle runs</td><td>Open falls, Settled rises, hit rate and ROI update, EV and CLV rebuild.</td></tr>
+    <tr><td>You switch Reliability from 60 to 70</td><td>Platform Settled usually falls. Hit rate and ROI can jump because the remaining picks have stronger history scores. Portfolio numbers stay the same. Open picks with Reliability 60 to 69 disappear.</td></tr>
+    <tr><td>You switch 30d to 7d</td><td>Only picks settled in the last 7 days remain. Small samples swing harder. Open can stay the same.</td></tr>
+    <tr><td>You switch to Season or All</td><td>If the ledger only started recently, Season and All can look identical to 30d.</td></tr>
+    <tr><td>Users settle portfolio bets</td><td>Portfolio hit rate, ROI, and the orange chart line move. Platform numbers stay put.</td></tr>
+    <tr><td>Odds archive coverage improves</td><td>The odds-through-the-week line fills in, and CLV coverage rises.</td></tr>
+    <tr><td>More matches are evaluated</td><td>Calibration N rises and gaps become more meaningful. The 80-row display still shows the largest gaps first inside each league.</td></tr>
+  </table>
+
+  <h3>Filter effects on this snapshot</h3>
+  <p>These are not extra default views. They show how the same ledger changes when you move the filters.</p>
+  <table>
+    <tr><th>View</th><th>Settled</th><th>Hit rate</th><th>ROI</th><th>Open</th><th>What it tells you</th></tr>
+    <tr><td>30d, Rel 60 or higher (default)</td><td>89</td><td>66.3%</td><td>+5.9%</td><td>1</td><td>The main current picture.</td></tr>
+    <tr><td>7d, Rel 60 or higher</td><td>10</td><td>70.0%</td><td>+7.2%</td><td>1</td><td>Last week only. Too few picks to lean on.</td></tr>
+    <tr><td>Season, Rel 60 or higher</td><td>89</td><td>66.3%</td><td>+5.9%</td><td>1</td><td>Same as 30d, because the ledger history currently sits inside the last 30 days.</td></tr>
+    <tr><td>All, Rel 60 or higher</td><td>89</td><td>66.3%</td><td>+5.9%</td><td>1</td><td>Same reason. All history is still short.</td></tr>
+    <tr><td>30d, Rel 70 or higher</td><td>43</td><td>81.4%</td><td>+21.7%</td><td>0</td><td>Stricter history bar. Fewer picks, stronger recent results. The Blackburn pick drops out because Reliability is 62.</td></tr>
+  </table>
+  <p>On the 7-day view, portfolio settled is only 3, with hit rate 66.7% and ROI -2.0%. That is another small-sample swing. On the Reliability 70 lane, 7-day and 30-day portfolio numbers stay on the unfiltered portfolio book, because that lane only filters platform picks.</p>
+
+  <h2 id="now">6. What the pages are showing right now</h2>
+  <h3>Ops, in one paragraph</h3>
+  <p>The data engine looks healthy for a midweek pause. There are no overdue matchday windows, no freshness leftovers, full real xG on 1,395 finished matches, and complete storage on every finished gameweek. The only Sync Health flag is Morning, marked Stale because its last recorded success is 21 December. Lineup, Results, and Refresh last succeeded on 23 December at 01:38 local time. Today has no fixtures. This is a "watch the next matchday" picture, not a "data is missing" picture.</p>
+
+  <h3>Performance, in one paragraph</h3>
+  <p>On the default 30-day, Reliability 60 lane, the platform ledger has 89 settled one-euro picks, 66.3% winners, and +5.9% ROI. One Championship handicap pick is still open. Beta portfolios, with their own stakes, are at -18.5% ROI on 57 settled positions. The model expected about +33 euro; the ledger made about +5 euro. Handicap markets dominate the book. Serie A is the strongest league pocket; La Liga and Eerste Divisie are the weakest. The stricter Reliability 70 lane looks much better, at 81.4% hits and +21.7% ROI on 43 picks, but that is still a short sample. CLV cannot be trusted yet: only 10 picks have closing snapshots, and some CLV percentages are wildly large. Calibration cannot be trusted yet: no market row has more than 7 evaluated cases, and three tracked leagues are absent.</p>
+
+  <h3>The current scoreboard</h3>
+  <table>
+    <tr><th>Question a co-founder might ask</th><th>Current answer</th></tr>
+    <tr><td>Is match data arriving?</td><td>Yes for the recent matchdays. No overdue windows.</td></tr>
+    <tr><td>Is real xG complete?</td><td>Yes. 100% on finished matches in all 8 leagues.</td></tr>
+    <tr><td>Are events, features, and payloads stored?</td><td>Yes on the reloaded snapshot. 0 storage gaps.</td></tr>
+    <tr><td>Is anything stuck after kickoff?</td><td>No. Data Freshness is empty.</td></tr>
+    <tr><td>Is the platform ledger profitable?</td><td>Slightly, +5.28 euro on 89 picks. Too early to call a durable edge.</td></tr>
+    <tr><td>Are users' portfolios doing better?</td><td>No. Combined portfolio ROI is -18.5%.</td></tr>
+    <tr><td>Did results match the model's expected profit?</td><td>Not yet. Expected +33.00 euro, actual +5.28 euro.</td></tr>
+    <tr><td>Can we trust the CLV score?</td><td>No. Coverage is 11.2%, and some values look mismatched.</td></tr>
+    <tr><td>Can we trust the calibration table?</td><td>No. Every market sample is tiny, max N = 7.</td></tr>
+    <tr><td>Do local and live admin pages agree?</td><td>Yes, on the reloaded snapshot.</td></tr>
+  </table>
+
+  <h2 id="watch">7. What to watch, and what not to over-read</h2>
+  <h3>Watch next</h3>
+  <ul>
+    <li>The next matchday with fixtures. Morning should return to Fresh, and Collection Schedule should show new Pending rows before kickoff.</li>
+    <li>Whether Gameweek Storage stays at zero gaps after those matches finish. A brief gap during ingest can be normal. A gap that remains the next day is not.</li>
+    <li>Whether Open picks settle after 26 December, and whether Settled rises without a jump in skipped results.</li>
+    <li>Whether CLV coverage rises above a thin handful. Until then, ignore Mean CLV.</li>
+    <li>Whether calibration N grows, and whether La Liga, Eerste Divisie, and Ekstraklasa appear.</li>
+    <li>Whether Actual P&amp;L starts to track Expected P&amp;L more closely as Settled grows past a few hundred.</li>
+  </ul>
+  <h3>Do not over-read</h3>
+  <ul>
+    <li>A 100% hit rate on 3 or 7 picks.</li>
+    <li>A 7-day ROI move.</li>
+    <li>The Reliability 70 lane as proof that the default lane is wrong. It is a stricter slice of the same short history.</li>
+    <li>Portfolio vs platform as a fair contest. Stakes and pick selection differ.</li>
+    <li>CLV +96.6% as a pricing triumph.</li>
+    <li>A calibration gap on N = 1 or N = 4 as a model failure.</li>
+    <li>Morning Stale on an empty midweek day as a full pipeline outage, unless the next real matchday also misses.</li>
+  </ul>
+  <div class="callout">
+    <strong>Bottom line for 23 December 2026.</strong> Ops is in good shape, with one aging Morning stamp and a clean storage picture after reload. Performance shows a small positive platform ledger, a negative combined portfolio book, expected profit ahead of actual profit, and two research panels (CLV and calibration) that are not yet mature enough to steer decisions. The useful habit is to read Ops first, then the default Performance ledger, then treat CLV and calibration as "not ready" until coverage and sample size grow.
+  </div>
+  <p class="small muted">Internal use only. Research metrics, not betting advice. Snapshot taken 23 December 2026 from local admin and https://www.beyondxg.com/admin.</p>
+</body>
+</html>

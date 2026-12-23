@@ -97,6 +97,50 @@ export type SmRound = {
   name?: string;
 };
 
+export type SmStage = {
+  id?: number;
+  name?: string;
+  type?: string | { name?: string; developer_name?: string };
+  type_id?: number;
+};
+
+export type SmSidelined = {
+  id?: number;
+  fixture_id?: number;
+  sideline_id?: number;
+  player_id?: number;
+  team_id?: number;
+  participant_id?: number;
+  type_id?: number;
+  category?: string;
+  start_date?: string | null;
+  end_date?: string | null;
+  games_missed?: number | null;
+  completed?: boolean;
+  player?: { id?: number; display_name?: string; name?: string };
+  type?: { id?: number; name?: string; code?: string };
+  sideline?: {
+    id?: number;
+    player_id?: number;
+    team_id?: number;
+    category?: string;
+    start_date?: string | null;
+    end_date?: string | null;
+    games_missed?: number | null;
+    completed?: boolean;
+    type?: { id?: number; name?: string };
+  };
+};
+
+export type SmPredictedLineup = {
+  player_id?: number;
+  team_id?: number;
+  player_name?: string;
+  position_id?: number;
+  formation?: string;
+  player?: { id?: number; display_name?: string };
+};
+
 export type SmLineupDetail = {
   type_id?: number;
   value?: number | string;
@@ -148,8 +192,17 @@ export type SmFixture = {
   venue?: SmVenue;
   state?: SmState;
   round?: SmRound;
+  stage?: SmStage;
   formations?: unknown[];
   lineups?: SmLineup[];
+  sidelined?: SmSidelined[];
+  predictedLineups?: SmPredictedLineup[];
+  metadata?: Array<{
+    type_id?: number;
+    values?: unknown;
+    value?: unknown;
+    type?: { id?: number; name?: string; developer_name?: string };
+  }>;
   [key: string]: unknown;
 };
 

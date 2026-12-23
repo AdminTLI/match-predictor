@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
+import { isRegularSeasonMatch } from "@/lib/glpm/regular-season";
 
 export const FORM_LOOKBACK = 6;
 /** Max multiplicative move on each side's λ. */
@@ -32,7 +33,7 @@ async function recentTeamXg(
 ): Promise<{ xgFor: number[]; xgAgainst: number[] }> {
   let q = client
     .from("glpm_matches")
-    .select("sm_id, home_team_sm_id, away_team_sm_id, kickoff_at, match_date")
+    .select("sm_id, home_team_sm_id, away_team_sm_id, kickoff_at, match_date, payload")
     .or(`home_team_sm_id.eq.${teamSmId},away_team_sm_id.eq.${teamSmId}`)
     .not("home_score", "is", null)
     .order("kickoff_at", { ascending: false })
@@ -44,6 +45,7 @@ async function recentTeamXg(
   const xgFor: number[] = [];
   const xgAgainst: number[] = [];
   for (const m of matches ?? []) {
+    if (!isRegularSeasonMatch(m)) continue;
     if (xgFor.length >= limit) break;
     const matchId = Number(m.sm_id);
     const { data: stats } = await client

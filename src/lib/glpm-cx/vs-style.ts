@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
 import type { GlpmMatchVsStyleTable } from "@/lib/glpm/types";
+import { filterRegularSeasonMatches } from "@/lib/glpm/regular-season";
 
 type Client = SupabaseClient<Database>;
 type VsStyleInsert = GlpmMatchVsStyleTable["Insert"];
@@ -110,13 +111,13 @@ export async function aggregateVsStyleLift(
 ): Promise<VsStyleLiftRow[]> {
   const { data: matches } = await client
     .from("glpm_matches")
-    .select("sm_id")
+    .select("sm_id,stage_name,stage_type")
     .eq("season_id", seasonId)
     .not("home_score", "is", null)
     .not("away_score", "is", null)
     .limit(500);
 
-  const matchIds = (matches ?? []).map((m) => m.sm_id);
+  const matchIds = filterRegularSeasonMatches(matches ?? []).map((m) => m.sm_id);
   if (!matchIds.length) return [];
 
   const { data: rows } = await client

@@ -32,7 +32,7 @@ export default async function AdminLayout({
           Admin
         </h1>
         <p className="type-body-muted max-w-3xl">
-          Platform ops and qualifying-ledger performance for owners.
+          Platform ops, qualifying-ledger performance, and availability overrides for owners.
         </p>
         <AdminTabs />
       </section>

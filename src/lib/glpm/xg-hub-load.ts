@@ -12,6 +12,7 @@ import {
 import { pickDefaultGlpmSeasonId } from "@/lib/glpm/season-ready";
 import { buildSeasonStandingsFromMatches } from "@/lib/glpm/build-season-standings";
 import { chunkIds } from "@/lib/sportmonks/constants";
+import { loadFinishedSeasonMatches } from "@/lib/glpm/load-regular-season-matches";
 import {
   buildXgTableRows,
   expectedPointsFromXg,
@@ -284,15 +285,8 @@ export async function loadSeasonXgAggregates(
   client: Client,
   seasonId: number
 ): Promise<Map<number, SeasonXgAgg>> {
-  const { data: finished } = await client
-    .from("glpm_matches")
-    .select("sm_id")
-    .eq("season_id", seasonId)
-    .not("home_score", "is", null)
-    .not("away_score", "is", null)
-    .limit(800);
-
-  const matchIds = (finished ?? []).map((m) => m.sm_id).filter(Number.isFinite);
+  const finished = await loadFinishedSeasonMatches(client, seasonId);
+  const matchIds = finished.map((m) => m.sm_id).filter(Number.isFinite);
   if (!matchIds.length) return new Map();
 
   const stats: MatchTeamStatRow[] = [];

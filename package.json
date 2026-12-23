@@ -158,6 +158,8 @@
     "glpm:calibrate-isotonic": "npx tsx scripts/glpm-calibrate-isotonic.ts",
     "glpm:write-weekly-wf-report": "npx tsx scripts/glpm-write-weekly-wf-report.ts",
     "glpm:backfill-vs-style": "npx tsx scripts/glpm-backfill-vs-style.ts",
+    "glpm:backfill-player-xg": "npx tsx scripts/glpm-backfill-player-xg.ts",
+    "glpm:weather-study": "npx tsx scripts/glpm-weather-outcome-study.ts",
     "glpm:backfill-sm-proxies": "npx tsx scripts/glpm-backfill-sm-proxies.ts",
     "glpm:import-event-stats": "npx tsx scripts/glpm-import-event-stats-csv.ts",
     "glpm:ingest-statz": "npx tsx scripts/glpm-ingest-statz-html.ts",

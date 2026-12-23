@@ -35,6 +35,10 @@ import {
   type CxFactorStep,
 } from "@/components/glpm/insights/charts";
 import type { GlpmCxPredictPayload } from "@/lib/glpm-cx/run-cx-predict";
+import { SeasonProgressCharts } from "@/components/glpm/insights/SeasonProgressCharts";
+import { PredictLineupPanel } from "@/components/glpm/insights/PredictLineupPanel";
+import { InjuryIcon } from "@/components/glpm/InjuryIcon";
+import Link from "next/link";
 import { fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import { PRIMARY_LABELS, PRIMARY_ORDER } from "@/lib/glpm/engine";
 import {
@@ -698,12 +702,17 @@ export function GlpmInsightsDashboard({
   payload,
   leagueSmId = null,
   matchSmId = null,
+  onCustomLineup,
 }: {
   payload: GlpmCxPredictPayload;
   /** SportMonks competition id - used to auto-fill Toto / Pinnacle via PropLine. */
   leagueSmId?: number | null;
   /** Fixture id - preferred path for persisted PropLine (Toto + Pinnacle) autofill. */
   matchSmId?: number | null;
+  onCustomLineup?: (next: {
+    home: { formation: string; players: Array<{ playerSmId: number; playerName: string; bucket: "GK" | "DEF" | "MID" | "FWD" }> };
+    away: { formation: string; players: Array<{ playerSmId: number; playerName: string; bucket: "GK" | "DEF" | "MID" | "FWD" }> };
+  }) => void;
 }) {
   const [useCx, setUseCx] = useState(true);
   const { data: billing } = useBillingMe();
@@ -841,17 +850,12 @@ export function GlpmInsightsDashboard({
         detail: `${Math.round(travelKm)} km to the venue (penalty only above 500 km)`,
       },
       {
-        name: "Altitude",
-        multiplier: side.altitudeMult,
-        detail:
-          payload.context.venueAltitudeM != null
-            ? `${Math.round(payload.context.venueAltitudeM)} m`
-            : "No venue altitude on file",
-      },
-      {
         name: "Weather",
         multiplier: side.weatherMult,
-        detail: weatherSummary ?? "No forecast nudge (needs heavy rain or high wind)",
+        detail:
+          payload.context.weatherDisplay?.modelEffect ??
+          weatherSummary ??
+          "No forecast nudge (needs heavy rain or high wind)",
       },
       {
         name: "Lineup",
@@ -940,6 +944,17 @@ export function GlpmInsightsDashboard({
     <div className="min-w-0 max-w-full space-y-6">
       <InsightChapter title="Overview" glossaryKey="homeAwayXg">
         <div className="min-w-0 space-y-5 lg:col-span-2">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <Link href={`/teams/${payload.base.homeTeam.smId}`} className="font-semibold text-primary underline-offset-2 hover:underline">
+              {homeLabel}
+              <InjuryIcon show={Boolean(payload.predictContext?.homeInjuryIcon)} />
+            </Link>
+            <span className="text-muted">vs</span>
+            <Link href={`/teams/${payload.base.awayTeam.smId}`} className="font-semibold text-accent underline-offset-2 hover:underline">
+              {awayLabel}
+              <InjuryIcon show={Boolean(payload.predictContext?.awayInjuryIcon)} />
+            </Link>
+          </div>
           <OutcomeBar
             home={markets.homeWin}
             draw={markets.draw}
@@ -1021,8 +1036,62 @@ export function GlpmInsightsDashboard({
                 awayLabel={awayLabel}
                 estimated={payload.context.restIsEstimated ?? true}
               />
+              <div className="mt-4 rounded-2xl border border-glass-border p-4">
+                <p className="text-sm font-semibold">Weather</p>
+                <p className="type-meta mt-1">
+                  {payload.context.weatherDisplay?.status === "available"
+                    ? `${payload.context.weatherDisplay.condition ?? "Forecast"}${
+                        payload.context.weatherDisplay.tempC != null
+                          ? ` · ${payload.context.weatherDisplay.tempC}°C`
+                          : ""
+                      }${
+                        payload.context.weatherDisplay.precipMm != null
+                          ? ` · ${payload.context.weatherDisplay.precipMm} mm`
+                          : ""
+                      }${
+                        payload.context.weatherDisplay.windKph != null
+                          ? ` · ${payload.context.weatherDisplay.windKph} km/h`
+                          : ""
+                      }`
+                    : payload.context.weatherSummary ?? "Weather unavailable"}
+                </p>
+                <p className="type-meta mt-1">
+                  Model effect: {payload.context.weatherDisplay?.modelEffect ?? "Current CX weather multiplier"}
+                </p>
+              </div>
             </div>
           ) : null}
+        </div>
+      </InsightChapter>
+
+      <InsightChapter title="Season" glossaryKey="xgWaterfall">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+          {payload.predictContext?.seasonProgress ? (
+            <SeasonProgressCharts
+              home={payload.predictContext.seasonProgress.home}
+              away={payload.predictContext.seasonProgress.away}
+            />
+          ) : (
+            <p className="type-meta">Season progress is unavailable for this compare.</p>
+          )}
+        </div>
+      </InsightChapter>
+
+      <InsightChapter title="Lineups" glossaryKey="lineupImpact">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+          {payload.predictContext ? (
+            <PredictLineupPanel
+              homeLabel={homeLabel}
+              awayLabel={awayLabel}
+              homeXi={payload.predictContext.homeXi}
+              awayXi={payload.predictContext.awayXi}
+              homeSquad={payload.predictContext.homeSquad ?? payload.predictContext.homeXi.players}
+              awaySquad={payload.predictContext.awaySquad ?? payload.predictContext.awayXi.players}
+              onApplyCustom={(next) => onCustomLineup?.(next)}
+            />
+          ) : (
+            <p className="type-meta">Lineups unavailable.</p>
+          )}
         </div>
       </InsightChapter>
 
@@ -1133,6 +1202,17 @@ export function GlpmInsightsDashboard({
               ) : (
                 <p className="type-meta">Possession / PPDA not available.</p>
               )}
+              {payload.predictContext?.styleCallouts?.length ? (
+                <ul className="mt-3 space-y-1 type-meta">
+                  {payload.predictContext.styleCallouts.map((row) => (
+                    <li key={`${row.teamSmId}-${row.style}`}>
+                      {row.teamSmId === payload.base.homeTeam.smId ? homeLabel : awayLabel} vs {row.vsLabel} style {row.style.replace(/_/g, " ")}: {row.liftPct >= 0 ? "+" : ""}
+                      {row.liftPct}% xG (n={row.n}, {row.seasonWindow}
+                      {row.smallSample ? ", small sample" : ""})
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </InsightCard>
           </div>
 

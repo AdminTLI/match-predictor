@@ -64,10 +64,17 @@ function phaseDoneAt(
   predicate: (w: SyncWindowRow) => boolean,
   summaryKey: keyof SyncWindowRow
 ): SyncHealthPhase {
-  // Empty matchdays are auto-marked done with no real phase work; ignore them
-  // so Sync Health does not latch onto a blank day as "last success".
+  // Lineup / results / refresh are auto-marked done on empty matchdays with no
+  // real phase work, so those phases ignore blank days. Morning still fetches
+  // the slate, refreshes kickoffs, and writes morning_summary, including on
+  // empty days. Counting those runs keeps Morning from looking stale across a
+  // fixture-free stretch.
   const done = windows
-    .filter((w) => !w.empty_matchday && predicate(w))
+    .filter((w) =>
+      summaryKey === "morning_summary"
+        ? predicate(w)
+        : !w.empty_matchday && predicate(w)
+    )
     .map((w) => {
       const summary = w[summaryKey] as Record<string, unknown> | null;
       const finishedAt =

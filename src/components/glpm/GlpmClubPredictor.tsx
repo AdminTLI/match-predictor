@@ -18,6 +18,8 @@ import type { GlpmPickerBootstrap } from "@/lib/glpm/load-teams-for-season";
 import type { EntityType } from "@/lib/types/football-lookup";
 import { sanitizeUserFacingMessage } from "@/lib/api/user-facing-messages";
 import { isPriorGlpmSeasonId } from "@/lib/sportmonks/constants";
+import { AvailabilityStrip } from "@/components/glpm/AvailabilityStrip";
+import { SelectMenu } from "@/components/ui/SelectMenu";
 
 const GlpmInsightsDashboard = dynamic(
   () =>
@@ -292,7 +294,10 @@ export function GlpmClubPredictor({
     setResult(null);
   }, [homeTeamId, awayTeamId, seasonId, matchSmId]);
 
-  const runPredict = useCallback(async () => {
+  const runPredict = useCallback(async (customLineup?: {
+    home?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: "GK" | "DEF" | "MID" | "FWD" }> };
+    away?: { formation: string; players: Array<{ playerSmId: number; playerName?: string; bucket: "GK" | "DEF" | "MID" | "FWD" }> };
+  }) => {
     if (!homeTeamId || !awayTeamId || homeTeamId === awayTeamId) return;
     setLoading(true);
     setError(null);
@@ -306,6 +311,7 @@ export function GlpmClubPredictor({
           seasonId: seasonId ? Number(seasonId) : null,
           matchSmId: matchSmId ? Number(matchSmId) : null,
           persistAsync: true,
+          customLineup: customLineup ?? null,
         }),
       });
       const data = await res.json();
@@ -363,6 +369,7 @@ export function GlpmClubPredictor({
   return (
     <div className="w-full space-y-8">
       <PageHero eyebrow="Graham League Prediction Model" title="Club matchup" />
+      <AvailabilityStrip homeTeamId={homeTeamId} awayTeamId={awayTeamId} seasonId={seasonId} />
 
       <form
         onSubmit={handleSubmit}
@@ -403,91 +410,90 @@ export function GlpmClubPredictor({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <label className="block space-y-1.5">
-            <span className="type-meta font-semibold uppercase tracking-wide">
+          <div className="block space-y-1.5">
+            <span
+              id="predict-competition-label"
+              className="type-meta font-semibold uppercase tracking-wide"
+            >
               Competition
             </span>
-            <select
-              className="w-full rounded-xl border border-glass-border bg-background px-3 py-2.5 text-sm"
+            <SelectMenu
+              labelledBy="predict-competition-label"
+              className="border-glass-border"
               value={competitionId}
               disabled={loadingMeta}
-              onChange={(e) => setCompetitionId(e.target.value)}
+              placeholder="No competitions ingested"
+              onChange={setCompetitionId}
+              options={
+                competitions.length === 0
+                  ? []
+                  : competitions.map((c) => ({
+                      value: String(c.id),
+                      label: `${c.name}${c.areaName ? ` · ${c.areaName}` : ""}`,
+                    }))
+              }
+            />
+          </div>
+          <div className="block space-y-1.5">
+            <span
+              id="predict-season-label"
+              className="type-meta font-semibold uppercase tracking-wide"
             >
-              {competitions.length === 0 ? (
-                <option value="">No competitions ingested</option>
-              ) : (
-                competitions.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.areaName ? ` · ${c.areaName}` : ""}
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
-          <label className="block space-y-1.5">
-            <span className="type-meta font-semibold uppercase tracking-wide">
               Season
             </span>
-            <select
-              className="w-full rounded-xl border border-glass-border bg-background px-3 py-2.5 text-sm"
+            <SelectMenu
+              labelledBy="predict-season-label"
+              className="border-glass-border"
               value={seasonId}
               disabled={loadingMeta || !seasonsForCompetition.length}
-              onChange={(e) => setSeasonId(e.target.value)}
+              placeholder="No seasons"
+              onChange={setSeasonId}
+              options={seasonsForCompetition.map((s) => ({
+                value: String(s.id),
+                label: s.name ?? `Season ${s.id}`,
+              }))}
+            />
+          </div>
+          <div className="block space-y-1.5">
+            <span
+              id="predict-home-label"
+              className="type-meta font-semibold uppercase tracking-wide text-primary"
             >
-              {seasonsForCompetition.length === 0 ? (
-                <option value="">No seasons</option>
-              ) : (
-                seasonsForCompetition.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name ?? `Season ${s.id}`}
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
-          <label className="block space-y-1.5">
-            <span className="type-meta font-semibold uppercase tracking-wide text-primary">
               Home
             </span>
-            <select
-              className="w-full rounded-xl border border-primary/30 bg-background px-3 py-2.5 text-sm"
+            <SelectMenu
+              labelledBy="predict-home-label"
+              className="border-primary/30"
               value={homeTeamId}
               disabled={loadingTeams || !teams.length}
-              onChange={(e) => setHomeTeamId(e.target.value)}
+              placeholder="No teams with vectors"
+              onChange={setHomeTeamId}
+              options={teams.map((t) => ({
+                value: String(t.id),
+                label: t.name,
+              }))}
+            />
+          </div>
+          <div className="block space-y-1.5">
+            <span
+              id="predict-away-label"
+              className="type-meta font-semibold uppercase tracking-wide text-accent"
             >
-              {teams.length === 0 ? (
-                <option value="">No teams with vectors</option>
-              ) : (
-                teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
-          <label className="block space-y-1.5">
-            <span className="type-meta font-semibold uppercase tracking-wide text-accent">
               Away
             </span>
-            <select
-              className="w-full rounded-xl border border-accent/30 bg-background px-3 py-2.5 text-sm"
+            <SelectMenu
+              labelledBy="predict-away-label"
+              className="border-accent/30"
               value={awayTeamId}
               disabled={loadingTeams || !teams.length}
-              onChange={(e) => setAwayTeamId(e.target.value)}
-            >
-              {teams.length === 0 ? (
-                <option value="">No teams with vectors</option>
-              ) : (
-                teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
+              placeholder="No teams with vectors"
+              onChange={setAwayTeamId}
+              options={teams.map((t) => ({
+                value: String(t.id),
+                label: t.name,
+              }))}
+            />
+          </div>
         </div>
 
         {error ? (
@@ -530,6 +536,9 @@ export function GlpmClubPredictor({
           payload={result}
           leagueSmId={competitionId ? Number(competitionId) : null}
           matchSmId={matchSmId ? Number(matchSmId) : null}
+          onCustomLineup={(next) => {
+            void runPredict(next);
+          }}
         />
       ) : null}
     </div>

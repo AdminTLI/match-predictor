@@ -42,6 +42,8 @@ import { runGlpmFetchPpda, type FetchPpdaSummary } from "../fetchPpda";
 import { runGlpmFetchUnderstatShots, type FetchUnderstatShotsSummary } from "../fetchUnderstatShots";
 import { runGlpmNightRefresh, type NightRefreshSummary } from "./nightRefresh";
 import { enrichRecentExpectedXg } from "./enrichRecentExpectedXg";
+import { refreshNearMatchAvailability } from "./refreshAvailability";
+import { backfillPlayerMatchXg } from "./backfillPlayerXg";
 
 type Client = SupabaseClient<Database>;
 
@@ -52,8 +54,15 @@ const LINEUP_INCLUDE = [
   "weatherReport",
   "lineups",
   "lineups.details.type",
+  "lineups.xGLineup",
   "formations",
   "sidelined",
+  "sidelined.sideline",
+  "sidelined.player",
+  "sidelined.type",
+  "predictedLineups",
+  "metadata",
+  "stage",
   "scores",
   "season",
   "league",
@@ -177,6 +186,7 @@ export async function runMorningPhase(options: DailySyncOptions = {}): Promise<D
   }
 
   const morningSummary = {
+    finishedAt: new Date().toISOString(),
     fetchedToday: todayFixtures.length,
     fetchedYesterday: ydayFixtures.length,
     slate: plan.fixtureIds.length,
@@ -212,6 +222,19 @@ export async function runMorningPhase(options: DailySyncOptions = {}): Promise<D
   } catch (error) {
     notes.push(
       `SM expected-xG enrich failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
+  try {
+    const identity = await refreshNearMatchAvailability({
+      supabase,
+      client: sm,
+      dryRun,
+    });
+    notes.push(...identity.notes);
+  } catch (error) {
+    notes.push(
+      `Identity availability refresh failed: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 
@@ -291,6 +314,19 @@ export async function runLineupPhase(options: DailySyncOptions = {}): Promise<Da
         results: [],
       }
     : await ingestFixturePayloads(supabase, pulled, { buildFeatures: false });
+
+  try {
+    const identity = await refreshNearMatchAvailability({
+      supabase,
+      client: sm,
+      dryRun,
+    });
+    notes.push(...identity.notes);
+  } catch (error) {
+    notes.push(
+      `Identity availability refresh failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 
   let confirmed = 0;
   let confirmedFixtures = 0;
@@ -414,6 +450,21 @@ export async function runResultsPhase(options: DailySyncOptions = {}): Promise<D
   } catch (error) {
     notes.push(
       `SM expected-xG enrich failed: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
+  try {
+    const playerXg = await backfillPlayerMatchXg({
+      supabase,
+      client: sm,
+      dryRun,
+      limit: 40,
+    });
+    notes.push(`Player xG backfill attempted ${playerXg.attempted}, stored ${playerXg.stored}`);
+    notes.push(...playerXg.notes);
+  } catch (error) {
+    notes.push(
+      `Player xG backfill failed: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 

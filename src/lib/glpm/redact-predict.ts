@@ -13,6 +13,7 @@ const CONTEXT_UI_KEYS = [
   "homeRestNote",
   "awayRestNote",
   "weatherSummary",
+  "weatherDisplay",
   "restIsEstimated",
 ] as const;
 
@@ -38,6 +39,7 @@ function redactCxContext(context: CxBuiltFeatures): CxBuiltFeatures {
     venueAltitudeM: context.venueAltitudeM,
     weather: null,
     weatherSummary: context.weatherSummary,
+    weatherDisplay: context.weatherDisplay,
     home: {
       restDays: context.homeRestDays,
       travelKm: context.homeTravelKm,

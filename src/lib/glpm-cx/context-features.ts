@@ -5,7 +5,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
 import {
-  cxAltitudeMultipliers,
   cxRestDaysMultiplier,
   cxTravelMultiplier,
   cxWeatherMultiplier,
@@ -13,7 +12,9 @@ import {
   type CxWeatherInput,
 } from "@/lib/glpm-cx/apply-cx";
 import { resolveHubMatchWeather } from "@/lib/glpm/hub-weather";
-import { getWeatherForecast } from "@/lib/api/weather";
+import { isRegularSeasonMatch } from "@/lib/glpm/regular-season";
+import { persistWeatherSnapshot } from "@/lib/glpm/weather-snapshot";
+import { fetchOpenMeteoForecast, mapOpenMeteoToWeatherForecast } from "@/lib/api/open-meteo/client";
 
 type Client = SupabaseClient<Database>;
 
@@ -50,17 +51,19 @@ async function lastFinishedMatchDates(
 ): Promise<string[]> {
   let q = client
     .from("glpm_matches")
-    .select("match_date")
+    .select("match_date,payload")
     .or(`home_team_sm_id.eq.${teamSmId},away_team_sm_id.eq.${teamSmId}`)
     .lt("match_date", beforeDate)
     .not("home_score", "is", null)
     .order("match_date", { ascending: false })
-    .limit(limit);
+    .limit(limit * 2);
   if (seasonId != null) q = q.eq("season_id", seasonId);
   const { data } = await q;
   return (data ?? [])
+    .filter((row) => isRegularSeasonMatch(row))
     .map((row) => String(row.match_date ?? "").slice(0, 10))
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, limit);
 }
 
 function medianGapDays(datesNewestFirst: string[]): number | null {
@@ -263,6 +266,15 @@ export type CxBuiltFeatures = {
   venueAltitudeM: number | null;
   weather: CxWeatherInput | null;
   weatherSummary: string | null;
+  weatherDisplay: {
+    status: "available" | "unavailable" | "estimated";
+    condition: string | null;
+    tempC: number | null;
+    precipMm: number | null;
+    windKph: number | null;
+    modelEffect: string;
+    source: string | null;
+  };
   home: {
     restDays: number | null;
     travelKm: number;
@@ -336,52 +348,131 @@ export async function buildCxContextFeatures(
     }
   }
 
-  const alt = cxAltitudeMultipliers(venue.altitudeM, config);
+  // Club Predict does not apply altitude. Venue altitude stays stored for other products.
+  const alt = { home: 1, away: 1 };
 
   let weather: CxWeatherInput | null = null;
   let weatherSummary: string | null = null;
-  try {
-    const hubWeather = await resolveHubMatchWeather({
-      payload: venue.payload,
-      venueName: venue.venueName,
-      homeTeamCity: venue.cityName,
-      matchDate,
-      kickoffAt: venue.kickoffAt,
-      storedVenue: {
-        name: venue.venueName,
-        city_name: venue.cityName,
-        latitude: venue.latitude,
-        longitude: venue.longitude,
-      },
-    });
-    weatherSummary =
-      hubWeather.status === "available"
-        ? `${hubWeather.condition ?? "Forecast"}${
-            hubWeather.tempC != null ? ` · ${hubWeather.tempC}°C` : ""
-          }`
-        : "TBC";
+  let weatherDisplay: CxBuiltFeatures["weatherDisplay"] = {
+    status: hasFixture ? "unavailable" : "estimated",
+    condition: null,
+    tempC: null,
+    precipMm: null,
+    windKph: null,
+    modelEffect: "No live weather multiplier",
+    source: null,
+  };
+  if (hasFixture) {
+    try {
+      const hubWeather = await resolveHubMatchWeather({
+        payload: venue.payload,
+        venueName: venue.venueName,
+        homeTeamCity: venue.cityName,
+        matchDate,
+        kickoffAt: venue.kickoffAt,
+        storedVenue: {
+          name: venue.venueName,
+          city_name: venue.cityName,
+          latitude: venue.latitude,
+          longitude: venue.longitude,
+        },
+      });
 
-    // Pull precip/wind from Open-Meteo when city is known (hub weather omits mm/kph).
-    if (venue.cityName || venue.venueName) {
-      try {
-        const forecast = await getWeatherForecast(
-          venue.cityName ?? venue.venueName ?? "Home",
-          matchDate,
-          { allowLive: true }
-        );
-        weather = {
-          precipitationMm: forecast.precipMm ?? null,
-          windSpeedKph: forecast.windKph ?? null,
+      if (hubWeather.status === "available") {
+        weatherDisplay = {
+          ...weatherDisplay,
+          status: "available",
+          condition: hubWeather.condition,
+          tempC: hubWeather.tempC,
+          source: hubWeather.source,
         };
-      } catch {
-        weather = null;
       }
+
+      if (venue.latitude != null && venue.longitude != null && (venue.kickoffAt || matchDate)) {
+        try {
+          const instant = venue.kickoffAt ?? matchDate;
+          const forecast = await fetchOpenMeteoForecast(
+            {
+              id: 0,
+              name: venue.venueName ?? venue.cityName ?? "Home venue",
+              latitude: venue.latitude,
+              longitude: venue.longitude,
+            },
+            instant
+          );
+          const mapped = mapOpenMeteoToWeatherForecast(
+            {
+              id: 0,
+              name: venue.venueName ?? venue.cityName ?? "Home venue",
+              latitude: venue.latitude,
+              longitude: venue.longitude,
+            },
+            forecast,
+            instant
+          );
+          weather = {
+            precipitationMm: mapped.precipMm ?? null,
+            windSpeedKph: mapped.windKph ?? null,
+          };
+          weatherDisplay = {
+            status: "available",
+            condition: mapped.condition ?? weatherDisplay.condition,
+            tempC: mapped.tempC ?? weatherDisplay.tempC,
+            precipMm: mapped.precipMm ?? null,
+            windKph: mapped.windKph ?? null,
+            modelEffect: "No live weather multiplier",
+            source: "open-meteo",
+          };
+          await persistWeatherSnapshot(client, {
+            matchSmId: opts.matchSmId ?? null,
+            venueSmId: venue.venueSmId,
+            latitude: venue.latitude,
+            longitude: venue.longitude,
+            kickoffAt: venue.kickoffAt,
+            forecastHour: instant,
+            tempC: mapped.tempC,
+            precipMm: mapped.precipMm,
+            windKph: mapped.windKph,
+            humidity: mapped.humidity,
+            condition: mapped.condition,
+            weatherCode: mapped.weatherCode,
+            source: "open-meteo",
+            observedProxy: false,
+          });
+        } catch {
+          weather = weather ?? null;
+        }
+      }
+    } catch {
+      weather = null;
     }
-  } catch {
-    weather = null;
   }
 
   const weatherMult = cxWeatherMultiplier(weather, config);
+  const modelBits: string[] = [];
+  if ((weather?.precipitationMm ?? 0) >= config.weatherHeavyRainMm) {
+    modelBits.push("heavier rain");
+  } else if ((weather?.precipitationMm ?? 0) >= config.weatherLightRainMm) {
+    modelBits.push("light rain");
+  }
+  if ((weather?.windSpeedKph ?? 0) >= config.weatherHighWindKph) {
+    modelBits.push("high wind");
+  }
+  weatherDisplay.modelEffect = modelBits.length
+    ? `Current CX weather multiplier uses ${modelBits.join(" and ")}`
+    : weatherDisplay.status === "available"
+      ? "Conditions shown separately from the model effect"
+      : "Weather missing; no extremes invented";
+  weatherSummary =
+    weatherDisplay.status === "available"
+      ? `${weatherDisplay.condition ?? "Forecast"}${
+          weatherDisplay.tempC != null ? ` · ${weatherDisplay.tempC}°C` : ""
+        }${weatherDisplay.precipMm != null ? ` · ${weatherDisplay.precipMm} mm` : ""}${
+          weatherDisplay.windKph != null ? ` · ${weatherDisplay.windKph} km/h` : ""
+        }`
+      : weatherDisplay.status === "estimated"
+        ? "Estimated / no fixture forecast"
+        : "TBC";
 
   return {
     matchDate,
@@ -392,9 +483,10 @@ export async function buildCxContextFeatures(
     restIsEstimated: !hasFixture,
     homeTravelKm,
     awayTravelKm,
-    venueAltitudeM: venue.altitudeM,
+    venueAltitudeM: null,
     weather,
     weatherSummary,
+    weatherDisplay,
     home: {
       restDays: homeRest.days,
       travelKm: homeTravelKm,
