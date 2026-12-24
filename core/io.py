@@ -138,6 +138,14 @@ def load_player_gk_ratings(
     if df.empty:
         return df
     df["as_of_date"] = df["as_of_date"].map(_as_of_date)
+    # Drop superseded keeper models and stale outfield "GK" rows from older runs.
+    if "model_version" in df.columns and df["model_version"].notna().any():
+        versions = sorted({str(v) for v in df["model_version"].dropna().tolist()})
+        if versions:
+            latest_version = versions[-1]
+            current = df[df["model_version"].astype(str) == latest_version]
+            if not current.empty:
+                df = current
     return df
 
 
@@ -170,7 +178,7 @@ def load_gk_minutes(
     stats = _paginate(
         client,
         "glpm_match_player_stats",
-        "match_sm_id,player_sm_id,team_sm_id,minutes_played",
+        "match_sm_id,player_sm_id,team_sm_id,minutes_played,is_goalkeeper",
         stats_filters or None,
     )
     if not stats:
@@ -180,6 +188,8 @@ def load_gk_minutes(
     for s in stats:
         mid = int(s["match_sm_id"])
         if mid not in match_ids:
+            continue
+        if s.get("is_goalkeeper") is False:
             continue
         rows.append(
             {

@@ -7,7 +7,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { mapSportmonksGkStatsFromFixture } from "../src/lib/glpm/layer1/sportmonks/mapLineupPlayerStats";
+import {
+  mapSportmonksGkStatsFromFixture,
+  unflagFalseGoalkeepers,
+} from "../src/lib/glpm/layer1/sportmonks/mapLineupPlayerStats";
 import { ensureFixturePlayersReferenced } from "../src/lib/glpm/layer1/sportmonks/mapEntities";
 import { resolveParticipants } from "../src/lib/glpm/layer1/sportmonks/upsertFixture";
 import { tryCreateServiceClient } from "../src/lib/supabase";
@@ -95,6 +98,11 @@ async function main() {
             .from("glpm_match_player_stats")
             .upsert(rows, { onConflict: "match_sm_id,player_sm_id" });
           if (error) throw new Error(error.message);
+          await unflagFalseGoalkeepers(
+            supabase,
+            matchSmId,
+            rows.map((r) => r.player_sm_id)
+          );
           upserted += rows.length;
         }
       }
@@ -133,18 +141,34 @@ async function main() {
     unique.set(row.player_sm_id, row.team_sm_id);
   }
   if (unique.size) {
-    const players = [...unique.entries()].map(([player_sm_id, team_sm_id]) => ({
-      sm_id: player_sm_id,
-      current_team_sm_id: team_sm_id,
-      short_name: `Player ${player_sm_id}`,
-      role_name: "Goalkeeper",
-      synced_at: new Date().toISOString(),
-    }));
-    const { error: playerErr } = await supabase
-      .from("glpm_players")
-      .upsert(players, { onConflict: "sm_id" });
-    if (playerErr) throw new Error(`ensure glpm_players failed: ${playerErr.message}`);
-    console.log(`Ensured ${players.length} goalkeeper player(s) in glpm_players.`);
+    const ids = [...unique.keys()];
+    const existing = new Set<number>();
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100);
+      const { data, error } = await supabase
+        .from("glpm_players")
+        .select("sm_id")
+        .in("sm_id", chunk);
+      if (error) throw new Error(`load glpm_players failed: ${error.message}`);
+      for (const row of data ?? []) existing.add(row.sm_id);
+    }
+    const missing = ids.filter((id) => !existing.has(id));
+    if (missing.length) {
+      const players = missing.map((player_sm_id) => ({
+        sm_id: player_sm_id,
+        current_team_sm_id: unique.get(player_sm_id) ?? null,
+        short_name: `Player ${player_sm_id}`,
+        role_name: "Goalkeeper",
+        synced_at: new Date().toISOString(),
+      }));
+      const { error: playerErr } = await supabase
+        .from("glpm_players")
+        .insert(players);
+      if (playerErr) throw new Error(`ensure glpm_players failed: ${playerErr.message}`);
+    }
+    console.log(
+      `Goalkeeper players: ${existing.size} already named, ${missing.length} placeholder(s) inserted.`
+    );
   }
 }
 

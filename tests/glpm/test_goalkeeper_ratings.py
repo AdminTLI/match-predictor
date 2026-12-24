@@ -30,6 +30,63 @@ def test_goals_prevented_is_psxg_minus_goals():
     assert feats["psxg_save_pct"] == pytest.approx(1.4 / 2.4)
 
 
+def test_goals_prevented_falls_back_to_xg_conceded():
+    builder = GoalkeeperFeatureBuilder()
+    feats = builder.shot_stopping(
+        {"xg_conceded": 1.8, "goals_conceded": 1, "gk_saves": 3, "sot_faced": 4},
+        minutes=90,
+    )
+    assert feats["goals_prevented"] == pytest.approx(0.8)
+
+
+def test_prevention_rating_ranks_by_goals_vs_expected():
+    from models.ratings.goalkeeper.prevention import (
+        calibrate_prevention_ratings,
+        season_prevention_table,
+    )
+
+    rows = []
+    # Keeper 1: prevents chances. Keeper 2: concedes more than expected.
+    for i in range(8):
+        rows.append(
+            {
+                "player_sm_id": 1,
+                "team_sm_id": 10,
+                "minutes_played": 90,
+                "psxg_faced": 1.6,
+                "goals_conceded": 1,
+                "match_date": f"2026-09-{i + 1:02d}",
+            }
+        )
+        rows.append(
+            {
+                "player_sm_id": 2,
+                "team_sm_id": 11,
+                "minutes_played": 90,
+                "psxg_faced": 1.2,
+                "goals_conceded": 2,
+                "match_date": f"2026-09-{i + 1:02d}",
+            }
+        )
+    table = season_prevention_table(pd.DataFrame(rows))
+    rated, _ = calibrate_prevention_ratings(table)
+    by_player = rated.set_index("player_sm_id")["rating_goalkeeper"]
+    assert by_player.loc[1] > by_player.loc[2]
+    assert rated["goals_prevented"].loc[rated["player_sm_id"] == 1].iloc[0] == pytest.approx(4.8)
+
+
+def test_find_gk_lineup_ignores_defenders():
+    from models.ratings.goalkeeper.io import _find_gk_lineup
+
+    lineups = [
+        {"team_id": 117, "player_id": 15665, "position_id": 25, "type_id": 11},
+        {"team_id": 117, "player_id": 28912807, "position_id": 24, "type_id": 11},
+    ]
+    gk = _find_gk_lineup(lineups, 117)
+    assert gk is not None
+    assert gk["player_id"] == 28912807
+
+
 def test_area_command_and_distribution():
     builder = GoalkeeperFeatureBuilder()
     ac = builder.area_command(

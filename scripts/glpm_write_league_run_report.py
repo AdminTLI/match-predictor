@@ -53,22 +53,67 @@ VECTOR_COLS = (
     ("r_finishing", "FIN"),
 )
 
+_UNPLAYED_STATUSES = {
+    "not started",
+    "postponed",
+    "cancelled",
+    "canceled",
+    "abandoned",
+    "deleted",
+    "tba",
+    "pending",
+    "ns",
+}
+
+
+def _match_was_played(status: object) -> bool:
+    text = str(status or "").strip().lower()
+    if not text:
+        return False
+    return text not in _UNPLAYED_STATUSES
+
+
+def _paginate(
+    client,
+    table: str,
+    columns: str,
+    *,
+    season_id: int | None = None,
+    order: tuple[str, bool] | None = None,
+) -> list[dict]:
+    rows: list[dict] = []
+    start = 0
+    page = 1000
+    while True:
+        query = client.table(table).select(columns).range(start, start + page - 1)
+        if season_id is not None:
+            query = query.eq("season_id", season_id)
+        if order is not None:
+            query = query.order(order[0], desc=order[1])
+        batch = query.execute().data or []
+        rows.extend(batch)
+        if len(batch) < page:
+            break
+        start += page
+    return rows
+
+
 def _fmt_num(val: float | None) -> str:
     if val is None:
-        return "—"
+        return "-"
     return f"{val:.4f}"
 
 
 def _fmt_delta(val: float | None) -> str:
     if val is None:
-        return "—"
+        return "-"
     sign = "+" if val >= 0 else ""
     return f"{sign}{val:.4f}"
 
 
 def _fmt_rating(val: float | None) -> str:
     if val is None:
-        return "—"
+        return "-"
     return f"{float(val):.1f}"
 
 
@@ -184,6 +229,8 @@ class _NameCaches:
         """
         One paged pass over season match payloads.
         Collects player names and minutes for true GKs (SportMonks position_id=24).
+        Upcoming fixtures can already carry a predicted XI, so minutes only
+        count matches that have been played.
         """
         if self._lineup_scanned and self._lineup_gk_minutes is not None:
             return self._lineup_gk_minutes
@@ -191,12 +238,12 @@ class _NameCaches:
         gk_minutes: dict[tuple[int, int], float] = {}
         page_size = 12
         offset = 0
-        max_pages = 50
-        for _ in range(max_pages):
+        while True:
             resp = (
                 self.client.table("glpm_matches")
-                .select("payload")
+                .select("sm_id,status,payload")
                 .eq("season_id", self.season_id)
+                .order("sm_id")
                 .range(offset, offset + page_size - 1)
                 .execute()
             )
@@ -204,6 +251,7 @@ class _NameCaches:
             if not rows:
                 break
             for match in rows:
+                played = _match_was_played(match.get("status"))
                 payload = match.get("payload") or {}
                 lineups = payload.get("lineups") or []
                 if not isinstance(lineups, list):
@@ -221,6 +269,8 @@ class _NameCaches:
                         else:
                             self._players.setdefault(pid_i, pname)
 
+                    if not played:
+                        continue
                     # True goalkeeper appearances only.
                     if row.get("position_id") != 24:
                         continue
@@ -319,11 +369,17 @@ def _load_starting_goalkeepers(names: _NameCaches, season_id: int) -> list[dict[
 
     rating_map: dict[int, float] = {}
     ratings = load_player_gk_ratings(names.client, season_id=season_id)
+    if ratings is None or ratings.empty:
+        # Season filter can miss a keeper scored under the same player id.
+        ratings = load_player_gk_ratings(names.client)
     if ratings is not None and not ratings.empty:
         work = ratings.copy()
         work["player_sm_id"] = work["player_sm_id"].astype(int)
-        work["season_id"] = work["season_id"].astype(int)
-        work = work[work["season_id"] == int(season_id)]
+        if "season_id" in work.columns:
+            work["season_id"] = work["season_id"].astype(int)
+            season_rows = work[work["season_id"] == int(season_id)]
+            if not season_rows.empty:
+                work = season_rows
         latest = (
             work.sort_values("as_of_date")
             .groupby("player_sm_id", as_index=False)
@@ -362,8 +418,10 @@ def _format_train_results(
     lines = [
         "## Training results (seven engines)",
         "",
-        "Full league table of assembled ratings (0–100). "
-        "**Starter GK** is the highest-minutes lineup goalkeeper (SportMonks position).",
+        "Full league table of assembled ratings (0-100). "
+        "**Starter GK** is the highest-minutes lineup goalkeeper (SportMonks position). "
+        "**GK rtg** is the starter's season rating from goals conceded vs expected "
+        "(PSxG faced minus goals conceded, xG fallback).",
         "",
     ]
 
@@ -406,8 +464,8 @@ def _format_train_results(
     for idx, row in enumerate(ranked, start=1):
         tid = int(row["team_sm_id"])
         starter = starter_by_team.get(tid)
-        gk_name = names.player(int(starter["player_sm_id"])) if starter else "—"
-        gk_rtg = _fmt_rating(starter["rating"]) if starter else "—"
+        gk_name = names.player(int(starter["player_sm_id"])) if starter else "-"
+        gk_rtg = _fmt_rating(starter["rating"]) if starter else "-"
         cells = [_fmt_rating(row.get(col)) for col, _ in VECTOR_COLS]
         lines.append(
             f"| {idx} | {names.team(tid)} | "
@@ -480,7 +538,7 @@ def _engine_rating_stats(
             ]
             label = "Goalkeeper (starters)"
             if len(pairs) < max(3, len(starters) // 2):
-                # Many true lineup GKs were not scored by the GK engine — use team vector.
+                # Many true lineup GKs were not scored by the GK engine - use team vector.
                 pairs = []
                 for row in vectors:
                     if row.get(col) is None:
@@ -542,8 +600,8 @@ def _format_ml_summary(
     lines = [
         "## Machine learning summary",
         "",
-        "How the fitted 0–100 ratings are spread this run. "
-        "A healthy engine usually shows a clear top–bottom gap (discrimination) "
+        "How the fitted 0-100 ratings are spread this run. "
+        "A healthy engine usually shows a clear top-bottom gap (discrimination) "
         "rather than everyone clustered near the same score.",
         "",
     ]
@@ -563,7 +621,7 @@ def _format_ml_summary(
     else:
         lines.extend(
             [
-                "_Model introspection was not available for this run — "
+                "_Model introspection was not available for this run - "
                 "rating distributions below still come from assembled vectors._",
                 "",
             ]
@@ -589,7 +647,7 @@ def _format_ml_summary(
     lines.append("")
     lines.extend(
         [
-            "_Reading tip:_ **Spread** = max − min. "
+            "_Reading tip:_ **Spread** = max - min. "
             "Very small spreads mean the engine barely separates clubs; "
             "large spreads with sensible Top/Bottom names are easier to trust.",
             "",
@@ -602,11 +660,11 @@ def _format_whole_model_meaning(introspection: dict | None) -> list[str]:
     lines = [
         "## What the model means as a whole",
         "",
-        "1. **Data** — SportMonks match stats (proxies where needed).",
-        "2. **Features** — per-match rates (shots, xG, PPDA, progression, …).",
-        "3. **Seven engines** — context adjust → components → domains → primary → 0–100 calibration.",
-        "4. **Prediction** — rating vector + locked interaction weights "
-        "(ATK–DEF 40%, FIN–GK 25%, BU–PRS 20%, POSS–PRS 15%) → Dixon–Coles markets.",
+        "1. **Data** - SportMonks match stats (proxies where needed).",
+        "2. **Features** - per-match rates (shots, xG, PPDA, progression, ...).",
+        "3. **Seven engines** - context adjust, components, domains, primary, 0-100 calibration.",
+        "4. **Prediction** - rating vector + locked interaction weights "
+        "(ATK-DEF 40%, FIN-GK 25%, BU-PRS 20%, POSS-PRS 15%) then Dixon-Coles markets.",
         "",
     ]
     if introspection and not introspection.get("is_first_run"):
@@ -630,7 +688,7 @@ def _format_whole_model_meaning(introspection: dict | None) -> list[str]:
     else:
         lines.extend(
             [
-                "**This run:** First baseline — initial estimates from available season data.",
+                "**This run:** First baseline - initial estimates from available season data.",
                 "",
             ]
         )
@@ -655,7 +713,7 @@ def _format_all_variables(introspection: dict | None) -> list[str]:
         "## Model variable coverage",
         "",
         "Counts of tracked learned weights (calibrator percentile maps omitted). "
-        "Full coefficient dumps stay in artifacts / introspection JSON — "
+        "Full coefficient dumps stay in artifacts / introspection JSON - "
         "this report keeps the readable summary.",
         "",
     ]
@@ -695,7 +753,7 @@ def _format_changed_variables(introspection: dict | None) -> list[str]:
     if introspection.get("is_first_run"):
         lines.extend(
             [
-                "_First baseline — every learned weight is new. "
+                "_First baseline - every learned weight is new. "
                 "See Model variable coverage for tracked weight counts._",
                 "",
             ]
@@ -738,7 +796,7 @@ def _format_team_rating_changes(names: _NameCaches, introspection: dict | None) 
     if introspection.get("is_first_run"):
         lines.extend(
             [
-                "_First baseline — team ratings were written but there is no prior run to diff._",
+                "_First baseline - team ratings were written but there is no prior run to diff._",
                 "",
             ]
         )
@@ -781,31 +839,28 @@ def _load_dotenv() -> None:
 
 
 def _ingest_stats(client, season_id: int) -> dict:
-    matches = (
-        client.table("glpm_matches")
-        .select("sm_id", count="exact")
-        .eq("season_id", season_id)
-        .execute()
+    matches = _paginate(
+        client,
+        "glpm_matches",
+        "sm_id,status",
+        season_id=season_id,
+        order=("sm_id", False),
     )
-    match_count = matches.count or 0
+    played = [row for row in matches if _match_was_played(row.get("status"))]
+    match_count = len(played)
+    season_match_ids = {int(row["sm_id"]) for row in played}
 
-    season_match_ids = {
-        r["sm_id"]
-        for r in (
-            client.table("glpm_matches")
-            .select("sm_id")
-            .eq("season_id", season_id)
+    season_stats: list[dict] = []
+    played_ids = sorted(season_match_ids)
+    for i in range(0, len(played_ids), 80):
+        chunk = played_ids[i : i + 80]
+        batch = (
+            client.table("glpm_match_team_stats")
+            .select("match_sm_id, payload, ppda_source, xg_source")
+            .in_("match_sm_id", chunk)
             .execute()
-        ).data
-        or []
-    }
-
-    stats_rows = (
-        client.table("glpm_match_team_stats")
-        .select("match_sm_id, payload, ppda_source, xg_source")
-        .execute()
-    ).data or []
-    season_stats = [r for r in stats_rows if r.get("match_sm_id") in season_match_ids]
+        ).data or []
+        season_stats.extend(batch)
 
     xg_real = 0
     xg_proxy = 0
@@ -833,13 +888,13 @@ def _ingest_stats(client, season_id: int) -> dict:
 
 
 def _latest_vectors(client, season_id: int) -> list[dict]:
-    rows = (
-        client.table("glpm_team_rating_vectors")
-        .select("*")
-        .eq("season_id", season_id)
-        .order("as_of_date", desc=True)
-        .execute()
-    ).data or []
+    rows = _paginate(
+        client,
+        "glpm_team_rating_vectors",
+        "*",
+        season_id=season_id,
+        order=("as_of_date", True),
+    )
     seen: set[int] = set()
     latest: list[dict] = []
     for row in rows:
@@ -895,7 +950,7 @@ def _format_prediction(names: _NameCaches, sample: dict | None, matchup: dict | 
             f"{away} **{float(away_win) * 100:.0f}%**"
         )
     lines.append(
-        "\nThese numbers come from the seven skill ratings plus home advantage — "
+        "\nThese numbers come from the seven skill ratings plus home advantage - "
         "estimates, not guarantees."
     )
     return "\n".join(lines) + "\n"
@@ -932,25 +987,25 @@ def build_report(
     prev = _find_previous_report(season_id, output_path.resolve())
 
     change_section = (
-        "_This is the first baseline report for this season — see Machine learning summary "
+        "_This is the first baseline report for this season - see Machine learning summary "
         "and Model variable coverage for the starting fit._\n"
         if prev is None
         else f"_Previous report: `{prev.name}`. Weight and rating diffs are in the sections below._\n"
     )
 
     lines: list[str] = [
-        f"# GLPM league run — season {season_id}",
+        f"# GLPM league run - season {season_id}",
         "",
         f"_Generated {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}_",
         "",
         "## What we collected",
         "",
-        f"- **Matches:** {ingest['match_count']}",
+        f"- **Matches played:** {ingest['match_count']}",
         f"- **Team-match rows:** {ingest['team_stat_sides']}",
         f"- **Real xG / proxy xG:** {ingest['xg_real_sides']} / {ingest['xg_proxy_sides']}",
         f"- **PPDA proxy / Wyscout:** {ingest['ppda_proxy_sides']} / {ingest['ppda_wyscout_sides']}",
         "",
-        "SportMonks is the primary source. Proxies are flagged — never presented as Wyscout-quality.",
+        "SportMonks is the primary source. Proxies are flagged - never presented as Wyscout-quality.",
         "",
         "## What we estimated (and why)",
         "",

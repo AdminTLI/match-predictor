@@ -116,6 +116,7 @@
     "glpm:defence-train": "bash scripts/ml/run-defence-train.sh",
     "glpm:defence-train:synthetic": "python3 scripts/glpm_train_defence_ratings.py --synthetic",
     "glpm:goalkeeper-train": "bash scripts/ml/run-goalkeeper-train.sh",
+    "glpm:refresh-team-gk": "python3 scripts/glpm_refresh_team_gk_from_players.py",
     "glpm:goalkeeper-train:synthetic": "python3 scripts/glpm_train_goalkeeper_ratings.py --synthetic",
     "glpm:build-up-train": "bash scripts/ml/run-build-up-train.sh",
     "glpm:build-up-train:synthetic": "python3 scripts/glpm_train_build_up_ratings.py --synthetic",

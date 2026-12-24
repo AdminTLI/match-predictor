@@ -70,15 +70,29 @@ export function computeDefensiveActions(map: Map<number, number>): number | null
   return (tackles ?? 0) + (interceptions ?? 0) + (clearances ?? 0);
 }
 
-/** PPDA proxy: opponent passes / max(1, own defensive actions). Tagged sportmonks_proxy. */
+/**
+ * Whole-pitch PPDA actions: tackles + interceptions + fouls.
+ * Fouls are part of the published PPDA action list. Clearances stay out:
+ * SportMonks fixture stats omit them, and Trainor PPDA does not count them.
+ * Missing fouls are treated as 0 only when tackles or interceptions are present.
+ */
+export function computePpdaActions(map: Map<number, number>): number | null {
+  const tackles = map.get(SM_STAT_TYPE.TACKLES);
+  const interceptions = map.get(SM_STAT_TYPE.INTERCEPTIONS);
+  const fouls = map.get(SM_STAT_TYPE.FOULS);
+  if (tackles == null && interceptions == null && fouls == null) return null;
+  return (tackles ?? 0) + (interceptions ?? 0) + (fouls ?? 0);
+}
+
+/** PPDA proxy: opponent passes / max(1, own PPDA actions). Tagged sportmonks_proxy. */
 export function computePpdaProxy(
   ownMap: Map<number, number>,
   oppMap: Map<number, number>
 ): number | null {
-  const defensiveActions = computeDefensiveActions(ownMap);
+  const actions = computePpdaActions(ownMap);
   const oppPasses = oppMap.get(SM_STAT_TYPE.PASSES);
-  if (defensiveActions == null || defensiveActions <= 0 || oppPasses == null) return null;
-  return Math.round((oppPasses / Math.max(1, defensiveActions)) * 1000) / 1000;
+  if (actions == null || actions <= 0 || oppPasses == null) return null;
+  return Math.round((oppPasses / Math.max(1, actions)) * 1000) / 1000;
 }
 
 /** Progressive passes proxy: key passes + successful long passes. */

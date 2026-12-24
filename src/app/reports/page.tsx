@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { requireAdminSession } from "@/lib/auth/get-server-session";
 import {
   createSignedReportUrl,
   getReportsServiceClient,
@@ -11,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Reports",
+  robots: { index: false, follow: false },
 };
 
 function kindLabel(kind: ProductReportRow["kind"]): string {
@@ -20,6 +23,11 @@ function kindLabel(kind: ProductReportRow["kind"]): string {
 }
 
 export default async function ReportsPage() {
+  const session = await requireAdminSession();
+  if (!session) {
+    redirect("/home");
+  }
+
   const client = getReportsServiceClient();
   let reports: ProductReportRow[] = [];
   let loadError: string | null = null;

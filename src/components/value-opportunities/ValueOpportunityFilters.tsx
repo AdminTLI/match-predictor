@@ -42,7 +42,7 @@ const SIGNAL_OPTIONS: { id: ValueSignalPreset; label: string }[] = [
   { id: "positive_model_edge", label: "+Model edge" },
   { id: "positive_hist_edge", label: "+Hist edge" },
   { id: "has_history", label: "Has history" },
-  { id: "kelly_positive", label: "Kelly > 0" },
+  { id: "kelly_positive", label: "Has stake" },
 ];
 
 function toggleInList<T>(list: T[], item: T): T[] {
@@ -128,21 +128,20 @@ function ConfidenceFormulaTip() {
   return (
     <div className="max-w-xs space-y-2 text-xs leading-relaxed">
       <p>
-        Each market is binned by model probability. Tier comes from that bin&apos;s
-        locked history:
+        Confidence says how well past results support a similar model view.
       </p>
       <ul className="list-disc space-y-1 pl-4">
         <li>
-          <strong>Strong</strong>: n ≥ 20, Wilson lower ≥ 65%, gap ≤ 12%
+          <strong>Strong</strong>: past results line up closely with the model.
         </li>
         <li>
-          <strong>Moderate</strong>: n ≥ 12, Wilson lower ≥ 55%, gap ≤ 18%
+          <strong>Moderate</strong>: past results are useful, with some room for error.
         </li>
         <li>
-          <strong>Weak</strong>: n ≥ 8 only
+          <strong>Weak</strong>: there is some history, but it is still thin.
         </li>
         <li>
-          <strong>None</strong>: n &lt; 8
+          <strong>None</strong>: there is not enough history yet.
         </li>
       </ul>
     </div>
@@ -233,7 +232,7 @@ export function ValueOpportunityFilters({
             <p className="type-meta">{summarizeFilters(value)}</p>
           ) : null}
           {showConfidence ? (
-            <InfoTip label="How confidence tiers are calculated" size="sm">
+            <InfoTip label="How to read confidence" size="sm">
               <ConfidenceFormulaTip />
             </InfoTip>
           ) : null}
@@ -345,11 +344,11 @@ export function ValueOpportunityFilters({
                   step={1}
                   placeholder="100"
                   value={value.bankroll}
-                  aria-label="Bankroll in euros for Kelly size"
+                  aria-label="Bankroll in euros for stake size"
                   className="h-9 w-full min-w-0 rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums text-foreground placeholder:text-muted"
                   onChange={(e) => patch({ bankroll: e.target.value })}
                 />
-                <p className="type-meta text-muted">Stake € = Kelly % × bankroll</p>
+                <p className="type-meta text-muted">Stake follows the suggested share of bankroll</p>
               </div>
             </div>
           ) : null}

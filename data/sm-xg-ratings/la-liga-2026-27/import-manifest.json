@@ -2,8 +2,8 @@
   "key": "la_liga-2026-sm-xg",
   "season_sm_id": 27965,
   "competition_sm_id": 564,
-  "as_of_date": "2026-12-20",
-  "model_version": "sm_xg_expanding_v1",
+  "as_of_date": "2026-12-21",
+  "model_version": "sm_xg_season_v1",
   "teams_imported": 20,
   "max_matches": 18,
   "provider_fill_rate": 1.0,
@@ -21,9 +21,9 @@
     {
       "rank": 2,
       "team": "Real Madrid",
-      "quality_overall": 83.69,
+      "quality_overall": 84.74,
       "r_attack": 86.84,
-      "r_defence": 83.69,
+      "r_defence": 86.84,
       "r_finishing": 80.53,
       "xg": 45.41,
       "xga": 18.37
@@ -51,18 +51,18 @@
     {
       "rank": 5,
       "team": "Athletic Club",
-      "quality_overall": 72.02,
-      "r_attack": 69.26,
-      "r_defence": 83.86,
-      "r_finishing": 62.94,
-      "xg": 26.71,
-      "xga": 17.98
+      "quality_overall": 74.02,
+      "r_attack": 76.55,
+      "r_defence": 82.37,
+      "r_finishing": 63.13,
+      "xg": 29.01,
+      "xga": 19.5
     },
     {
       "rank": 6,
       "team": "Deportivo Alav\u00e9s",
-      "quality_overall": 71.33,
-      "r_attack": 74.31,
+      "quality_overall": 69.84,
+      "r_attack": 69.84,
       "r_defence": 72.08,
       "r_finishing": 67.61,
       "xg": 27.06,
@@ -81,25 +81,15 @@
     {
       "rank": 8,
       "team": "Real Betis",
-      "quality_overall": 66.46,
-      "r_attack": 71.37,
-      "r_defence": 54.53,
-      "r_finishing": 73.47,
-      "xg": 26.81,
-      "xga": 27.8
+      "quality_overall": 66.86,
+      "r_attack": 74.31,
+      "r_defence": 51.95,
+      "r_finishing": 74.31,
+      "xg": 28.33,
+      "xga": 30.09
     },
     {
       "rank": 9,
-      "team": "Real Sociedad",
-      "quality_overall": 63.89,
-      "r_attack": 77.52,
-      "r_defence": 48.47,
-      "r_finishing": 65.69,
-      "xg": 28.32,
-      "xga": 31.38
-    },
-    {
-      "rank": 10,
       "team": "Espanyol",
       "quality_overall": 62.38,
       "r_attack": 56.42,
@@ -107,6 +97,16 @@
       "r_finishing": 60.89,
       "xg": 20.14,
       "xga": 23.98
+    },
+    {
+      "rank": 10,
+      "team": "Real Sociedad",
+      "quality_overall": 62.32,
+      "r_attack": 72.79,
+      "r_defence": 48.47,
+      "r_finishing": 65.69,
+      "xg": 28.32,
+      "xga": 31.38
     },
     {
       "rank": 11,
@@ -150,6 +150,16 @@
     },
     {
       "rank": 15,
+      "team": "Elche",
+      "quality_overall": 54.93,
+      "r_attack": 51.95,
+      "r_defence": 54.19,
+      "r_finishing": 58.66,
+      "xg": 19.07,
+      "xga": 29.63
+    },
+    {
+      "rank": 16,
       "team": "Racing Santander",
       "quality_overall": 54.48,
       "r_attack": 65.37,
@@ -159,7 +169,7 @@
       "xga": 39.71
     },
     {
-      "rank": 16,
+      "rank": 17,
       "team": "Celta de Vigo",
       "quality_overall": 54.28,
       "r_attack": 49.11,
@@ -167,16 +177,6 @@
       "r_finishing": 46.13,
       "xg": 18.76,
       "xga": 24.6
-    },
-    {
-      "rank": 17,
-      "team": "Elche",
-      "quality_overall": 54.19,
-      "r_attack": 51.95,
-      "r_defence": 51.95,
-      "r_finishing": 58.66,
-      "xg": 19.07,
-      "xga": 29.63
     },
     {
       "rank": 18,
@@ -210,9 +210,9 @@
     }
   ],
   "dry_run": false,
-  "finished_matches": 171,
-  "matches_with_provider_xg": 171,
-  "matches_with_usable_xg": 171,
+  "finished_matches": 172,
+  "matches_with_provider_xg": 172,
+  "matches_with_usable_xg": 172,
   "matches_with_proxy_only": 0,
   "usable_fill_rate": 1.0
 }

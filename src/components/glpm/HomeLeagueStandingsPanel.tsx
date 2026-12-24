@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { HomeLeagueTabs } from "@/components/glpm/HomeLeagueTabs";
 import type { GlpmStandingRow } from "@/lib/glpm/hub-types";
+import { clubTeamPageHrefFromName } from "@/lib/glpm/team-slug";
 import {
   standingZoneForRank,
   standingZoneLabel,
@@ -196,9 +197,7 @@ function StandingsTable({
                 row.goalDifference > 0
                   ? `+${row.goalDifference}`
                   : String(row.goalDifference);
-              const compareHref = `/predict?entity=club&mode=compare&home=${row.teamSmId}${
-                seasonId != null ? `&seasonId=${seasonId}` : ""
-              }${competitionId != null ? `&competitionId=${competitionId}` : ""}`;
+              const teamHref = clubTeamPageHrefFromName(row.teamName, seasonId, competitionId);
               const zone = standingZoneForRank(row.rank, rows.length, zones);
               return (
                 <tr
@@ -221,7 +220,7 @@ function StandingsTable({
                       </span>
                     ) : (
                       <Link
-                        href={compareHref}
+                        href={teamHref}
                         className="block truncate font-semibold text-foreground hover:text-primary hover:underline"
                         title={row.teamName}
                       >

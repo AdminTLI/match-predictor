@@ -32,6 +32,7 @@ import {
   resolveUpcomingCardPrediction,
   shortGlpmSeasonLabel,
 } from "@/lib/glpm/hub-prediction-map";
+import { CX_MODEL_VERSION } from "@/lib/glpm-cx/apply-cx";
 import {
   buildCompetitionMeanVector,
   meanPrimaryRatings,
@@ -528,9 +529,10 @@ export async function loadGlpmHubPayload(
         ? client
             .from("glpm_cx_prediction_history")
             .select(
-              "match_sm_id,home_win_pct,draw_pct,away_win_pct,home_xg,away_xg,btts_yes_pct,over_under,executed_at"
+              "match_sm_id,home_win_pct,draw_pct,away_win_pct,home_xg,away_xg,btts_yes_pct,over_under,executed_at,model_version"
             )
             .in("match_sm_id", upcomingIds)
+            .eq("model_version", CX_MODEL_VERSION)
             .order("executed_at", { ascending: false })
         : Promise.resolve({ data: [] as never[] }),
     ]);

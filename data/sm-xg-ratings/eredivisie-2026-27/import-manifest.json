@@ -3,10 +3,10 @@
   "season_sm_id": 27958,
   "competition_sm_id": 72,
   "as_of_date": "2026-12-20",
-  "model_version": "sm_xg_expanding_v1",
+  "model_version": "sm_xg_season_v1",
   "teams_imported": 18,
   "max_matches": 17,
-  "provider_fill_rate": 0.993421052631579,
+  "provider_fill_rate": 1.0,
   "leaderboard_preview": [
     {
       "rank": 1,
@@ -190,9 +190,9 @@
     }
   ],
   "dry_run": false,
-  "finished_matches": 152,
+  "finished_matches": 151,
   "matches_with_provider_xg": 151,
   "matches_with_usable_xg": 151,
   "matches_with_proxy_only": 0,
-  "usable_fill_rate": 0.993421052631579
+  "usable_fill_rate": 1.0
 }

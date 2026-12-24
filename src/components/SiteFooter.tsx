@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import { requireAdminSession } from "@/lib/auth/get-server-session";
 import { CONTACT_EMAIL, FOOTER_DISCLAIMER } from "@/lib/marketing/copy";
 import { legalIdentityLine } from "@/lib/legal/identity";
 import { FOOTER_COLUMNS, isMarketingPath } from "@/lib/marketing/routes";
 import { PAGE_MAX_WIDTH_CLASS } from "@/lib/layout";
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const year = new Date().getFullYear();
+  const isAdmin = Boolean(await requireAdminSession());
 
   return (
     <footer className="glass-chrome relative z-10 mt-8 border-t border-glass-border sm:mt-0">
@@ -32,17 +34,19 @@ export function SiteFooter() {
                 {column.title}
               </p>
               <ul className="mt-3 space-y-1">
-                {column.links.map((link) => (
-                  <li key={`${column.title}-${link.href}-${link.label}`}>
-                    <Link
-                      href={link.href}
-                      prefetch={isMarketingPath(link.href) ? undefined : false}
-                      className="inline-flex min-h-10 items-center text-sm font-medium text-slate-700 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-cyan-400"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {column.links
+                  .filter((link) => !link.adminOnly || isAdmin)
+                  .map((link) => (
+                    <li key={`${column.title}-${link.href}-${link.label}`}>
+                      <Link
+                        href={link.href}
+                        prefetch={isMarketingPath(link.href) ? undefined : false}
+                        className="inline-flex min-h-10 items-center text-sm font-medium text-slate-700 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-cyan-400"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}

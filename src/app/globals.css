@@ -438,6 +438,7 @@ body {
 
   /* Contained horizontal scroll for tables inside glass panels */
   .table-h-scroll {
+    width: 100%;
     max-width: 100%;
     min-width: 0;
     overflow-x: auto;

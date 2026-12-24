@@ -178,3 +178,15 @@ export async function loadSeasonProgress(
     },
   };
 }
+
+export async function loadTeamSeasonProgress(
+  client: Client,
+  opts: { seasonId: number; teamSmId: number }
+): Promise<TeamSeasonProgress> {
+  const pair = await loadSeasonProgress(client, {
+    seasonId: opts.seasonId,
+    homeTeamSmId: opts.teamSmId,
+    awayTeamSmId: opts.teamSmId,
+  });
+  return pair.home;
+}

@@ -13,7 +13,7 @@ import pandas as pd
 from models.ratings.match_status import finished_matches, is_finished_status, matches_before
 
 PAGE_SIZE = 1000
-MODEL_VERSION = "gk_v1"
+MODEL_VERSION = "gk_v2"
 
 
 def get_supabase_client():
@@ -138,20 +138,40 @@ def _load_gk_proxy_frame_from_team_stats(
     return pd.DataFrame(rows)
 
 
+def _is_gk_lineup(lu: dict) -> bool:
+    """SportMonks position_id 24 is goalkeeper. 25 is defender."""
+    position_id = lu.get("position_id")
+    try:
+        position_id_i = int(position_id) if position_id is not None else None
+    except (TypeError, ValueError):
+        position_id_i = None
+    if position_id_i == 24:
+        return True
+    if position_id_i in (25, 26, 27):
+        return False
+    formation_position = lu.get("formation_position")
+    try:
+        if formation_position is not None and int(formation_position) == 1:
+            return True
+    except (TypeError, ValueError):
+        pass
+    pos_name = str((lu.get("position") or {}).get("name") or "").lower()
+    return "goalkeeper" in pos_name or pos_name == "gk"
+
+
 def _find_gk_lineup(lineups: list[dict], team_id: int) -> Optional[dict]:
     gks = [
         lu
         for lu in lineups
-        if int(lu.get("team_id") or 0) == team_id
-        and (
-            int(lu.get("position_id") or 0) in (24, 25)
-            or "goalkeeper" in str(lu.get("position", {}).get("name", "")).lower()
-        )
+        if int(lu.get("team_id") or 0) == team_id and _is_gk_lineup(lu)
     ]
     if not gks:
         return None
-    starter = next((g for g in gks if g.get("type_id") == 11), gks[0])
-    return starter
+    starter = next((g for g in gks if g.get("type_id") == 11), None)
+    if starter:
+        return starter
+    formation_gk = next((g for g in gks if g.get("formation_position") in (1, "1")), None)
+    return formation_gk or gks[0]
 
 
 def load_gk_player_frame(
@@ -203,11 +223,41 @@ def load_gk_player_frame(
 
     merged["is_home"] = merged.apply(is_home_row, axis=1)
 
-    # Team xGA for defence bootstrap
-    team_stats = _paginate(client, "glpm_match_team_stats", "match_sm_id, team_sm_id, xg_conceded")
+    # Team xGA / PSxG for defence bootstrap and prevention fallback
+    team_stats = _paginate(
+        client,
+        "glpm_match_team_stats",
+        "match_sm_id, team_sm_id, xg_conceded, psxg_faced, goals",
+    )
     if team_stats:
         ts = pd.DataFrame(team_stats)
-        merged = merged.merge(ts, on=["match_sm_id", "team_sm_id"], how="left")
+        merged = merged.merge(ts, on=["match_sm_id", "team_sm_id"], how="left", suffixes=("", "_team"))
+        if "psxg_faced_team" in merged.columns:
+            if "psxg_faced" not in merged.columns:
+                merged["psxg_faced"] = merged["psxg_faced_team"]
+            else:
+                merged["psxg_faced"] = merged["psxg_faced"].where(
+                    merged["psxg_faced"].notna(), merged["psxg_faced_team"]
+                )
+            merged = merged.drop(columns=["psxg_faced_team"], errors="ignore")
+        if "goals" in merged.columns and "home_team_sm_id" in merged.columns:
+            opp = ts.rename(
+                columns={"team_sm_id": "opp_team_sm_id", "goals": "opp_goals"}
+            )[["match_sm_id", "opp_team_sm_id", "opp_goals"]]
+            merged["opp_team_sm_id"] = merged.apply(
+                lambda r: r["away_team_sm_id"]
+                if int(r.get("team_sm_id") or 0) == int(r.get("home_team_sm_id") or -1)
+                else r["home_team_sm_id"],
+                axis=1,
+            )
+            merged = merged.merge(opp, on=["match_sm_id", "opp_team_sm_id"], how="left")
+            if "goals_conceded" not in merged.columns:
+                merged["goals_conceded"] = merged["opp_goals"]
+            else:
+                merged["goals_conceded"] = merged["goals_conceded"].where(
+                    merged["goals_conceded"].notna(), merged["opp_goals"]
+                )
+            merged = merged.drop(columns=["opp_team_sm_id", "opp_goals", "goals"], errors="ignore")
 
     # Join as-of defence primary ratings
     def_ratings = _paginate(

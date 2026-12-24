@@ -115,6 +115,7 @@ export const MARKETING_NAV_LINKS: readonly AppNavLink[] = [
 export const APP_NAV_LINKS: readonly AppNavLink[] = [
   { href: "/home", label: "Home" },
   { href: "/predict", label: "Predict" },
+  { href: "/teams", label: "Teams" },
   { href: "/league", label: "xG" },
   { href: "/value", label: "Value" },
   { href: "/portfolio", label: "Portfolio" },
@@ -128,15 +129,19 @@ export const APP_NAV_LINKS: readonly AppNavLink[] = [
 ] as const;
 
 /** Account pages opened from the settings menu, not the primary nav. */
-export const APP_ACCOUNT_LINKS: readonly { href: string; label: string }[] = [
+export const APP_ACCOUNT_LINKS: readonly {
+  href: string;
+  label: string;
+  adminOnly?: boolean;
+}[] = [
   { href: "/billing", label: "Billing" },
   { href: "/predictions", label: "History" },
-  { href: "/reports", label: "Reports" },
+  { href: "/reports", label: "Reports", adminOnly: true },
   { href: "/methodology", label: "Methodology" },
   { href: "/faq", label: "Help" },
 ] as const;
 
-export type FooterLink = { href: string; label: string };
+export type FooterLink = { href: string; label: string; adminOnly?: boolean };
 
 export type FooterColumn = {
   title: string;
@@ -149,12 +154,13 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { href: "/home", label: "App home" },
       { href: "/predict", label: "Predict" },
+      { href: "/teams", label: "Teams" },
       { href: "/league", label: "xG" },
       { href: "/value", label: "Value board" },
       { href: "/portfolio", label: "Portfolio" },
       { href: "/billing", label: "Billing" },
       { href: "/predictions", label: "History" },
-      { href: "/reports", label: "Reports" },
+      { href: "/reports", label: "Reports", adminOnly: true },
     ],
   },
   {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ResolvedXi, ResolvedXiPlayer } from "@/lib/glpm/resolve-default-xi";
 import { validateCustomXi } from "@/lib/glpm/estimated-xi";
 import type { LineupBucket } from "@/lib/glpm/lineup-positions";
@@ -103,10 +104,12 @@ function unavailableReplacements(
   return replacements;
 }
 
-function sideXgMult(value: number | undefined): string | null {
+function sideXgMult(value: number | undefined): { down: boolean; pct: string } | null {
   if (value == null || !Number.isFinite(value)) return null;
   if (Math.abs(value - 1) < 0.005) return null;
-  return `xG x${value.toFixed(3)}`;
+  const pct = Math.abs((value - 1) * 100);
+  const rounded = pct >= 10 ? pct.toFixed(0) : pct.toFixed(1);
+  return { down: value < 1, pct: rounded };
 }
 
 function SideChanges({
@@ -115,7 +118,7 @@ function SideChanges({
   align,
 }: {
   changes: Array<{ outName: string; inName: string | null }>;
-  xgMult: string | null;
+  xgMult: { down: boolean; pct: string } | null;
   align: "left" | "right";
 }) {
   if (!changes.length && !xgMult) return null;
@@ -126,16 +129,44 @@ function SideChanges({
           <p className="text-xs font-semibold text-foreground">Replacements</p>
           <ul className="mt-1.5 space-y-1">
             {changes.map((change) => (
-              <li key={change.outName} className="text-xs leading-snug text-foreground">
-                {change.inName ? `${change.outName} out - ${change.inName} in` : `${change.outName} out`}
+              <li
+                key={change.outName}
+                className={`flex items-center gap-1 text-xs leading-snug text-foreground ${
+                  align === "right" ? "justify-end" : "justify-start"
+                }`}
+                aria-label={
+                  change.inName
+                    ? `${change.outName} replaced by ${change.inName}`
+                    : `${change.outName} dropped`
+                }
+              >
+                <ArrowDown className="h-3.5 w-3.5 shrink-0 text-rose-500" aria-hidden />
+                <span>{change.outName}</span>
+                {change.inName ? (
+                  <>
+                    <ArrowUp className="ml-1 h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden />
+                    <span>{change.inName}</span>
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>
         </>
       ) : null}
       {xgMult ? (
-        <p className={`text-xs leading-snug text-foreground ${changes.length ? "mt-1.5" : ""}`}>
-          {xgMult}
+        <p
+          className={`flex items-center gap-1 text-xs leading-snug text-foreground ${
+            changes.length ? "mt-1.5" : ""
+          } ${align === "right" ? "justify-end" : "justify-start"}`}
+          aria-label={xgMult.down ? `xG down ${xgMult.pct}%` : `xG up ${xgMult.pct}%`}
+        >
+          <span>xG</span>
+          {xgMult.down ? (
+            <ArrowDown className="h-3.5 w-3.5 shrink-0 text-rose-500" aria-hidden />
+          ) : (
+            <ArrowUp className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden />
+          )}
+          <span>{xgMult.pct}%</span>
         </p>
       ) : null}
     </div>

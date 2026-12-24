@@ -35,8 +35,8 @@ def test_ppda_ratio_from_att_def(ppda):
 
 
 def test_compute_ppda_proxy(ppda):
-    # opp passes / (tackles + interceptions + clearances)
-    assert ppda.compute_ppda_proxy(398, 20, 15, 8) == pytest.approx(398 / 43, rel=1e-3)
+    # opp passes / (tackles + interceptions + fouls)
+    assert ppda.compute_ppda_proxy(398, 18, 10, 12) == pytest.approx(398 / 40, rel=1e-3)
     assert ppda.compute_ppda_proxy(None, 10, 10, 10) is None
     assert ppda.compute_ppda_proxy(100, None, None, None) is None
 

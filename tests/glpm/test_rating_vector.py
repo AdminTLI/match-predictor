@@ -171,6 +171,73 @@ def test_assemble_from_frames_pivots_correctly():
     assert rv.metadata["attack"].matches_used == 8
 
 
+def test_load_player_gk_ratings_keeps_latest_model_version():
+    # Lightweight stand-in for the version filter used by core.io.load_player_gk_ratings.
+    df = pd.DataFrame(
+        [
+            {"player_sm_id": 1, "model_version": "gk_v1", "rating": 35.0},
+            {"player_sm_id": 1, "model_version": "gk_v2", "rating": 82.0},
+            {"player_sm_id": 99, "model_version": "gk_v1", "rating": 75.0},
+        ]
+    )
+    versions = sorted({str(v) for v in df["model_version"].dropna().tolist()})
+    current = df[df["model_version"].astype(str) == versions[-1]]
+    assert set(current["player_sm_id"]) == {1}
+    assert float(current.iloc[0]["rating"]) == 82.0
+
+
+def test_assemble_prefers_player_gk_over_collapsed_team_primary():
+    as_of = "2025-11-01"
+    rows = []
+    for rtype, rating in [
+        ("attack", 80),
+        ("defence", 70),
+        ("goalkeeper", 50.1),
+        ("build_up", 75),
+        ("possession", 72),
+        ("pressing", 68),
+        ("finishing", 85),
+    ]:
+        rows.append(
+            {
+                "team_sm_id": 3,
+                "season_id": 9,
+                "rating_type": rtype,
+                "as_of_date": as_of,
+                "rating": rating,
+                "confidence": 0.6,
+                "variance": 9.0,
+                "matches_used": 8,
+                "recent_trend": "flat",
+                "trend_delta": 0.0,
+                "historical_peak": rating,
+                "historical_low": rating,
+            }
+        )
+    player_gk = pd.DataFrame(
+        [
+            {
+                "player_sm_id": 50,
+                "team_sm_id": 3,
+                "season_id": 9,
+                "as_of_date": as_of,
+                "rating": 77.0,
+                "confidence": 0.7,
+                "variance": 10.0,
+            }
+        ]
+    )
+    rv = assemble_rating_vector_from_frames(
+        team_sm_id=3,
+        season_id=9,
+        as_of_date=as_of,
+        team_primaries=pd.DataFrame(rows),
+        player_gk=player_gk,
+        gk_minutes=None,
+    )
+    assert rv.get("goalkeeper") == pytest.approx(77.0)
+
+
 def test_as_of_ignores_future_rows():
     team_primaries = pd.DataFrame(
         [

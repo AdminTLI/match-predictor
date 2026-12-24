@@ -3,7 +3,7 @@
   "season_sm_id": 27895,
   "competition_sm_id": 384,
   "as_of_date": "2026-12-20",
-  "model_version": "sm_xg_expanding_v1",
+  "model_version": "sm_xg_season_v1",
   "teams_imported": 20,
   "max_matches": 16,
   "provider_fill_rate": 1.0,

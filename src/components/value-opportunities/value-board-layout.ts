@@ -8,5 +8,8 @@ export const VALUE_BOARD_COLS_BASIC =
 export const VALUE_BOARD_ROW =
   "hidden border-b border-glass-border/50 py-2 lg:grid lg:items-center lg:gap-x-3";
 
+export const VALUE_BOARD_ROW_PLAIN =
+  "hidden py-2 lg:grid lg:items-center lg:gap-x-3";
+
 export const VALUE_BOARD_HEAD =
   "mb-1 hidden border-b border-glass-border pb-2 type-meta font-semibold uppercase tracking-wide lg:grid lg:items-center lg:gap-x-3";

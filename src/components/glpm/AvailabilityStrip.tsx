@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { InjuryIcon } from "@/components/glpm/InjuryIcon";
+import { clubTeamPageHrefFromName } from "@/lib/glpm/team-slug";
 
 type AvailabilityResponse = {
   home?: { injuryIcon: boolean; statusLabel: string; teamName: string; teamSmId: number };
@@ -35,12 +36,12 @@ export function AvailabilityStrip({
 
   return (
     <div className="flex flex-wrap gap-4 text-sm">
-      <Link href={`/teams/${data.home.teamSmId}`} className="underline-offset-2 hover:underline">
+      <Link href={clubTeamPageHrefFromName(data.home.teamName)} className="underline-offset-2 hover:underline">
         {data.home.teamName}
         <InjuryIcon show={data.home.injuryIcon} />
         <span className="type-meta ml-2">{data.home.statusLabel}</span>
       </Link>
-      <Link href={`/teams/${data.away.teamSmId}`} className="underline-offset-2 hover:underline">
+      <Link href={clubTeamPageHrefFromName(data.away.teamName)} className="underline-offset-2 hover:underline">
         {data.away.teamName}
         <InjuryIcon show={data.away.injuryIcon} />
         <span className="type-meta ml-2">{data.away.statusLabel}</span>

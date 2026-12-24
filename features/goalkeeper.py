@@ -105,6 +105,9 @@ class GoalkeeperFeatureBuilder:
     ) -> dict[str, Optional[float]]:
         mins = float(minutes or stats.get("minutes_played") or self.default_minutes)
         psxg = _as_float(stats.get("psxg_faced"))
+        if psxg is None:
+            # Fallback when post-shot xG is missing: pre-shot xG conceded.
+            psxg = _as_float(stats.get("xg_conceded"))
         gc = _as_float(stats.get("goals_conceded"))
         saves = _as_float(stats.get("gk_saves"))
         sot = _as_float(stats.get("sot_faced"))
@@ -311,6 +314,8 @@ def build_goalkeeper_features(
             "protection_rating": row.get("protection_rating"),
             "control_rating": row.get("control_rating"),
             "xg_conceded": row.get("xg_conceded"),
+            "psxg_faced": row.get("psxg_faced"),
+            "goals_conceded": row.get("goals_conceded"),
             "penalties_faced": row.get("penalties_faced"),
             **feats,
         }

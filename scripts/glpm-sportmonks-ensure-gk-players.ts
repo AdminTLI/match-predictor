@@ -51,22 +51,37 @@ async function main() {
     unique.set(row.player_sm_id, row.team_sm_id);
   }
 
-  const players = [...unique.entries()].map(([player_sm_id, team_sm_id]) => ({
-    sm_id: player_sm_id,
-    current_team_sm_id: team_sm_id,
-    short_name: `Player ${player_sm_id}`,
-    role_name: "Goalkeeper",
-    synced_at: new Date().toISOString(),
-  }));
-
-  if (!players.length) {
+  if (!unique.size) {
     console.log("No GK player stats found.");
     return;
   }
 
-  const { error } = await supabase.from("glpm_players").upsert(players, { onConflict: "sm_id" });
-  if (error) throw new Error(error.message);
-  console.log(`Ensured ${players.length} goalkeeper player(s) in glpm_players.`);
+  const ids = [...unique.keys()];
+  const existing = new Set<number>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const { data, error } = await supabase
+      .from("glpm_players")
+      .select("sm_id")
+      .in("sm_id", chunk);
+    if (error) throw new Error(error.message);
+    for (const row of data ?? []) existing.add(row.sm_id);
+  }
+  const missing = ids.filter((id) => !existing.has(id));
+  if (missing.length) {
+    const players = missing.map((player_sm_id) => ({
+      sm_id: player_sm_id,
+      current_team_sm_id: unique.get(player_sm_id) ?? null,
+      short_name: `Player ${player_sm_id}`,
+      role_name: "Goalkeeper",
+      synced_at: new Date().toISOString(),
+    }));
+    const { error } = await supabase.from("glpm_players").insert(players);
+    if (error) throw new Error(error.message);
+  }
+  console.log(
+    `Goalkeeper players: ${existing.size} already named, ${missing.length} placeholder(s) inserted.`
+  );
 }
 
 main().catch((err) => {

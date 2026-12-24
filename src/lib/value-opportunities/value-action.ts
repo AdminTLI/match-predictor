@@ -122,7 +122,7 @@ export function suggestValueAction(input: {
       action: "pass",
       label: formatValueAction("pass"),
       reason:
-        "Blocked market family (goal range / extreme under). Focus on AH, EH, DC, and 1X2 home/draw.",
+        "This market is set aside. Look at the main result, handicap, and double chance prices instead.",
     };
   }
 
@@ -130,7 +130,7 @@ export function suggestValueAction(input: {
     return {
       action: "pass",
       label: formatValueAction("pass"),
-      reason: "Not enough locked history in this model-% band.",
+      reason: "Not enough past results for a similar model view.",
     };
   }
 
@@ -140,14 +140,14 @@ export function suggestValueAction(input: {
         return {
           action: "bet",
           label: formatValueAction("bet"),
-          reason: `${formatValueAction("bet")}: haircut side/league cleared Strong history plus Kelly.`,
+          reason: "Strong past results support this price.",
         };
       }
       return {
         action: "watch",
         label: formatValueAction("watch"),
         reason:
-          "Haircut side or league - need Strong history before Flag; Watch only for now.",
+          "This market needs stronger past results before it is flagged. Watch for now.",
       };
     }
 
@@ -155,14 +155,14 @@ export function suggestValueAction(input: {
       return {
         action: "bet",
         label: formatValueAction("bet"),
-          reason: `${formatValueAction("bet")}: ${confidence.tier} history plus a fractional Kelly size at this book.`,
+          reason: "Past results and the book price line up.",
       };
     }
     return {
       action: "watch",
       label: formatValueAction("watch"),
       reason:
-        "Weak history clears a small Kelly stake - optional only; wait for a better price or stronger band if unsure.",
+        "History is still thin. This is optional only. Wait for a better price or stronger history if unsure.",
     };
   }
 
@@ -171,7 +171,7 @@ export function suggestValueAction(input: {
       action: "watch",
       label: formatValueAction("watch"),
       reason:
-        "History is slightly positive but below the Kelly bar - watch for a longer book.",
+        "History is only slightly positive. Watch for a longer book.",
     };
   }
 
@@ -194,7 +194,7 @@ export function suggestValueAction(input: {
     label: formatValueAction("pass"),
     reason:
       kelly?.minBookOdds != null
-        ? `No historical edge at this price. Need book ≥ ${kelly.minBookOdds.toFixed(2)}.`
-        : "No historical edge at this price.",
+        ? "Past results do not support this book price."
+        : "Past results do not support this book price.",
   };
 }

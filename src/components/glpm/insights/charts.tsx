@@ -17,9 +17,11 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
+import Link from "next/link";
 import { fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import type { FinishingDifferential } from "@/lib/glpm/load-insight-ratings";
 import { resolveTeamLogo } from "@/lib/data/team-logos";
+import { clubTeamPageHrefFromName } from "@/lib/glpm/team-slug";
 import type { EntityType } from "@/lib/types/football-lookup";
 import {
   PREDICT_AXIS_TICK,
@@ -456,6 +458,14 @@ function ClubCrest({ name, src }: { name: string; src: string }) {
   );
 }
 
+function clubTeamHref(
+  teamName: string,
+  seasonId?: number | null,
+  competitionId?: number | null
+): string {
+  return clubTeamPageHrefFromName(teamName, seasonId, competitionId);
+}
+
 function OutcomeTeamMark({
   name,
   teamId,
@@ -466,6 +476,8 @@ function OutcomeTeamMark({
   priorPct,
   priorTitle,
   priorSeasonLabel,
+  seasonId,
+  competitionId,
 }: {
   name: string;
   teamId: number;
@@ -476,13 +488,40 @@ function OutcomeTeamMark({
   priorPct?: string | null;
   priorTitle?: string | null;
   priorSeasonLabel?: string | null;
+  seasonId?: number | null;
+  competitionId?: number | null;
 }) {
   const src = resolveTeamLogo({ id: teamId, name }, entityType);
   const valueClass = tone === "home" ? "text-primary" : "text-accent";
+  const teamPageHref =
+    entityType === "club" && Number.isFinite(teamId) && teamId > 0
+      ? clubTeamHref(name, seasonId, competitionId)
+      : null;
+  const identity = (
+    <>
+      <ClubCrest name={name} src={src} />
+      <p
+        className={`mt-1.5 w-full truncate text-xs font-medium ${valueClass}${
+          teamPageHref ? " underline-offset-2 hover:underline" : ""
+        }`}
+      >
+        {name}
+      </p>
+    </>
+  );
   return (
     <div className="flex w-[6.5rem] flex-col items-center text-center sm:w-32">
-      <ClubCrest name={name} src={src} />
-      <p className={`mt-1.5 w-full truncate text-xs font-medium ${valueClass}`}>{name}</p>
+      {teamPageHref ? (
+        <Link
+          href={teamPageHref}
+          className="flex w-full flex-col items-center text-center outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary/50"
+          aria-label={`${name} team page`}
+        >
+          {identity}
+        </Link>
+      ) : (
+        identity
+      )}
       <p className={`text-lg font-bold tabular-nums sm:text-xl ${valueClass}`}>{pct}</p>
       {priorPct ? (
         <p className="glpm-prior-season" title={priorTitle ?? undefined}>
@@ -509,6 +548,8 @@ export function OutcomeBar({
   priorAway,
   priorTitle,
   priorSeasonLabel,
+  seasonId,
+  competitionId,
 }: {
   home: number;
   draw: number;
@@ -523,6 +564,8 @@ export function OutcomeBar({
   priorAway?: number | null;
   priorTitle?: string | null;
   priorSeasonLabel?: string | null;
+  seasonId?: number | null;
+  competitionId?: number | null;
 }) {
   const h = Math.max(0, home) * 100;
   const d = Math.max(0, draw) * 100;
@@ -548,6 +591,8 @@ export function OutcomeBar({
             priorPct={showPrior && priorHome != null ? outcomePct(priorHome) : null}
             priorTitle={priorTitle}
             priorSeasonLabel={priorSeasonLabel}
+            seasonId={seasonId}
+            competitionId={competitionId}
           />
         </div>
         <div className="absolute left-1/2 top-0 flex h-full -translate-x-1/2 flex-col items-center justify-end pb-0.5 text-center">
@@ -574,6 +619,8 @@ export function OutcomeBar({
             priorPct={showPrior && priorAway != null ? outcomePct(priorAway) : null}
             priorTitle={priorTitle}
             priorSeasonLabel={priorSeasonLabel}
+            seasonId={seasonId}
+            competitionId={competitionId}
           />
         </div>
       </div>
@@ -663,7 +710,7 @@ export function DomainCompareList({
               return (
                 <div
                   key={row.name}
-                  className="border-b border-glass-border/50 py-2 last:border-b-0"
+                  className="py-2"
                 >
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="w-12 tabular-nums font-semibold text-primary">
@@ -723,7 +770,7 @@ export function MatchupTugList({
         return (
           <div
             key={row.name}
-            className="border-b border-glass-border/50 py-2 last:border-b-0"
+            className="py-2"
             title={row.detail}
           >
             <div className="mb-1 flex items-center justify-between gap-2">
@@ -805,6 +852,14 @@ export function CxFactorPanel({
 
   const homeDelta = (homeFinal?.xg ?? 0) - (homeBase?.xg ?? 0);
   const awayDelta = (awayFinal?.xg ?? 0) - (awayBase?.xg ?? 0);
+  const homeTone =
+    homeDelta <= -0.005
+      ? "text-rose-500"
+      : "text-emerald-600 dark:text-emerald-400";
+  const awayTone =
+    awayDelta <= -0.005
+      ? "text-rose-500"
+      : "text-emerald-600 dark:text-emerald-400";
 
   return (
     <div className="space-y-3">
@@ -814,12 +869,14 @@ export function CxFactorPanel({
           <p className="text-lg font-semibold tabular-nums text-foreground">
             {(homeBase?.xg ?? 0).toFixed(2)}
             <span className="mx-1 text-xs font-medium text-muted">to</span>
-            {(homeFinal?.xg ?? 0).toFixed(2)}
+            <span className={homeTone}>{(homeFinal?.xg ?? 0).toFixed(2)}</span>
           </p>
           <p className="type-meta tabular-nums">
-            {Math.abs(homeDelta) >= 0.005
-              ? `${homeDelta > 0 ? "+" : ""}${homeDelta.toFixed(3)}`
-              : "no change"}
+            <span className={homeTone}>
+              {Math.abs(homeDelta) >= 0.005
+                ? `${homeDelta > 0 ? "+" : ""}${homeDelta.toFixed(3)}`
+                : "no change"}
+            </span>
           </p>
         </div>
         <div className="text-right">
@@ -827,12 +884,14 @@ export function CxFactorPanel({
           <p className="text-lg font-semibold tabular-nums text-foreground">
             {(awayBase?.xg ?? 0).toFixed(2)}
             <span className="mx-1 text-xs font-medium text-muted">to</span>
-            {(awayFinal?.xg ?? 0).toFixed(2)}
+            <span className={awayTone}>{(awayFinal?.xg ?? 0).toFixed(2)}</span>
           </p>
           <p className="type-meta tabular-nums">
-            {Math.abs(awayDelta) >= 0.005
-              ? `${awayDelta > 0 ? "+" : ""}${awayDelta.toFixed(3)}`
-              : "no change"}
+            <span className={awayTone}>
+              {Math.abs(awayDelta) >= 0.005
+                ? `${awayDelta > 0 ? "+" : ""}${awayDelta.toFixed(3)}`
+                : "no change"}
+            </span>
           </p>
         </div>
       </div>
@@ -854,7 +913,7 @@ export function CxFactorPanel({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.name} className="border-b border-glass-border/50">
+            <tr key={row.name}>
               <td className="py-2 pr-3 font-medium text-foreground">{row.name}</td>
               <td className="py-2 px-2 text-right tabular-nums">
                 <CxMult value={row.homeMult} />
@@ -993,7 +1052,7 @@ export function FinishingCompare({
       {cells.map(({ team, row, accent }) => {
         const over = row.delta >= 0;
         return (
-          <div key={team} className="border-b border-glass-border/50 pb-3 sm:border-b-0 sm:pb-0">
+          <div key={team}>
             <p
               className={`text-sm font-medium ${
                 accent === "home" ? "text-primary" : "text-accent"
@@ -1151,16 +1210,16 @@ export function TeamTotalsTable({
       <table className="w-full min-w-[28rem] text-sm">
         <thead>
           <tr className="type-meta uppercase">
-            <th className="pb-2 pr-3 text-left font-medium align-bottom">Line</th>
-            <th className="pb-2 px-2 text-right font-medium text-primary align-bottom" colSpan={2}>
+            <th className="pb-1 pr-3 text-left font-medium" />
+            <th className="pb-1 px-2 text-right font-medium text-primary" colSpan={2}>
               {homeLabel}
             </th>
-            <th className="pb-2 pl-2 text-right font-medium text-accent align-bottom" colSpan={2}>
+            <th className="pb-1 pl-2 text-right font-medium text-accent" colSpan={2}>
               {awayLabel}
             </th>
           </tr>
           <tr className="type-meta uppercase">
-            <th className="pb-3 pr-3 text-left font-medium" />
+            <th className="pb-3 pr-3 text-left font-medium">Line</th>
             <th className="pb-3 px-2 text-right font-medium">Over</th>
             <th className="pb-3 px-2 text-right font-medium">Under</th>
             <th className="pb-3 px-2 text-right font-medium">Over</th>
@@ -1255,7 +1314,7 @@ export function StyleMetricsCompare({
         return (
           <div
             key={row.label}
-            className="border-b border-glass-border/50 py-2.5 last:border-b-0"
+            className="py-2.5"
           >
             <div className="mb-1 flex items-center justify-between text-xs">
               <span className="w-14 tabular-nums font-semibold text-primary">

@@ -311,18 +311,18 @@ def compute_ppda_proxy(
     opp_passes: Optional[float],
     tackles: Optional[float],
     interceptions: Optional[float],
-    clearances: Optional[float],
+    fouls: Optional[float],
 ) -> Optional[float]:
-    """SportMonks proxy: opponent passes / max(1, own defensive actions)."""
+    """SportMonks proxy: opponent passes / (tackles + interceptions + fouls)."""
     if opp_passes is None:
         return None
-    parts = [tackles, interceptions, clearances]
+    parts = [tackles, interceptions, fouls]
     if all(p is None for p in parts):
         return None
-    defensive = sum(float(p or 0) for p in parts)
-    if defensive <= 0:
+    actions = sum(float(p or 0) for p in parts)
+    if actions <= 0:
         return None
-    return round(float(opp_passes) / max(1.0, defensive), 4)
+    return round(float(opp_passes) / max(1.0, actions), 4)
 
 
 def resolve_league_key(raw: str) -> tuple[str, str]:
@@ -717,7 +717,7 @@ def backfill_proxy_ppda_allowed(
             "GET",
             "glpm_match_team_stats?"
             f"select=match_sm_id,team_sm_id,is_home,ppda,ppda_source,"
-            f"tackles,interceptions,clearances,passes"
+            f"tackles,interceptions,fouls,passes"
             f"&match_sm_id=in.({id_list})",
         )
         stats_rows.extend(batch or [])
@@ -738,7 +738,7 @@ def backfill_proxy_ppda_allowed(
                     opp.get("passes"),
                     own.get("tackles"),
                     own.get("interceptions"),
-                    own.get("clearances"),
+                    own.get("fouls"),
                 )
                 if proxy is not None:
                     own["ppda"] = proxy

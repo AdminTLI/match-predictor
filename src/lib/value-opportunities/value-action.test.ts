@@ -97,7 +97,7 @@ describe("suggestValueAction", () => {
       histEdgePct: -12,
     });
     expect(result.action).toBe("pass");
-    expect(result.reason).toMatch(/2\.60/);
+    expect(result.reason).toMatch(/do not support/i);
   });
 
   it("blocks goal range and extreme unders", () => {
@@ -113,7 +113,7 @@ describe("suggestValueAction", () => {
       marketKey: "goals_over_under:under_1.5",
     });
     expect(result.action).toBe("pass");
-    expect(result.reason).toMatch(/Blocked/i);
+    expect(result.reason).toMatch(/set aside/i);
   });
 
   it("haircuts away sides unless Strong", () => {

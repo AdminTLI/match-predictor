@@ -256,37 +256,36 @@ def assemble_rating_vector_from_frames(
         values[key] = float(meta.current_value)
         metadata[key] = meta
 
-    # Goalkeeper: prefer existing team primary; else minutes-weighted player agg
-    gk_subset = (
-        prim[prim["rating_type"] == "goalkeeper"] if not prim.empty else pd.DataFrame()
+    # Goalkeeper: minutes-weighted player ratings are the source of truth.
+    # Team primaries can lag at the Bayesian prior (~50) after a collapsed assemble.
+    gk_meta = aggregate_team_goalkeeper(
+        player_gk if player_gk is not None else pd.DataFrame(),
+        gk_minutes,
+        team_sm_id=team_sm_id,
+        season_id=season_id,
+        as_of_date=as_of,
     )
-    gk_row = _pick_latest_row(gk_subset) if not gk_subset.empty else None
-    if gk_row is not None:
-        gk_meta = _metadata_from_row(gk_row, as_of)
-        if history is not None:
-            gk_meta = _enrich_metadata_from_history(
-                gk_meta,
-                history,
-                team_sm_id=team_sm_id,
-                name="goalkeeper",
-                as_of_date=as_of,
-            )
+    if gk_meta is None:
+        gk_subset = (
+            prim[prim["rating_type"] == "goalkeeper"] if not prim.empty else pd.DataFrame()
+        )
+        gk_row = _pick_latest_row(gk_subset) if not gk_subset.empty else None
+        if gk_row is not None:
+            gk_meta = _metadata_from_row(gk_row, as_of)
+            if history is not None:
+                gk_meta = _enrich_metadata_from_history(
+                    gk_meta,
+                    history,
+                    team_sm_id=team_sm_id,
+                    name="goalkeeper",
+                    as_of_date=as_of,
+                )
+    if gk_meta is None:
+        values["goalkeeper"] = float("nan")
+        metadata["goalkeeper"] = RatingMetadata.missing()
+    else:
         values["goalkeeper"] = float(gk_meta.current_value)
         metadata["goalkeeper"] = gk_meta
-    else:
-        gk_meta = aggregate_team_goalkeeper(
-            player_gk if player_gk is not None else pd.DataFrame(),
-            gk_minutes,
-            team_sm_id=team_sm_id,
-            season_id=season_id,
-            as_of_date=as_of,
-        )
-        if gk_meta is None:
-            values["goalkeeper"] = float("nan")
-            metadata["goalkeeper"] = RatingMetadata.missing()
-        else:
-            values["goalkeeper"] = float(gk_meta.current_value)
-            metadata["goalkeeper"] = gk_meta
 
     return RatingVector(
         team_sm_id=int(team_sm_id),

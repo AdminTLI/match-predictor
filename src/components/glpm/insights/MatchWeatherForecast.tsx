@@ -161,7 +161,7 @@ export function MatchWeatherForecast({
   );
 
   return (
-    <div className="border-t border-glass-border pt-4">
+    <div className="pt-4">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h5 className="type-meta font-semibold uppercase tracking-wide">Weather</h5>
         {slots.length && weather?.kickoffAt && weather.endsAt ? (

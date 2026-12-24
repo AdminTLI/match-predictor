@@ -2,6 +2,7 @@
 
 import {
   placeTeamOnSharedPitch,
+  placeXiOnPitch,
   shortRoleLabel,
   type PitchOrientation,
 } from "@/lib/glpm/lineup-pitch";
@@ -43,44 +44,80 @@ function PitchMarkings({ orientation }: { orientation: PitchOrientation }) {
   );
 }
 
+function labelPlacement(
+  player: { x: number; y: number },
+  orientation: PitchOrientation
+): "below" | "above" | "right" | "left" {
+  if (orientation === "horizontal") {
+    if (player.x <= 16) return "right";
+    if (player.x >= 88) return "left";
+    if (player.y >= 72) return "above";
+    return "below";
+  }
+  if (player.y >= 78) return "above";
+  return "below";
+}
+
 function PlayerMarker({
   player,
   tone,
   out,
   selected,
+  orientation,
   onSelect,
 }: {
   player: ReturnType<typeof placeTeamOnSharedPitch>[number];
   tone: string;
   out: boolean;
   selected: boolean;
+  orientation: PitchOrientation;
   onSelect?: (playerSmId: number) => void;
 }) {
+  const placement = labelPlacement(player, orientation);
+  const labelClass =
+    placement === "above"
+      ? "bottom-[calc(100%+0.15rem)] left-1/2 -translate-x-1/2 items-center text-center"
+      : placement === "right"
+        ? "left-[calc(100%+0.2rem)] top-1/2 -translate-y-1/2 items-start text-left"
+        : placement === "left"
+          ? "right-[calc(100%+0.2rem)] top-1/2 -translate-y-1/2 items-end text-right"
+          : "left-1/2 top-[calc(100%+0.15rem)] -translate-x-1/2 items-center text-center";
+
   const content = (
     <>
       <span
-        className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-semibold shadow-sm md:h-8 md:w-8 md:text-xs"
+        className="absolute left-1/2 top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[10px] font-semibold md:h-8 md:w-8 md:text-xs"
         style={{
           background: out ? "transparent" : tone,
           border: out ? `1.5px solid ${tone}` : selected ? "2px solid white" : "none",
           color: out ? tone : "var(--background)",
-          boxShadow: selected ? "0 0 0 2px rgba(255,255,255,0.55)" : undefined,
+          boxShadow: selected
+            ? "0 0 0 2px rgba(255,255,255,0.55), 0 2px 5px rgba(0,0,0,0.45)"
+            : "0 2px 5px rgba(0,0,0,0.4)",
         }}
       >
         {player.jerseyNumber ?? ""}
       </span>
-      <span className="mt-0.5 max-w-full truncate text-[10px] font-medium leading-tight text-white md:text-xs">
-        {player.shortName}
-      </span>
-      <span className="hidden text-[8px] leading-tight text-white/70 md:block md:text-[10px]">
-        {shortRoleLabel(player.roleLabel)}
-        {out ? " - Out" : ""}
+      <span className={`absolute flex w-[3.35rem] flex-col md:w-[4.6rem] ${labelClass}`}>
+        <span
+          className="max-w-full truncate text-[10px] font-medium leading-tight text-white md:text-xs"
+          style={{ textShadow: "0 1px 2px rgba(0,0,0,0.7)" }}
+        >
+          {player.shortName}
+        </span>
+        <span
+          className="hidden text-[8px] leading-tight text-white/80 md:block md:text-[10px]"
+          style={{ textShadow: "0 1px 2px rgba(0,0,0,0.7)" }}
+        >
+          {shortRoleLabel(player.roleLabel)}
+          {out ? " - Out" : ""}
+        </span>
       </span>
     </>
   );
 
   const className =
-    "absolute flex w-[3.35rem] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center md:w-[4.6rem]";
+    "absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 md:h-8 md:w-8";
 
   if (!onSelect) {
     return (
@@ -137,13 +174,12 @@ function PitchSurface({
     <div
       className={
         vertical
-          ? "relative mx-auto aspect-[68/128] w-full max-w-[24rem] overflow-hidden rounded-2xl border border-glass-border"
-          : "relative mx-auto aspect-[105/68] w-full overflow-hidden rounded-2xl border border-glass-border"
+          ? "relative mx-auto aspect-[68/128] w-full max-w-[24rem] overflow-visible rounded-2xl border border-glass-border"
+          : "relative mx-auto aspect-[105/68] w-full overflow-visible rounded-2xl border border-glass-border"
       }
       style={{
-        background:
-          "linear-gradient(180deg, rgba(16, 64, 48, 0.42) 0%, rgba(10, 36, 30, 0.7) 50%, rgba(16, 64, 48, 0.42) 100%)",
-        color: "rgba(226, 232, 240, 0.38)",
+        background: "#0e2c26",
+        color: "#9bb8b0",
       }}
     >
       <PitchMarkings orientation={orientation} />
@@ -154,6 +190,7 @@ function PitchSurface({
           tone="var(--primary)"
           out={homeUnavailableIds?.has(player.playerSmId) ?? false}
           selected={selectedHomeId === player.playerSmId}
+          orientation={orientation}
           onSelect={onSelectHome}
         />
       ))}
@@ -164,10 +201,77 @@ function PitchSurface({
           tone="var(--accent)"
           out={awayUnavailableIds?.has(player.playerSmId) ?? false}
           selected={selectedAwayId === player.playerSmId}
+          orientation={orientation}
           onSelect={onSelectAway}
         />
       ))}
     </div>
+  );
+}
+
+function SinglePitchSurface({
+  xi,
+  orientation,
+  unavailableIds,
+}: {
+  xi: ResolvedXi;
+  orientation: PitchOrientation;
+  unavailableIds?: Set<number>;
+}) {
+  const placed = placeXiOnPitch(xi.players, xi.formation, "home", orientation);
+  const vertical = orientation === "vertical";
+
+  return (
+    <div
+      className={
+        vertical
+          ? "relative mx-auto aspect-[68/128] w-full max-w-[24rem] overflow-visible rounded-2xl border border-glass-border"
+          : "relative mx-auto aspect-[105/68] w-full overflow-visible rounded-2xl border border-glass-border"
+      }
+      style={{
+        background: "#0e2c26",
+        color: "#9bb8b0",
+      }}
+    >
+      <PitchMarkings orientation={orientation} />
+      {placed.map((player) => (
+        <PlayerMarker
+          key={player.playerSmId}
+          player={player}
+          tone="var(--primary)"
+          out={unavailableIds?.has(player.playerSmId) ?? false}
+          selected={false}
+          orientation={orientation}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function SingleTeamPitch({
+  xi,
+  unavailableIds,
+}: {
+  xi: ResolvedXi;
+  unavailableIds?: Set<number>;
+}) {
+  if (!xi.players.length) {
+    return (
+      <p className="text-sm text-foreground">
+        {xi.unavailableReason ?? "Starting XI unavailable"}
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <div className="md:hidden">
+        <SinglePitchSurface xi={xi} orientation="vertical" unavailableIds={unavailableIds} />
+      </div>
+      <div className="hidden md:block">
+        <SinglePitchSurface xi={xi} orientation="horizontal" unavailableIds={unavailableIds} />
+      </div>
+    </>
   );
 }
 

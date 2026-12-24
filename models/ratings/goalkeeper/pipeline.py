@@ -18,11 +18,15 @@ from features.goalkeeper import build_goalkeeper_features
 from models.ratings.goalkeeper.adjust import DefenceContextAdjuster
 from models.ratings.goalkeeper.components import COMPONENT_NAMES, ComponentRatingSuite
 from models.ratings.goalkeeper.domains import DOMAIN_COMPONENT_MAP, DomainRatingSuite
+from models.ratings.goalkeeper.prevention import (
+    calibrate_prevention_ratings,
+    season_prevention_table,
+)
 from models.ratings.goalkeeper.primary import PrimaryGoalkeeperModel
 from models.ratings.scale import GlpmCalibrator
 
 ARTIFACT_DIR = Path(__file__).resolve().parent / "artifacts"
-MODEL_VERSION = "gk_v1"
+MODEL_VERSION = "gk_v2"
 
 
 @dataclass
@@ -50,6 +54,7 @@ class GoalkeeperRatingPipeline:
             future_window=future_window, model_version=model_version
         )
         self.calibrators: dict[str, GlpmCalibrator] = {}
+        self._as_of_date: Optional[str] = None
 
     def run_from_frames(
         self,
@@ -85,9 +90,17 @@ class GoalkeeperRatingPipeline:
         scored = self.primary.fit_score(scored)
 
         scored, calibrators = self._calibrate_all(scored)
+        scored, prevention_cal = self._apply_prevention_primary(scored)
+        if prevention_cal is not None:
+            calibrators["goalkeeper"] = prevention_cal
         self.calibrators = calibrators
 
         player_summary = self._aggregate_player_ratings(scored)
+        if as_of_date := getattr(self, "_as_of_date", None):
+            player_summary["as_of_date"] = as_of_date
+        elif not scored.empty and "match_date" in scored.columns:
+            season_as_of = str(scored["match_date"].max())[:10]
+            player_summary["as_of_date"] = season_as_of
 
         if persist_artifacts:
             self._save_artifacts(scored)
@@ -122,6 +135,7 @@ class GoalkeeperRatingPipeline:
         match_ids = player_frame["match_sm_id"].astype(int).unique().tolist()
         shots = load_shots_by_gk(client, match_ids)
 
+        self._as_of_date = as_of_date
         result = self.run_from_frames(
             player_frame,
             shots_by_gk=shots,
@@ -184,8 +198,40 @@ class GoalkeeperRatingPipeline:
         calibrators["goalkeeper"] = cal
         return out, calibrators
 
+    def _apply_prevention_primary(
+        self, df: pd.DataFrame
+    ) -> tuple[pd.DataFrame, Optional[GlpmCalibrator]]:
+        """
+        Headline GK rating follows season goals conceded vs expected.
+        Hierarchical domain / component scores stay available for diagnostics.
+        """
+        out = df.copy()
+        prevention = season_prevention_table(out)
+        rated, cal = calibrate_prevention_ratings(
+            prevention, model_version=self.model_version
+        )
+        if rated.empty:
+            return out, cal
+        rating_map = {
+            int(r.player_sm_id): float(r.rating_goalkeeper)
+            for r in rated.itertuples()
+            if np.isfinite(r.rating_goalkeeper)
+        }
+        minutes_map = {
+            int(r.player_sm_id): float(r.minutes) for r in rated.itertuples()
+        }
+        out["rating_goalkeeper"] = [
+            rating_map.get(int(pid), np.nan) for pid in out["player_sm_id"]
+        ]
+        # More minutes → higher confidence in the season prevention rate.
+        out["gk_confidence"] = [
+            float(np.clip(minutes_map.get(int(pid), 0.0) / 1800.0, 0.25, 1.0))
+            for pid in out["player_sm_id"]
+        ]
+        return out, cal
+
     def _aggregate_player_ratings(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Latest-match calibrated ratings per goalkeeper."""
+        """Season prevention rating per goalkeeper, with latest-match domain scores."""
         work = df.sort_values(["player_sm_id", "match_date"]).copy()
         latest = work.groupby("player_sm_id", as_index=False).tail(1).copy()
 
@@ -193,12 +239,15 @@ class GoalkeeperRatingPipeline:
         for _, row in latest.iterrows():
             player_id = int(row["player_sm_id"])
             hist = work[work["player_sm_id"] == player_id]
+            rating = row.get("rating_goalkeeper")
+            if rating is None or not np.isfinite(float(rating)):
+                continue
             rec: dict[str, Any] = {
                 "player_sm_id": player_id,
                 "team_sm_id": row.get("team_sm_id"),
                 "season_id": row.get("season_id"),
                 "as_of_date": row.get("match_date"),
-                "rating_goalkeeper": float(row["rating_goalkeeper"]),
+                "rating_goalkeeper": float(rating),
                 "conf_goalkeeper": float(row.get("gk_confidence", 0.5)),
                 "var_goalkeeper": float(row.get("gk_variance", 0.0)),
             }

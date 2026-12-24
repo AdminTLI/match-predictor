@@ -50,6 +50,8 @@
       { "type_id": 100, "participant_id": 18, "data": { "value": 8 } },
       { "type_id": 101, "participant_id": 19, "data": { "value": 15 } },
       { "type_id": 101, "participant_id": 18, "data": { "value": 12 } },
+      { "type_id": 56, "participant_id": 19, "data": { "value": 12 } },
+      { "type_id": 56, "participant_id": 18, "data": { "value": 9 } },
       { "type_id": 57, "participant_id": 19, "data": { "value": 5 } },
       { "type_id": 57, "participant_id": 18, "data": { "value": 3 } },
       { "type_id": 580, "participant_id": 19, "data": { "value": 3 } },

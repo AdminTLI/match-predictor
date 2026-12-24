@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>How player xG feeds the Context score - 24 Dec 2026</title>
+<style>
+:root {
+  --ink: #16181d; --muted: #5a6572; --line: #d7dde5; --soft: #f3f5f7;
+  --ok: #0f6e56; --ok-soft: #e7f4ef; --warn: #9a6700; --warn-soft: #fff8e6;
+  --accent: #1a5276; --accent-soft: #eaf1f6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.55; color: var(--ink); }
+@page {
+  size: A4;
+  margin: 16mm 14mm 18mm 14mm;
+  @bottom-left { content: "BeyondxG  |  Internal cofounder note  |  24 Dec 2026"; font-size: 8.5pt; color: #5a6572; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  @bottom-right { content: "Page " counter(page); font-size: 8.5pt; color: #5a6572; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+}
+.doc { max-width: 178mm; margin: 0 auto; }
+h1 { font-size: 22pt; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 0.35em; }
+h1.chapter { font-size: 16pt; margin: 1.3em 0 0.65em; padding-bottom: 0.28em; border-bottom: 2px solid var(--ink); page-break-after: avoid; }
+h1.chapter.glossary { page-break-before: always; }
+h2 { font-size: 12.5pt; margin: 1.15em 0 0.4em; page-break-after: avoid; }
+h3 { font-size: 11.2pt; margin: 0.95em 0 0.3em; page-break-after: avoid; }
+p { margin: 0 0 0.72em; }
+ul, ol { margin: 0 0 0.85em; padding-left: 1.25em; }
+li { margin: 0.2em 0; }
+.keep { page-break-inside: avoid; }
+.meta { color: var(--muted); font-size: 10pt; margin: 0 0 1em; }
+.subtitle { font-size: 12.2pt; color: var(--muted); margin: 0 0 0.85em; }
+.callout { margin: 0.85em 0 1.05em; padding: 0.75em 0.95em; background: var(--soft); border-left: 4px solid var(--accent); page-break-inside: avoid; }
+.callout.do { border-left-color: var(--ok); background: var(--ok-soft); }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .callout .label { display: block; font-size: 8.4pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.28em; }
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.55em; margin: 0.75em 0 1.05em; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 0.65em 0.75em; page-break-inside: avoid; }
+.card .num { font-size: 13.5pt; font-weight: 700; line-height: 1.15; }
+.card .kicker { font-size: 8pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2em; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4em; margin: 0.7em 0 1em; }
+.flow .step { border: 1px solid var(--line); background: var(--soft); padding: 0.5em 0.55em; font-size: 8.8pt; page-break-inside: avoid; }
+.flow .step b { display: block; margin-bottom: 0.12em; font-size: 9.2pt; }
+table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 0.45em 0 0.85em; }
+th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.small { font-size: 9.4pt; color: var(--muted); }
+.caption { font-size: 9.3pt; color: #2a3340; margin: -0.35em 0 0.9em; }
+.formula { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 9.2pt; background: var(--accent-soft); border: 1px solid #c9d8e4; border-radius: 6px; padding: 0.65em 0.8em; margin: 0.5em 0 0.85em; page-break-inside: avoid; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7em; margin: 0.6em 0 1em; }
+.two .box { border: 1px solid var(--line); border-radius: 8px; padding: 0.7em 0.8em; page-break-inside: avoid; }
+.two h3 { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<h1>How player xG feeds the Context score</h1>
+<p class="subtitle">A plain-language note on the club Predict Context factors, and the one place player expected goals actually move the match outlook.</p>
+<p class="meta">Written 24 Dec 2026 for an internal cofounder review. Club football product only. No platform access is needed to follow this note. Research metrics only. Not betting advice.</p>
+
+<div class="callout do">
+  <span class="label">The short answer</span>
+  <p>Player xG does not rebuild the club model. The base club view already estimates each side's expected goals from team ratings. The Context layer then nudges those expected goals for the setting of this match. Of those Context factors, player xG feeds only Lineup, and only the attacking half of Lineup. Rest, travel, weather, and recent form do not use player xG. The defending half of Lineup uses who is starting in goal and among the regular defenders, not those players' xG.</p>
+</div>
+
+<div class="cards">
+  <div class="card"><div class="kicker">Where player xG is used</div><div class="num">Lineup attack</div></div>
+  <div class="card"><div class="kicker">Attack cap</div><div class="num">0.88 to 1.10</div></div>
+  <div class="card"><div class="kicker">Coverage needed</div><div class="num">50% of matches</div></div>
+  <div class="card"><div class="kicker">Minimum history</div><div class="num">3 team matches</div></div>
+  <div class="card"><div class="kicker">If data is thin</div><div class="num">Factor stays 1.000</div></div>
+  <div class="card"><div class="kicker">What Context changes</div><div class="num">Match xG</div></div>
+</div>
+
+<h1 class="chapter">1. What the Context score is</h1>
+<p>On club Predict, the first number is the frozen club model. That model looks at team strength: attack, defence, goalkeeper, build-up, possession, pressing, and finishing. It produces a base expected-goals pair, for example Home 1.60 and Away 1.10.</p>
+<p>The Context view starts from that pair and then accounts for the setting of this match. The page shows this as a factor table. Each factor is a multiplier around 1.000:</p>
+<ul>
+  <li>1.000 means the factor leaves expected goals unchanged.</li>
+  <li>0.970 means that factor takes about 3% off that side's expected goals.</li>
+  <li>1.040 means that factor adds about 4%.</li>
+</ul>
+<p>After the factors are applied, the platform turns the adjusted expected goals into win chance, fair odds, scorelines, over/under, and both-teams-to-score. Context is therefore a match-setting adjustment on expected goals. It is a second layer on top of the club model.</p>
+
+<div class="keep">
+<div class="flow">
+  <div class="step"><b>1. Club model</b>Team ratings become base xG.</div>
+  <div class="step"><b>2. Setting</b>Rest, travel, and weather.</div>
+  <div class="step"><b>3. Lineup</b>This eleven versus the usual available eleven.</div>
+  <div class="step"><b>4. Form</b>Last six matches of team xG.</div>
+  <div class="step"><b>5. Markets</b>Win chance and fair odds from the new xG.</div>
+</div>
+</div>
+
+<h1 class="chapter">2. Which Context factors use player xG</h1>
+<p>The Context table on Predict lists Rest, Travel, Weather, Lineup, and Form. Player expected goals enter at one of those rows.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Context factor</th>
+      <th>What it looks at</th>
+      <th>Does player xG feed it?</th>
+      <th>Typical size</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>Days since each team's last match, plus a small extra cut when the gap is 4 days or fewer.</td>
+      <td>No. Calendar only.</td>
+      <td>Usually 1.000. Short rest can go down toward 0.82.</td>
+    </tr>
+    <tr>
+      <td>Travel</td>
+      <td>Distance from each club's home ground to the venue.</td>
+      <td>No. Geography only.</td>
+      <td>1.000 under 500 km, 0.980 from 500 to 1,500 km, 0.950 above 1,500 km.</td>
+    </tr>
+    <tr>
+      <td>Weather</td>
+      <td>Rain and wind at the venue around kickoff.</td>
+      <td>No. Forecast only.</td>
+      <td>1.000 in ordinary weather. Heavy rain 0.960. High wind 0.970. The two can combine.</td>
+    </tr>
+    <tr>
+      <td>Lineup</td>
+      <td>This match's starting eleven, player chance creation, and who is missing at the back or in goal.</td>
+      <td>Yes, for the attacking half. The defending half uses selection, not player xG.</td>
+      <td>Attack 0.88 to 1.10. Defence 0.96 to 1.06. The two halves multiply.</td>
+    </tr>
+    <tr>
+      <td>Form</td>
+      <td>Each team's own expected goals for and against over the last six matches.</td>
+      <td>No. Team xG, not player xG.</td>
+      <td>Capped at plus or minus 7%. Needs at least three recent matches for both sides.</td>
+    </tr>
+  </tbody>
+</table>
+<p class="caption">Club Predict currently leaves altitude out of the live Context adjustment. Venue height can still be stored for other products.</p>
+
+<div class="callout">
+  <span class="label">Why Form is easy to mix up</span>
+  <p>Form also uses expected goals, so it can look like a player story. It is a team story. The platform adds up the team's match xG, then compares recent chance creation and chance concession with the other side in this fixture. A striker's personal xG does not enter Form. That personal number is reserved for Lineup.</p>
+</div>
+
+<h1 class="chapter">3. Where the player xG numbers come from</h1>
+<p>After a league match, the data feed supplies expected goals for each player who appeared. The platform stores one row per player per match: the player, the team, minutes, and that match's xG. Coverage is the share of finished regular-season matches that have those player rows.</p>
+<p>Lineup only switches on when that coverage is at least 50%. Below that, the Lineup factor stays at 1.000 and the rest of Context still runs. Team pages also keep season player xG hidden until the same 50% bar is met.</p>
+<p>For a given fixture, Lineup uses only matches before kickoff. The current match is left out, so the factor cannot peek at the game it is trying to price.</p>
+<p>If a player appeared and the feed has no xG for that appearance, the platform treats that appearance as 0.00 xG. A patchy feed can therefore make a player look quieter than he was.</p>
+
+<h1 class="chapter">4. From match xG to a player chance rate</h1>
+<p>The Lineup factor needs a stable rate, not one loud match. For each player the platform:</p>
+<ol>
+  <li>Adds his minutes across earlier matches this season.</li>
+  <li>Adds his xG across those same matches.</li>
+  <li>Turns that into xG per 90 minutes: season xG, divided by minutes, times 90.</li>
+  <li>Pulls thin samples back toward a typical rate for his position.</li>
+</ol>
+<p>The pull toward the position rate matters. A substitute with 40 minutes and one big chance can show a raw rate that no starter could keep up. The platform blends that raw rate with the team's own typical rate for goalkeepers, defenders, midfielders, or forwards. If the team does not yet have enough minutes in a position, it uses a default prior: defenders 0.05, midfielders 0.12, forwards 0.28, goalkeepers 0.00.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Player sample</th>
+      <th class="num">Raw xG per 90</th>
+      <th class="num">Position prior</th>
+      <th class="num">Rate used</th>
+      <th>What happened</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Forward, 40 minutes</td>
+      <td class="num">0.90</td>
+      <td class="num">0.28</td>
+      <td class="num">0.29</td>
+      <td>The cameo is pulled almost all the way back to a normal forward rate.</td>
+    </tr>
+    <tr>
+      <td>Forward, 300 minutes</td>
+      <td class="num">0.50</td>
+      <td class="num">0.28</td>
+      <td class="num">0.37</td>
+      <td>The sample now has some weight, and the rate sits between the raw figure and the prior.</td>
+    </tr>
+    <tr>
+      <td>Regular starter, about 1,100 minutes</td>
+      <td class="num">0.70</td>
+      <td class="num">0.32</td>
+      <td class="num">0.59</td>
+      <td>A long sample keeps most of the observed rate, with a modest pull toward the prior.</td>
+    </tr>
+  </tbody>
+</table>
+<p class="caption">Illustrative rates, using the same shrinkage rules as the live Lineup factor. Players need minutes on the pitch before a rate is trusted.</p>
+
+<p>The platform also estimates how long each player usually lasts. A starter's expected minutes sit between 60 and 90, based on his own starts. A bench appearance is credited with a short cameo, between 8 and 32 minutes. Those expected minutes turn the per-90 rate into a projected chance contribution for this match.</p>
+
+<div class="formula">
+Projected player xG = player xG per 90  x  expected minutes / 90<br/>
+A 0.70 forward in an 80-minute start is projected at about 0.62 xG.<br/>
+The same forward for 18 minutes off the bench is projected at about 0.14 xG.
+</div>
+
+<h1 class="chapter">5. How player xG becomes the Lineup attack factor</h1>
+<p>Lineup asks a residual question: is this match's eleven stronger or weaker at creating chances than the eleven this team would typically field from the players who can play?</p>
+<p>The typical eleven is the goalkeeper with the most starts, plus the ten outfield players with the most starts. Injured and suspended players are removed from that typical eleven, so the baseline already reflects who is available.</p>
+<p>For both the typical available eleven and this match's eleven, the platform adds every player's projected xG, including likely bench minutes. This match's total is then divided by the typical total.</p>
+
+<div class="formula">
+Attack factor = this eleven's projected player xG  /  typical available eleven's projected player xG<br/>
+The result is held between 0.88 and 1.10.
+</div>
+
+<p>If the two elevens create about the same projected xG, the attack factor stays near 1.000. If this eleven is clearly weaker, the factor falls. If this eleven is clearly stronger, the factor rises. The cap stops one selection swing from rewriting the club model: the most Lineup can take off a side's attack is 12%, and the most it can add is 10%.</p>
+
+<h2>Worked example: the star striker is fit, and still left out</h2>
+<p>Take a side whose usual attack is built around one forward. The figures below are a teaching squad, not a live club.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Player</th>
+      <th>Role</th>
+      <th class="num">Starts</th>
+      <th class="num">xG per 90</th>
+      <th class="num">Projected xG in an 80-minute start</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Star ST</td><td>Forward</td><td class="num">14</td><td class="num">0.70</td><td class="num">0.62</td></tr>
+    <tr><td>LW</td><td>Forward</td><td class="num">12</td><td class="num">0.28</td><td class="num">0.25</td></tr>
+    <tr><td>RW</td><td>Forward</td><td class="num">11</td><td class="num">0.22</td><td class="num">0.20</td></tr>
+    <tr><td>Deputy ST</td><td>Forward</td><td class="num">6</td><td class="num">0.20</td><td class="num">0.18</td></tr>
+    <tr><td>Three midfielders</td><td>Midfield</td><td class="num">11 to 13</td><td class="num">0.10 to 0.12</td><td class="num">about 0.09 to 0.11 each</td></tr>
+    <tr><td>Four defenders</td><td>Defence</td><td class="num">12 to 13</td><td class="num">0.03 to 0.05</td><td class="num">about 0.03 to 0.04 each</td></tr>
+  </tbody>
+</table>
+
+<p>When the usual eleven starts, including Star ST, the squad projection is 1.56 xG. That is the baseline.</p>
+<p>Now the predicted eleven benches Star ST and starts Deputy ST. The rest of the side is unchanged. The squad projection falls to 1.22 xG. The raw ratio is 1.22 / 1.56 = 0.78. The cap then holds the attack factor at 0.88. In other words, even a large drop in projected player xG can move the match attack by at most 12%.</p>
+<p>On the lineup panel, that swap is described in player language: Star ST out, Deputy ST starts, with about 0.44 xG less from that one change in an 80-minute start. The Context factor then applies the capped team-level ratio, including bench minutes for the rest of the squad.</p>
+
+<h2>Worked example: the star striker is already unavailable</h2>
+<p>If Star ST is injured, he is removed from the typical available eleven as well. The typical available side already starts Deputy ST. If the predicted eleven also starts Deputy ST, both projections are 1.08 xG and the attack factor stays at 1.000.</p>
+<p>That is the intended residual design. The club model's base xG already describes the team across the season. Context Lineup is there to catch a this-match eleven that differs from the side the team can typically field. An absence that is already baked into "who can play" does not get charged twice.</p>
+<p>The lineup panel can still list "Star ST out, Deputy ST starts", because that panel compares this eleven with the usual full-strength eleven. The Context multiplier itself compares this eleven with the typical available eleven. Those two views answer different questions, and they can disagree on a quiet injury week.</p>
+
+<div class="callout warn">
+  <span class="label">A detail worth knowing</span>
+  <p>The typical eleven is chosen by starts, with one goalkeeper kept. It is not rebuilt to a formation. If the next most-used player after an absent striker is a defender, the typical available eleven can be short a forward. A predicted eleven that starts a proper deputy can then look stronger than that typical side, and the attack factor can rise. The 1.10 cap still limits how far that can go.</p>
+</div>
+
+<h1 class="chapter">6. The defending half of Lineup</h1>
+<p>Player xG is an attacking measure. A centre-back can be vital and still have almost no xG. So the defending half of Lineup ignores player xG and looks at selection.</p>
+<ul>
+  <li>If the usual first-choice goalkeeper is not starting, the opponent's expected goals are multiplied by 1.04.</li>
+  <li>The platform identifies up to four regular defenders: players in defence with enough starts, at least 3 and otherwise about 45% of the team's matches. Each of those regulars missing from this eleven adds 1.5% to the opponent's expected goals.</li>
+  <li>The defence factor is held between 0.96 and 1.06.</li>
+</ul>
+<p>In the teaching squad, a backup goalkeeper produces a defence factor of 1.04. One regular centre-back missing produces 1.015. Two regular defenders missing produce 1.03. Those lifts are applied to the other team's expected goals, because a thinner defence makes the opponent more dangerous.</p>
+
+<h2>How the two halves combine</h2>
+<div class="formula">
+Home Lineup factor = Home attack factor  x  Away defence factor<br/>
+Away Lineup factor = Away attack factor  x  Home defence factor
+</div>
+<p>Home attack comes from home players' xG. Away defence comes from whether away still has its usual goalkeeper and regular defenders. The Context table shows one Lineup number per side. That number already contains both halves.</p>
+<p>In the rotation example, home benches Star ST, so home attack is 0.88. Away starts its usual keeper and back four, so away defence is 1.000. Home Lineup is 0.88 x 1.000 = 0.88. Away Lineup stays 1.000 if away's own attack and home's defence are both unchanged.</p>
+
+<h1 class="chapter">7. A full Context walkthrough</h1>
+<p>This example uses the same teaching squad. Home benches Star ST. Away is unchanged. The setting is ordinary for home and slightly awkward for away.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th class="num">Home xG</th>
+      <th class="num">Away xG</th>
+      <th>What moved</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Club model base</td>
+      <td class="num">1.600</td>
+      <td class="num">1.100</td>
+      <td>Team ratings only. Player xG has not entered yet.</td>
+    </tr>
+    <tr>
+      <td>Rest</td>
+      <td class="num">1.600</td>
+      <td class="num">1.067</td>
+      <td>Home has 7 days, factor 1.000. Away has 4 days, factor 0.970.</td>
+    </tr>
+    <tr>
+      <td>Travel</td>
+      <td class="num">1.600</td>
+      <td class="num">1.046</td>
+      <td>Home is at home. Away travels 620 km, factor 0.980.</td>
+    </tr>
+    <tr>
+      <td>Weather</td>
+      <td class="num">1.600</td>
+      <td class="num">1.046</td>
+      <td>Clear forecast, factor 1.000 for both.</td>
+    </tr>
+    <tr>
+      <td>Keep the original total</td>
+      <td class="num">1.633</td>
+      <td class="num">1.067</td>
+      <td>Rest and travel had cut the total. The platform restores the original 2.70 total and keeps the new home/away share.</td>
+    </tr>
+    <tr>
+      <td>Lineup</td>
+      <td class="num">1.437</td>
+      <td class="num">1.067</td>
+      <td>Home attack 0.88 from the benched star. Away Lineup 1.000. Totals are allowed to change here.</td>
+    </tr>
+    <tr>
+      <td>Form</td>
+      <td class="num">1.480</td>
+      <td class="num">1.046</td>
+      <td>Home recent team xG is a little strong, factor 1.030. Away is a little quiet, factor 0.980. Team xG, not player xG.</td>
+    </tr>
+    <tr>
+      <td>Context result</td>
+      <td class="num">1.480</td>
+      <td class="num">1.046</td>
+      <td>Home is 0.120 below the club-model base. Away is 0.054 below. Markets are rebuilt from this pair.</td>
+    </tr>
+  </tbody>
+</table>
+<p class="caption">Illustrative walkthrough. Live matches use the same order and the same caps. Expected goals are kept between 0.15 and 4.50 after each side is finalised.</p>
+
+<div class="callout">
+  <span class="label">Why Lineup can change the total, and Rest cannot</span>
+  <p>Rest, travel, and weather mostly lean toward unders if they are applied raw, because those multipliers sit at or below 1.000. The platform therefore keeps the club model's original total after those setting factors, and only changes how that total is split. Lineup is applied after that restore. A weaker or stronger eleven is allowed to move the match total, which is the point of using player chance creation. Form then applies last, still from team xG.</p>
+</div>
+
+<h1 class="chapter">8. When Lineup stays at 1.000</h1>
+<p>The platform would rather leave expected goals unchanged than invent a player effect. Lineup stays at 1.000 when any of these is true:</p>
+<ul>
+  <li>The official eleven is not confirmed, and a predicted eleven is also missing. An estimated eleven from recent starts can still appear on the pitch. It does not move Context.</li>
+  <li>Player xG coverage for the season is below 50%, or coverage has not been checked yet.</li>
+  <li>The team has fewer than three earlier matches of lineup history.</li>
+  <li>The squad list used for rates has fewer than 11 players, or this match's eleven is not a complete 11.</li>
+  <li>The player xG history could not be loaded.</li>
+</ul>
+<p>In those cases Rest, Travel, Weather, and Form can still move the Context view. The Lineup row simply stays level.</p>
+
+<h1 class="chapter">9. What the Predict page is showing</h1>
+<div class="two">
+  <div class="box">
+    <h3>Context table</h3>
+    <p>This is the Context score in operational form. It shows base xG, each factor, and the adjusted xG. Lineup is the row that can carry player xG. If every multiplier is 1.000, Context matches the club model.</p>
+  </div>
+  <div class="box">
+    <h3>Lineup panel</h3>
+    <p>The pitch shows the eleven used for the view. Under each side, the page can show "xG down 12%" or "xG up 4%". That percentage is the combined Lineup factor for that side, written as a change from 1.000. A change smaller than half a percent is hidden.</p>
+  </div>
+</div>
+<p>The panel also lists the largest usual-eleven changes, up to five per side, ranked by the projected xG difference between the missing usual starter and the player who starts in his place. That list is an explanation of selection. The Context multiplier is the capped team ratio described above.</p>
+<p>The Context Lineup factor uses the official confirmed eleven when it is out, and the predicted eleven before that. A custom edit on the pitch changes the players shown. After the edit is saved, the player-prop lines follow the edited eleven. The match expected-goals Lineup factor still follows the official or predicted eleven.</p>
+
+<h1 class="chapter">10. Where else player xG appears</h1>
+<p>Player xG is visible in more than one place. Only one of those places changes the Context match outlook.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Place</th>
+      <th>What player xG does there</th>
+      <th>Does it change Context match xG?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Context Lineup factor</td>
+      <td>Builds each player's chance rate, projects this eleven, and scales team attack.</td>
+      <td>Yes. This is the path in this note.</td>
+    </tr>
+    <tr>
+      <td>Player shots, xG, and xA lines</td>
+      <td>Shows expected player output for starters, scaled to about 75 minutes.</td>
+      <td>No. These are satellite lines beside the match model.</td>
+    </tr>
+    <tr>
+      <td>Team identity / squad table</td>
+      <td>Shows season player xG once coverage is high enough. Understat can fill display gaps on some leagues.</td>
+      <td>No. Display only. The Lineup factor uses the SportMonks player-match xG store.</td>
+    </tr>
+    <tr>
+      <td>Club model ratings</td>
+      <td>Uses team-level chance quality, results, and the seven rating engines.</td>
+      <td>The base xG is set here. Player xG is applied later, only through Lineup.</td>
+    </tr>
+    <tr>
+      <td>Form</td>
+      <td>Uses team match xG for and against.</td>
+      <td>Yes for Context, using team xG. Player xG is not the input.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 class="chapter">11. Limits a cofounder should keep in view</h1>
+<ul>
+  <li>Player xG is chance quality, not goals. A wasteful striker can still carry a high rate, and a defender can be essential with a low rate. That is why the back line is handled by selection rather than xG.</li>
+  <li>The attack cap is deliberate. Lineup is a residual on top of a team model. It is built to notice a changed eleven, and to stop one swap from dominating the price.</li>
+  <li>Early season is fragile. Coverage, three-match history, and minute floors all have to clear before Lineup moves. Until then Context is rest, travel, weather, and later form.</li>
+  <li>The typical eleven follows starts. It can drift from the coach's usual shape, especially after absences.</li>
+  <li>Shrinkage protects against cameo spikes, and it also means a genuine new signing needs minutes before his rate can fully show.</li>
+  <li>Missing player xG on an appearance is stored as zero for that appearance. Coverage below 50% switches the whole Lineup factor off, which is safer than a half-filled player table.</li>
+  <li>The national-team / World Cup predictor has its own player-xG lineup model. This note covers the club Context layer only.</li>
+</ul>
+
+<div class="callout do">
+  <span class="label">How to explain it in one minute</span>
+  <p>The club model prices the teams. Context then prices the match setting. Player xG tells Context whether this starting eleven creates more or fewer chances than the eleven this team would usually field from the players available. That changes the Lineup factor, within a 12% cut and a 10% lift on attack. Rest, travel, weather, and recent team form sit beside that factor and do not use player xG. If the player data or the preferred eleven is missing, Lineup stays at 1.000 and the rest of Context still runs.</p>
+</div>
+
+<h1 class="chapter glossary">12. Glossary</h1>
+<table>
+  <thead>
+    <tr><th>Term</th><th>Meaning in this note</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>xG</td><td>Expected goals. A measure of chance quality. 0.30 xG means the chances were worth about 0.30 goals on average.</td></tr>
+    <tr><td>Player xG</td><td>The share of chance quality credited to one player in a match, or that player's rate across the season.</td></tr>
+    <tr><td>xG per 90</td><td>A player's season xG scaled to a full match, so a starter and a substitute can be compared.</td></tr>
+    <tr><td>Base xG</td><td>The club model's expected goals before Context.</td></tr>
+    <tr><td>Context score / Context view</td><td>The adjusted expected goals after Rest, Travel, Weather, Lineup, and Form.</td></tr>
+    <tr><td>Multiplier / factor</td><td>A number around 1.000 that scales expected goals. 0.88 is a 12% cut. 1.04 is a 4% lift.</td></tr>
+    <tr><td>Typical available eleven</td><td>The most-used available goalkeeper plus the ten most-used available outfield players.</td></tr>
+    <tr><td>Attack factor</td><td>This eleven's projected player xG divided by the typical available eleven's projected player xG, capped.</td></tr>
+    <tr><td>Defence factor</td><td>A selection adjustment when the usual goalkeeper or regular defenders are missing. Applied to the opponent's xG.</td></tr>
+    <tr><td>Coverage</td><td>The share of finished regular-season matches that have player xG. Lineup needs at least 50%.</td></tr>
+    <tr><td>Satellite line</td><td>A player or event market shown beside the match model. It does not rewrite the Context expected goals.</td></tr>
+  </tbody>
+</table>
+
+<p class="small">Figures in the worked examples are constructed so the arithmetic is easy to follow. They use the live caps, floors, and order of operations. They are not a prediction for a named fixture.</p>
+
+</div>
+</body>
+</html>

@@ -95,7 +95,7 @@ export function suggestKellyStake(input: KellyStakeInput): KellyStakeResult {
   });
 
   if (input.confidence.tier === "none") {
-    return empty("Not enough history in this probability band for a stake.");
+    return empty("Not enough history for a stake.");
   }
   if (!Number.isFinite(odds) || odds <= 1) {
     return empty("Enter decimal odds above 1.00 to size a stake.");
@@ -113,8 +113,6 @@ export function suggestKellyStake(input: KellyStakeInput): KellyStakeResult {
   const edge = pUsed - implied;
   const full = fullKellyFraction(pUsed, odds);
   if (edge < KELLY_MIN_EDGE || full <= 0) {
-    const need =
-      minBook != null ? ` Need book ≥ ${minBook.toFixed(2)} vs ${(pUsed * 100).toFixed(0)}% hist.` : "";
     return {
       fullKelly: Math.max(0, full),
       fraction: 0,
@@ -122,7 +120,7 @@ export function suggestKellyStake(input: KellyStakeInput): KellyStakeResult {
       pUsed,
       edge,
       minBookOdds: minBook,
-      reason: `No edge vs historical hit rate.${need}`,
+      reason: "Past results do not support a stake at this price.",
     };
   }
 
@@ -135,6 +133,6 @@ export function suggestKellyStake(input: KellyStakeInput): KellyStakeResult {
     pUsed,
     edge,
     minBookOdds: minBook,
-    reason: `${input.confidence.tier} fractional Kelly on ${(pUsed * 100).toFixed(0)}% hist rate, capped at 2.5% of bankroll.`,
+    reason: "A small stake is suggested from past results at this price.",
   };
 }

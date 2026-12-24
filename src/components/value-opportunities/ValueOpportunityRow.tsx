@@ -14,6 +14,7 @@ import {
   VALUE_BOARD_COLS_BASIC,
   VALUE_BOARD_COLS_CONF,
   VALUE_BOARD_ROW,
+  VALUE_BOARD_ROW_PLAIN,
 } from "@/components/value-opportunities/value-board-layout";
 import type { OddsBookSource } from "@/lib/odds-api/types";
 import type { ConfidenceLookup } from "@/lib/value-opportunities/confidence-layer";
@@ -50,6 +51,7 @@ export function ValueOpportunityRow({
   bankroll,
   onBookChange,
   matchContext,
+  divided = true,
 }: {
   row: ValueOpportunityRowData;
   bankroll?: number;
@@ -58,6 +60,7 @@ export function ValueOpportunityRow({
   bookSourceLabel?: string | null;
   showConfidence: boolean;
   edgePct: number | null;
+  divided?: boolean;
   onBookChange: (id: string, value: string) => void;
   matchContext?: {
     matchSmId: number;
@@ -132,7 +135,7 @@ export function ValueOpportunityRow({
   return (
     <>
       <div
-        className={`${VALUE_BOARD_ROW} ${
+        className={`${divided ? VALUE_BOARD_ROW : VALUE_BOARD_ROW_PLAIN} ${
           showConfidence ? VALUE_BOARD_COLS_CONF : VALUE_BOARD_COLS_BASIC
         }`}
       >
@@ -184,7 +187,7 @@ export function ValueOpportunityRow({
         )}
       </div>
 
-      <div className="border-b border-glass-border/60 py-3 last:border-b-0 lg:hidden">
+      <div className={`${divided ? "border-b border-glass-border/60 last:border-b-0" : ""} py-3 lg:hidden`}>
         <div className="flex items-start justify-between gap-2">
           <p className="type-label min-w-0 flex-1">{row.market}</p>
           {showConfidence ? (

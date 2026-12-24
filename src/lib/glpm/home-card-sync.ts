@@ -22,6 +22,7 @@ import {
 } from "@/lib/glpm/run-upcoming-prediction-snapshots";
 import { loadGlpmHubCatalog } from "@/lib/glpm/hub-catalog";
 import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
+import { CX_MODEL_VERSION } from "@/lib/glpm-cx/apply-cx";
 
 type Client = SupabaseClient<Database>;
 
@@ -132,9 +133,10 @@ export async function verifyGlpmHomeCardsAgainstCx(
     const { data: cxRows } = await client
       .from("glpm_cx_prediction_history")
       .select(
-        "match_sm_id,home_win_pct,draw_pct,away_win_pct,home_xg,away_xg,btts_yes_pct,over_under,executed_at"
+        "match_sm_id,home_win_pct,draw_pct,away_win_pct,home_xg,away_xg,btts_yes_pct,over_under,executed_at,model_version"
       )
       .in("match_sm_id", matchIds)
+      .eq("model_version", CX_MODEL_VERSION)
       .order("executed_at", { ascending: false });
 
     const latestCx = new Map<

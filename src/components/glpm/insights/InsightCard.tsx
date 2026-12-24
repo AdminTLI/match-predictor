@@ -15,7 +15,7 @@ function GlossaryTipContent({ entry }: { entry: GlossaryEntry }) {
     <div className="max-w-xs space-y-2.5 text-xs leading-relaxed">
       <p className="text-foreground/95">{entry.what}</p>
       <p>
-        <span className="font-semibold text-foreground">How it works</span>
+        <span className="font-semibold text-foreground">How to read</span>
         <span className="text-muted"> - {entry.how}</span>
       </p>
       {entry.caveat ? (
@@ -72,6 +72,7 @@ export function InsightChapter({
   tipLabel,
   tipBody,
   className = "",
+  overflowX = "auto",
 }: {
   title: string;
   children: ReactNode;
@@ -79,6 +80,7 @@ export function InsightChapter({
   tipLabel?: string;
   tipBody?: ReactNode;
   className?: string;
+  overflowX?: "auto" | "hidden";
 }) {
   const entry = glossaryKey ? GLPM_CX_GLOSSARY[glossaryKey] : null;
   const label = tipLabel ?? entry?.label ?? title;
@@ -89,7 +91,9 @@ export function InsightChapter({
 
   return (
     <section
-      className={`liquid-glass-panel min-w-0 max-w-full overflow-x-auto overflow-y-visible rounded-2xl p-4 sm:p-5 ${className}`}
+      className={`liquid-glass-panel min-w-0 max-w-full ${
+        overflowX === "hidden" ? "overflow-x-hidden" : "overflow-x-auto"
+      } overflow-y-visible rounded-2xl p-4 sm:p-5 ${className}`}
     >
       <div className="mb-4 flex items-center gap-3">
         <h2 className="type-meta shrink-0 font-bold uppercase tracking-[0.16em] text-muted">

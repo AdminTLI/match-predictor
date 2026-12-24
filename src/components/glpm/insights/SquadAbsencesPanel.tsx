@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bandage } from "lucide-react";
+import { ArrowUp, Bandage } from "lucide-react";
 import type { TeamAvailability } from "@/lib/glpm/availability";
 import type { ResolvedXiPlayer } from "@/lib/glpm/resolve-default-xi";
 
@@ -47,7 +47,7 @@ export function LineupChanges({
 
   return (
     <div className={align}>
-      <p className="text-xs font-semibold text-foreground">Unavailable</p>
+      <p className="text-xs font-semibold text-foreground">Injured or suspended</p>
       {!availability ? (
         <p className="mt-1.5 text-xs leading-snug text-foreground">
           Availability was not loaded, so absences are unknown.
@@ -88,7 +88,14 @@ export function LineupChanges({
                   {iconSide === "right" ? icon : null}
                 </div>
                 {replacement ? (
-                  <p className="mt-0.5 text-xs leading-snug text-foreground">{replacement} in</p>
+                  <p
+                    className={`mt-0.5 flex items-center gap-1 text-xs leading-snug text-foreground ${
+                      iconSide === "right" ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    <ArrowUp className="h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden />
+                    <span>{replacement}</span>
+                  </p>
                 ) : null}
                 {open ? (
                   <p className="mt-1 text-xs leading-snug text-foreground">

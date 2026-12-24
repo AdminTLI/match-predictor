@@ -75,7 +75,7 @@ function confidenceTierBlurb(tier: ConfidenceTier): string {
     return "Useful history - treat as a guardrail, not a guarantee.";
   }
   if (tier === "weak") {
-    return "Enough history to size a small stake from the hit rate, but the model % may still be optimistic.";
+    return "There is some history, but it is still thin. Treat the model view with caution.";
   }
   return "Not enough reliable history in this band - stake stays €0.00.";
 }
@@ -109,28 +109,27 @@ function ConfidencePopup({ lookup }: { lookup: ConfidenceLookup }) {
           <div>
             <p className="text-[11px] font-semibold text-foreground">Hit {hitPct}%</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
-              When the model showed a similar % on this market before, the outcome
-              actually won in {hitPct}% of those locked predictions. Stake sizing
-              uses this rate, not the raw model %.
+              When the model showed a similar view on this market before, the outcome
+              won in {hitPct}% of those past predictions.
             </p>
           </div>
           <div>
             <p className="text-[11px] font-semibold text-foreground">n = {lookup.n}</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
-              Sample size: how many past cases that hit rate is based on. Larger n
-              means the % is more trustworthy; small n means it can swing a lot.
+              How many past cases that hit rate is based on. More cases make the
+              rate steadier. A small sample can swing a lot.
             </p>
           </div>
           <p className="text-xs leading-relaxed text-muted">
-            What this tells you: compare book odds to the hit rate. If the book is
-            shorter than ~{hitPct}% implied, history says there is no edge - even
-            if the model % looks higher.
+            Compare the book price with how often this view has actually won.
+            If the book is shorter than that history, past results do not support
+            the price, even when the model looks keen.
           </p>
         </div>
       ) : (
         <p className="border-t border-glass-border pt-2.5 text-xs leading-relaxed text-muted">
-          No locked predictions in this model-% band yet, so we cannot check how
-          often this price actually hit.
+          There are no past predictions for a similar model view yet, so the
+          hit rate cannot be checked.
         </p>
       )}
     </div>
@@ -272,7 +271,7 @@ export function StakeCell({
           title={kelly.reason}
           className="text-sm font-semibold text-amber-800 dark:text-amber-300"
         >
-          Need ≥ <span className="tabular-nums">{kelly.minBookOdds.toFixed(2)}</span>
+          Price too short
         </span>
       );
     }
@@ -282,7 +281,7 @@ export function StakeCell({
           {formatStakeEuros(0)}
         </p>
         <p className="text-[11px] leading-snug text-amber-800 dark:text-amber-300">
-          Need ≥ <span className="tabular-nums">{kelly.minBookOdds.toFixed(2)}</span>
+          Price too short
         </p>
       </div>
     );
@@ -320,9 +319,8 @@ export function ActionCell({ decision }: { decision: ValueActionResult }) {
           </p>
           <p className="text-xs leading-relaxed text-muted">{decision.reason}</p>
           <p className="text-xs leading-relaxed text-muted">
-            Same rule for every market: confidence tier, historical edge, and Kelly
-            size. Markets already specialize through their own hit-rate history. Labels
-            are research triage, not a call to wager.
+            The same reading applies to every market. Past results for that market
+            shape the label. These labels are research notes, not a call to wager.
           </p>
         </div>
       }

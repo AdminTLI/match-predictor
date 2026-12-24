@@ -182,7 +182,7 @@ function ScoreHeatmap({
           {topScores.map((s, i) => (
             <li
               key={`${s.h}-${s.a}`}
-              className="flex flex-1 items-center gap-3 border-b border-glass-border/40 last:border-b-0"
+              className="flex flex-1 items-center gap-3"
             >
               <span className="w-4 type-meta tabular-nums">{i + 1}</span>
               <span className="w-12 text-sm font-bold tabular-nums text-foreground">
@@ -597,10 +597,15 @@ function ValueOpportunitiesPanel({
             {valueFiltersEmptyMessage(voFilters)}
           </p>
         ) : (
-          filteredSections.map((section) => {
+          filteredSections.map((section, index) => {
             const collapsed = Boolean(collapsedSections[section.title]);
             return (
-              <section key={section.title} className="min-w-0">
+              <section
+                key={section.title}
+                className={`min-w-0 ${
+                  index > 0 ? "border-t border-glass-border pt-5" : ""
+                }`}
+              >
                 <button
                   type="button"
                   aria-expanded={!collapsed}
@@ -664,6 +669,7 @@ function ValueOpportunitiesPanel({
                           }
                           showConfidence={showConfidence}
                           edgePct={edgePct}
+                          divided={false}
                           bankroll={bankrollNum}
                           onBookChange={setBookOdds}
                           matchContext={
@@ -958,6 +964,8 @@ export function GlpmInsightsDashboard({
             awayLabel={awayLabel}
             homeTeamId={payload.base.homeTeam.smId}
             awayTeamId={payload.base.awayTeam.smId}
+            seasonId={payload.base.seasonId}
+            competitionId={payload.base.competitionId ?? leagueSmId}
           />
           <div className="flex justify-center">
             <div className="inline-flex shrink-0 rounded-full border border-glass-border bg-background/70 p-1">
@@ -1022,9 +1030,6 @@ export function GlpmInsightsDashboard({
                 homeLabel={homeLabel}
                 awayLabel={awayLabel}
               />
-              {payload.lineup.summary ? (
-                <p className="type-meta">{payload.lineup.summary}</p>
-              ) : null}
               <RestDaysCompare
                 homeDays={payload.context.homeRestDays}
                 awayDays={payload.context.awayRestDays}
@@ -1043,7 +1048,7 @@ export function GlpmInsightsDashboard({
         </div>
       </InsightChapter>
 
-      <InsightChapter title="Season" glossaryKey="xgWaterfall">
+      <InsightChapter title="Season" glossaryKey="seasonProgress">
         <div className="min-w-0 space-y-4 lg:col-span-2">
           {payload.predictContext?.seasonProgress ? (
             <SeasonProgressCharts
@@ -1090,7 +1095,11 @@ export function GlpmInsightsDashboard({
         <InsightCard title="Radar" glossaryKey="primaryRadar">
           <DualRadarChart data={radarData} homeLabel={homeLabel} awayLabel={awayLabel} />
         </InsightCard>
-        <InsightCard title="Domains" glossaryKey="domainBars">
+        <InsightCard
+          title="Domains"
+          glossaryKey="domainBars"
+          className="border-t border-glass-border pt-5 lg:border-t-0 lg:pt-0"
+        >
           {domainGroups.length ? (
             <>
               <DomainCompareList
@@ -1179,6 +1188,7 @@ export function GlpmInsightsDashboard({
             <InsightCard
               title="Style"
               glossaryKey="styleMatchup"
+              className="border-t border-glass-border pt-5 lg:border-t-0 lg:pt-0"
               tipBody={
                 <div className="max-w-xs space-y-2.5 text-xs leading-relaxed">
                   <p className="text-foreground/95">
@@ -1193,9 +1203,8 @@ export function GlpmInsightsDashboard({
                         const direction = row.liftPct >= 0 ? "more" : "less";
                         return (
                           <li key={`${row.teamSmId}-${row.style}`}>
-                            {team} tend to create {Math.abs(row.liftPct).toFixed(1)}% {direction} expected
-                            goals against {style} opponents ({row.n} matches
-                            {row.smallSample ? ", small sample" : ""}).
+                            {team} tend to create {direction} expected goals against {style} opponents
+                            {row.smallSample ? ", from a small sample" : ""}.
                           </li>
                         );
                       })}
@@ -1241,6 +1250,9 @@ export function GlpmInsightsDashboard({
             {(payload.insights.homeVsStyle.length ||
               payload.insights.awayVsStyle.length) ? (
               <InsightCard title="Vs styles" glossaryKey="vsStyleLift">
+                <p className="type-meta mb-3">
+                  Positive means that team creates more xG than usual against that opponent style. Negative means less. n is matches.
+                </p>
                 <DataTable>
                   <thead>
                     <tr>
@@ -1306,7 +1318,7 @@ export function GlpmInsightsDashboard({
               <div />
             )}
 
-            <div className="space-y-5">
+            <div className="space-y-5 border-t border-glass-border pt-5 lg:border-t-0 lg:pt-0">
               <InsightCard title="Finishing" glossaryKey="finishingDelta">
                 {payload.insights.homeFinishingDelta ||
                 payload.insights.awayFinishingDelta ? (
@@ -1320,7 +1332,11 @@ export function GlpmInsightsDashboard({
                   <p className="type-meta">No season goals/xG yet.</p>
                 )}
               </InsightCard>
-              <InsightCard title="Events" glossaryKey="cornersCards">
+              <InsightCard
+                title="Events"
+                glossaryKey="cornersCards"
+                className="border-t border-glass-border pt-5"
+              >
                 <MetricStrip
                   columns={4}
                   items={[
@@ -1357,12 +1373,12 @@ export function GlpmInsightsDashboard({
               <SectionTip title="Goals O/U" glossaryKey="overUnder" className="mb-3" />
               <OuLadderBars data={ouData} />
             </div>
-            <div className="space-y-5">
+            <div className="space-y-5 border-t border-glass-border pt-5 lg:border-t-0 lg:pt-0">
               <div>
                 <SectionTip title="BTTS" glossaryKey="btts" className="mb-3" />
                 <BttsPanel yes={markets.bttsYes} no={markets.bttsNo} />
               </div>
-              <div>
+              <div className="border-t border-glass-border pt-5">
                 <SectionTip
                   title="Double chance"
                   glossaryKey="doubleChance"
@@ -1402,13 +1418,13 @@ export function GlpmInsightsDashboard({
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="type-meta uppercase">
-                      <th className="pb-2 pr-3 text-left font-medium align-bottom">AH line</th>
-                      <th className="pb-2 px-2 text-right font-medium align-bottom" colSpan={2}>
+                      <th className="pb-1 pr-3 text-left font-medium" />
+                      <th className="pb-1 px-2 text-right font-medium" colSpan={2}>
                         Cover
                       </th>
                     </tr>
                     <tr className="type-meta uppercase">
-                      <th className="pb-3 pr-3 text-left font-medium" />
+                      <th className="pb-3 pr-3 text-left font-medium">AH line</th>
                       <th className="pb-3 px-2 text-right font-medium">Home</th>
                       <th className="pb-3 pl-2 text-right font-medium">Away</th>
                     </tr>
@@ -1427,10 +1443,10 @@ export function GlpmInsightsDashboard({
                 </table>
               </div>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 border-t border-glass-border pt-5 lg:border-t-0 lg:pt-0">
               <SectionTip
                 title="Team totals"
-                glossaryKey="asianHandicap"
+                glossaryKey="teamTotals"
                 className="mb-3"
               />
               <TeamTotalsTable
@@ -1458,64 +1474,12 @@ export function GlpmInsightsDashboard({
 
       <InsightChapter title="Value" glossaryKey="valueEdge">
         {allowPredictValue ? (
-          <>
-            <ValueOpportunitiesPanel
-              payload={payload}
-              useCx={useCx}
-              leagueSmId={leagueSmId}
-              matchSmId={matchSmId}
-            />
-
-            {payload.satellites.playerProps.lines.length ? (
-              <div className="min-w-0 lg:col-span-2">
-                <SectionTip
-                  title="Player projections"
-                  glossaryKey="playerProps"
-                  className="mb-3"
-                />
-                <DataTable minWidth="28rem">
-                  <thead>
-                    <tr>
-                      <th className="pr-2 text-left">Player</th>
-                      <th className="pr-2 text-left">Side</th>
-                      <th className="pr-2 text-left">Market</th>
-                      <th className="pr-2 text-right">Exp.</th>
-                      <th className="pr-2 text-right">O0.5</th>
-                      <th className="pr-2 text-right">O1.5</th>
-                      <th className="text-right">O2.5</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {payload.satellites.playerProps.lines.map((line) => (
-                        <tr key={`${line.playerSmId}-${line.market}`}>
-                          <td className="pr-2 text-left font-medium">
-                            {line.playerName}
-                          </td>
-                          <td className="pr-2 text-left text-muted">
-                            {line.side === "home" ? homeLabel : awayLabel}
-                          </td>
-                          <td className="pr-2 text-left">
-                            {line.market === "shots_on_target"
-                              ? "Shots on target"
-                              : line.market === "xg"
-                                ? "xG"
-                                : line.market === "xa"
-                                  ? "xA"
-                                  : "Shots"}
-                          </td>
-                          <td className="pr-2 text-right">
-                            {fmt(line.expected, 2)}
-                          </td>
-                          <td className="pr-2 text-right">{pct(line.pOver05)}</td>
-                          <td className="pr-2 text-right">{pct(line.pOver15)}</td>
-                          <td className="text-right">{pct(line.pOver25)}</td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </DataTable>
-              </div>
-            ) : null}
-          </>
+          <ValueOpportunitiesPanel
+            payload={payload}
+            useCx={useCx}
+            leagueSmId={leagueSmId}
+            matchSmId={matchSmId}
+          />
         ) : (
           <UpgradePrompt
             title="Value opportunities are on Edge and Oracle"

@@ -80,6 +80,8 @@ describe("placeXiOnPitch", () => {
     const maatsenH = horizontal.find((row) => row.playerName === "Ian Maatsen");
     expect(keeperV?.y).toBeGreaterThan(strikerV?.y ?? 0);
     expect(keeperH?.x).toBeLessThan(strikerH?.x ?? 100);
+    expect(keeperH?.x).toBeLessThanOrEqual(11);
+    expect(keeperV?.y).toBeGreaterThanOrEqual(89);
     expect(maatsenH?.y).toBeLessThan(cashH?.y ?? 100);
   });
 

@@ -230,7 +230,7 @@ Ingest is orchestrated by `src/lib/glpm/ingestMatch.ts`. Backfill scripts exist 
 | Field | Formula | Source tag |
 |---|---|---|
 | `defensive_actions` | tackles + interceptions + clearances | computed |
-| `ppda` | opponent passes ÷ max(1, own defensive actions) | `sportmonks_proxy` |
+| `ppda` | opponent passes ÷ max(1, tackles + interceptions + fouls) | `sportmonks_proxy` |
 | `ppda_allowed` | sibling team's `ppda` (pressure faced) | derived |
 | `xg` | `xGFixture` / type 5304, else shot proxy | `sportmonks` or proxy flag |
 | `psxg_faced` | opponent xGoT (5305), else opp xG × 0.85 | `sportmonks` or proxy flag |

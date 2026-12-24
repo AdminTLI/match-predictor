@@ -14,7 +14,7 @@ function GlossaryTipContent({ entry }: { entry: GlossaryEntry }) {
     <div className="max-w-xs space-y-2.5 text-xs leading-relaxed">
       <p className="text-foreground/95">{entry.what}</p>
       <p>
-        <span className="font-semibold text-foreground">How it works</span>
+        <span className="font-semibold text-foreground">How to read</span>
         <span className="text-muted"> - {entry.how}</span>
       </p>
       {entry.caveat ? (
@@ -96,7 +96,7 @@ export function CompareRow({
   const tied = Math.abs(home - away) < 1e-6;
 
   return (
-    <div className="border-b border-glass-border/50 py-2.5 last:border-b-0">
+    <div className="py-2.5">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-medium uppercase tracking-wide text-foreground">
@@ -185,7 +185,7 @@ export function MetricStrip({
 }
 
 export const DATA_TABLE_CLASS =
-  "w-full text-sm [&_th]:border-b [&_th]:border-glass-border [&_th]:py-2 [&_th]:type-meta [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_td]:border-b [&_td]:border-glass-border/50 [&_td]:py-2 [&_td]:tabular-nums";
+  "w-full text-sm [&_th]:border-b [&_th]:border-glass-border [&_th]:py-2 [&_th]:type-meta [&_th]:font-medium [&_th]:uppercase [&_th]:tracking-wide [&_td]:py-2 [&_td]:tabular-nums";
 
 export function DataTable({
   children,

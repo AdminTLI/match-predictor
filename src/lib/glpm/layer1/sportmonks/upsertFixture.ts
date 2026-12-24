@@ -389,6 +389,7 @@ export function mapSportmonksTeamStats(args: {
       interceptions: map.get(SM_STAT_TYPE.INTERCEPTIONS) ?? null,
       tackles: map.get(SM_STAT_TYPE.TACKLES) ?? null,
       clearances: map.get(SM_STAT_TYPE.CLEARANCES) ?? null,
+      fouls: map.get(SM_STAT_TYPE.FOULS) ?? null,
       pressures: null,
       pressing_duels: null,
       ppda,
@@ -425,7 +426,7 @@ export function mapSportmonksTeamStats(args: {
         set_piece_xg_source: setPieceSplit.source,
         open_play_xg_source: setPieceSplit.source,
         plan_note:
-          "SportMonks xG Basic + proxies: Expected from /expected/fixtures (merged into xGFixture) or statistics when present; PPDA from passes/defensive actions; build-up from key+long passes and dangerous attacks; field_tilt from DA/SIB/possession shares; set_piece_xg from xGSP or corners×0.035",
+          "SportMonks xG Basic + proxies: Expected from /expected/fixtures (merged into xGFixture) or statistics when present; PPDA from opponent passes / (tackles + interceptions + fouls); build-up from key+long passes and dangerous attacks; field_tilt from DA/SIB/possession shares; set_piece_xg from xGSP or corners×0.035",
         build_up_proxy: progressivePasses != null || finalThirdEntries != null,
         field_tilt_proxy: fieldTilt != null,
         set_piece_xg_proxy: setPieceSplit.source === "sportmonks_proxy",

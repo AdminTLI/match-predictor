@@ -3,7 +3,7 @@
   "season_sm_id": 27903,
   "competition_sm_id": 9,
   "as_of_date": "2026-12-20",
-  "model_version": "sm_xg_expanding_v1",
+  "model_version": "sm_xg_season_v1",
   "teams_imported": 24,
   "max_matches": 22,
   "provider_fill_rate": 1.0,
@@ -25,7 +25,7 @@
       "r_attack": 81.74,
       "r_defence": 100.0,
       "r_finishing": 68.26,
-      "xg": 39.64,
+      "xg": 39.63,
       "xga": 21.48
     },
     {

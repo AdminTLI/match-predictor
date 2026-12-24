@@ -9,6 +9,7 @@ import {
 } from "@/lib/glpm/home-hub-snapshot";
 import { isUpcomingFixture } from "@/lib/glpm/home-fixtures-window";
 import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
+import { overlayHomeUpcomingWithLatestCx } from "@/lib/glpm/latest-cx-markets";
 import {
   loadGlpmStandingsForCompetition,
   type GlpmLeagueStandings,
@@ -96,6 +97,16 @@ export async function loadHomeLeagueBlocks(
           includeRecent: false,
           preferStoredPredictions: true,
         });
+      }
+
+      if (payload?.upcoming?.length) {
+        payload = {
+          ...payload,
+          upcoming: await overlayHomeUpcomingWithLatestCx(
+            client,
+            payload.upcoming
+          ),
+        };
       }
 
       return {

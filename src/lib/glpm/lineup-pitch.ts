@@ -240,7 +240,10 @@ export function placeXiOnPitch(
         : alongPad + (lineIndex * (100 - alongPad * 2)) / Math.max(1, lineTotal - 1);
     const lineSpan = lineTotal <= 1 ? 12 : (100 - alongPad * 2) / Math.max(1, lineTotal - 1);
     const nudge = Math.max(-0.35, Math.min(0.4, roleDepthNudge(roleLabel, { formation, lineIndex, lineTotal })));
-    const along = Math.max(8, Math.min(92, baseAlong + nudge * lineSpan));
+    const along =
+      roleLabel === "Goalkeeper"
+        ? 10
+        : Math.max(8, Math.min(92, baseAlong + nudge * lineSpan));
     // Vertical: own goal at the bottom, team left on the viewer's left.
     // Horizontal: own goal on the left, team left toward the top.
     const x = orientation === "horizontal" ? along : across;

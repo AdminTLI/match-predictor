@@ -367,7 +367,7 @@ export function GlpmClubPredictor({
 
   return (
     <div className="w-full space-y-8">
-      <PageHero eyebrow="Graham League Prediction Model" title="Club matchup" />
+      <PageHero eyebrow="BeyondxG's Algorithm" title="League Prediction Model" />
 
       <form
         onSubmit={handleSubmit}
@@ -396,12 +396,10 @@ export function GlpmClubPredictor({
           <InfoTip label="Club predictor" size="sm">
             <div className="max-w-xs space-y-2 text-xs leading-relaxed">
               <p>
-                Clubs use the GLPM stack (SportMonks / Wyscout ratings). Pick a
-                competition season and two teams with rating vectors.
+                Pick a competition, a season, and two clubs to compare.
               </p>
               <p className="text-muted">
-                Fixture pickers from the legacy club API are disabled. Compare
-                mode is the active flow for clubs.
+                Compare mode is the active flow for clubs.
               </p>
             </div>
           </InfoTip>

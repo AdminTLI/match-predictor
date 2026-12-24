@@ -77,10 +77,11 @@ describe("GLPM SportMonks primary mappers", () => {
     expect(home.xg_source).toBe("sportmonks");
     expect(home.psxg_source).toBe("sportmonks");
     expect((home.payload as { xg_proxy?: boolean }).xg_proxy).toBe(false);
-    expect(home.ppda).toBeCloseTo(398 / 43, 3);
+    expect(home.ppda).toBeCloseTo(398 / 40, 3);
     expect(home.ppda_source).toBe("sportmonks_proxy");
     expect(home.ppda_allowed).toBeCloseTo(away.ppda!, 3);
     expect(away.ppda_allowed).toBeCloseTo(home.ppda!, 3);
+    expect(home.fouls).toBe(12);
     expect(home.defensive_actions).toBe(43);
     expect(home.gk_saves).toBe(5);
     expect(home.possession_pct).toBeCloseTo(58.2);
@@ -379,16 +380,29 @@ describe("GLPM SportMonks primary mappers", () => {
 });
 
 describe("GLPM SportMonks PPDA proxy edge cases", () => {
-  it("returns null PPDA when defensive actions are zero", () => {
+  it("returns null PPDA when PPDA actions are zero", () => {
     const own = new Map<number, number>([
       [78, 0],
       [100, 0],
+      [56, 0],
       [101, 0],
       [80, 400],
     ]);
     const opp = new Map<number, number>([[80, 500]]);
     expect(computeDefensiveActions(own)).toBe(0);
     expect(computePpdaProxy(own, opp)).toBeNull();
+  });
+
+  it("counts fouls in the PPDA proxy and ignores clearances", () => {
+    const own = new Map<number, number>([
+      [78, 18],
+      [100, 10],
+      [56, 12],
+      [101, 15],
+    ]);
+    const opp = new Map<number, number>([[80, 398]]);
+    expect(computeDefensiveActions(own)).toBe(43);
+    expect(computePpdaProxy(own, opp)).toBeCloseTo(398 / 40, 3);
   });
 
   it("returns null PPDA when opponent passes are missing", () => {
@@ -642,7 +656,7 @@ describe("GLPM Layer 2 + enrich non-overwrite semantics", () => {
     });
 
     expect(features.xg_per_shot).toBeCloseTo(1.87 / 14);
-    expect(features.ppda).toBeCloseTo(398 / 43, 3);
+    expect(features.ppda).toBeCloseTo(398 / 40, 3);
     expect(features.ppda_allowed).toBeCloseTo(stats.ppda_allowed!, 3);
     expect(features.psxg_faced).toBeCloseTo(1.12);
     expect(features.goals_prevented).toBeCloseTo(1.12 - 1);

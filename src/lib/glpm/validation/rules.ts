@@ -146,7 +146,7 @@ function validateTeamSide(stats: TeamStatsLike, entityKey: string): ValidationIs
     ruleCode: "PPDA_PROXY",
     severity: "warn",
     message:
-      "PPDA estimated from opponent passes / defensive actions (SportMonks proxy)",
+      "PPDA estimated from opponent passes / (tackles + interceptions + fouls) (SportMonks proxy)",
     observed: { team_sm_id: stats.team_sm_id, ppda: stats.ppda },
   });
 

@@ -601,6 +601,30 @@ async function main() {
     }
   }
 
+  // Keep team GK aligned with current keeper prevention ratings after smoothing.
+  {
+    const t0 = beginStep(
+      tracker,
+      "Refresh team goalkeeper ratings",
+      "Minutes-weighted starter/squad keeper ratings from goals vs expected"
+    );
+    const gkRefresh = await run(
+      "python3",
+      [
+        path.join(ROOT, "scripts/glpm_refresh_team_gk_from_players.py"),
+        "--season-id",
+        seasonId,
+      ],
+      true
+    );
+    if (gkRefresh.status !== 0) {
+      console.warn(gkRefresh.stderr || gkRefresh.stdout);
+      endStep(tracker, t0, "failed (non-fatal)");
+    } else {
+      endStep(tracker, t0);
+    }
+  }
+
   // ── Vs-style Layer-2 (CX insights) ──────────────────────────────────
   {
     const t0 = beginStep(

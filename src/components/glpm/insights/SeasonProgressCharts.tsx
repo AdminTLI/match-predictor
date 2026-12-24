@@ -181,7 +181,7 @@ export function SeasonProgressCharts({
           yLabel="League position (rank)"
         />
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 border-t border-glass-border pt-5 lg:border-t-0 lg:pt-0">
         <RankChart
           data={data}
           homeKey="homeXg"
@@ -192,7 +192,7 @@ export function SeasonProgressCharts({
           yLabel="xG table position (rank)"
         />
       </div>
-      <div className="min-w-0 lg:col-span-2">
+      <div className="min-w-0 border-t border-glass-border pt-5 lg:col-span-2">
         <PredictChartShell title="Momentum (rolling 5-match xG difference)">
         <PredictChartAxes xLabel="Game week" yLabel="xG difference (xG)">
         <div className="h-80">

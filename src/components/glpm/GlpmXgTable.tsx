@@ -6,6 +6,7 @@ import { Tooltip } from "@/components/ui/Tooltip";
 import type { GlpmXgTableRow } from "@/lib/glpm/xg-table";
 import { perGame } from "@/lib/glpm/xg-table";
 import { resolveTeamLogo } from "@/lib/data/team-logos";
+import { clubTeamPageHrefFromName } from "@/lib/glpm/team-slug";
 
 function fmt1(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "-";
@@ -705,7 +706,13 @@ export function GlpmXgTable({
                           {selectSlot + 1}
                         </span>
                       ) : null}
-                      {row.teamName}
+                      <Link
+                        href={clubTeamPageHrefFromName(row.teamName, seasonId)}
+                        className="hover:text-primary hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {row.teamName}
+                      </Link>
                     </span>
                   </td>
                   <td className={`${cellPad} tabular-nums text-muted`}>

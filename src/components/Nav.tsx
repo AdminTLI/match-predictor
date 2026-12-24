@@ -225,7 +225,10 @@ export function Nav() {
     }
   }
 
-  const accountActive = APP_ACCOUNT_LINKS.some((link) =>
+  const accountLinks = APP_ACCOUNT_LINKS.filter(
+    (link) => !link.adminOnly || isAdmin
+  );
+  const accountActive = accountLinks.some((link) =>
     linkActive(pathname, link.href)
   );
 
@@ -255,7 +258,7 @@ export function Nav() {
             aria-label="Settings"
             className="glass-surface site-nav-menu absolute right-0 top-full z-50 mt-2 rounded-2xl p-1.5 shadow-xl"
           >
-            {APP_ACCOUNT_LINKS.map((link) => {
+            {accountLinks.map((link) => {
               const active = linkActive(pathname, link.href);
               return (
                 <Link
@@ -652,7 +655,7 @@ export function Nav() {
                     <p className="px-4 pb-1 text-xs font-bold uppercase tracking-wide text-slate-500">
                       Settings
                     </p>
-                    {APP_ACCOUNT_LINKS.map((link) => {
+                    {accountLinks.map((link) => {
                       const active = linkActive(pathname, link.href);
                       return (
                         <Link

@@ -1,5 +1,5 @@
 /**
- * Hydrate a full GLPM-CX UI payload from same-day prediction history when present.
+ * Hydrate a full GLPM-CX UI payload from the latest current-version prediction history row.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -13,12 +13,6 @@ import {
 } from "@/lib/prediction/match-weather-timeline";
 
 type Client = SupabaseClient<Database>;
-
-function startOfUtcDayIso(d = new Date()): string {
-  return new Date(
-    Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
-  ).toISOString();
-}
 
 function isFullUiPayload(value: unknown): value is GlpmCxPredictPayload {
   if (!value || typeof value !== "object") return false;
@@ -35,7 +29,26 @@ function isFullUiPayload(value: unknown): value is GlpmCxPredictPayload {
   );
 }
 
-/** Latest same-day CX history row with a stored full UI payload for this fixture. */
+/** Hydrate only when this row is the latest current-version CX snapshot and stores a full UI payload. */
+export function canHydrateLatestCxUiPayload(row: {
+  model_version?: string | null;
+  breakdown?: unknown;
+}): boolean {
+  if (row.model_version != null && row.model_version !== CX_MODEL_VERSION) {
+    return false;
+  }
+  const breakdown =
+    row.breakdown && typeof row.breakdown === "object"
+      ? (row.breakdown as Record<string, unknown>)
+      : null;
+  const ui = breakdown?.uiPayload;
+  return isFullUiPayload(ui) && ui.cx.modelVersion === CX_MODEL_VERSION;
+}
+
+/**
+ * Latest current-version CX row for this fixture, but only when it stores a full
+ * UI payload. A newer lite snapshot must not fall back to an older Predict run.
+ */
 export async function loadSameDayCxUiPayload(
   client: Client,
   matchSmId: number
@@ -44,28 +57,25 @@ export async function loadSameDayCxUiPayload(
 
   const { data, error } = await client
     .from("glpm_cx_prediction_history")
-    .select("breakdown,executed_at")
+    .select("breakdown,executed_at,model_version")
     .eq("match_sm_id", matchSmId)
-    .gte("executed_at", startOfUtcDayIso())
+    .eq("model_version", CX_MODEL_VERSION)
     .order("executed_at", { ascending: false })
-    .limit(8);
+    .limit(1)
+    .maybeSingle();
 
-  if (error || !data?.length) return null;
+  if (error || !data || !canHydrateLatestCxUiPayload(data)) return null;
 
-  for (const row of data) {
-    const breakdown = row.breakdown as Record<string, unknown> | null;
-    const ui = breakdown?.uiPayload;
-    if (isFullUiPayload(ui) && ui.cx.modelVersion === CX_MODEL_VERSION) {
-      const hydrated: GlpmCxPredictPayload = {
-        ...ui,
-        predictionId: ui.predictionId ?? null,
-        executedAt: ui.executedAt ?? row.executed_at ?? new Date().toISOString(),
-      };
-      return attachWeatherTimeline(client, hydrated, matchSmId);
-    }
-  }
+  const breakdown = data.breakdown as Record<string, unknown> | null;
+  const ui = breakdown?.uiPayload;
+  if (!isFullUiPayload(ui)) return null;
 
-  return null;
+  const hydrated: GlpmCxPredictPayload = {
+    ...ui,
+    predictionId: ui.predictionId ?? null,
+    executedAt: ui.executedAt ?? data.executed_at ?? new Date().toISOString(),
+  };
+  return attachWeatherTimeline(client, hydrated, matchSmId);
 }
 
 async function attachWeatherTimeline(

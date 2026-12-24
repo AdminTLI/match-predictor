@@ -1,6 +1,6 @@
 /**
  * Plain-language glossary for GLPM Insights / Contextual Extension UI.
- * Every chart InfoTip should pull from here so copy stays consistent.
+ * Tips describe what a reader should notice. They do not describe calculations.
  */
 
 export type GlossaryEntry = {
@@ -8,192 +8,197 @@ export type GlossaryEntry = {
   label: string;
   /** What the chart shows */
   what: string;
-  /** How the number is collected or calculated */
+  /** How to read the chart */
   how: string;
-  /** Optional honesty note (proxies, sample size, etc.) */
+  /** Optional honesty note */
   caveat?: string;
 };
 
 export const GLPM_CX_GLOSSARY = {
   modelBadge: {
     label: "GLPM vs GLPM-CX",
-    what: "GLPM is the locked club model (ratings → xG → Dixon-Coles). GLPM-CX is a separate Contextual Extension that starts from that base and adjusts for rest, travel, weather, lineup, and recency form.",
-    how: "CX never retrains the seven rating engines or changes GLPM interaction weights. It multiplies base expected goals, then re-runs Dixon-Coles only.",
+    what: "GLPM is the club model. GLPM-CX starts from that view and then accounts for rest, travel, weather, lineup, and recent form.",
+    how: "Use Base to see the club model on its own. Use With context to see how the match setting changes the picture.",
   },
   homeAwayXg: {
     label: "Match overview",
-    what: "Win chance for home, draw, and away, with model fair odds under each outcome. The tiles are expected goals and fair home/away prices.",
-    how: "1X2 probabilities come from the Dixon-Coles score matrix. Fair odds = 1 / model probability. xG is the model projection of how many goals each side is expected to score. CX may then scale those λ values with context multipliers (including capped recency form).",
+    what: "Win chance for home, draw, and away, with the model's fair odds under each outcome. The tiles are expected goals and fair home and away prices.",
+    how: "A higher win chance means the model leans more toward that result. Fair odds are the prices that match those chances, with no bookmaker margin.",
     caveat:
-      "For 2025/26 SportMonks seasons, many training rows use shot-based xG proxies when provider xG is missing. Ratings still train, but treat absolute xG as an estimate.",
+      "Expected goals are an estimate of chance quality, not a promise of the score.",
   },
   winProbDonut: {
-    label: "Match winner probabilities (1X2)",
-    what: "Chance of home win, draw, or away win according to the selected model, shown as a bar.",
-    how: "Summed from the Dixon-Coles score probability matrix generated from home and away xG.",
+    label: "Match winner probabilities",
+    what: "Chance of a home win, draw, or away win.",
+    how: "The longer side of the bar is the result the model favours.",
   },
   fairOdds: {
     label: "Model fair odds",
-    what: "Decimal odds implied by the model probability with no bookmaker margin.",
-    how: "Fair odds = 1 / model probability. Compare with book prices to spot value.",
+    what: "Decimal odds that match the model chance, with no bookmaker margin.",
+    how: "A longer book price than the fair price is where the model sees more value.",
   },
   scoreHeatmap: {
     label: "Score probability matrix",
-    what: "Probability of each exact scoreline from 0-0 through 4-4. Cells with 5 or more goals are grouped as a remainder.",
-    how: "Dixon-Coles adjustment on independent Poisson goal counts from each side's xG. The engine still computes a larger grid internally so 1X2 and totals are not truncated.",
+    what: "Chance of each exact scoreline. The most likely scores are listed beside the grid.",
+    how: "A stronger cell is a more likely score. Read across for away goals and down for home goals.",
   },
   primaryRadar: {
-    label: "Primary rating radar (0–100)",
-    what: "Radar on the left, skill-by-skill numbers on the right so you can compare without hovering.",
-    how: "Attack, Defence, Goalkeeper, Build-up, Possession, Pressing, and Finishing are trained per season and calibrated to a 0–100 scale (center ~60).",
+    label: "Primary rating radar",
+    what: "A side-by-side view of each team's main ratings.",
+    how: "A shape that reaches further on an axis is stronger in that part of the game.",
   },
   domainBars: {
     label: "Domain breakdown",
-    what: "Attack, defence, and goalkeeper sub-skills on the 0-100 scale. Home is left, away is right.",
-    how: "Loaded from glpm_team_domain_ratings produced by the rating trainers. Display-only; not re-fit at predict time.",
+    what: "Attack, defence, and goalkeeper skills for each team. Home is on the left, away on the right.",
+    how: "A longer bar means that team is stronger in that skill.",
     caveat:
-      "A domain is hidden when every club is scored 100. That happens when the training feature had no variance. Progression/situational/protection now use SportMonks proxies (field-tilt composite, corners×0.035 or xGSP, opp shots-in-box rates) when Wyscout/Understat overlays are missing.",
+      "A skill is left out when the ratings do not separate the teams.",
   },
   componentGauge: {
     label: "Component ratings",
-    what: "Finer latent scores such as set-piece threat or box protection.",
-    how: "Stored in glpm_team_component_ratings from the same training pipelines as the primaries.",
+    what: "Finer team scores, such as set-piece threat or box protection.",
+    how: "Use them to see which parts of each side's game are stronger.",
   },
   setPieceGauge: {
     label: "Set-piece matchup",
     what: "How one side's set-piece attack compares with the other's set-piece defence.",
-    how: "Compares component ratings set_piece_threat vs set_piece_defence when both are available.",
+    how: "The cross figures show which side has the better set-piece matchup.",
     caveat:
-      "If every club lands on 100, the trainer had no set-piece signal. SportMonks now stores set_piece_xg from xGSP when present, else corners×0.035; Understat overlays still win when available.",
+      "If the ratings do not separate the teams, this section stays quiet.",
   },
   interactions: {
-    label: "Matchup interactions (Δ)",
-    what: "How each side’s strengths clash with the opponent’s weaknesses before goals are projected.",
-    how: "Fixed GLPM weights: Attack–Defence 40%, Finishing–GK 25%, Build-up–Pressing 20%, Possession–Pressing 15%.",
+    label: "Matchup interactions",
+    what: "Where one team's strength meets the other team's weakness.",
+    how: "The side named on each row is the one with the better matchup in that contest. A longer bar means a clearer edge.",
   },
   styleBadges: {
     label: "Tactical style labels",
-    what: "Descriptive style tags such as high press or low block.",
-    how: "Threshold rules on season averages (possession, PPDA, directness) from style snapshots or match stats.",
+    what: "Short labels for how a team tends to play, such as a high press or a low block.",
+    how: "Use the labels as a guide to the team's usual approach.",
     caveat:
-      "PPDA here is a SportMonks proxy (opponent passes divided by tackles, interceptions, and clearances), not Wyscout event PPDA.",
+      "Pressing here is read from match actions. A lower pressing figure means a more intense press.",
   },
   styleMatchup: {
     label: "Style confrontation",
-    what: "Season-average possession and pressing (PPDA) for each side.",
-    how: "Averages come from glpm_team_style_snapshots when present, otherwise season averages of possession_pct and ppda on glpm_match_team_stats.",
+    what: "Season-average possession and pressing for each side.",
+    how: "More possession means that side tends to have the ball more. A lower pressing figure means a more intense press.",
     caveat:
-      "PPDA here is a SportMonks proxy (opponent passes divided by tackles, interceptions, and clearances), not Wyscout event PPDA. Lower PPDA means a more intense press.",
+      "These are season habits, not a forecast of how this match will be played.",
   },
   vsStyleLift: {
     label: "Performance vs opponent style",
-    what: "How much more or less xG a team tends to create against a given opponent style.",
-    how: "Aggregated from glpm_match_vs_style rows (match xG tagged by opponent style labels).",
-    caveat: "Small sample sizes make lifts noisy. Proxy xG seasons need extra caution.",
+    what: "How each team's chance creation changes against a given opponent style. A positive figure means that team creates more than usual against that style. A negative figure means it creates less.",
+    how: "The style name is the opponent's style. n is the number of matches behind the figure.",
+    caveat: "A small number of matches can swing the figure. Treat it as a tendency, not a forecast for this match.",
+  },
+  seasonProgress: {
+    label: "Season progress",
+    what: "How each team's league position, expected-goals position, and recent chance difference have moved through the season.",
+    how: "A rising line on the rank charts means a better position. Momentum shows which side has been creating the clearer chances lately.",
   },
   overUnder: {
     label: "Over / Under goals",
-    what: "Probability that total goals land over or under each line.",
-    how: "Derived from the full score matrix for lines 0.5–4.5.",
+    what: "Chance that total goals land over or under each line.",
+    how: "Compare the over and under bars for the same line. The taller bar is the more likely side.",
   },
   btts: {
     label: "Both teams to score",
-    what: "Chance both sides score at least once.",
-    how: "Sum of matrix cells where home goals ≥ 1 and away goals ≥ 1.",
+    what: "Chance that both sides score, and the chance that one side or neither side scores.",
+    how: "The longer bar is the more likely outcome.",
   },
   asianHandicap: {
     label: "Asian handicap",
-    what: "Cover probabilities with Toto-style labels: home keeps the line, away shows the mirror (e.g. England -1.5 / Czechia +1.5).",
-    how: "Derived from the score matrix margins (including half and quarter lines). Presentation only - not a separate rating model.",
+    what: "Chance each side covers the handicap line. Home keeps the listed line, and away shows the opposite line.",
+    how: "Read each row as one line. The higher cover chance is the side the model favours on that line.",
   },
   europeanHandicap: {
-    label: "European handicap (3-way)",
-    what: "Toto-style Handicap Resultaat: each selection shows the team (or Draw) with that side's handicap, e.g. England -1.0 / Draw -1.0 / Czechia +1.0. Lines from -3 to -1 and +1 to +3 (no EH 0).",
-    how: "Internally the line is from the home perspective (margin = home goals - away goals + homeLine). Away is labeled with the mirrored sign. Positive margin is Home, zero is Draw, negative is Away. Same active score matrix as 1X2.",
+    label: "European handicap",
+    what: "Three-way handicap result: the home side, the draw, or the away side after the handicap is applied.",
+    how: "Each selection names the team or the draw with that handicap.",
   },
   goalRanges: {
     label: "Goal ranges",
-    what: "Match totals use 0-1 / 2-3 / 4-5 / 6+. Team markets use Toto bands 0, 1-2, 1-3, 2-3, 4+ (overlapping).",
-    how: "Sums of Dixon-Coles score-matrix cells whose goal count falls in each band. Same active markets block as O/U.",
+    what: "Chance that the match, or one team, lands in a band of goals.",
+    how: "Use the bands to see whether the model expects a low, medium, or high scoring outcome.",
   },
   doubleChance: {
     label: "Double chance",
-    what: "Three combined 1X2 bets: Home or Draw (1X), either team wins (12), and Draw or Away (X2). The 12 market is home or away - it wins unless the match is a draw.",
-    how: "Sums of the corresponding 1X2 outcomes from the score matrix.",
+    what: "Three combined results: home or draw, either team to win, and draw or away.",
+    how: "The longer bar is the more likely of those combined results. Either team to win misses only if the match is a draw.",
   },
   teamTotals: {
     label: "Team goal totals",
-    what: "Probability each team scores over/under a goal line.",
-    how: "Marginal sums of the score matrix for that side’s goals.",
+    what: "Chance that each team scores over or under a goal line.",
+    how: "Read each row as one line for the home side and the away side.",
   },
   valueEdge: {
-    label: "Expected value (+EV)",
-    what: "Whether a book price is longer than the model's fair odds, checked against this league's locked prediction history when a confidence layer exists.",
-    how: "Without history: edge = (model probability × book decimal odds) − 1. With Confidence / Stake / Action: hist edge and Kelly use the league's empirical hit rate in that model-% band; Bet only when Moderate/Strong history clears Kelly.",
+    label: "Value opportunities",
+    what: "Whether a book price is longer than the model's fair price, checked against this league's past prediction results when that history is available.",
+    how: "A positive edge means the book price is longer than the model thinks is fair. Confidence, stake, and action summarise how strongly the past results support that view.",
   },
   restCongestion: {
     label: "Rest days",
-    what: "How many days each team typically has between matches. Under 3 days is congestion; a 7-day gap is the baseline. Extra rest above 7 days does not increase xG.",
-    how: "For a real fixture, CX counts days since the last finished match. For a team-vs-team compare with no kickoff, rest is estimated from recent match spacing in the selected season so off-season gaps (80-120 days) are not treated as match rest.",
+    what: "How many days each team has had between matches.",
+    how: "Short rest can leave a side less fresh. A normal gap is the baseline, and extra rest does not keep adding to the outlook.",
   },
   travel: {
     label: "Travel distance",
-    what: "Approximate kilometres travelled to the venue.",
-    how: "Haversine distance between team/venue coordinates when available. Long trips apply a mild CX goals penalty.",
+    what: "How far the away side travels to the venue.",
+    how: "A long trip can take a little off the travelling side's outlook.",
   },
   altitude: {
     label: "Venue altitude",
-    what: "Club Predict does not apply altitude.",
-    how: "Club league Predict keeps altitude multipliers at 1 and does not show altitude. Venue altitude stays stored for national and World Cup products.",
+    what: "Club predictions do not change for altitude.",
+    how: "Altitude is left out of club league predictions.",
   },
   weather: {
     label: "Weather context",
-    what: "Forecast conditions at the home venue from kickoff through 2.5 hours later.",
-    how: "Stadium coordinates and the match window when a fixture exists. Hover a time on the forecast graph to see precipitation. Conditions are shown separately from the current CX weather multiplier, which stays unchanged until a chronological study.",
-    caveat: "Missing weather stays missing. Frozen GLPM predictions ignore weather.",
+    what: "Forecast conditions at the home venue around kickoff.",
+    how: "Hover a time on the forecast to see rain, temperature, and wind. The forecast is shown as match context.",
+    caveat: "If the forecast is missing, the page leaves weather blank.",
   },
   lineupImpact: {
     label: "Lineup availability impact",
-    what: "How the CX starting XI, including absences and likely replacements, nudges each side's expected goals.",
-    how: "CX uses the predicted XI until the official XI is confirmed, then the official XI. Custom XI edits stay on the pitch and do not change this multiplier. Player shot xG is minutes-weighted, shrunk toward position priors, and compared with the club's typical XI, including bench cameos. Missing preferred XI keeps the multiplier at 1.000.",
-    caveat: "The pitch may still show the next available XI when the preferred XI is missing.",
+    what: "How the starting eleven, including absences and likely replacements, changes each side's expected goals.",
+    how: "The pitch uses the predicted eleven until the official eleven is confirmed. Editing the pitch changes the view. The context figure follows the lineup used for the prediction.",
+    caveat: "If a preferred eleven is missing, the pitch can still show the next available players.",
   },
   xgWaterfall: {
-    label: "Base xG to CX-adjusted xG",
-    what: "Context multipliers (rest, travel, weather, lineup, form) scale base xG. 1.000 means that factor does not move the projection.",
-    how: "Starts from frozen GLPM xG, then multiplies rest, travel, and weather independently per side and mean-preserves totals. Lineup then scales λ from the player-xG residual, so absences can move Over/Under. Form then nudges λ from recent team xG for/against vs this pair (last 6 matches, capped ±7%), only when both sides have at least 3 samples. Typical dry PL compares with ~7 days rest, travel under 500 km, and no preferred XI stay at 1.000 on those factors; form can still move CX markets.",
+    label: "Base xG to context-adjusted xG",
+    what: "How rest, travel, weather, lineup, and recent form move each side's expected goals away from the base view.",
+    how: "A factor that stays level does not change the projection. A lower figure means that factor takes expected goals away. A higher figure means it adds expected goals.",
   },
   finishingDelta: {
-    label: "Finishing differential (Goals vs xG)",
-    what: "Season goals compared with season xG. Positive means the team scored more than the chances they created.",
-    how: "For Premier League 2025/26 this uses Understat season totals (goals and xG). Other seasons use match-level xG when it is not a shot-based proxy.",
+    label: "Finishing differential",
+    what: "Season goals compared with the chances the team created. Positive means the team scored more than those chances. Negative means it scored less.",
+    how: "Use it as a finishing tendency across the season, not as a rating of this match.",
     caveat:
-      "Shot-based proxy xG on glpm_match_team_stats is not used when Understat season xG is available. The Finishing radar axis is a separate trained rating.",
+      "The Finishing rating on the radar is a separate team rating.",
   },
   cornersCards: {
-    label: "Corners and cards (satellite)",
-    what: "Expected corners and bookings for the match.",
-    how: "Uses 2025/26 team rates until the current season has 20 finished matches (same n as Bayesian rating confidence). After that floor, empirical-Bayes shrinkage trains on current-season labeled corners/cards. Does not feed GLPM ratings.",
+    label: "Corners and cards",
+    what: "Expected corners and yellow cards for the match.",
+    how: "Home and away corners show which side is expected to win more corners.",
   },
   playerProps: {
-    label: "Player shots, xG, and xA props (satellite)",
-    what: "Simple shot, shot-on-target, xG, and xA lines for the outfield players in the starting XI.",
-    how: "Minutes-weighted rates from the stats season (prior season until 20 current-season results), limited to the XI used for this prediction. xA appears when stored player xA is available. Satellite only - not part of GLPM.",
+    label: "Player shots, xG, and xA",
+    what: "Shot, shot-on-target, expected-goal, and expected-assist lines for outfield players in the starting eleven.",
+    how: "These lines describe the players in the eleven used for this prediction.",
   },
   shotMarkets: {
-    label: "Match shots / SoT (satellite)",
-    what: "Expected total shots (Over/Under) and shots on target (Over only), with Poisson lines for book comparison.",
-    how: "Recent team rates from glpm_match_team_stats on the same stats season as corners/cards (prior season until 20 current-season finished matches). Satellite only - does not feed GLPM ratings.",
+    label: "Match shots and shots on target",
+    what: "Expected total shots and shots on target.",
+    how: "Use the lines to see whether the model expects a high or low shot count.",
   },
   seasonSim: {
-    label: "Season Monte Carlo outrights",
-    what: "Title, top-four, and relegation chances from simulating remaining fixtures.",
-    how: "Repeated draws of match outcomes from GLPM or CX 1X2 probabilities. Does not retrain ratings.",
+    label: "Season outlook",
+    what: "Title, top-four, and relegation chances from the remaining fixtures.",
+    how: "A higher chance means that outcome comes up more often across the remaining matches.",
   },
   proxyHonesty: {
-    label: "Data quality (2025/26)",
-    what: "Many SportMonks-only league runs lack provider xG and Wyscout PPDA.",
-    how: "Training fills shot-based xG proxies and defensive-action PPDA proxies, flagged in sync metadata. Insights prefer ratings over raw proxy volumes when explaining quality.",
+    label: "Data quality",
+    what: "Some seasons have less complete chance and pressing data.",
+    how: "When the richer event data is missing, the ratings still describe team strength, and the raw volumes need more caution.",
   },
 } as const satisfies Record<string, GlossaryEntry>;
 

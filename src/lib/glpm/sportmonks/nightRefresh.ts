@@ -268,6 +268,24 @@ export async function runGlpmNightRefresh(
 
       let seasonOk = true;
       if (!skipEngines) {
+        const gkStats = await runNpm(
+          "glpm:sm-backfill-gk",
+          [String(seasonId)],
+          cwd
+        );
+        trainLog.push({
+          seasonId,
+          script: "glpm:sm-backfill-gk",
+          ok: gkStats.status === 0,
+          detail:
+            gkStats.status === 0
+              ? undefined
+              : (gkStats.stderr || gkStats.stdout).slice(-500),
+        });
+        if (gkStats.status !== 0) {
+          notes.push(`FAILED glpm:sm-backfill-gk season ${seasonId}`);
+          continue;
+        }
         for (const script of TRAIN_SCRIPTS) {
           const out = await runNpm(script, ["--season-id", String(seasonId)], cwd);
           const ok = out.status === 0;
@@ -345,6 +363,21 @@ export async function runGlpmNightRefresh(
           notes.push(`Re-applied season A/D/FR overlay for season ${seasonId}`);
         }
       }
+
+      const gkRefresh = await runNpm(
+        "glpm:refresh-team-gk",
+        ["--season-id", String(seasonId)],
+        cwd
+      );
+      trainLog.push({
+        seasonId,
+        script: "glpm:refresh-team-gk",
+        ok: gkRefresh.status === 0,
+        detail:
+          gkRefresh.status === 0
+            ? undefined
+            : (gkRefresh.stderr || gkRefresh.stdout).slice(-500),
+      });
 
       seasonsTrained.push(seasonId);
     }

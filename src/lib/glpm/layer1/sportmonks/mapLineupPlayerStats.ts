@@ -24,7 +24,9 @@ const LINEUP_STAT = {
   GOALS_CONCEDED: 88,
 } as const;
 
-const GK_POSITION_IDS = new Set([24, 25]);
+/** SportMonks position_id 24 = goalkeeper. 25 is defender, not keeper. */
+const GK_POSITION_ID = 24;
+const OUTFIELD_POSITION_IDS = new Set([25, 26, 27]);
 /** Starting XI row in SportMonks lineups. */
 const LINEUP_STARTING = 11;
 
@@ -37,16 +39,20 @@ function lineupDetailValue(lineup: SmLineup, typeId: number): number | null {
 }
 
 export function isGoalkeeperLineup(lineup: SmLineup): boolean {
-  if (lineup.position_id != null && GK_POSITION_IDS.has(lineup.position_id)) return true;
-  if (lineup.type_id != null && GK_POSITION_IDS.has(lineup.type_id)) return true;
-  const saves = lineupDetailValue(lineup, SM_STAT_TYPE.SAVES);
-  if (saves != null && saves > 0) return true;
+  if (lineup.position_id === GK_POSITION_ID) return true;
+  // Never treat a known outfield position as keeper, even if a save-like stat leaked in.
+  if (lineup.position_id != null && OUTFIELD_POSITION_IDS.has(lineup.position_id)) {
+    return false;
+  }
+  if (lineup.formation_position === 1) return true;
   const posName = (
     lineup.position?.name ??
     lineup.player?.position?.name ??
     ""
   ).toLowerCase();
-  return posName.includes("goalkeeper") || posName === "gk";
+  if (posName.includes("goalkeeper") || posName === "gk") return true;
+  const saves = lineupDetailValue(lineup, SM_STAT_TYPE.SAVES);
+  return saves != null && saves > 0;
 }
 
 function findGkLineupForTeam(fixture: SmFixture, teamId: number): SmLineup | null {
@@ -54,7 +60,12 @@ function findGkLineupForTeam(fixture: SmFixture, teamId: number): SmLineup | nul
     (l) => l.team_id === teamId && isGoalkeeperLineup(l)
   );
   if (!gks.length) return null;
-  return gks.find((l) => l.type_id === LINEUP_STARTING) ?? gks[0] ?? null;
+  return (
+    gks.find((l) => l.type_id === LINEUP_STARTING) ??
+    gks.find((l) => l.formation_position === 1) ??
+    gks[0] ??
+    null
+  );
 }
 
 function currentGoals(scores: SmScore[] | undefined, participantId: number): number | null {
@@ -182,7 +193,41 @@ export async function upsertSportmonksGkStats(
     .upsert(rows, { onConflict: "match_sm_id,player_sm_id" });
   if (error) throw new Error(`upsert GK stats failed: ${error.message}`);
 
+  await unflagFalseGoalkeepers(supabase, fixture.id, rows.map((r) => r.player_sm_id));
+
   return { playerRows: rows.length };
+}
+
+/** Clear keeper flags left on outfield players by the old position_id=25 mapping. */
+export async function unflagFalseGoalkeepers(
+  supabase: Client,
+  matchSmId: number,
+  trueGkIds: Array<number | null | undefined>
+): Promise<number> {
+  const keep = new Set(
+    trueGkIds.filter((id): id is number => id != null && Number.isFinite(id))
+  );
+  if (!keep.size) return 0;
+
+  const { data, error } = await supabase
+    .from("glpm_match_player_stats")
+    .select("player_sm_id")
+    .eq("match_sm_id", matchSmId)
+    .eq("is_goalkeeper", true);
+  if (error) throw new Error(`load GK flags failed: ${error.message}`);
+
+  const stale = (data ?? [])
+    .map((r) => r.player_sm_id)
+    .filter((id) => !keep.has(id));
+  if (!stale.length) return 0;
+
+  const { error: updErr } = await supabase
+    .from("glpm_match_player_stats")
+    .update({ is_goalkeeper: false })
+    .eq("match_sm_id", matchSmId)
+    .in("player_sm_id", stale);
+  if (updErr) throw new Error(`unflag false GKs failed: ${updErr.message}`);
+  return stale.length;
 }
 
 /** Backward-compatible alias */
