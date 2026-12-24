@@ -17,7 +17,7 @@ import { chunkIds } from "@/lib/sportmonks/constants";
 type Client = SupabaseClient<Database>;
 
 export type LatestCxMarketRow = HubHistoryMarketRow & {
-  match_sm_id: number | string;
+  match_sm_id: number | string | null;
   executed_at?: string | null;
   model_version?: string | null;
 };

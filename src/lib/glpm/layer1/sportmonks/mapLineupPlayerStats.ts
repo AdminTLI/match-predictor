@@ -193,7 +193,7 @@ export async function upsertSportmonksGkStats(
     .upsert(rows, { onConflict: "match_sm_id,player_sm_id" });
   if (error) throw new Error(`upsert GK stats failed: ${error.message}`);
 
-  await unflagFalseGoalkeepers(supabase, fixture.id, rows.map((r) => r.player_sm_id));
+  await unflagFalseGoalkeepers(supabase, args.fixture.id, rows.map((r) => r.player_sm_id));
 
   return { playerRows: rows.length };
 }
