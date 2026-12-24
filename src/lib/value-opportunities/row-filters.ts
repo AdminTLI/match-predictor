@@ -87,11 +87,46 @@ export type FilterableValueRow = {
   action?: { action: ValueAction } | null;
 };
 
-function parseBound(raw: string): number | null {
-  const t = raw.trim();
-  if (!t) return null;
+/** Accept Dutch/EU commas and US dots in numeric filter fields. */
+export function parseLocaleNumber(raw: string): number | null {
+  const t = raw.trim().replace(",", ".");
+  if (!t || t === "-" || t === "." || t === "-.") return null;
   const n = Number(t);
   return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Keep in-progress decimal typing usable on phones that only offer a comma.
+ * Allows one separator and an optional leading minus.
+ */
+export function sanitizeDecimalInput(
+  raw: string,
+  opts?: { allowNegative?: boolean }
+): string {
+  const allowNegative = Boolean(opts?.allowNegative);
+  let rest = raw.replace(/\s/g, "");
+  let negative = false;
+  if (allowNegative && rest.startsWith("-")) {
+    negative = true;
+    rest = rest.slice(1);
+  }
+  let out = "";
+  let seenSep = false;
+  for (const ch of rest) {
+    if (ch >= "0" && ch <= "9") {
+      out += ch;
+      continue;
+    }
+    if ((ch === "." || ch === ",") && !seenSep) {
+      out += ch;
+      seenSep = true;
+    }
+  }
+  return `${negative ? "-" : ""}${out}`;
+}
+
+function parseBound(raw: string): number | null {
+  return parseLocaleNumber(raw);
 }
 
 function inRange(
@@ -143,8 +178,8 @@ export function modelOddsFromProb(modelProb: number): number | null {
 
 /** Parse filter bankroll; invalid / empty falls back to 100. */
 export function parseBankrollEuros(raw: string | undefined, fallback = 100): number {
-  const n = Number(String(raw ?? "").trim());
-  return Number.isFinite(n) && n > 0 ? n : fallback;
+  const n = parseLocaleNumber(String(raw ?? ""));
+  return n != null && n > 0 ? n : fallback;
 }
 
 /** AND across dimensions; OR within multi-select tiers/signals. */

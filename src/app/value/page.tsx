@@ -25,17 +25,33 @@ export const metadata: Metadata = {
 
 async function ValueBoardData() {
   const session = await getServerSession();
+  const lockedFeatures = featuresForTest("free");
   if (!session) {
-    return <ValueBoardClient initial={emptyValueBoardPayload()} />;
+    return (
+      <ValueBoardClient
+        initial={emptyValueBoardPayload()}
+        features={lockedFeatures}
+      />
+    );
   }
   const entitlements = await entitlementsForSession(session);
   if (!entitlements || entitlements.needsPlanSelection) {
-    return <ValueBoardClient initial={emptyValueBoardPayload()} />;
+    return (
+      <ValueBoardClient
+        initial={emptyValueBoardPayload()}
+        features={lockedFeatures}
+      />
+    );
   }
   const initial = await loadValueBoardCached({ windowHours: 168, bankroll: 100 });
   const features =
     entitlements.effectiveTier === "free" ? featuresForTest("pulse") : entitlements.features;
-  return <ValueBoardClient initial={redactValueBoardPayload(initial, features)} />;
+  return (
+    <ValueBoardClient
+      initial={redactValueBoardPayload(initial, features)}
+      features={features}
+    />
+  );
 }
 
 export default function ValueBoardPage() {

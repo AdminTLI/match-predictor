@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_VALUE_FILTERS,
   parseBankrollEuros,
+  parseLocaleNumber,
   rowMatchesFilters,
+  sanitizeDecimalInput,
   type ValueOpportunityFiltersState,
 } from "./row-filters";
 
@@ -74,6 +76,29 @@ describe("rowMatchesFilters", () => {
     expect(parseBankrollEuros("")).toBe(100);
     expect(parseBankrollEuros("0")).toBe(100);
     expect(parseBankrollEuros("abc")).toBe(100);
+    expect(parseBankrollEuros("100,5")).toBe(100.5);
+  });
+
+  it("filters by comma decimal odds", () => {
+    const filters: ValueOpportunityFiltersState = {
+      ...DEFAULT_VALUE_FILTERS,
+      modelOddsMin: "2,1",
+      modelOddsMax: "3,0",
+    };
+    // modelProb 0.5 → odds 2.0
+    expect(rowMatchesFilters(baseRow, filters)).toBe(false);
+    expect(rowMatchesFilters({ ...baseRow, modelProb: 0.4 }, filters)).toBe(
+      true
+    );
+  });
+
+  it("parses comma and dot decimals", () => {
+    expect(parseLocaleNumber("1,4")).toBe(1.4);
+    expect(parseLocaleNumber("1.4")).toBe(1.4);
+    expect(parseLocaleNumber("1,")).toBe(1);
+    expect(sanitizeDecimalInput("1,4")).toBe("1,4");
+    expect(sanitizeDecimalInput("1.4.2")).toBe("1.42");
+    expect(sanitizeDecimalInput("-3,5", { allowNegative: true })).toBe("-3,5");
   });
 
   it("filters by reliability score range", () => {

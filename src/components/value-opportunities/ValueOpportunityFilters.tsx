@@ -15,6 +15,7 @@ import {
 } from "@/lib/value-opportunities/value-action";
 import {
   DEFAULT_VALUE_FILTERS,
+  sanitizeDecimalInput,
   type HistEdgePreset,
   type ValueOpportunityFiltersState,
   type ValueSignalPreset,
@@ -79,8 +80,6 @@ function OddsBoundInputs({
   maxValue,
   onChange,
   min = 0,
-  max = 100,
-  step = 0.01,
 }: {
   label: string;
   minValue: string;
@@ -95,29 +94,35 @@ function OddsBoundInputs({
       <p className="type-meta font-semibold uppercase tracking-wide">{label}</p>
       <div className="flex items-center gap-1.5">
         <input
-          type="number"
+          type="text"
           inputMode="decimal"
-          min={min}
-          max={max}
-          step={step}
+          autoComplete="off"
           placeholder="Min"
           value={minValue}
           aria-label={`${label} minimum`}
           className="h-9 w-full min-w-0 rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums text-foreground placeholder:text-muted"
-          onChange={(e) => onChange(e.target.value, maxValue)}
+          onChange={(e) =>
+            onChange(
+              sanitizeDecimalInput(e.target.value, { allowNegative: min < 0 }),
+              maxValue
+            )
+          }
         />
         <span className="type-meta shrink-0">to</span>
         <input
-          type="number"
+          type="text"
           inputMode="decimal"
-          min={min}
-          max={max}
-          step={step}
+          autoComplete="off"
           placeholder="Max"
           value={maxValue}
           aria-label={`${label} maximum`}
           className="h-9 w-full min-w-0 rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums text-foreground placeholder:text-muted"
-          onChange={(e) => onChange(minValue, e.target.value)}
+          onChange={(e) =>
+            onChange(
+              minValue,
+              sanitizeDecimalInput(e.target.value, { allowNegative: min < 0 })
+            )
+          }
         />
       </div>
     </div>
@@ -338,15 +343,16 @@ export function ValueOpportunityFilters({
                   Bankroll (€)
                 </p>
                 <input
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min={1}
-                  step={1}
+                  autoComplete="off"
                   placeholder="100"
                   value={value.bankroll}
                   aria-label="Bankroll in euros for stake size"
                   className="h-9 w-full min-w-0 rounded-lg border border-glass-border bg-background px-2.5 text-sm tabular-nums text-foreground placeholder:text-muted"
-                  onChange={(e) => patch({ bankroll: e.target.value })}
+                  onChange={(e) =>
+                    patch({ bankroll: sanitizeDecimalInput(e.target.value) })
+                  }
                 />
                 <p className="type-meta text-muted">Stake follows the suggested share of bankroll</p>
               </div>

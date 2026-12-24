@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { UnlockOverlay } from "@/components/billing/UpgradePrompt";
-import { useBillingMe } from "@/components/billing/useBillingMe";
+import type { EntitlementFeatures } from "@/lib/billing/types";
 import {
   ValueOpportunityFilters,
 } from "@/components/value-opportunities/ValueOpportunityFilters";
@@ -267,8 +267,13 @@ const BOARD_DEFAULT_FILTERS: ValueOpportunityFiltersState = {
 
 export function ValueBoardClient({
   initial,
+  features,
 }: {
   initial: ValueBoardPayload;
+  features: Pick<
+    EntitlementFeatures,
+    "allowValueBoardFull" | "allowOverallReliability" | "allowPortfolio"
+  >;
 }) {
   const [payload, setPayload] = useState(initial);
   const [loading, setLoading] = useState(false);
@@ -282,11 +287,11 @@ export function ValueBoardClient({
   const [layout, setLayout] = useState<"ssr" | "mobile" | "desktop">("ssr");
   const [searchTokens, setSearchTokens] = useState<BoardSearchToken[]>([]);
   const portfolio = usePortfolioOptional();
-  const { data: billing } = useBillingMe();
-  const allowFull = Boolean(billing?.features.allowValueBoardFull);
-  const allowScores = Boolean(billing?.features.allowOverallReliability);
-  const allowPortfolio = Boolean(billing?.features.allowPortfolio);
-  // Keep locked columns blurred until billing confirms a full plan.
+  // Use the same server entitlements that redacted this payload. Waiting on
+  // /api/billing/me left admin and Oracle boards locked on first paint.
+  const allowFull = Boolean(features.allowValueBoardFull);
+  const allowScores = Boolean(features.allowOverallReliability);
+  const allowPortfolio = Boolean(features.allowPortfolio);
   const lockMetrics = !allowFull;
   const lockScores = !allowScores;
 
