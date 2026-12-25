@@ -199,8 +199,8 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "Do you offer annual pricing?",
     plain:
-      "Approved testers use the beta at no charge. Monthly and annual prices will be published after beta.",
-    a: "Approved testers use the beta at no charge. Pulse, Edge, and Oracle are listed on the pricing page. Monthly and annual prices will be published after beta.",
+      "Beta accounts use the product at no charge. Monthly and annual prices will be published after beta.",
+    a: "Beta accounts use the product at no charge. Pulse, Edge, and Oracle are listed on the pricing page. Monthly and annual prices will be published after beta.",
   },
   {
     q: "How do cancellation and the 14-day withdrawal right work?",
@@ -211,25 +211,21 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "Do you offer an intro offer?",
     plain:
-      "The beta is free for approved testers. There is no paid intro during beta. Request an invite at /beta.",
-    a: "The beta is free for approved testers. There is no paid intro during beta. Request an invite on the Join Beta page. We review applications and email selected testers.",
+      "The beta is free. There is no paid intro during beta. Join at /beta, then finish setup from the email we send.",
+    a: "The beta is free. There is no paid intro during beta. Join on the Join Beta page, open the email link, and finish creating your account.",
   },
   {
     q: "How does beta access work?",
     plain:
-      "Request a beta invite at /beta. Approved testers use the product at no charge. We review applications. Sending the form does not create an account.",
+      "Join at /beta. We email a link to finish creating your username and password. Beta accounts use the product at no charge.",
     a: (
       <>
-        Request an invite on the{" "}
+        Start on the{" "}
         <Link href="/beta" className="font-semibold text-primary underline">
           Join Beta
         </Link>{" "}
-        page. Approved testers use the product at no charge. We review applications and email
-        selected testers. Sending the form does not create an account. Only invited users can{" "}
-        <Link href="/login" className="font-semibold text-primary underline">
-          sign in
-        </Link>
-        .
+        page. We email a link so you can finish creating your username and password. Beta accounts
+        use the product at no charge. After setup you are signed in and can open the app.
       </>
     ),
   },

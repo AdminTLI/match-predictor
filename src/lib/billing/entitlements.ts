@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   ACTIVE_SUBSCRIPTION_STATUSES,
+  BETA_PRODUCT_ACCESS_OPEN,
   INTRO_ACCESS_DAYS,
 } from "@/lib/billing/config";
 import {
@@ -50,6 +51,27 @@ export async function getUserEntitlements(
 
   // Admins bypass paid gates for operations.
   if (role === "admin") {
+    return {
+      userId,
+      role,
+      effectiveTier: "oracle",
+      planTier: "oracle",
+      billingInterval: null,
+      subscriptionStatus: "active",
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+      introOfferUsed: true,
+      introActive: false,
+      introEndsAt: null,
+      introDaysLeft: null,
+      needsPlanSelection: false,
+      stripeCustomerId: null,
+      ctaHint: "manage",
+      features: featuresForTest("oracle"),
+    };
+  }
+
+  if (BETA_PRODUCT_ACCESS_OPEN) {
     return {
       userId,
       role,

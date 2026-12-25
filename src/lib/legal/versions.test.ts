@@ -11,7 +11,7 @@ import {
 describe("legal versions", () => {
   it("exposes dated document versions", () => {
     expect(TERMS_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(PRIVACY_VERSION).toBe(TERMS_VERSION);
+    expect(PRIVACY_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(DISCLAIMER_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(COOKIES_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(currentLegalVersions().termsVersion).toBe(TERMS_VERSION);

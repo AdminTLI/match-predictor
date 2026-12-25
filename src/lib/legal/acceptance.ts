@@ -4,6 +4,7 @@ import { currentLegalVersions, TERMS_VERSION } from "@/lib/legal/versions";
 
 export type LegalAcceptanceEvent =
   | "beta_apply"
+  | "signup"
   | "first_login"
   | "reaccept"
   | "checkout";
@@ -64,7 +65,7 @@ export async function hasCurrentTermsAcceptance(opts: {
     .from("legal_acceptances")
     .select("id")
     .eq("terms_version", TERMS_VERSION)
-    .in("event_type", ["first_login", "reaccept", "checkout"])
+    .in("event_type", ["signup", "first_login", "reaccept", "checkout"])
     .limit(1);
 
   if (opts.userId) {

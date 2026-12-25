@@ -11,6 +11,7 @@ import {
 import { getStripe } from "@/lib/billing/stripe";
 import type { PaidPlanTier } from "@/lib/billing/types";
 import { ensureAnnualThenMonthlySchedule } from "@/lib/billing/annual-schedule";
+import { sendCheckoutReceipt } from "@/lib/email/messages";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function db(client: SupabaseClient): any {
@@ -236,6 +237,12 @@ export async function fulfillIntroCheckout(
     stripeCustomerId: customerId,
     email,
     introEndsAt: introEndsAtFromNow(),
+  });
+
+  await sendCheckoutReceipt({
+    client,
+    session,
+    planName: "Intro Access",
   });
 }
 

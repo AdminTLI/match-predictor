@@ -54,8 +54,7 @@ export default function AboutPage() {
           financial advice.
         </p>
         <p>
-          Access is beta-gated. You request an invite, we review, and invited testers can sign in.
-          This is not open registration, and sending the beta form does not create an account.
+          Access is in beta. Join on the beta form, finish setup from the email we send, then open the app. Beta access is free.
         </p>
         <p>
           Operator: {legalIdentityLine()}. Contact{" "}

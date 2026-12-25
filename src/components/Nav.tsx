@@ -79,7 +79,8 @@ export function Nav() {
   const linksMeasureRef = useRef<HTMLDivElement>(null);
   const actionsMeasureRef = useRef<HTMLDivElement>(null);
   const marketing = isMarketingPath(pathname);
-  const minimalAuthChrome = pathname === "/login" || pathname === "/signup" || pathname === "/beta";
+  const minimalAuthChrome =
+    pathname === "/login" || pathname === "/signup" || pathname === "/beta" || pathname.startsWith("/beta/");
 
   useEffect(() => {
     setMenuOpen(false);

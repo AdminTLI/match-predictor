@@ -65,11 +65,10 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
 
     setStatus("loading");
     try {
-      const response = await fetch("/api/waitlist", {
+      const response = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          source: "signup",
           username,
           fullName,
           email,
@@ -103,8 +102,8 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
         <h2 className="text-2xl font-bold text-foreground">Account created</h2>
         <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           You can sign in now with the username and password you created for{" "}
-          <span className="font-semibold text-foreground">{email}</span>. Choose your plan on
-          this form - start the €1 / 14-day intro from Billing after you sign in.
+          <span className="font-semibold text-foreground">{email}</span>. Beta access is free.
+          Sign in to open the research tools.
         </p>
         <p className="text-sm text-muted">
           <Link href="/login" className="font-semibold text-primary hover:underline">
@@ -123,7 +122,7 @@ export function SignupForm({ defaultPlan = "edge" }: SignupFormProps) {
       <div>
         <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Create your account</h1>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-          Pick a tier, create credentials, and sign in right away. No waitlist.
+          Create a beta account and sign in right away. Access is free during beta.
         </p>
       </div>
 

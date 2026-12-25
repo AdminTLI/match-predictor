@@ -6,7 +6,7 @@ import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
   title: "Pricing - Pulse, Edge, and Oracle plans",
-  description: `${BRAND_NAME} beta is free for approved testers. Pulse, Edge, and Oracle tiers are listed here. Prices will be published after beta.`,
+  description: `${BRAND_NAME} beta is free. Join the beta, finish setup from email, then open the app. Pulse, Edge, and Oracle tiers are listed here. Prices will be published after beta.`,
   path: "/pricing",
 });
 
@@ -23,7 +23,7 @@ export default function PricingPage() {
           Free in beta
         </h1>
         <p className="mt-3 text-base text-slate-600 dark:text-slate-400 sm:text-lg">
-          Approved testers get access at no charge. Pulse, Edge, and Oracle stay listed below.
+          Join the beta and get access at no charge. Pulse, Edge, and Oracle stay listed below.
           Prices will be published after beta.
         </p>
         <Link
@@ -33,8 +33,7 @@ export default function PricingPage() {
           Join Beta
         </Link>
         <p className="mt-3 text-xs text-muted">
-          Request an invite. Sending the form does not create an account. We review applications
-          and email selected testers.
+          Finish setup from the email we send. Beta access is free.
         </p>
       </section>
 

@@ -11,6 +11,11 @@ import {
   clientIpFromRequest,
 } from "@/lib/auth/rate-limit";
 import {
+  findApplicationByEmail,
+  issueCompletionInvite,
+  lookupAccountByEmail,
+} from "@/lib/auth/beta-completion";
+import {
   isBetaHoneypotTriggered,
   parseBetaApplication,
 } from "@/lib/marketing/beta";
@@ -23,15 +28,20 @@ export const runtime = "nodejs";
 async function insertBetaApplication(
   client: SupabaseClient,
   row: Record<string, unknown>
-): Promise<{ error: { message: string; code?: string } | null }> {
+): Promise<{ data: { id: string } | null; error: { message: string; code?: string } | null }> {
   const untyped = client as unknown as {
     from: (table: string) => {
-      insert: (
-        values: Record<string, unknown>
-      ) => PromiseLike<{ error: { message: string; code?: string } | null }>;
+      insert: (values: Record<string, unknown>) => {
+        select: (columns: string) => {
+          maybeSingle: () => PromiseLike<{
+            data: { id: string } | null;
+            error: { message: string; code?: string } | null;
+          }>;
+        };
+      };
     };
   };
-  return untyped.from("beta_applications").insert(row);
+  return untyped.from("beta_applications").insert(row).select("id").maybeSingle();
 }
 
 export async function POST(request: Request) {
@@ -85,13 +95,36 @@ export async function POST(request: Request) {
   const client = tryCreateServiceClient();
   if (!client) {
     return NextResponse.json(
-      { error: "Beta requests are temporarily unavailable. Please try again later." },
+      { error: "Beta registration is temporarily unavailable. Please try again later." },
       { status: 503 }
     );
   }
 
   const { data } = parsed;
-  const { error } = await insertBetaApplication(client, {
+  const existingAccount = await lookupAccountByEmail(data.email, client);
+  if (existingAccount) {
+    return NextResponse.json({ ok: true, alreadyJoined: true, accountExists: true });
+  }
+
+  const existingApplication = await findApplicationByEmail(data.email, client);
+  if (existingApplication) {
+    if (existingApplication.status === "completed" || existingApplication.beta_access_id) {
+      return NextResponse.json({ ok: true, alreadyJoined: true, accountExists: true });
+    }
+    if (existingApplication.status === "declined" || existingApplication.status === "withdrawn") {
+      return NextResponse.json(
+        { error: "This beta request is no longer open. Contact support if you need help." },
+        { status: 403 }
+      );
+    }
+    const resent = await issueCompletionInvite({ application: existingApplication, client });
+    if (!resent.ok) {
+      return NextResponse.json({ error: resent.error }, { status: 503 });
+    }
+    return NextResponse.json({ ok: true, alreadyJoined: true, resent: true });
+  }
+
+  const inserted = await insertBetaApplication(client, {
     email: data.email,
     preferred_name: data.preferredName,
     primary_platform: data.primaryPlatform,
@@ -117,11 +150,19 @@ export async function POST(request: Request) {
     status: "pending",
   });
 
-  if (error) {
-    if (error.code === "23505" || /duplicate|unique/i.test(error.message)) {
+  if (inserted.error) {
+    if (inserted.error.code === "23505" || /duplicate|unique/i.test(inserted.error.message)) {
+      const raced = await findApplicationByEmail(data.email, client);
+      if (raced) {
+        const resent = await issueCompletionInvite({ application: raced, client });
+        if (!resent.ok) {
+          return NextResponse.json({ error: resent.error }, { status: 503 });
+        }
+        return NextResponse.json({ ok: true, alreadyJoined: true, resent: true });
+      }
       return NextResponse.json({ ok: true, alreadyJoined: true });
     }
-    console.error("[beta] insert failed", error.message);
+    console.error("[beta] insert failed", inserted.error.message);
     return NextResponse.json(
       { error: "Unable to save your beta request. Please try again." },
       { status: 500 }
@@ -139,6 +180,35 @@ export async function POST(request: Request) {
       { error: "Unable to record Terms acceptance. Please try again." },
       { status: 503 }
     );
+  }
+
+  const applicationId = inserted.data?.id;
+  if (!applicationId) {
+    const created = await findApplicationByEmail(data.email, client);
+    if (!created) {
+      return NextResponse.json(
+        { error: "Unable to save your beta request. Please try again." },
+        { status: 500 }
+      );
+    }
+    const invited = await issueCompletionInvite({ application: created, client });
+    if (!invited.ok) {
+      return NextResponse.json({ error: invited.error }, { status: 503 });
+    }
+    return NextResponse.json({ ok: true, alreadyJoined: false });
+  }
+
+  const invited = await issueCompletionInvite({
+    application: {
+      id: applicationId,
+      email: data.email,
+      preferred_name: data.preferredName,
+      status: "pending",
+    },
+    client,
+  });
+  if (!invited.ok) {
+    return NextResponse.json({ error: invited.error }, { status: 503 });
   }
 
   return NextResponse.json({ ok: true, alreadyJoined: false });

@@ -3,6 +3,9 @@ import type { BillingInterval, PaidPlanTier } from "@/lib/billing/types";
 /** Paid intro access window after the €1 Checkout payment. */
 export const INTRO_ACCESS_DAYS = 14;
 
+/** During beta, accepted accounts can use the product without a paid plan. */
+export const BETA_PRODUCT_ACCESS_OPEN = true;
+
 /** Show pre-expiry banner within this many days of intro end. */
 export const INTRO_EXPIRY_BANNER_DAYS = 2;
 

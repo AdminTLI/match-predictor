@@ -34,14 +34,15 @@ export function isMarketingPath(pathname: string): boolean {
   if (
     pathname.startsWith("/guides/") ||
     pathname.startsWith("/tools/") ||
-    pathname.startsWith("/leagues/")
+    pathname.startsWith("/leagues/") ||
+    pathname.startsWith("/beta")
   ) {
     return true;
   }
   return false;
 }
 
-/** Indexable marketing URLs for sitemap (excludes login and legacy signup). */
+/** Indexable marketing URLs for sitemap (excludes login). */
 export function getIndexableMarketingPaths(): string[] {
   const paths = [
     "/",

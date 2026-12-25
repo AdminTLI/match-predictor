@@ -23,7 +23,7 @@ export default function LoginPage() {
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Sign in to open the app home, League Hub, Portfolio, and prediction tools. New here?
-            Request a beta invite. This is not open registration.
+            Join the beta, finish setup from the email we send, then open the app.
           </p>
           <ul className="mt-8 space-y-3 text-sm text-slate-700 dark:text-slate-300">
             <li className="flex gap-2">

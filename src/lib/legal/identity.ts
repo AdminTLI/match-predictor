@@ -9,7 +9,7 @@ export const LEGAL_COUNTRY = "The Netherlands";
 
 export const LEGAL_ADDRESS_LINE = "Breda, The Netherlands";
 
-export const LEGAL_CONTACT_EMAIL = "beyond.xg.support@gmail.com";
+export const LEGAL_CONTACT_EMAIL = "support@beyondxg.com";
 
 export const LEGAL_PRIVACY_EMAIL = LEGAL_CONTACT_EMAIL;
 

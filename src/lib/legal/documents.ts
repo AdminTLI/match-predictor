@@ -46,7 +46,7 @@ export const TERMS_DOCUMENT: LegalDocument = {
     },
     {
       type: "p",
-      text: "You accept these Terms by ticking the unchecked agreement box on the beta form, on first sign-in, or at checkout, and by downloading or printing a copy for your records. Browsing public pages alone does not create a paid contract. If you do not agree, do not request access, sign in, or pay.",
+      text: "You accept these Terms by ticking the unchecked agreement box on the beta form, when you finish creating an account, on first sign-in, or at checkout, and by downloading or printing a copy for your records. Browsing public pages alone does not create a paid contract. If you do not agree, do not join the beta, create an account, sign in, or pay.",
     },
     { type: "h2", text: "1. Who we are and what the Service is" },
     {
@@ -72,7 +72,7 @@ export const TERMS_DOCUMENT: LegalDocument = {
     {
       type: "ul",
       items: [
-        "Access is beta-gated. Sending the beta form does not create an account or guarantee an invite.",
+        "Access is in beta. You start on the beta form, then finish creating a username and password from the email we send. After that, beta access opens. Beta access is free.",
         "The Service is provided as-is and as-available during beta. We may modify models, reset or migrate databases, change coverage, change pricing for future periods, or end beta access at any time, without compensation, except where mandatory law requires otherwise.",
         "You must keep login credentials confidential. You may not share an account.",
         "A personal account may be used on at most 2 devices at the same time. A third sign-in ends the oldest session.",
@@ -183,8 +183,9 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
     {
       type: "ul",
       items: [
-        "Beta request details: email, optional name or handle, country, research profile answers, 18+ confirmation, Terms acceptance, privacy acknowledgement, and optional marketing preference.",
-        "Account details for invited users: username, email, password hash, role, and legal-acceptance records.",
+        "Beta registration details: email, optional name or handle, country, research profile answers, 18+ confirmation, Terms acceptance, privacy acknowledgement, optional marketing preference, and a one-time completion token sent by email.",
+        "Account details: username, email, password hash, name, optional phone, country, preferred plan, role, marketing preference, and legal-acceptance records.",
+        "Earlier waitlist details, where those were collected: email, optional name, preferred plan, and marketing preference.",
         "Billing records if you pay: Stripe customer and subscription identifiers, plan, invoices, and intro-abuse signals such as a payment-method fingerprint and a normalised email.",
         "Technical and security data: IP address, user agent, session cookie, session records, device or browser details, API usage logs, hashed network signals used for abuse prevention, and acceptance timestamps.",
         "Product data you create: follows, portfolio notes, and prediction history inside your account.",
@@ -199,8 +200,8 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       rows: [
         [
           "Beta email and required confirmations",
-          "Review invite requests and send invite or onboarding messages",
-          "Pre-contractual steps and legitimate interest in running a closed beta",
+          "Start registration, send the completion email, and create the beta account",
+          "Contract and pre-contractual steps",
         ],
         [
           "Optional beta profile answers",
@@ -209,7 +210,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         ],
         [
           "Account email, username, password hash",
-          "Provide the invited Service and authenticate sign-in",
+          "Provide the Service and authenticate sign-in",
           "Contract",
         ],
         [
@@ -260,13 +261,14 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         "Supabase: database, storage, and related backend services.",
         "GitHub: source control and CI/CD, which can process operational metadata.",
         "Stripe: payment processing, invoices, and the customer billing portal.",
+        "Resend: transactional email such as account-completion links, welcome messages, receipts, and support mail at support@beyondxg.com.",
         "Google Search Console: search-performance reporting for the public marketing site. It does not receive your account password.",
         "Football, odds, and weather providers listed on the Sources page. They supply match data. We do not send them your password.",
       ],
     },
     {
       type: "p",
-      text: "We may disclose data if the law requires it. We do not currently use a separate email-marketing platform. If we add one, we will update this policy first.",
+      text: "We may disclose data if the law requires it. Marketing mail is sent only to people who opted in. If we add another email-marketing platform, we will update this policy first.",
     },
     { type: "h2", text: "4. International transfers" },
     {
@@ -278,7 +280,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
       type: "ul",
       items: [
         "Active account data: kept while the account is active, then deleted or anonymised after closure unless a longer period is required for a legal claim or tax rule.",
-        "Beta waitlist or invite leads: kept for the closed-beta programme, then deleted or anonymised after 12 months of inactivity, or sooner on request where we have no overriding legal need.",
+        "Beta registration records that never become an account, and earlier waitlist leads: kept for the beta programme, then deleted or anonymised after 12 months of inactivity, or sooner on request where we have no overriding legal need.",
         "Legal-acceptance logs: kept for as long as needed to prove contract formation, typically the life of the account plus a limitation period.",
         "Financial and invoice records: kept for 7 years under Dutch tax law.",
         "Intro-offer anti-abuse records: kept for up to about 3 years after redemption or account closure so the same payment identity cannot repeatedly claim the intro.",
@@ -288,7 +290,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
     { type: "h2", text: "6. Cookies and similar storage" },
     {
       type: "p",
-      text: "We use a strictly necessary httpOnly session cookie (mp_session) to keep invited users signed in. Theme preference is stored in localStorage on your device. We do not load marketing cookies, advertising pixels, or analytics scripts. See the Cookie notice for details.",
+      text: "We use a strictly necessary httpOnly session cookie (mp_session) to keep signed-in users signed in. Theme preference is stored in localStorage on your device. We do not load marketing cookies, advertising pixels, or analytics scripts. See the Cookie notice for details.",
     },
     { type: "h2", text: "7. Automated processing and AI-assisted text" },
     {
@@ -383,7 +385,7 @@ export const COOKIES_DOCUMENT: LegalDocument = {
       type: "ul",
       items: [
         "Name: mp_session",
-        "Purpose: keep an invited user signed in after login, and enforce the 2-device session limit",
+        "Purpose: keep a signed-in user signed in after login, and enforce the 2-device session limit",
         "Type: httpOnly, first-party, SameSite=Lax",
         "Duration: 7 days, until logout, or until the session is revoked",
         "Legal basis: necessary to provide the requested signed-in Service",

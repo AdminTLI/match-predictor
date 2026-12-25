@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { isAppUserRole, normalizeAppUserRole, type AppUserRole } from "@/lib/auth/roles";
+import { sendWelcomeEmail } from "@/lib/email/messages";
 
 export type BetaAccessStatus = "pending" | "accepted" | "rejected";
 
@@ -98,6 +99,7 @@ export async function createBetaAccess(
     accept_privacy: input.acceptPrivacy ?? null,
     accept_disclaimer: input.acceptDisclaimer ?? null,
     source: source.slice(0, 40),
+    accepted_at: (input.status ?? "accepted") === "accepted" ? new Date().toISOString() : null,
   };
 
   // role column is optional until migration 20261205005700_beta_access_role is applied.
@@ -109,6 +111,10 @@ export async function createBetaAccess(
       delete row.role;
       const retry = await betaTable(client).insert(row);
       if (!retry.error) {
+        await sendWelcomeEmail({
+          email: input.email,
+          name: input.fullName || input.username,
+        });
         return { ok: true };
       }
       if (retry.error.code === "23505" || /duplicate|unique/i.test(retry.error.message)) {
@@ -123,6 +129,10 @@ export async function createBetaAccess(
     console.error("[beta_access] insert failed", error.message);
     return { ok: false, error: "Unable to create account. Please try again." };
   }
+  await sendWelcomeEmail({
+    email: input.email,
+    name: input.fullName || input.username,
+  });
   return { ok: true };
 }
 

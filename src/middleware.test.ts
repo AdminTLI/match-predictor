@@ -36,8 +36,12 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/.well-known/security.txt")).toBe(true);
     expect(isPublicPath("/api/glpm/live-scores")).toBe(true);
     expect(isPublicPath("/beta")).toBe(true);
+    expect(isPublicPath("/beta/complete")).toBe(true);
+    expect(isPublicPath("/signup")).toBe(true);
     expect(isPublicPath("/api/waitlist")).toBe(true);
     expect(isPublicPath("/api/beta")).toBe(true);
+    expect(isPublicPath("/api/beta/complete")).toBe(true);
+    expect(isPublicPath("/api/signup")).toBe(true);
     expect(isPublicPath("/cookies")).toBe(true);
     expect(isPublicPath("/legal/download/terms")).toBe(true);
     expect(isPublicPath("/api/webhooks/stripe")).toBe(true);

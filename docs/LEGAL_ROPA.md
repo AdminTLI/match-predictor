@@ -1,25 +1,25 @@
 # Register of Processing Activities (internal)
 
 Controller: BeyondxG, KvK 97573337, Breda, The Netherlands.
-Privacy contact: beyond.xg.support@gmail.com
+Privacy contact: support@beyondxg.com
 
 This register is an internal working document. It is not a public page.
 
-## 1. Beta invite requests
+## 1. Beta registration and waitlist leads
 
-- Data: email, optional profile answers, 18+ confirmation, Terms/privacy acknowledgements, optional marketing opt-in, IP and user agent in the acceptance log.
-- Purpose: review closed-beta requests and send invite/onboarding messages.
+- Data: email, optional profile answers, 18+ confirmation, Terms/privacy acknowledgements, optional marketing opt-in, hashed completion token, IP and user agent in the acceptance log.
+- Purpose: start beta registration, email a completion link, retain unfinished registrations, and honour deletion requests.
 - Basis: pre-contractual steps; legitimate interest; consent for marketing.
 - Retention: 12 months of inactivity, then delete or anonymise.
-- Recipients: Supabase.
+- Recipients: Supabase, Resend.
 
-## 2. Invited accounts
+## 2. Beta accounts
 
-- Data: username, email, password hash, role, legal-acceptance records.
-- Purpose: provide the Service and prove Terms acceptance.
+- Data: username, email, password hash, name, optional phone, country, preferred plan, role, marketing preference, legal-acceptance records.
+- Purpose: create the account, provide the Service, send welcome mail, and prove Terms acceptance.
 - Basis: contract; legal obligation / legitimate interest for acceptance logs.
 - Retention: while the account is active, then delete or anonymise unless a claim or tax rule requires longer.
-- Recipients: Supabase, Vercel.
+- Recipients: Supabase, Vercel, Resend.
 
 ## 3. Billing
 
@@ -27,7 +27,7 @@ This register is an internal working document. It is not a public page.
 - Purpose: take payment, prevent intro abuse, keep tax records.
 - Basis: contract; legal obligation.
 - Retention: invoices 7 years; intro-abuse records up to about 3 years.
-- Recipients: Stripe, Supabase.
+- Recipients: Stripe, Supabase, Resend.
 
 ## 4. Product use
 
@@ -69,4 +69,4 @@ This register is an internal working document. It is not a public page.
 
 ## Transfers
 
-Vercel, GitHub, Stripe, Google, and possibly Supabase may process data outside the EEA. Use the EU-US Data Privacy Framework where the vendor is certified, otherwise Standard Contractual Clauses, plus a signed DPA.
+Vercel, GitHub, Stripe, Resend, Google, and possibly Supabase may process data outside the EEA. Use the EU-US Data Privacy Framework where the vendor is certified, otherwise Standard Contractual Clauses, plus a signed DPA.

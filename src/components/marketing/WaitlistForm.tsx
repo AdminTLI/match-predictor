@@ -45,7 +45,7 @@ export function WaitlistForm({
         return;
       }
       setStatus("success");
-      setMessage("Thanks - we recorded your interest. Request a beta invite when you are ready.");
+      setMessage("Thanks - we recorded your interest. Join the beta when you are ready.");
       setEmail("");
       setName("");
     } catch {

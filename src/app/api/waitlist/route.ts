@@ -78,7 +78,7 @@ export async function POST(request: Request) {
   if (source === "signup") {
     return NextResponse.json(
       {
-        error: "Public account creation is closed. Request a beta invite at /beta.",
+        error: "Public account creation starts at /beta. We will email you a link to finish registration.",
       },
       { status: 403 }
     );

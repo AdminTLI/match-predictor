@@ -26,7 +26,7 @@ type PricingCardsProps = {
 
 export function PricingCards({
   selectedPlan,
-  ctaHref = (planId, billing) => `/beta?plan=${planId}&billing=${billing}`,
+  ctaHref = () => "/beta",
   showBillingToggle = true,
   defaultBilling = "monthly",
   onPlanSelect,

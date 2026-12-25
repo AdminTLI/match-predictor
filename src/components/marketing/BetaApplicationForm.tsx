@@ -119,6 +119,7 @@ export function BetaApplicationForm() {
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [alreadyJoined, setAlreadyJoined] = useState(false);
+  const [accountExists, setAccountExists] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [challengeRequired, setChallengeRequired] = useState(false);
   const [humanAck, setHumanAck] = useState(false);
@@ -133,7 +134,7 @@ export function BetaApplicationForm() {
     setError(null);
 
     if (!ageConfirmed || !researchAck || !privacyAck || !termsAck) {
-      setError("Please complete the required confirmations before sending your request.");
+      setError("Please complete the required confirmations before continuing.");
       return;
     }
 
@@ -167,7 +168,13 @@ export function BetaApplicationForm() {
         }),
       });
       const data = (await response.json().catch(() => null)) as
-        | { error?: string; alreadyJoined?: boolean; challengeRequired?: boolean }
+        | {
+            error?: string;
+            alreadyJoined?: boolean;
+            accountExists?: boolean;
+            resent?: boolean;
+            challengeRequired?: boolean;
+          }
         | null;
       if (!response.ok) {
         setStatus("error");
@@ -176,6 +183,7 @@ export function BetaApplicationForm() {
         return;
       }
       setAlreadyJoined(Boolean(data?.alreadyJoined));
+      setAccountExists(Boolean(data?.accountExists));
       setStatus("success");
     } catch {
       setStatus("error");
@@ -187,12 +195,26 @@ export function BetaApplicationForm() {
     return (
       <div className="glass-surface rounded-2xl p-6 sm:p-8">
         <h2 className="text-2xl font-bold text-foreground">
-          {alreadyJoined ? "You are already on the beta list" : "Beta request received"}
+          {accountExists
+            ? "You already have an account"
+            : alreadyJoined
+              ? "Check your email"
+              : "Check your email"}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          This is not an account and you cannot sign in from this form. If we invite you, we will
-          email <span className="font-semibold text-foreground">{email.trim().toLowerCase()}</span>.
-          Optional answers help us decide which features belong in each plan and how to price them.
+          {accountExists ? (
+            <>
+              An account already exists for{" "}
+              <span className="font-semibold text-foreground">{email.trim().toLowerCase()}</span>.
+              Sign in to open the research tools.
+            </>
+          ) : (
+            <>
+              We sent a link to{" "}
+              <span className="font-semibold text-foreground">{email.trim().toLowerCase()}</span> so
+              you can finish creating your username and password. After that you can open the app.
+            </>
+          )}
         </p>
         <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           You can ask us to access, correct, or delete your request at{" "}
@@ -202,7 +224,7 @@ export function BetaApplicationForm() {
           .
         </p>
         <p className="mt-5 text-sm text-muted">
-          Already invited?{" "}
+          Already finished setup?{" "}
           <Link href="/login" className="font-semibold text-primary hover:underline">
             Sign in
           </Link>
@@ -228,7 +250,7 @@ export function BetaApplicationForm() {
         <div>
           <h2 className="text-lg font-bold text-foreground">Invite details</h2>
           <p className="mt-1 text-sm text-muted">
-            Email is required so we can send an invite. Everything else in this section is optional.
+            Email is required so we can send your completion link. Everything else in this section is optional.
           </p>
         </div>
         <div>
@@ -452,7 +474,7 @@ export function BetaApplicationForm() {
             required
           />
           <span>
-            I understand this is a beta request, not account registration, and that BeyondxG is
+            I understand this starts beta registration, and that BeyondxG is
             entertainment and research software, not betting advice. See the{" "}
             <Link href="/disclaimer" className="font-semibold text-primary underline">
               disclaimer
@@ -504,7 +526,7 @@ export function BetaApplicationForm() {
             className="mt-1"
           />
           <span>
-            Optional: send me product updates beyond the beta invite and onboarding emails. I can
+            Optional: send me product updates beyond account and onboarding emails. I can
             withdraw this at any time.
           </span>
         </label>
@@ -512,8 +534,8 @@ export function BetaApplicationForm() {
 
       <aside className="rounded-2xl border border-glass-border px-4 py-3 text-xs leading-relaxed text-muted">
         We collect only what we need to run the beta. Optional profile answers stay optional. We do
-        not sell personal data, we do not ask for betting spend, and we do not create an account from
-        this form. If GDPR or the Dutch AVG applies, you can request access, correction, deletion, or
+        not sell personal data, and we do not ask for betting spend. This form starts registration;
+        the account is created after you open the email link. If GDPR or the Dutch AVG applies, you can request access, correction, deletion, or
         restriction, and you can complain to the Autoriteit Persoonsgegevens. Details are in the{" "}
         <Link href="/privacy" className="underline underline-offset-2">
           privacy policy
@@ -547,7 +569,7 @@ export function BetaApplicationForm() {
         disabled={status === "loading" || !canSubmit}
         className="chromatic-cta w-full rounded-full bg-slate-950 py-3.5 text-sm font-bold text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"
       >
-        {status === "loading" ? "Sending request" : "Request beta access"}
+        {status === "loading" ? "Sending link" : "Continue to email verification"}
       </button>
     </form>
   );

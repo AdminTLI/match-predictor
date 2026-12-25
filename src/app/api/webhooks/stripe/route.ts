@@ -9,6 +9,7 @@ import {
   markSubscriptionDeleted,
   upsertSubscriptionFromStripe,
 } from "@/lib/billing/sync";
+import { sendInvoiceReceipt } from "@/lib/email/messages";
 import { tryCreateServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -133,6 +134,9 @@ async function dispatchStripeEvent(
         if (subId) {
           const sub = await stripe.subscriptions.retrieve(subId);
           await upsertSubscriptionFromStripe(client, sub);
+        }
+        if (event.type === "invoice.paid") {
+          await sendInvoiceReceipt({ client, invoice });
         }
         break;
       }

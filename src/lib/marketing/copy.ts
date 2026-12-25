@@ -76,7 +76,7 @@ export const VALIDATION_METRICS: ValidationMetric[] = [
   {
     label: "Access",
     value: "Join Beta",
-    detail: "Request an invite. No account is created from the beta form",
+    detail: "Join the beta, finish setup from email, then open the app",
   },
 ];
 
