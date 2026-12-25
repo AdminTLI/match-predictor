@@ -1,0 +1,21 @@
+Payment received
+
+Hi {{{USER_NAME}}},
+We received your payment of {{{AMOUNT}}} for {{{PLAN_NAME}}}. This email is your receipt.
+
+View billing: https://www.beyondxg.com/billing
+Open the app: https://www.beyondxg.com/home
+
+Plan: {{{PLAN_NAME}}}
+Amount: {{{AMOUNT}}}
+Receipt ID: {{{RECEIPT_ID}}}
+
+Billing questions can go to support@beyondxg.com. Keep this email for your records.
+
+Questions? Reply to this email or write to support@beyondxg.com.
+Instagram: https://www.instagram.com/beyond.xg/
+Privacy: https://www.beyondxg.com/privacy
+Terms: https://www.beyondxg.com/terms
+
+BeyondxG, KvK 97573337, Breda, The Netherlands.
+Statistical estimates for research and entertainment only. Not betting or financial advice. 18+.

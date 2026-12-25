@@ -1,0 +1,19 @@
+You are on the waitlist
+
+Hi {{{USER_NAME}}},
+Thanks for registering interest in BeyondxG, including the {{{PLAN_NAME}}} plan. We will use this email for access updates.
+If you want to start sooner, join the beta. We will email a setup link so you can create your account.
+
+Join the beta: https://www.beyondxg.com/beta
+View pricing: https://www.beyondxg.com/pricing
+
+You can unsubscribe from marketing emails at any time. Transactional account emails will still be sent when needed.
+
+Questions? Reply to this email or write to support@beyondxg.com.
+Instagram: https://www.instagram.com/beyond.xg/
+Privacy: https://www.beyondxg.com/privacy
+Terms: https://www.beyondxg.com/terms
+Unsubscribe from marketing emails: {{{PREFERENCES_URL}}}
+
+BeyondxG, KvK 97573337, Breda, The Netherlands.
+Statistical estimates for research and entertainment only. Not betting or financial advice. 18+.

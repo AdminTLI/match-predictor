@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint src",
     "test": "vitest run",
+    "email:sync": "tsx scripts/sync-resend-templates.ts",
     "logos:download": "node scripts/download-team-logos.mjs",
     "logos:download:force": "node scripts/download-team-logos.mjs --force",
     "logos:download:national-flags": "node scripts/download-team-logos.mjs --national-flags-only",

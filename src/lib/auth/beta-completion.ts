@@ -5,8 +5,7 @@ import { BETA_COUNTRIES } from "@/lib/marketing/beta";
 import { createBetaAccess } from "@/lib/auth/beta-access";
 import { lookupAccountByUsername, recordLegalAcceptance } from "@/lib/legal/acceptance";
 import { sendCompleteRegistrationEmail } from "@/lib/email/messages";
-import { BRAND_SITE_ORIGIN } from "@/lib/brand";
-import { getSiteUrl } from "@/lib/marketing/site";
+import { emailAbsoluteUrl } from "@/lib/email/origin";
 
 export const BETA_COMPLETE_PATH = "/beta/complete";
 export const BETA_COMPLETION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -63,13 +62,7 @@ export function createCompletionToken(): { token: string; hash: string; expiresA
 }
 
 export function completionUrl(token: string): string {
-  const explicit =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.SITE_URL?.trim();
-  const base = (explicit || (process.env.NODE_ENV === "production" ? BRAND_SITE_ORIGIN : getSiteUrl())).replace(
-    /\/$/,
-    ""
-  );
-  return `${base}${BETA_COMPLETE_PATH}?token=${encodeURIComponent(token)}`;
+  return `${emailAbsoluteUrl(BETA_COMPLETE_PATH)}?token=${encodeURIComponent(token)}`;
 }
 
 export function isCompletionTokenExpired(expiresAt: string | null | undefined, now = new Date()): boolean {

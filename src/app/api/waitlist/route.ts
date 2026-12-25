@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/rate-limit";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { getPricingPlan, type PricingPlanId } from "@/lib/marketing/pricing";
+import { sendWaitlistConfirmationEmail } from "@/lib/email/messages";
 
 export const runtime = "nodejs";
 
@@ -107,6 +108,12 @@ export async function POST(request: Request) {
       console.error("[waitlist] insert failed", errorMessage);
     }
   }
+
+  await sendWaitlistConfirmationEmail({
+    email,
+    name: body.fullName,
+    planName: getPricingPlan(planId)?.name ?? "Edge",
+  });
 
   return NextResponse.json({ ok: true });
 }

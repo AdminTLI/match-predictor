@@ -9,7 +9,7 @@ import {
   markSubscriptionDeleted,
   upsertSubscriptionFromStripe,
 } from "@/lib/billing/sync";
-import { sendInvoiceReceipt } from "@/lib/email/messages";
+import { sendInvoicePaymentFailed, sendInvoiceReceipt } from "@/lib/email/messages";
 import { tryCreateServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -137,6 +137,9 @@ async function dispatchStripeEvent(
         }
         if (event.type === "invoice.paid") {
           await sendInvoiceReceipt({ client, invoice });
+        }
+        if (event.type === "invoice.payment_failed") {
+          await sendInvoicePaymentFailed({ client, invoice });
         }
         break;
       }

@@ -1,0 +1,28 @@
+Finish creating your account
+
+Hi {{{USER_NAME}}},
+Your BeyondxG beta request is in. The last step is choosing a username and password. After that you can open the research tools.
+This link is personal to you. It expires in 7 days.
+
+Complete account setup: {{{COMPLETE_URL}}}
+Read the methodology: https://www.beyondxg.com/methodology
+
+Link expires: 7 days
+If this was not you: You can ignore this email
+
+What happens next
+1. Open the setup link: Use the button above to confirm this email address.
+2. Choose your sign-in details: Pick a username and a password of at least 8 characters.
+3. Open the research hub: Sign in to view league fixtures, model probabilities, and fair-odds comparisons.
+
+If the button does not open, paste this link: {{{COMPLETE_URL}}}
+
+No account is created until setup is finished. BeyondxG publishes research estimates, not betting advice.
+
+Questions? Reply to this email or write to support@beyondxg.com.
+Instagram: https://www.instagram.com/beyond.xg/
+Privacy: https://www.beyondxg.com/privacy
+Terms: https://www.beyondxg.com/terms
+
+BeyondxG, KvK 97573337, Breda, The Netherlands.
+Statistical estimates for research and entertainment only. Not betting or financial advice. 18+.

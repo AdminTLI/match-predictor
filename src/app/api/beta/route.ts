@@ -22,6 +22,7 @@ import {
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { recordLegalAcceptance } from "@/lib/legal/acceptance";
 import { userAgentFromHeaders } from "@/lib/legal/request-meta";
+import { sendAccountExistsEmail } from "@/lib/email/messages";
 
 export const runtime = "nodejs";
 
@@ -103,12 +104,20 @@ export async function POST(request: Request) {
   const { data } = parsed;
   const existingAccount = await lookupAccountByEmail(data.email, client);
   if (existingAccount) {
+    await sendAccountExistsEmail({
+      email: data.email,
+      name: data.preferredName || existingAccount.username,
+    });
     return NextResponse.json({ ok: true, alreadyJoined: true, accountExists: true });
   }
 
   const existingApplication = await findApplicationByEmail(data.email, client);
   if (existingApplication) {
     if (existingApplication.status === "completed" || existingApplication.beta_access_id) {
+      await sendAccountExistsEmail({
+        email: data.email,
+        name: data.preferredName || existingApplication.preferred_name,
+      });
       return NextResponse.json({ ok: true, alreadyJoined: true, accountExists: true });
     }
     if (existingApplication.status === "declined" || existingApplication.status === "withdrawn") {

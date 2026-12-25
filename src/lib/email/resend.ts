@@ -6,8 +6,13 @@ export const EMAIL_REPLY_TO_SUPPORT = "BeyondxG Support <support@beyondxg.com>";
 export const EMAIL_FROM_MARKETING = "BeyondxG <marketing@news.beyondxg.com>";
 
 export const EMAIL_TEMPLATE_RECEIPT = "payment-receipt";
+export const EMAIL_TEMPLATE_PAYMENT_FAILED = "payment-failed";
 export const EMAIL_TEMPLATE_WELCOME = "welcome";
 export const EMAIL_TEMPLATE_COMPLETE_REGISTRATION = "complete-registration";
+export const EMAIL_TEMPLATE_WAITLIST = "waitlist-confirmation";
+export const EMAIL_TEMPLATE_ACCOUNT_EXISTS = "account-exists";
+export const EMAIL_TEMPLATE_PASSWORD_RESET = "password-reset";
+export const EMAIL_TEMPLATE_PASSWORD_CHANGED = "password-changed";
 
 export function getResendClient(): Resend | null {
   const apiKey = process.env.RESEND_API_KEY;
@@ -55,6 +60,7 @@ export async function sendTemplateEmail(options: {
   idempotencyKey: string;
   from?: string;
   replyTo?: string;
+  unsubscribeUrl?: string;
 }): Promise<{ id: string } | null> {
   const resend = getResendClient();
   if (!resend) {
@@ -70,6 +76,12 @@ export async function sendTemplateEmail(options: {
       id: options.template,
       variables: options.variables,
     },
+    headers: options.unsubscribeUrl
+      ? {
+          "List-Unsubscribe": `<${options.unsubscribeUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        }
+      : undefined,
   };
 
   let lastError: { message?: string; name?: string } | null = null;

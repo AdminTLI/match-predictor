@@ -1,0 +1,20 @@
+Payment did not go through
+
+Hi {{{USER_NAME}}},
+We could not collect {{{AMOUNT}}} for {{{PLAN_NAME}}}. This can happen if a card expired or the bank declined the charge.
+Update your payment method from the billing page. If the payment already succeeded, you can ignore this email.
+
+Update payment method: https://www.beyondxg.com/billing
+
+Plan: {{{PLAN_NAME}}}
+Amount: {{{AMOUNT}}}
+
+If you need help, reply to this email or write to support@beyondxg.com.
+
+Questions? Reply to this email or write to support@beyondxg.com.
+Instagram: https://www.instagram.com/beyond.xg/
+Privacy: https://www.beyondxg.com/privacy
+Terms: https://www.beyondxg.com/terms
+
+BeyondxG, KvK 97573337, Breda, The Netherlands.
+Statistical estimates for research and entertainment only. Not betting or financial advice. 18+.

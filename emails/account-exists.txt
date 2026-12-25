@@ -1,0 +1,18 @@
+You already have an account
+
+Hi {{{USER_NAME}}},
+Someone used this email address on the BeyondxG beta form. An account already exists, so there is nothing new to set up.
+Sign in with your username or email. If you have forgotten your password, you can reset it from the sign-in page.
+
+Sign in: https://www.beyondxg.com/login?next=/home
+Reset password: https://www.beyondxg.com/forgot-password
+
+If you did not try to join the beta, you can ignore this email. Your account stays unchanged.
+
+Questions? Reply to this email or write to support@beyondxg.com.
+Instagram: https://www.instagram.com/beyond.xg/
+Privacy: https://www.beyondxg.com/privacy
+Terms: https://www.beyondxg.com/terms
+
+BeyondxG, KvK 97573337, Breda, The Netherlands.
+Statistical estimates for research and entertainment only. Not betting or financial advice. 18+.

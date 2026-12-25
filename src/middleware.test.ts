@@ -38,6 +38,12 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/beta")).toBe(true);
     expect(isPublicPath("/beta/complete")).toBe(true);
     expect(isPublicPath("/signup")).toBe(true);
+    expect(isPublicPath("/forgot-password")).toBe(true);
+    expect(isPublicPath("/reset-password")).toBe(true);
+    expect(isPublicPath("/unsubscribe")).toBe(true);
+    expect(isPublicPath("/api/auth/forgot-password")).toBe(true);
+    expect(isPublicPath("/api/auth/reset-password")).toBe(true);
+    expect(isPublicPath("/api/unsubscribe")).toBe(true);
     expect(isPublicPath("/api/waitlist")).toBe(true);
     expect(isPublicPath("/api/beta")).toBe(true);
     expect(isPublicPath("/api/beta/complete")).toBe(true);
