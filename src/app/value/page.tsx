@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { UpgradePrompt } from "@/components/billing/UpgradePrompt";
 import { PageShell } from "@/components/layout/PageShell";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { ValueBoardClient } from "@/components/value-opportunities/ValueBoardClient";
 import { ValueBoardSkeleton } from "@/components/value-opportunities/ValueBoardSkeleton";
 import { getServerSession } from "@/lib/auth/get-server-session";
 import { entitlementsForSession } from "@/lib/billing/session-entitlements";
-import { featuresForTest } from "@/lib/billing/entitlements-pure";
 import { brandPageTitle } from "@/lib/brand";
 import { loadValueBoardCached } from "@/lib/value-opportunities/board-load-cached";
-import {
-  emptyValueBoardPayload,
-  redactValueBoardPayload,
-} from "@/lib/value-opportunities/redact-board";
+import { redactValueBoardPayload } from "@/lib/value-opportunities/redact-board";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,31 +22,28 @@ export const metadata: Metadata = {
 
 async function ValueBoardData() {
   const session = await getServerSession();
-  const lockedFeatures = featuresForTest("free");
   if (!session) {
     return (
-      <ValueBoardClient
-        initial={emptyValueBoardPayload()}
-        features={lockedFeatures}
+      <UpgradePrompt
+        title="Value board is on Oracle"
+        body="Upgrade to Oracle to open the weekly Value board, filters, and research signals."
       />
     );
   }
   const entitlements = await entitlementsForSession(session);
-  if (!entitlements || entitlements.needsPlanSelection) {
+  if (!entitlements || entitlements.needsPlanSelection || !entitlements.features.allowValueBoardFull) {
     return (
-      <ValueBoardClient
-        initial={emptyValueBoardPayload()}
-        features={lockedFeatures}
+      <UpgradePrompt
+        title="Value board is on Oracle"
+        body="Upgrade to Oracle to open the weekly Value board, filters, and research signals."
       />
     );
   }
   const initial = await loadValueBoardCached({ windowHours: 168, bankroll: 100 });
-  const features =
-    entitlements.effectiveTier === "free" ? featuresForTest("pulse") : entitlements.features;
   return (
     <ValueBoardClient
-      initial={redactValueBoardPayload(initial, features)}
-      features={features}
+      initial={redactValueBoardPayload(initial, entitlements.features)}
+      features={entitlements.features}
     />
   );
 }

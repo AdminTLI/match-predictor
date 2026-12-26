@@ -16,7 +16,6 @@ export async function GET(req: Request) {
     limit: 40,
     windowMs: 60_000,
     feature: "allowPredictCore",
-    allowUnpaidPartial: true,
   });
   if (!auth.ok) return auth.response;
 

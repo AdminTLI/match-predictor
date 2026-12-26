@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     route: "/api/glpm/teams-directory",
     limit: 40,
     windowMs: 60_000,
-    allowUnpaidPartial: true,
+    feature: "allowTeams",
   });
   if (!auth.ok) return auth.response;
 

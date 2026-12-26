@@ -7,13 +7,15 @@ export function NavPlanChip() {
   const { data, loading } = useBillingMe();
   if (loading || !data) return null;
 
-  const label = data.introActive
-    ? "Intro"
-    : data.planTier
-      ? data.planTier.charAt(0).toUpperCase() + data.planTier.slice(1)
-      : data.needsPlanSelection
-        ? "Choose plan"
-        : null;
+  const label = data.betaAccessOpen
+    ? "Beta"
+    : data.introActive
+      ? "Trial"
+      : data.planTier
+        ? data.planTier.charAt(0).toUpperCase() + data.planTier.slice(1)
+        : data.needsPlanSelection
+          ? "Choose plan"
+          : null;
 
   if (!label) return null;
 

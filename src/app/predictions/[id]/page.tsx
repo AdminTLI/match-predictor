@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
+import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { PredictionResultDisplay } from "@/components/PredictionResult";
 import { brandPageTitle } from "@/lib/brand";
 import { resolvePredictionTeamNames } from "@/lib/prediction/resolve-team-names";
@@ -57,6 +59,16 @@ export default async function PredictionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const entitlements = await loadPageEntitlements();
+  if (!canUsePageFeature(entitlements, "allowHistory")) {
+    return (
+      <FeatureLockedPage
+        title="Prediction History"
+        featureTitle="Prediction history is on Oracle"
+        body="Upgrade to Oracle to review prediction history and match detail cards."
+      />
+    );
+  }
   const data = await fetchPrediction(id).catch(() => null);
 
   if (!data) {

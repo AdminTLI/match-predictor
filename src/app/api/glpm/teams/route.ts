@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
 import { loadGlpmTeamsForSeasonCached } from "@/lib/glpm/load-teams-for-season";
 
@@ -11,6 +12,14 @@ function getClient() {
  * for the given season (preferred for Clubs compare).
  */
 export async function GET(req: Request) {
+  const guard = await guardProductApi(req, {
+    route: "/api/glpm/teams",
+    limit: 40,
+    windowMs: 60_000,
+    feature: "allowPredictCore",
+  });
+  if (!guard.ok) return guard.response;
+
   try {
     const url = new URL(req.url);
     const seasonIdParam = url.searchParams.get("seasonId");

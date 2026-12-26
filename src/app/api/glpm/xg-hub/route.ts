@@ -7,7 +7,7 @@ export async function GET(req: Request) {
     route: "/api/glpm/xg-hub",
     limit: 30,
     windowMs: 60_000,
-    allowUnpaidPartial: true,
+    feature: "allowXg",
   });
   if (!guard.ok) return guard.response;
 

@@ -89,21 +89,28 @@ export function PricingCards({
             >
               {plan.badge ? (
                 <span
-                  className={`absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
+                  className={`absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${
                     highlighted
                       ? "bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                      : "bg-primary/15 text-primary"
+                      : "bg-[color-mix(in_srgb,var(--primary)_15%,var(--background))] text-primary"
                   }`}
                 >
                   {plan.badge}
                 </span>
               ) : null}
               <div>
-                <h3 className="text-xl font-bold text-foreground">{plan.name}</h3>
+                <h3
+                  className={`font-bold tracking-tight text-foreground ${
+                    hidePrices ? "text-3xl sm:text-4xl" : "text-xl"
+                  }`}
+                >
+                  {plan.name}
+                </h3>
                 <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{plan.tagline}</p>
                 {hidePrices ? (
-                  <p className="mt-5 text-2xl font-bold tracking-tight text-foreground">
-                    Free in beta
+                  <p className="pricing-promo-tag mt-5">
+                    <span className="pricing-promo-tag-price">Free</span>
+                    <span className="pricing-promo-tag-note">in Beta</span>
                   </p>
                 ) : (
                   <>

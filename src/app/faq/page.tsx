@@ -209,10 +209,10 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
     a: "You can cancel in the Stripe billing portal. Cancel is as easy as subscribe. Because paid access is digital content supplied immediately, checkout asks you to request that access starts at once and to acknowledge that you lose the 14-day EU withdrawal right once access begins.",
   },
   {
-    q: "Do you offer an intro offer?",
+    q: "Do you offer a free trial?",
     plain:
-      "The beta is free. There is no paid intro during beta. Join at /beta, then finish setup from the email we send.",
-    a: "The beta is free. There is no paid intro during beta. Join on the Join Beta page, open the email link, and finish creating your account.",
+      "The beta is free. After beta, a 14-day free trial starts when you finish profile verification. After the trial, monthly plans are 50% off for 3 months.",
+    a: "The beta is free. After beta, finishing profile verification starts a 14-day free trial. When the trial ends, choose Pulse, Edge, or Oracle. Monthly plans are then 50% off for 3 months.",
   },
   {
     q: "How does beta access work?",

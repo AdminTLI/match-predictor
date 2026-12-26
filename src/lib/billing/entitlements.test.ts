@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { featuresForTest, resolveEffectiveAccess } from "@/lib/billing/entitlements-pure";
 
 describe("billing entitlements pure helpers", () => {
-  it("maps intro to oracle features", () => {
+  it("maps trial to oracle features", () => {
     const access = resolveEffectiveAccess({
       introActive: true,
       introOfferUsed: true,
@@ -12,9 +12,10 @@ describe("billing entitlements pure helpers", () => {
     expect(access.effectiveTier).toBe("oracle");
     expect(access.needsPlanSelection).toBe(false);
     expect(featuresForTest("oracle").allowPortfolio).toBe(true);
+    expect(featuresForTest("oracle").allowValueBoardFull).toBe(true);
   });
 
-  it("requires plan selection after intro without subscription", () => {
+  it("requires plan selection after trial without subscription", () => {
     const access = resolveEffectiveAccess({
       introActive: false,
       introOfferUsed: true,
@@ -23,11 +24,25 @@ describe("billing entitlements pure helpers", () => {
     });
     expect(access.needsPlanSelection).toBe(true);
     expect(access.effectiveTier).toBe("free");
+    expect(featuresForTest("free").allowHome).toBe(true);
+    expect(featuresForTest("free").allowPredictCore).toBe(false);
   });
 
-  it("locks overall/reliability for edge", () => {
-    expect(featuresForTest("edge").allowOverallReliability).toBe(false);
-    expect(featuresForTest("edge").allowPredictValueSection).toBe(true);
+  it("maps Pulse, Edge, and Oracle page access", () => {
+    expect(featuresForTest("pulse").allowTeams).toBe(true);
+    expect(featuresForTest("pulse").allowPredictCore).toBe(true);
+    expect(featuresForTest("pulse").allowXg).toBe(true);
+    expect(featuresForTest("pulse").allowTournaments).toBe(true);
     expect(featuresForTest("pulse").allowPredictValueSection).toBe(false);
+    expect(featuresForTest("pulse").allowValueBoardFull).toBe(false);
+    expect(featuresForTest("pulse").allowPortfolio).toBe(false);
+
+    expect(featuresForTest("edge").allowPredictValueSection).toBe(true);
+    expect(featuresForTest("edge").allowValueBoardFull).toBe(false);
+    expect(featuresForTest("edge").allowPortfolio).toBe(false);
+
+    expect(featuresForTest("oracle").allowHistory).toBe(true);
+    expect(featuresForTest("oracle").allowHomeOraclePicks).toBe(true);
+    expect(featuresForTest("oracle").allowOverallReliability).toBe(true);
   });
 });

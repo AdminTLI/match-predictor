@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
 import { PageShell } from "@/components/layout/PageShell";
+import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { GroupMatrixGrid } from "@/components/world-cup/GroupMatrixGrid";
 import { RecentResultsSection, type RecentResultMatch } from "@/components/world-cup/RecentResultsSection";
@@ -29,6 +31,17 @@ export const metadata = {
 };
 
 export default async function WorldCupHubPage() {
+  const entitlements = await loadPageEntitlements();
+  if (!canUsePageFeature(entitlements, "allowTournaments")) {
+    return (
+      <FeatureLockedPage
+        title="World Cup"
+        featureTitle="Tournaments are on Pulse, Edge, and Oracle"
+        body="Upgrade to open World Cup tables, predictions, and tournament value views."
+      />
+    );
+  }
+
   const payload = await loadWorldCupHubPayload();
 
   if (!payload) {

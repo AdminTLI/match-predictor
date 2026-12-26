@@ -4,5 +4,6 @@ export type BillingMeResponse = UserEntitlements & {
   username?: string;
   email?: string;
   showIntroExpiryBanner?: boolean;
+  betaAccessOpen?: boolean;
   error?: string;
 };

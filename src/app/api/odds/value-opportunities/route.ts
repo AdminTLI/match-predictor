@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     route: "/api/odds/value-opportunities",
     limit: 30,
     windowMs: 60_000,
-    allowUnpaidPartial: true,
+    feature: "allowTournaments",
   });
   if (!guard.ok) return guard.response;
 

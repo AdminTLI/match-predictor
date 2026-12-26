@@ -6,6 +6,7 @@ import {
   findApplicationByToken,
   isCompletionTokenExpired,
   lookupAccountByEmail,
+  suggestedUsernameFromPreferredName,
 } from "@/lib/auth/beta-completion";
 import { BRAND_NAME } from "@/lib/brand";
 
@@ -60,7 +61,7 @@ export default async function BetaCompletePage({
         <CompleteRegistrationForm
           token={token}
           email={application.email}
-          defaultFullName={application.preferred_name ?? ""}
+          defaultUsername={suggestedUsernameFromPreferredName(application.preferred_name)}
           defaultCountry={application.country ?? ""}
         />
       )}

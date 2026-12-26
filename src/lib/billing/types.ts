@@ -24,9 +24,9 @@ export type SubscriptionStatus =
 export type UserEntitlements = {
   userId: string;
   role: string;
-  /** Effective tier for feature gates (intro maps to oracle). */
+  /** Effective tier for feature gates (trial maps to oracle). */
   effectiveTier: PlanTier;
-  /** Paid plan if any; null during intro-only or free. */
+  /** Paid plan if any; null during trial-only or free. */
   planTier: PaidPlanTier | null;
   billingInterval: BillingInterval | null;
   subscriptionStatus: SubscriptionStatus;
@@ -43,9 +43,13 @@ export type UserEntitlements = {
 };
 
 export type EntitlementFeatures = {
+  allowHome: boolean;
   allowLiveUpcoming: boolean;
+  allowTeams: boolean;
   allowPredictCore: boolean;
   allowPredictValueSection: boolean;
+  allowXg: boolean;
+  allowTournaments: boolean;
   /** Kickoff / Match / Selection on /value */
   allowValueBoardPartial: boolean;
   /** Model through Action columns (not Overall/Reliability) */
@@ -53,6 +57,8 @@ export type EntitlementFeatures = {
   allowOverallReliability: boolean;
   allowTrackMatches: boolean;
   allowPortfolio: boolean;
+  allowHistory: boolean;
+  allowHomeOraclePicks: boolean;
   allowAiChat: boolean;
   aiChatComingSoon: boolean;
 };

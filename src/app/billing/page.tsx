@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: brandPageTitle("Billing"),
   description:
-    "Manage your BeyondxG plan, intro access, payment method, and invoices.",
+    "Manage your BeyondxG plan, free trial, payment method, and invoices.",
 };
 
 export default function BillingPage() {

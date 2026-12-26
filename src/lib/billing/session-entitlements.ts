@@ -46,7 +46,7 @@ export async function entitlementsForSession(
       needsPlanSelection: false,
       stripeCustomerId: null,
       ctaHint: "start_intro",
-      features: featuresForTest("pulse"),
+      features: featuresForTest("free"),
     };
   }
 

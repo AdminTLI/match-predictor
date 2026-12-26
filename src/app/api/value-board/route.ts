@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
-import { featuresForTest } from "@/lib/billing/entitlements-pure";
 import { loadValueBoardCached } from "@/lib/value-opportunities/board-load-cached";
 import { redactValueBoardPayload } from "@/lib/value-opportunities/redact-board";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
@@ -20,7 +19,7 @@ export async function GET(req: Request) {
     route: "/api/value-board",
     limit: 30,
     windowMs: 60_000,
-    allowUnpaidPartial: true,
+    feature: "allowValueBoardFull",
   });
   if (!guard.ok) return guard.response;
 
@@ -51,12 +50,7 @@ export async function GET(req: Request) {
       leagueSmId,
     });
 
-    const features =
-      guard.entitlements.effectiveTier === "free"
-        ? featuresForTest("pulse")
-        : guard.entitlements.features;
-
-    return NextResponse.json(redactValueBoardPayload(payload, features), {
+    return NextResponse.json(redactValueBoardPayload(payload, guard.entitlements.features), {
       headers: {
         "Cache-Control": "private, no-store",
       },

@@ -2,17 +2,18 @@
 
 ## Products & prices (EUR)
 
-Create **separate Products** per tier (Pulse, Edge, Oracle) plus one Intro product:
+Create **separate Products** per tier (Pulse, Edge, Oracle). The 14-day trial is free and starts in-app after profile verification, so there is no Intro product.
 
 | Product | Price | Type |
 | --- | --- | --- |
-| Intro Access | €1.00 | One-time |
-| Pulse | €4.99 / month | Recurring monthly |
-| Pulse | €49.90 / year | Recurring yearly (10× monthly) |
-| Edge | €29.99 / month | Recurring monthly |
-| Edge | €299.90 / year | Recurring yearly |
-| Oracle | €149.99 / month | Recurring monthly |
-| Oracle | €1,499.90 / year | Recurring yearly |
+| Pulse | €14.99 / month | Recurring monthly |
+| Pulse | €149.90 / year | Recurring yearly (10× monthly) |
+| Edge | €39.99 / month | Recurring monthly |
+| Edge | €399.90 / year | Recurring yearly |
+| Oracle | €99.99 / month | Recurring monthly |
+| Oracle | €999.90 / year | Recurring yearly |
+
+Create a coupon `STRIPE_COUPON_POST_TRIAL_50`: 50% off, duration repeating, 3 months. Checkout applies it to monthly plans after the free trial.
 
 Copy each Price ID into Vercel / `.env.local` (`STRIPE_PRICE_*`).
 

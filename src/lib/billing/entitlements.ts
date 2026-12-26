@@ -15,6 +15,7 @@ import type {
   UserEntitlements,
 } from "@/lib/billing/types";
 import { isPaidPlanTier } from "@/lib/billing/types";
+import { startFreeTrial } from "@/lib/billing/customers";
 import { tryCreateServiceClient } from "@/lib/supabase";
 
 function daysLeftUntil(iso: string | null, now: Date): number | null {
@@ -48,6 +49,10 @@ export async function getUserEntitlements(
 
   const now = opts?.now ?? new Date();
   const role = opts?.role ?? "user";
+
+  if (role !== "admin") {
+    await ensureFreeTrialStarted(client, userId, now);
+  }
 
   // Admins bypass paid gates for operations.
   if (role === "admin") {
@@ -162,4 +167,38 @@ export async function getUserEntitlements(
 export function introEndsAtFromNow(now = new Date()): string {
   const end = new Date(now.getTime() + INTRO_ACCESS_DAYS * 24 * 60 * 60 * 1000);
   return end.toISOString();
+}
+
+async function ensureFreeTrialStarted(
+  client: SupabaseClient,
+  userId: string,
+  now: Date
+): Promise<void> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = client as any;
+  const { data: customer } = (await db
+    .from("billing_customers")
+    .select("intro_offer_used,intro_started_at")
+    .eq("user_id", userId)
+    .maybeSingle()) as {
+    data: { intro_offer_used: boolean | null; intro_started_at: string | null } | null;
+  };
+  if (customer?.intro_started_at || customer?.intro_offer_used) return;
+
+  const { data: account } = (await db
+    .from("beta_access")
+    .select("email,status")
+    .eq("id", userId)
+    .maybeSingle()) as { data: { email: string | null; status: string | null } | null };
+  if (!account || account.status !== "accepted") return;
+
+  try {
+    await startFreeTrial(client, {
+      userId,
+      email: account.email,
+      introEndsAt: introEndsAtFromNow(now),
+    });
+  } catch (err) {
+    console.error("[billing] free trial start failed", err);
+  }
 }

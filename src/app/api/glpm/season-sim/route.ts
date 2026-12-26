@@ -20,7 +20,6 @@ export async function POST(req: Request) {
     limit: 4,
     windowMs: 60 * 60_000,
     feature: "allowPredictCore",
-    allowUnpaidPartial: true,
   });
   if (!auth.ok) return auth.response;
 

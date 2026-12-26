@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { BETA_COUNTRIES } from "@/lib/marketing/beta";
 import { createBetaAccess } from "@/lib/auth/beta-access";
+import { startFreeTrial } from "@/lib/billing/customers";
+import { introEndsAtFromNow } from "@/lib/billing/entitlements";
 import { lookupAccountByUsername, recordLegalAcceptance } from "@/lib/legal/acceptance";
 import { sendCompleteRegistrationEmail } from "@/lib/email/messages";
 import { emailAbsoluteUrl } from "@/lib/email/origin";
@@ -69,6 +71,13 @@ export function isCompletionTokenExpired(expiresAt: string | null | undefined, n
   if (!expiresAt) return true;
   const expires = new Date(expiresAt).getTime();
   return !Number.isFinite(expires) || expires <= now.getTime();
+}
+
+/** Prefill the completion-form username from the handle entered on /beta. */
+export function suggestedUsernameFromPreferredName(preferredName: string | null | undefined): string {
+  const value = (preferredName ?? "").trim();
+  if (!value || value.includes("@") || value.length < BETA_USERNAME_MIN_LEN) return "";
+  return value.slice(0, BETA_USERNAME_MAX_LEN);
 }
 
 export function parseCompleteRegistration(body: unknown): CompleteParseResult {
@@ -276,6 +285,16 @@ export async function completeBetaRegistration(input: {
   const account = await lookupAccountByUsername(input.parsed.username);
   if (!account) {
     return { ok: false, error: "Account created, but sign-in could not start. Please sign in.", status: 500 };
+  }
+
+  try {
+    await startFreeTrial(client, {
+      userId: account.id,
+      email: application.email,
+      introEndsAt: introEndsAtFromNow(),
+    });
+  } catch (err) {
+    console.error("[beta] free trial start failed", err);
   }
 
   const recorded = await recordLegalAcceptance({

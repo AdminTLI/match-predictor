@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import {
   alignStartersToRoster,
   dedupeSquadPlayersById,
@@ -28,6 +29,14 @@ function finalizeRoster(
 }
 
 export async function GET(request: NextRequest) {
+  const guard = await guardProductApi(request, {
+    route: "/api/teams/squad",
+    limit: 40,
+    windowMs: 60_000,
+    feature: "allowPredictCore",
+  });
+  if (!guard.ok) return guard.response;
+
   const teamId = Number(request.nextUrl.searchParams.get("teamId"));
   const teamName = request.nextUrl.searchParams.get("teamName")?.trim() ?? "";
   const opponentName =

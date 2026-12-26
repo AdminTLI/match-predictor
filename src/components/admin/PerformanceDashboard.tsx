@@ -1,20 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { AdminChart } from "@/components/admin/AdminChart";
-import {
-  ADMIN_CHART,
-  ADMIN_CHART_MARGIN,
-} from "@/components/admin/chart-theme";
+import { PerformanceLineChart } from "@/components/admin/PerformanceCharts";
 import { AdminKpiRow } from "@/components/admin/AdminKpiRow";
 import { AdminSection } from "@/components/admin/AdminSection";
 import { AdminTable, AdminTd } from "@/components/admin/AdminTable";
@@ -58,29 +45,6 @@ const FAMILY_LABELS: Record<OddsCurveFamily, string> = {
   ou: "O/U",
   btts: "BTTS",
 };
-
-function ChartTooltip({
-  active,
-  payload,
-  label,
-}: {
-  active?: boolean;
-  payload?: Array<{ name?: string; value?: number; color?: string }>;
-  label?: string | number;
-}) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-md border border-glass-border/70 bg-surface px-3 py-2 text-sm shadow-sm">
-      <p className="mb-1 text-slate-500 dark:text-slate-400">{label}</p>
-      {payload.map((p) => (
-        <p key={String(p.name)} className="tabular-nums text-foreground">
-          <span style={{ color: p.color }}>{p.name}</span>:{" "}
-          {typeof p.value === "number" ? p.value.toFixed(3) : "-"}
-        </p>
-      ))}
-    </div>
-  );
-}
 
 export function PerformanceDashboard() {
   const [reliabilityMin, setReliabilityMin] = useState<AdminReliabilityMin>(
@@ -186,7 +150,7 @@ export function PerformanceDashboard() {
   const oddsSeries = useMemo(
     () =>
       (odds?.points ?? []).map((p) => ({
-        label: `${p.hoursToKickoff}h`,
+        hoursToKickoff: p.hoursToKickoff,
         "Avg odds": p.avgOdds,
         n: p.n,
       })),
@@ -299,37 +263,21 @@ export function PerformanceDashboard() {
           ]}
         />
         <div className="mt-6">
-          <AdminChart>
-            <LineChart data={compareSeries} margin={ADMIN_CHART_MARGIN}>
-              <CartesianGrid stroke={ADMIN_CHART.grid} strokeDasharray="3 3" />
-              <XAxis
-                dataKey="date"
-                tick={{ fill: ADMIN_CHART.axis, fontSize: 12 }}
-              />
-              <YAxis
-                tick={{ fill: ADMIN_CHART.axis, fontSize: 12 }}
-                unit="%"
-              />
-              <Tooltip content={<ChartTooltip />} />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="Platform"
-                stroke={ADMIN_CHART.primary}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-              <Line
-                type="monotone"
-                dataKey="Portfolios"
-                stroke={ADMIN_CHART.secondary}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-            </LineChart>
-          </AdminChart>
+          <PerformanceLineChart
+            data={compareSeries}
+            xKey="date"
+            xLabel="Settle date"
+            yLabel="Cumulative ROI (%)"
+            series={[
+              { key: "Platform", name: "Platform" },
+              { key: "Portfolios", name: "Portfolios" },
+            ]}
+            emptyMessage="Settled ledger rows are needed for a cumulative ROI chart."
+            yTickFormatter={(value) => `${value.toFixed(0)}%`}
+            tooltipFormatter={(value) =>
+              Number.isFinite(value) ? `${value.toFixed(1)}%` : "-"
+            }
+          />
         </div>
       </AdminSection>
 
@@ -388,34 +336,22 @@ export function PerformanceDashboard() {
           ]}
         />
         <div className="mt-6">
-          <AdminChart>
-            <LineChart data={evSeries} margin={ADMIN_CHART_MARGIN}>
-              <CartesianGrid stroke={ADMIN_CHART.grid} strokeDasharray="3 3" />
-              <XAxis
-                dataKey="date"
-                tick={{ fill: ADMIN_CHART.axis, fontSize: 12 }}
-              />
-              <YAxis tick={{ fill: ADMIN_CHART.axis, fontSize: 12 }} />
-              <Tooltip content={<ChartTooltip />} />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="Expected"
-                stroke={ADMIN_CHART.primary}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-              <Line
-                type="monotone"
-                dataKey="Actual"
-                stroke={ADMIN_CHART.secondary}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 4 }}
-              />
-            </LineChart>
-          </AdminChart>
+          <PerformanceLineChart
+            data={evSeries}
+            xKey="date"
+            xLabel="Settle date"
+            yLabel="Cumulative P&L (€)"
+            series={[
+              { key: "Expected", name: "Expected" },
+              { key: "Actual", name: "Actual" },
+            ]}
+            emptyMessage="Settled ledger rows are needed for an EV versus actual chart."
+            yWidth={48}
+            yTickFormatter={(value) => `€${value.toFixed(0)}`}
+            tooltipFormatter={(value) =>
+              Number.isFinite(value) ? `€${value.toFixed(2)}` : "-"
+            }
+          />
         </div>
       </AdminSection>
 
@@ -449,30 +385,23 @@ export function PerformanceDashboard() {
             </button>
           ))}
         </div>
-        <AdminChart>
-          <LineChart data={oddsSeries} margin={ADMIN_CHART_MARGIN}>
-            <CartesianGrid stroke={ADMIN_CHART.grid} strokeDasharray="3 3" />
-            <XAxis
-              dataKey="label"
-              tick={{ fill: ADMIN_CHART.axis, fontSize: 12 }}
-              reversed
-            />
-            <YAxis
-              domain={["auto", "auto"]}
-              tick={{ fill: ADMIN_CHART.axis, fontSize: 12 }}
-            />
-            <Tooltip content={<ChartTooltip />} />
-            <Legend />
-            <Line
-              type="monotone"
-              dataKey="Avg odds"
-              stroke={ADMIN_CHART.primary}
-              strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 4 }}
-            />
-          </LineChart>
-        </AdminChart>
+        <PerformanceLineChart
+          data={oddsSeries}
+          xKey="hoursToKickoff"
+          xLabel="Hours before kickoff"
+          yLabel="Average decimal odds"
+          series={[{ key: "Avg odds", name: "Avg odds" }]}
+          emptyMessage="Odds snapshots in the last week are needed for this curve."
+          xType="number"
+          xReversed
+          xTickFormatter={(value) => `${value}h`}
+          tooltipLabelFormatter={(label) => `${label}h before kickoff`}
+          yMinFloor={1}
+          yTickFormatter={(value) => value.toFixed(2)}
+          tooltipFormatter={(value) =>
+            Number.isFinite(value) ? value.toFixed(2) : "-"
+          }
+        />
       </AdminSection>
 
       <AdminSection

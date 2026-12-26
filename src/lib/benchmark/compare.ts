@@ -11,8 +11,8 @@ import {
 } from "@/lib/benchmark/series";
 import { syncOpenPlatformPicksFromOddsHistory } from "@/lib/benchmark/sync-open-from-odds-history";
 import { syncPlatformBenchmarkPicks } from "@/lib/benchmark/sync-qualifying-picks";
+import { getUserEntitlements } from "@/lib/billing/entitlements";
 import {
-  isOraclePlanAccess,
   loadTopValuePicksCached,
   type PlatformTopValuePick,
 } from "@/lib/benchmark/top-value-picks";
@@ -134,6 +134,10 @@ export async function loadBenchmarkCompare(input: {
   );
   const youOpen = portfolioRows.filter((r) => r.status === "open");
   const youOpenCount = youOpen.length;
+  const entitlements = await getUserEntitlements(input.userId, {
+    role: input.role ?? "user",
+  });
+  const valueUnlocked = Boolean(entitlements?.features.allowHomeOraclePicks);
 
   return {
     window: input.window,
@@ -149,10 +153,7 @@ export async function loadBenchmarkCompare(input: {
       ...youOpen,
     ]),
     series: buildBenchmarkCompareSeries(platformSettled, youSettled),
-    topValuePicks,
-    valueUnlocked: isOraclePlanAccess({
-      plan: input.plan,
-      role: input.role,
-    }),
+    topValuePicks: valueUnlocked ? topValuePicks : [],
+    valueUnlocked,
   };
 }

@@ -1,7 +1,10 @@
 import type { BillingInterval, PaidPlanTier } from "@/lib/billing/types";
 
-/** Paid intro access window after the €1 Checkout payment. */
+/** Free trial window after profile verification. */
 export const INTRO_ACCESS_DAYS = 14;
+export const TRIAL_ACCESS_DAYS = INTRO_ACCESS_DAYS;
+export const POST_TRIAL_DISCOUNT_PERCENT = 50;
+export const POST_TRIAL_DISCOUNT_MONTHS = 3;
 
 /** During beta, accepted accounts can use the product without a paid plan. */
 export const BETA_PRODUCT_ACCESS_OPEN = true;
@@ -18,6 +21,7 @@ export const ACTIVE_SUBSCRIPTION_STATUSES = new Set([
 
 export type StripePriceEnvKey =
   | "STRIPE_PRICE_INTRO_EUR"
+  | "STRIPE_COUPON_POST_TRIAL_50"
   | "STRIPE_PRICE_PULSE_MONTHLY"
   | "STRIPE_PRICE_PULSE_ANNUAL"
   | "STRIPE_PRICE_EDGE_MONTHLY"
@@ -58,6 +62,10 @@ export function isStripeTaxEnabled(): boolean {
 
 export function getIntroPriceId(): string | null {
   return readEnv("STRIPE_PRICE_INTRO_EUR");
+}
+
+export function getPostTrialCouponId(): string | null {
+  return readEnv("STRIPE_COUPON_POST_TRIAL_50");
 }
 
 export function getPlanPriceId(

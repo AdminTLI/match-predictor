@@ -5,60 +5,71 @@ import type {
   PlanTier,
 } from "@/lib/billing/types";
 
+const LOCKED_FEATURES: EntitlementFeatures = {
+  allowHome: false,
+  allowLiveUpcoming: false,
+  allowTeams: false,
+  allowPredictCore: false,
+  allowPredictValueSection: false,
+  allowXg: false,
+  allowTournaments: false,
+  allowValueBoardPartial: false,
+  allowValueBoardFull: false,
+  allowOverallReliability: false,
+  allowTrackMatches: false,
+  allowPortfolio: false,
+  allowHistory: false,
+  allowHomeOraclePicks: false,
+  allowAiChat: false,
+  aiChatComingSoon: false,
+};
+
+const PULSE_FEATURES: EntitlementFeatures = {
+  ...LOCKED_FEATURES,
+  allowHome: true,
+  allowLiveUpcoming: true,
+  allowTeams: true,
+  allowPredictCore: true,
+  allowPredictValueSection: false,
+  allowXg: true,
+  allowTournaments: true,
+};
+
 export function featuresForTest(tier: PlanTier): EntitlementFeatures {
   if (tier === "oracle") {
     return {
+      allowHome: true,
       allowLiveUpcoming: true,
+      allowTeams: true,
       allowPredictCore: true,
       allowPredictValueSection: true,
+      allowXg: true,
+      allowTournaments: true,
       allowValueBoardPartial: true,
       allowValueBoardFull: true,
       allowOverallReliability: true,
       allowTrackMatches: true,
       allowPortfolio: true,
+      allowHistory: true,
+      allowHomeOraclePicks: true,
       allowAiChat: false,
       aiChatComingSoon: true,
     };
   }
   if (tier === "edge") {
     return {
-      allowLiveUpcoming: true,
-      allowPredictCore: true,
+      ...PULSE_FEATURES,
       allowPredictValueSection: true,
-      allowValueBoardPartial: true,
-      allowValueBoardFull: true,
-      allowOverallReliability: false,
-      allowTrackMatches: true,
-      allowPortfolio: false,
-      allowAiChat: false,
-      aiChatComingSoon: false,
     };
   }
   if (tier === "pulse") {
-    return {
-      allowLiveUpcoming: true,
-      allowPredictCore: true,
-      allowPredictValueSection: false,
-      allowValueBoardPartial: true,
-      allowValueBoardFull: false,
-      allowOverallReliability: false,
-      allowTrackMatches: false,
-      allowPortfolio: false,
-      allowAiChat: false,
-      aiChatComingSoon: false,
-    };
+    return { ...PULSE_FEATURES };
   }
+  // Signed-in users without a plan keep Home after trial expiry.
   return {
-    allowLiveUpcoming: false,
-    allowPredictCore: false,
-    allowPredictValueSection: false,
-    allowValueBoardPartial: false,
-    allowValueBoardFull: false,
-    allowOverallReliability: false,
-    allowTrackMatches: false,
-    allowPortfolio: false,
-    allowAiChat: false,
-    aiChatComingSoon: false,
+    ...LOCKED_FEATURES,
+    allowHome: true,
+    allowLiveUpcoming: true,
   };
 }
 

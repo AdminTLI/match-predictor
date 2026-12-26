@@ -1,4 +1,6 @@
+import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
 import { PageShell } from "@/components/layout/PageShell";
+import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { NlGroupMatrixGrid } from "@/components/nations-league/NlGroupMatrixGrid";
 import { NationsLeagueRefreshButton } from "@/components/nations-league/NationsLeagueRefreshButton";
@@ -19,6 +21,17 @@ export const metadata = {
 };
 
 export default async function NationsLeagueHubPage() {
+  const entitlements = await loadPageEntitlements();
+  if (!canUsePageFeature(entitlements, "allowTournaments")) {
+    return (
+      <FeatureLockedPage
+        title="Nations League"
+        featureTitle="Tournaments are on Pulse, Edge, and Oracle"
+        body="Upgrade to open Nations League tables, predictions, and tournament value views."
+      />
+    );
+  }
+
   const payload = await loadNationsLeagueHubPayload();
 
   if (!payload) {

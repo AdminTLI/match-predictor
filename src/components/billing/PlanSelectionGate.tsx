@@ -5,6 +5,8 @@ import { useEffect } from "react";
 import { useBillingMe } from "@/components/billing/useBillingMe";
 
 const EXEMPT_PREFIXES = [
+  "/home",
+  "/profile",
   "/billing",
   "/pricing",
   "/login",
@@ -17,6 +19,15 @@ const EXEMPT_PREFIXES = [
   "/legal",
   "/faq",
   "/about",
+  "/methodology",
+  "/features",
+  "/guides",
+  "/tools",
+  "/leagues",
+  "/compare",
+  "/sources",
+  "/performance",
+  "/glossary",
 ];
 
 function isExempt(pathname: string): boolean {
@@ -27,7 +38,7 @@ function isExempt(pathname: string): boolean {
 }
 
 /**
- * Hard gate after intro expiry: force plan selection via /billing.
+ * After trial expiry, keep Home and Billing available and send other app pages back to Home.
  */
 export function PlanSelectionGate() {
   const pathname = usePathname();
@@ -37,7 +48,7 @@ export function PlanSelectionGate() {
   useEffect(() => {
     if (loading || !data?.needsPlanSelection) return;
     if (isExempt(pathname)) return;
-    router.replace("/billing#plans");
+    router.replace("/home");
   }, [data?.needsPlanSelection, loading, pathname, router]);
 
   if (loading || !data?.needsPlanSelection || isExempt(pathname)) {
@@ -56,8 +67,8 @@ export function PlanSelectionGate() {
           Choose your plan to continue
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Your intro access has ended. Select Pulse, Edge, or Oracle to keep using the app. The intro
-          does not renew automatically.
+          Your free trial has ended. Select Pulse, Edge, or Oracle to unlock the rest of the app.
+          Home stays available while you choose.
         </p>
         <button
           type="button"

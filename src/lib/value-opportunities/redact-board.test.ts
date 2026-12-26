@@ -46,22 +46,16 @@ function payload(row: ValueBoardRow): ValueBoardPayload {
 }
 
 describe("redactValueBoardPayload", () => {
-  it("replaces Edge columns with dummy values for Pulse", () => {
-    const out = redactValueBoardPayload(payload(sampleRow()), featuresForTest("pulse"));
-    expect(out.rows[0]?.homeTeam).toBe("Home FC");
-    expect(out.rows[0]?.market).toBe("Home win");
-    expect(out.rows[0]?.modelEdgePct).toBe(4.2);
-    expect(out.rows[0]?.fairOdds).toBe(1.92);
-    expect(out.rows[0]?.ovrScore).toBe(61);
-    expect(out.rows[0]?.kelly).toBeNull();
-  });
-
-  it("keeps Edge metrics and dummies Overall/Reliability for Edge", () => {
-    const out = redactValueBoardPayload(payload(sampleRow()), featuresForTest("edge"));
-    expect(out.rows[0]?.modelEdgePct).toBe(10.9);
-    expect(out.rows[0]?.fairOdds).toBe(1.64);
-    expect(out.rows[0]?.ovrScore).toBe(61);
-    expect(out.rows[0]?.reliabilityScore).toBe(58);
+  it("locks the Value board for Pulse and Edge", () => {
+    for (const tier of ["pulse", "edge"] as const) {
+      const out = redactValueBoardPayload(payload(sampleRow()), featuresForTest(tier));
+      expect(out.rows[0]?.homeTeam).toBe("Home FC");
+      expect(out.rows[0]?.market).toBe("Market");
+      expect(out.rows[0]?.modelEdgePct).toBe(4.2);
+      expect(out.rows[0]?.fairOdds).toBe(1.92);
+      expect(out.rows[0]?.ovrScore).toBe(61);
+      expect(out.rows[0]?.kelly).toBeNull();
+    }
   });
 
   it("returns the full row for Oracle", () => {

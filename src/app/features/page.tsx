@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DisclaimerBanner } from "@/components/marketing/DisclaimerBanner";
-import { ProductPreview } from "@/components/marketing/ProductPreview";
+import { FeaturesMatchPreview } from "@/components/marketing/FeaturesMatchPreview";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { BRAND_NAME } from "@/lib/brand";
 import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
@@ -65,7 +65,7 @@ export default function FeaturesPage() {
       />
 
       <div className="mt-10">
-        <ProductPreview />
+        <FeaturesMatchPreview />
       </div>
 
       <section id="coverage" className="mt-14 scroll-mt-24">

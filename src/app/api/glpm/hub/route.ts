@@ -7,7 +7,7 @@ export async function GET(req: Request) {
     route: "/api/glpm/hub",
     limit: 30,
     windowMs: 60_000,
-    allowUnpaidPartial: true,
+    feature: "allowPredictCore",
   });
   if (!guard.ok) return guard.response;
 

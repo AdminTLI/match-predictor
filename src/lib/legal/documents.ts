@@ -80,11 +80,12 @@ export const TERMS_DOCUMENT: LegalDocument = {
         "If you send bug reports, feature requests, or model suggestions, you grant us a perpetual, royalty-free, irrevocable, worldwide licence to use, adapt, and commercialise that feedback without obligation to you. You keep any rights you already hold in your own pre-existing materials.",
       ],
     },
-    { type: "h2", text: "6. Subscriptions, intro access, withdrawal, and cancellation" },
+    { type: "h2", text: "6. Subscriptions, free trial, withdrawal, and cancellation" },
     {
       type: "ul",
       items: [
-        "Paid tiers may be offered monthly or annually after a paid intro period. The intro is a one-time payment and does not auto-renew into a subscription.",
+        "After profile verification, a 14-day free trial may start automatically and does not require a payment method. The trial does not auto-renew into a paid plan. After the trial ends, you must choose Pulse, Edge, or Oracle. Until you choose, Home stays available and other app pages stay locked.",
+        "After the free trial, monthly plans may be offered at 50% off for the first 3 months. Paid tiers may be offered monthly or annually.",
         "Prices, billing interval, auto-renewal, and the cancel path are shown before checkout. Monthly plans renew each month until cancelled. Cancel is available in the billing portal and is as easy as subscribe.",
         "Annual plans are prepaid for the first 12 months at the annual price. After that first year, the plan continues month-to-month at the then-current monthly price unless you cancel. After the initial fixed term, you can cancel with at most one month's notice.",
         "If you are an EU consumer, you normally have 14 days to withdraw from a distance contract. Because the Service is digital content supplied immediately, checkout requires an express request that access starts at once and an acknowledgement that you lose the 14-day withdrawal right once access begins. If you do not give that acknowledgement, we will not start paid access.",
@@ -186,7 +187,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         "Beta registration details: email, optional name or handle, country, research profile answers, 18+ confirmation, Terms acceptance, privacy acknowledgement, optional marketing preference, and a one-time completion token sent by email.",
         "Account details: username, email, password hash, name, optional phone, country, preferred plan, role, marketing preference, and legal-acceptance records.",
         "Earlier waitlist details, where those were collected: email, optional name, preferred plan, and marketing preference.",
-        "Billing records if you pay: Stripe customer and subscription identifiers, plan, invoices, and intro-abuse signals such as a payment-method fingerprint and a normalised email.",
+        "Billing records if you pay: Stripe customer and subscription identifiers, plan, invoices, trial window timestamps, and abuse signals such as a normalised email.",
         "Technical and security data: IP address, user agent, session cookie, session records, device or browser details, API usage logs, hashed network signals used for abuse prevention, and acceptance timestamps.",
         "Product data you create: follows, portfolio notes, and prediction history inside your account.",
         "Support emails you send us.",
@@ -220,7 +221,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         ],
         [
           "Billing and invoice records",
-          "Take payment, prevent intro abuse, keep tax records",
+          "Take payment, prevent trial abuse, keep tax records",
           "Contract and legal obligation",
         ],
         [
@@ -283,7 +284,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         "Beta registration records that never become an account, and earlier waitlist leads: kept for the beta programme, then deleted or anonymised after 12 months of inactivity, or sooner on request where we have no overriding legal need.",
         "Legal-acceptance logs: kept for as long as needed to prove contract formation, typically the life of the account plus a limitation period.",
         "Financial and invoice records: kept for 7 years under Dutch tax law.",
-        "Intro-offer anti-abuse records: kept for up to about 3 years after redemption or account closure so the same payment identity cannot repeatedly claim the intro.",
+        "Trial anti-abuse records: kept for up to about 3 years after the trial or account closure so the same identity cannot repeatedly claim a free trial.",
         "Session records and security or API usage logs: kept only as long as needed for abuse prevention, device-limit enforcement, and incident handling, then deleted or anonymised.",
       ],
     },

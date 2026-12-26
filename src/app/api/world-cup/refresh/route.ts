@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { loadHubSnapshotMeta } from "@/lib/world-cup/hub-snapshot";
 import {
   executeWorldCupHubRefresh,
@@ -12,7 +12,12 @@ export const maxDuration = 300;
 
 /** Refresh status + cooldown for the hub refresh button. */
 export async function GET(request: Request) {
-  const auth = await requireSession(request);
+  const auth = await guardProductApi(request, {
+    route: "/api/world-cup/refresh",
+    limit: 20,
+    windowMs: 60_000,
+    feature: "allowTournaments",
+  });
   if (!auth.ok) return auth.response;
 
   const meta = await loadHubSnapshotMeta();
@@ -21,7 +26,12 @@ export async function GET(request: Request) {
 
 /** Manual hub refresh (10-minute cooldown). Session re-checked in-handler. */
 export async function POST(request: Request) {
-  const auth = await requireSession(request);
+  const auth = await guardProductApi(request, {
+    route: "/api/world-cup/refresh",
+    limit: 6,
+    windowMs: 60_000,
+    feature: "allowTournaments",
+  });
   if (!auth.ok) return auth.response;
 
   const trigger = await triggerWorldCupHubRefresh();

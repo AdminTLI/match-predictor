@@ -5,8 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import { PricingCards } from "@/components/marketing/PricingCards";
 import type { BillingMeResponse } from "@/components/billing/types";
 import {
-  PRICING_INTRO_DAYS,
-  PRICING_INTRO_PRICE_LABEL,
+  PRICING_POST_TRIAL_DISCOUNT_MONTHS,
+  PRICING_POST_TRIAL_DISCOUNT_PERCENT,
+  PRICING_TRIAL_DAYS,
   getPricingPlan,
   type PricingBilling,
   type PricingPlanId,
@@ -91,23 +92,6 @@ export function BillingHubClient() {
     return true;
   }
 
-  async function startIntro() {
-    if (!checkoutConsentReady()) return;
-    setBusy("intro");
-    setError(null);
-    const result = await postJson("/api/billing/checkout", {
-      mode: "intro",
-      acceptTerms,
-      withdrawalWaiver,
-    });
-    setBusy(null);
-    if (result.error || !result.url) {
-      setError(result.error || "Unable to start intro checkout");
-      return;
-    }
-    window.location.href = result.url;
-  }
-
   async function choosePlan(planId: PricingPlanId, billing: PricingBilling) {
     if (!checkoutConsentReady()) return;
     setBusy(`plan:${planId}`);
@@ -150,11 +134,11 @@ export function BillingHubClient() {
 
   const features = data?.features;
   const statusLine = data?.introActive
-    ? `Intro access · ends ${formatDate(data.introEndsAt)}`
+    ? `Free trial · ends ${formatDate(data.introEndsAt)}`
     : data?.planTier
       ? `${tierLabel(data.planTier)} · ${data.billingInterval ?? "monthly"} · ${data.subscriptionStatus ?? "active"}`
       : data?.needsPlanSelection
-        ? "Intro ended · choose a plan to continue"
+        ? "Trial ended · choose a plan to continue"
         : "No paid plan yet";
 
   return (
@@ -171,7 +155,7 @@ export function BillingHubClient() {
         </h2>
         <p className="text-2xl font-bold tracking-tight text-foreground">
           {data?.introActive
-            ? "Intro (full access)"
+            ? "Free trial (full access)"
             : tierLabel(data?.effectiveTier ?? "free")}
         </p>
         <p className="text-sm text-muted">{statusLine}</p>
@@ -186,7 +170,7 @@ export function BillingHubClient() {
         ) : null}
         {data?.introActive && data.introDaysLeft != null ? (
           <p className="text-sm text-primary">
-            {data.introDaysLeft} day{data.introDaysLeft === 1 ? "" : "s"} left on intro access.
+            {data.introDaysLeft} day{data.introDaysLeft === 1 ? "" : "s"} left on the free trial.
           </p>
         ) : null}
       </section>
@@ -200,14 +184,16 @@ export function BillingHubClient() {
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {[
-            ["Live and upcoming", features?.allowLiveUpcoming],
-            ["Predict (core)", features?.allowPredictCore],
-            ["Predict Value section", features?.allowPredictValueSection],
-            ["Value board (partial)", features?.allowValueBoardPartial],
-            ["Value board (full columns)", features?.allowValueBoardFull],
-            ["Overall + Reliability", features?.allowOverallReliability],
-            ["Track matches", features?.allowTrackMatches],
-            ["Portfolio / personal tracking", features?.allowPortfolio],
+            ["Home", features?.allowHome],
+            ["Teams", features?.allowTeams],
+            ["Predict", features?.allowPredictCore],
+            ["Predict Value opportunities", features?.allowPredictValueSection],
+            ["xG", features?.allowXg],
+            ["Tournaments", features?.allowTournaments],
+            ["Value board", features?.allowValueBoardFull],
+            ["Portfolio / match tracking", features?.allowPortfolio],
+            ["Prediction history", features?.allowHistory],
+            ["Home Oracle picks", features?.allowHomeOraclePicks],
             [
               features?.aiChatComingSoon ? "AI chat (coming soon)" : "AI chat",
               features?.allowAiChat,
@@ -237,9 +223,9 @@ export function BillingHubClient() {
           </h2>
           <p className="max-w-2xl text-sm text-muted">
             {data?.introActive
-              ? `Your ${PRICING_INTRO_PRICE_LABEL} / ${PRICING_INTRO_DAYS}-day intro is active. Paid plans unlock after it ends.`
-              : data?.ctaHint === "start_intro"
-                ? `Start with ${PRICING_INTRO_PRICE_LABEL} for ${PRICING_INTRO_DAYS} days of full access, or subscribe to a plan below.`
+              ? `Your ${PRICING_TRIAL_DAYS}-day free trial is active. Paid plans unlock after it ends.`
+              : data?.needsPlanSelection
+                ? `Choose Pulse, Edge, or Oracle. Monthly plans are ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months after the trial.`
                 : "Upgrade or switch tiers anytime. Annual billing is 10 months for the first year, then continues month-to-month."}
           </p>
         </div>
@@ -248,9 +234,9 @@ export function BillingHubClient() {
           <p className="font-semibold text-foreground">Checkout confirmations</p>
           <p className="text-muted">
             Monthly plans renew each month until you cancel. Annual plans are prepaid for the first
-            year, then continue month-to-month. The intro is a one-time payment and does not
-            auto-renew. Checkout may save your card for later plan payments. Cancel in the billing
-            portal.
+            year, then continue month-to-month. The free trial does not auto-renew. After the trial,
+            monthly checkout applies {PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for{" "}
+            {PRICING_POST_TRIAL_DISCOUNT_MONTHS} months. Cancel in the billing portal.
           </p>
           <label className="flex gap-3">
             <input
@@ -284,19 +270,6 @@ export function BillingHubClient() {
             </span>
           </label>
         </div>
-
-        {data?.ctaHint === "start_intro" ? (
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() => void startIntro()}
-            className="chromatic-cta inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-6 text-sm font-bold text-white disabled:opacity-60 dark:bg-white dark:text-slate-950"
-          >
-            {busy === "intro"
-              ? "Redirecting…"
-              : `Start ${PRICING_INTRO_PRICE_LABEL} / ${PRICING_INTRO_DAYS}-day intro`}
-          </button>
-        ) : null}
 
         {!data?.introActive ? (
           <PricingCards

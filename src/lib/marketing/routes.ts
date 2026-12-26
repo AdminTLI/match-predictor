@@ -135,6 +135,7 @@ export const APP_ACCOUNT_LINKS: readonly {
   label: string;
   adminOnly?: boolean;
 }[] = [
+  { href: "/profile", label: "Profile" },
   { href: "/billing", label: "Billing" },
   { href: "/predictions", label: "History" },
   { href: "/reports", label: "Reports", adminOnly: true },
@@ -159,6 +160,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { href: "/league", label: "xG" },
       { href: "/value", label: "Value board" },
       { href: "/portfolio", label: "Portfolio" },
+      { href: "/profile", label: "Profile" },
       { href: "/billing", label: "Billing" },
       { href: "/predictions", label: "History" },
       { href: "/reports", label: "Reports", adminOnly: true },

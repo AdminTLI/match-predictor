@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
 import { PageShell } from "@/components/layout/PageShell";
+import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { GlpmXgLeaguePicker } from "@/components/glpm/GlpmXgLeaguePicker";
 import { GlpmXgTable } from "@/components/glpm/GlpmXgTable";
@@ -84,6 +86,17 @@ export default async function LeagueXgPage({
 }: {
   searchParams: Promise<{ seasonId?: string; competitionId?: string }>;
 }) {
+  const entitlements = await loadPageEntitlements();
+  if (!canUsePageFeature(entitlements, "allowXg")) {
+    return (
+      <FeatureLockedPage
+        title="League xG"
+        featureTitle="xG is on Pulse, Edge, and Oracle"
+        body="Upgrade to open league expected-goals tables and season xG context."
+      />
+    );
+  }
+
   const sp = await searchParams;
   const seasonId = sp.seasonId ? Number(sp.seasonId) : null;
   const competitionId = sp.competitionId ? Number(sp.competitionId) : null;

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
 import { PageShell } from "@/components/layout/PageShell";
 import { PredictionForm } from "@/components/PredictionForm";
+import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { loadSameDayCxUiPayload } from "@/lib/glpm-cx/hydrate-cx-payload";
 import { loadGlpmPickerBootstrap } from "@/lib/glpm/load-teams-for-season";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
@@ -14,6 +16,17 @@ export default async function PredictPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const entitlements = await loadPageEntitlements();
+  if (!canUsePageFeature(entitlements, "allowPredictCore")) {
+    return (
+      <FeatureLockedPage
+        title="Predict"
+        featureTitle="Predict is on Pulse, Edge, and Oracle"
+        body="Upgrade to generate match estimates, market views, and related research cards."
+      />
+    );
+  }
+
   const params = await searchParams;
   const entity = typeof params.entity === "string" ? params.entity : null;
   const isClub = entity !== "national";

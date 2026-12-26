@@ -3,6 +3,7 @@ import {
   hashCompletionToken,
   isCompletionTokenExpired,
   parseCompleteRegistration,
+  suggestedUsernameFromPreferredName,
 } from "./beta-completion";
 
 describe("beta completion helpers", () => {
@@ -32,5 +33,13 @@ describe("beta completion helpers", () => {
     expect(parseCompleteRegistration({ ...valid, fullName: "" }).ok).toBe(false);
     expect(parseCompleteRegistration({ ...valid, country: "" }).ok).toBe(false);
     expect(parseCompleteRegistration({ ...valid, acceptDisclaimer: false }).ok).toBe(false);
+  });
+
+  it("suggests a username from the /beta handle and leaves unusable values empty", () => {
+    expect(suggestedUsernameFromPreferredName("  matchfox  ")).toBe("matchfox");
+    expect(suggestedUsernameFromPreferredName("Ada Lovelace")).toBe("Ada Lovelace");
+    expect(suggestedUsernameFromPreferredName("ab")).toBe("");
+    expect(suggestedUsernameFromPreferredName("name@example.com")).toBe("");
+    expect(suggestedUsernameFromPreferredName(null)).toBe("");
   });
 });

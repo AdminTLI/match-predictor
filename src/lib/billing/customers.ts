@@ -3,7 +3,7 @@ import { getStripe } from "@/lib/billing/stripe";
 
 export type BillingCustomerRecord = {
   user_id: string;
-  stripe_customer_id: string;
+  stripe_customer_id: string | null;
   email: string | null;
   intro_offer_used: boolean;
   intro_started_at: string | null;
@@ -54,7 +54,10 @@ export async function ensureStripeCustomer(
     {
       user_id: input.userId,
       stripe_customer_id: customer.id,
-      email: input.email || null,
+      email: input.email || existing?.email || null,
+      intro_offer_used: existing?.intro_offer_used ?? false,
+      intro_started_at: existing?.intro_started_at ?? null,
+      intro_ends_at: existing?.intro_ends_at ?? null,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id" }
@@ -64,6 +67,37 @@ export async function ensureStripeCustomer(
   }
 
   return { stripeCustomerId: customer.id };
+}
+
+export async function startFreeTrial(
+  client: SupabaseClient,
+  input: {
+    userId: string;
+    email: string | null;
+    introEndsAt: string;
+  }
+): Promise<void> {
+  const existing = await getBillingCustomer(client, input.userId);
+  if (existing?.intro_started_at || existing?.intro_offer_used) {
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await db(client).from("billing_customers").upsert(
+    {
+      user_id: input.userId,
+      stripe_customer_id: existing?.stripe_customer_id ?? null,
+      email: input.email ?? existing?.email ?? null,
+      intro_offer_used: true,
+      intro_started_at: now,
+      intro_ends_at: input.introEndsAt,
+      updated_at: now,
+    },
+    { onConflict: "user_id" }
+  );
+  if (error) {
+    throw new Error(`Failed to start free trial: ${error.message}`);
+  }
 }
 
 export async function activateIntroWindow(

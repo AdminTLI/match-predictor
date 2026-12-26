@@ -19,7 +19,7 @@ export function IntroExpiryBanner() {
 
   return (
     <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-center text-sm text-amber-950 dark:text-amber-100">
-      Intro ends on {end}. After that you must choose a plan ({prices}).{" "}
+      Free trial ends on {end}. After that you must choose a plan ({prices}).{" "}
       <Link href="/billing#plans" className="font-bold underline">
         Review plans
       </Link>

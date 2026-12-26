@@ -174,21 +174,21 @@ function StandingsTable({
         showPromotionPlayoff={showPromotionPlayoff}
         showRelegation={showRelegation}
       />
-      <div className="table-h-scroll overflow-y-hidden rounded-2xl border border-glass-border bg-surface/40">
-        <table className="w-full min-w-[40rem] table-fixed text-left text-xs sm:text-sm">
+      <div className="table-h-scroll standings-table-scroll overflow-y-hidden rounded-2xl border border-glass-border bg-surface/40">
+        <table className="w-full min-w-[40rem] table-fixed text-left text-xs sm:text-sm md:min-w-0">
           <thead>
             <tr className="border-b border-glass-border text-muted">
-              <th className="w-[4.75rem] pb-2.5 pl-3 pr-1 pt-3 font-semibold">#</th>
-              <th className="pb-2.5 pr-3 pt-3 font-semibold">Team</th>
-              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">P</th>
-              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">W</th>
-              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">D</th>
-              <th className="w-8 px-1 pb-2.5 pt-3 text-center font-semibold">L</th>
-              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">GF</th>
-              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">GA</th>
-              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">GD</th>
-              <th className="w-9 px-1 pb-2.5 pt-3 text-center font-semibold">Pts</th>
-              <th className="w-[5.75rem] pb-2.5 pl-2 pr-3 pt-3 font-semibold">Form</th>
+              <th className="w-[4.25rem] pb-2.5 pl-3 pr-1 pt-3 font-semibold md:w-[4.75rem]">#</th>
+              <th className="min-w-0 pb-2.5 pr-2 pt-3 font-semibold md:pr-3">Team</th>
+              <th className="w-7 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-8 md:px-1">P</th>
+              <th className="w-7 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-8 md:px-1">W</th>
+              <th className="w-7 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-8 md:px-1">D</th>
+              <th className="w-7 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-8 md:px-1">L</th>
+              <th className="w-8 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-9 md:px-1">GF</th>
+              <th className="w-8 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-9 md:px-1">GA</th>
+              <th className="w-8 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-9 md:px-1">GD</th>
+              <th className="w-8 px-0.5 pb-2.5 pt-3 text-center font-semibold md:w-9 md:px-1">Pts</th>
+              <th className="w-[6.75rem] pb-2.5 pl-1.5 pr-3 pt-3 font-semibold md:w-[7rem] md:pl-2">Form</th>
             </tr>
           </thead>
           <tbody>
@@ -207,13 +207,13 @@ function StandingsTable({
                   }`}
                   title={zone ? standingZoneLabel(zone, leagueName) : undefined}
                 >
-                  <td className="w-[4.75rem] py-2.5 pl-3 pr-1">
+                  <td className="w-[4.25rem] py-2.5 pl-3 pr-1 md:w-[4.75rem]">
                     <span className="flex items-center gap-1">
                       <span className="w-5 shrink-0 tabular-nums text-muted">{row.rank}</span>
                       <RankMovement row={row} />
                     </span>
                   </td>
-                  <td className="min-w-0 py-2.5 pr-3">
+                  <td className="min-w-0 py-2.5 pr-2 md:pr-3">
                     {variant === "marketing" ? (
                       <span className="block truncate font-semibold text-foreground" title={row.teamName}>
                         {row.teamName}
@@ -228,17 +228,17 @@ function StandingsTable({
                       </Link>
                     )}
                   </td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{row.played}</td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{row.won}</td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{row.drawn}</td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{row.lost}</td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{row.goalsFor}</td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{row.goalsAgainst}</td>
-                  <td className="px-1 py-2.5 text-center tabular-nums">{gd}</td>
-                  <td className="px-1 py-2.5 text-center font-semibold tabular-nums">
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{row.played}</td>
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{row.won}</td>
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{row.drawn}</td>
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{row.lost}</td>
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{row.goalsFor}</td>
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{row.goalsAgainst}</td>
+                  <td className="px-0.5 py-2.5 text-center tabular-nums md:px-1">{gd}</td>
+                  <td className="px-0.5 py-2.5 text-center font-semibold tabular-nums md:px-1">
                     {row.points}
                   </td>
-                  <td className="py-2.5 pl-2">
+                  <td className="py-2.5 pl-1.5 pr-3 md:pl-2">
                     <FormDots form={row.form} />
                   </td>
                 </tr>

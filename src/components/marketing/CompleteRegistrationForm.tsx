@@ -7,18 +7,18 @@ import { BETA_COUNTRIES } from "@/lib/marketing/beta";
 type CompleteRegistrationFormProps = {
   token: string;
   email: string;
-  defaultFullName?: string;
+  defaultUsername?: string;
   defaultCountry?: string;
 };
 
 export function CompleteRegistrationForm({
   token,
   email,
-  defaultFullName = "",
+  defaultUsername = "",
   defaultCountry = "",
 }: CompleteRegistrationFormProps) {
-  const [username, setUsername] = useState("");
-  const [fullName, setFullName] = useState(defaultFullName);
+  const [username, setUsername] = useState(defaultUsername);
+  const [fullName, setFullName] = useState("");
   const [country, setCountry] = useState(
     (BETA_COUNTRIES as readonly string[]).includes(defaultCountry) ? defaultCountry : ""
   );

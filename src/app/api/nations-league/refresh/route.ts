@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { refreshNationsLeagueHubSnapshot } from "@/lib/nations-league/hub-load";
 
 export async function POST(request: Request) {
-  const auth = await requireSession(request);
+  const auth = await guardProductApi(request, {
+    route: "/api/nations-league/refresh",
+    limit: 6,
+    windowMs: 60_000,
+    feature: "allowTournaments",
+  });
   if (!auth.ok) return auth.response;
 
   try {

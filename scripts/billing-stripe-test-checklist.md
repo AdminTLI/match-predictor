@@ -10,11 +10,10 @@
 
 ## Flows
 
-1. **Intro**
-   - Sign in as a fresh accepted user.
-   - Open `/billing` → Start €1 / 14-day intro → pay with test card `4242…`.
-   - Confirm webhook `checkout.session.completed` → 200.
-   - `/billing` shows Intro (full access); Value / Portfolio / Overall unlock.
+1. **Free trial**
+   - Finish profile verification as a fresh accepted user.
+   - Confirm `/billing` shows a 14-day free trial with full access.
+   - Value / Portfolio / Overall unlock during the trial.
 
 2. **Anti-abuse (same card)**
    - Create a second accepted account.
@@ -39,6 +38,7 @@
    - Confirm cancel-at-period-end reflects on `/billing`.
 
 7. **Tier gates**
-   - Pulse: Value chapter locked on `/predict`; `/value` blurs metrics; Overall/Reliability locked; Follow shows Unlock; Portfolio upgrade wall.
-   - Edge: Value unlocked; Overall/Reliability still locked; Follow works; Portfolio wall.
+   - Pulse: Home, Teams, Predict (Value opportunities locked), xG, Tournaments. Value board, Portfolio, and History show an upgrade wall.
+   - Edge: everything in Pulse, plus Value opportunities on `/predict`. Value board, Portfolio, and History stay locked.
    - Oracle: all unlocked (AI remains coming soon).
+   - After trial with no plan: Home stays available; other app pages redirect to Home until a plan is chosen.

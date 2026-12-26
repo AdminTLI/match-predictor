@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
 import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { pickDefaultGlpmSeasonId } from "@/lib/glpm/season-ready";
@@ -9,6 +10,14 @@ function getClient() {
 
 /** List GLPM competitions and seasons for Clubs pickers / league hub. */
 export async function GET(req: Request) {
+  const guard = await guardProductApi(req, {
+    route: "/api/glpm/seasons",
+    limit: 40,
+    windowMs: 60_000,
+    feature: "allowPredictCore",
+  });
+  if (!guard.ok) return guard.response;
+
   try {
     const url = new URL(req.url);
     const competitionId = url.searchParams.get("competitionId");

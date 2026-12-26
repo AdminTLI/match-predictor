@@ -53,6 +53,8 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/api/webhooks/stripe")).toBe(true);
     expect(isPublicPath("/legal/accept")).toBe(false);
     expect(isPublicPath("/home")).toBe(false);
+    expect(isPublicPath("/profile")).toBe(false);
+    expect(isPublicPath("/api/profile")).toBe(false);
     expect(isPublicPath("/api/glpm/predict")).toBe(false);
   });
 });

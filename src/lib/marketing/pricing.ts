@@ -19,13 +19,14 @@ export type PricingPlan = {
   cta: string;
 };
 
-/** Paid intro access after €1 Checkout (not a free trial). */
-export const PRICING_INTRO_DAYS = 14;
-export const PRICING_INTRO_PRICE_EUR = 1;
-export const PRICING_INTRO_PRICE_LABEL = "€1";
+/** Free trial after profile verification. */
+export const PRICING_TRIAL_DAYS = 14;
+export const PRICING_INTRO_DAYS = PRICING_TRIAL_DAYS;
+export const PRICING_INTRO_PRICE_EUR = 0;
+export const PRICING_INTRO_PRICE_LABEL = "Free";
 
-/** @deprecated Use PRICING_INTRO_DAYS - kept for any lingering imports. */
-export const PRICING_TRIAL_DAYS = PRICING_INTRO_DAYS;
+export const PRICING_POST_TRIAL_DISCOUNT_PERCENT = 50;
+export const PRICING_POST_TRIAL_DISCOUNT_MONTHS = 3;
 
 /** Annual = 10× monthly (2 months free). */
 export const ANNUAL_MONTHS_BILLED = 10;
@@ -43,58 +44,60 @@ export const PRICING_PLANS: PricingPlan[] = [
   {
     id: "pulse",
     name: "Pulse",
-    priceMonthlyEur: 4.99,
-    priceLabel: formatEur(4.99),
-    priceAnnualEur: annualPrice(4.99),
-    priceAnnualLabel: formatEur(annualPrice(4.99)),
-    tagline: "Live, upcoming, and core predict.",
+    priceMonthlyEur: 14.99,
+    priceLabel: formatEur(14.99),
+    priceAnnualEur: annualPrice(14.99),
+    priceAnnualLabel: formatEur(annualPrice(14.99)),
+    tagline: "Scores, teams, match predictions, xG, and tournaments.",
     features: [
-      "Live scores and fixtures",
-      "Core /predict",
-      "Value board: Kickoff, Match, Selection",
+      "Home: live scores, fixtures, tables",
+      "Teams: club form, squads, stats",
+      "Predict: match win probabilities",
+      "xG: expected goals league tables",
+      "Tournaments: World Cup, Nations League",
     ],
     cta: "Choose Pulse",
   },
   {
     id: "edge",
     name: "Edge",
-    priceMonthlyEur: 29.99,
-    priceLabel: formatEur(29.99),
-    priceAnnualEur: annualPrice(29.99),
-    priceAnnualLabel: formatEur(annualPrice(29.99)),
-    tagline: "Value research and match tracking.",
+    priceMonthlyEur: 39.99,
+    priceLabel: formatEur(39.99),
+    priceAnnualEur: annualPrice(39.99),
+    priceAnnualLabel: formatEur(annualPrice(39.99)),
+    tagline: "Everything in Pulse, plus value flags on each match.",
     highlighted: true,
     badge: "Most selected",
     features: [
       "Everything in Pulse",
-      "Value on /predict",
-      "Full /value board",
-      "Track matches",
+      "Value flags: model odds vs book odds",
     ],
     cta: "Choose Edge",
   },
   {
     id: "oracle",
     name: "Oracle",
-    priceMonthlyEur: 149.99,
-    priceLabel: formatEur(149.99),
-    priceAnnualEur: annualPrice(149.99),
-    priceAnnualLabel: formatEur(annualPrice(149.99)),
-    tagline: "Scores, portfolio, full stack.",
+    priceMonthlyEur: 99.99,
+    priceLabel: formatEur(99.99),
+    priceAnnualEur: annualPrice(99.99),
+    priceAnnualLabel: formatEur(annualPrice(99.99)),
+    tagline: "The full research suite, including weekly value lists and tracking.",
     bestValue: true,
     badge: "Best value",
     features: [
       "Everything in Edge",
-      "Overall + Reliability",
-      "Portfolio",
-      "AI chat (soon)",
+      "Value board: weekly edge shortlist",
+      "Portfolio: track matches and results",
+      "History: saved prediction cards",
+      "Home Oracle picks: top model edges",
+      "AI chat for match research (soon)",
     ],
     cta: "Choose Oracle",
   },
 ];
 
 /** Short legal/marketing line for footers. */
-export const PRICING_INTRO_DISCLOSURE = `One intro per person and payment method. Ends after ${PRICING_INTRO_DAYS} days - no auto-renew. Annual plans are prepaid for the first year, then continue month-to-month.`;
+export const PRICING_INTRO_DISCLOSURE = `One ${PRICING_TRIAL_DAYS}-day free trial per account after profile verification. After the trial, monthly plans are ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months. Annual plans are prepaid for the first year, then continue month-to-month.`;
 
 export function getPricingPlan(id: string | null | undefined): PricingPlan | undefined {
   if (!id) return undefined;

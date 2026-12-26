@@ -1,21 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   getAppOrigin,
-  getIntroPriceId,
   getPlanPriceId,
+  getPostTrialCouponId,
   isStripeTaxEnabled,
 } from "@/lib/billing/config";
-import { ensureStripeCustomer, getBillingCustomer } from "@/lib/billing/customers";
+import { ensureStripeCustomer } from "@/lib/billing/customers";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
-import {
-  checkIntroVelocity,
-  clientIpFromHeaders,
-  hasIntroRedemptionForEmail,
-  hashIpForAbuse,
-  isDisposableEmail,
-  normalizeEmailForAbuse,
-  recordIntroAttempt,
-} from "@/lib/billing/intro-abuse";
+import { clientIpFromHeaders } from "@/lib/billing/intro-abuse";
 import { resolveBillingUser } from "@/lib/billing/resolve-billing-user";
 import { getStripe, tryGetStripe } from "@/lib/billing/stripe";
 import {
@@ -102,21 +94,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const mode = body.mode === "subscription" ? "subscription" : "intro";
+  if (body.mode === "intro") {
+    return NextResponse.json(
+      {
+        error:
+          "The free trial starts automatically after profile verification. Choose a plan after the trial ends.",
+      },
+      { status: 410, headers: PRIVATE_NO_STORE }
+    );
+  }
+
   const origin = getAppOrigin();
   const taxEnabled = isStripeTaxEnabled();
 
   try {
-    if (mode === "intro") {
-      return await startIntroCheckout({
-        request,
-        client,
-        user: auth.user,
-        origin,
-        taxEnabled,
-      });
-    }
-
     const plan = String(body.plan ?? "").toLowerCase();
     const billing = (body.billing === "annual" ? "annual" : "monthly") as BillingInterval;
     if (!isPaidPlanTier(plan)) {
@@ -143,119 +134,6 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function startIntroCheckout(opts: {
-  request: NextRequest;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  client: any;
-  user: { userId: string; email: string; username: string; role: string };
-  origin: string;
-  taxEnabled: boolean;
-}) {
-  const { request, client, user, origin, taxEnabled } = opts;
-
-  if (!user.email || isDisposableEmail(user.email)) {
-    return NextResponse.json(
-      { error: "A valid non-disposable email is required for the intro offer." },
-      { status: 400, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  const entitlements = await getUserEntitlements(user.userId, {
-    role: user.role,
-    client,
-  });
-  if (entitlements?.introOfferUsed || entitlements?.introActive) {
-    return NextResponse.json(
-      { error: "Intro offer already used on this account." },
-      { status: 409, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  if (await hasIntroRedemptionForEmail(client, user.email)) {
-    return NextResponse.json(
-      { error: "Intro offer already used with this email." },
-      { status: 409, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  const existing = await getBillingCustomer(client, user.userId);
-  if (existing?.intro_offer_used) {
-    return NextResponse.json(
-      { error: "Intro offer already used on this account." },
-      { status: 409, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  const ipHash = hashIpForAbuse(clientIpFromHeaders(request.headers));
-  const normalizedEmail = normalizeEmailForAbuse(user.email);
-  const emailDomain = normalizedEmail.split("@")[1] || "unknown";
-
-  const velocity = await checkIntroVelocity(client, { ipHash, emailDomain });
-  if (!velocity.ok) {
-    return NextResponse.json(
-      { error: velocity.error },
-      { status: 429, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  await recordIntroAttempt(client, {
-    userId: user.userId,
-    normalizedEmail,
-    emailDomain,
-    ipHash,
-  });
-
-  const priceId = getIntroPriceId();
-  if (!priceId) {
-    return NextResponse.json(
-      { error: "Intro price is not configured." },
-      { status: 503, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  const { stripeCustomerId } = await ensureStripeCustomer(client, {
-    userId: user.userId,
-    email: user.email,
-    username: user.username,
-  });
-
-  const stripe = getStripe();
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    customer: stripeCustomerId,
-    client_reference_id: user.userId,
-    line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${origin}/billing?checkout=intro_success`,
-    cancel_url: `${origin}/billing?checkout=canceled`,
-    payment_intent_data: {
-      setup_future_usage: "off_session",
-    },
-    ...(taxEnabled ? { automatic_tax: { enabled: true } } : {}),
-    metadata: {
-      checkoutMode: "intro",
-      userId: user.userId,
-      email: user.email,
-      ipHash: ipHash ?? "",
-    },
-    // Supported on newer Stripe API versions; cast for SDK typings.
-    ...({
-      integration_identifier: `intro_checkout_${randomSuffix()}`,
-    } as Record<string, string>),
-  });
-
-  if (!session.url) {
-    return NextResponse.json(
-      { error: "Checkout session missing redirect URL." },
-      { status: 500, headers: PRIVATE_NO_STORE }
-    );
-  }
-
-  return NextResponse.json(
-    { url: session.url, sessionId: session.id },
-    { headers: PRIVATE_NO_STORE }
-  );
-}
-
 async function startSubscriptionCheckout(opts: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   client: any;
@@ -275,7 +153,7 @@ async function startSubscriptionCheckout(opts: {
     return NextResponse.json(
       {
         error:
-          "Your intro access is still active. Choose a plan after it ends.",
+          "Your free trial is still active. Choose a plan after it ends.",
       },
       { status: 409, headers: PRIVATE_NO_STORE }
     );
@@ -295,6 +173,16 @@ async function startSubscriptionCheckout(opts: {
     username: user.username,
   });
 
+  const postTrialCouponId = getPostTrialCouponId();
+  const applyPostTrialDiscount =
+    billing === "monthly" &&
+    Boolean(entitlements?.introOfferUsed) &&
+    !entitlements?.introActive &&
+    !entitlements?.planTier;
+  if (applyPostTrialDiscount && !postTrialCouponId) {
+    console.warn("[billing/checkout] post-trial coupon is not configured");
+  }
+
   const stripe = getStripe();
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
@@ -303,6 +191,9 @@ async function startSubscriptionCheckout(opts: {
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: `${origin}/billing?checkout=sub_success`,
     cancel_url: `${origin}/billing?checkout=canceled`,
+    ...(applyPostTrialDiscount && postTrialCouponId
+      ? { discounts: [{ coupon: postTrialCouponId }] }
+      : {}),
     ...(taxEnabled ? { automatic_tax: { enabled: true } } : {}),
     subscription_data: {
       metadata: {

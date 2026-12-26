@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { TrialEndedHomeNotice } from "@/components/billing/TrialEndedHomeNotice";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PlatformBenchmarkCompare } from "@/components/benchmark/PlatformBenchmarkCompare";
 import { HomeLeagueFixturesPanel } from "@/components/glpm/HomeLeagueFixturesPanel";
@@ -54,6 +55,8 @@ export default async function HomePage() {
 
   return (
     <PageShell>
+      <TrialEndedHomeNotice />
+
       <section className="space-y-4 pb-8">
         <p className="page-hero-eyebrow type-meta font-bold uppercase text-indigo-600 dark:text-cyan-400">
           {BRAND_HERO_EYEBROW}

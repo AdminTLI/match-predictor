@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
+import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { PredictionHistoryCard } from "@/components/predictions/PredictionHistoryCard";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { loadPredictionHistoryFeed } from "@/lib/prediction/load-history-feed";
@@ -12,6 +14,17 @@ export const metadata: Metadata = {
 };
 
 export default async function PredictionsPage() {
+  const entitlements = await loadPageEntitlements();
+  if (!canUsePageFeature(entitlements, "allowHistory")) {
+    return (
+      <FeatureLockedPage
+        title="Prediction History"
+        featureTitle="Prediction history is on Oracle"
+        body="Upgrade to Oracle to review prediction history and match detail cards."
+      />
+    );
+  }
+
   let items: Awaited<ReturnType<typeof loadPredictionHistoryFeed>> = [];
   try {
     const supabase = createServerClient();

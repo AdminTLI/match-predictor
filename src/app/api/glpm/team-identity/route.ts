@@ -10,8 +10,7 @@ export async function GET(req: Request) {
     route: "/api/glpm/team-identity",
     limit: 40,
     windowMs: 60_000,
-    feature: "allowPredictCore",
-    allowUnpaidPartial: true,
+    feature: "allowTeams",
   });
   if (!auth.ok) return auth.response;
 
@@ -41,7 +40,7 @@ export async function GET(req: Request) {
   });
   if (!payload) return NextResponse.json({ error: "Team not found" }, { status: 404 });
 
-  if (!auth.entitlements.features.allowPredictCore) {
+  if (!auth.entitlements.features.allowTeams) {
     return NextResponse.json(
       {
         ...payload,

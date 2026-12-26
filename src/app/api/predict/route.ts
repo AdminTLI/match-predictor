@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { runPrediction } from "@/lib/prediction/engine";
 import { validateManualCustomLineups } from "@/lib/prediction/validate-custom-lineups";
 import { resolveWcMatchFromPredictInput } from "@/lib/world-cup/resolve-wc-match";
@@ -140,7 +140,12 @@ function validateBody(body: unknown): PredictRequest | null {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await requireSession(request);
+  const auth = await guardProductApi(request, {
+    route: "/api/predict",
+    limit: 20,
+    windowMs: 60_000,
+    feature: "allowPredictCore",
+  });
   if (!auth.ok) return auth.response;
 
   try {
