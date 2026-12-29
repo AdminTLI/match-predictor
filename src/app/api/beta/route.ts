@@ -6,10 +6,8 @@ import {
   noteChallengeFailure,
   verifyFormChallenge,
 } from "@/lib/auth/challenge";
-import {
-  allowRateLimitedRequest,
-  clientIpFromRequest,
-} from "@/lib/auth/rate-limit";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import {
   findApplicationByEmail,
   issueCompletionInvite,
@@ -46,13 +44,15 @@ async function insertBetaApplication(
 }
 
 export async function POST(request: Request) {
-  if (
-    !allowRateLimitedRequest(`beta:${clientIpFromRequest(request)}`, {
-      limit: 8,
-      windowMs: 60_000,
-    })
-  ) {
-    return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
+  const limited = await allowDurableRateLimit(`beta:${clientIpFromRequest(request)}`, {
+    limit: 8,
+    windowMs: 60_000,
+  });
+  if (!limited.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
+    );
   }
 
   let body: unknown;
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   }
 
   if (isBetaHoneypotTriggered(body)) {
-    return NextResponse.json({ ok: true, alreadyJoined: false });
+    return NextResponse.json({ ok: true });
   }
 
   const failKey = betaFailureKey(request);
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
       email: data.email,
       name: data.preferredName || existingAccount.username,
     });
-    return NextResponse.json({ ok: true, alreadyJoined: true, accountExists: true });
+    return NextResponse.json({ ok: true });
   }
 
   const existingApplication = await findApplicationByEmail(data.email, client);
@@ -118,19 +118,16 @@ export async function POST(request: Request) {
         email: data.email,
         name: data.preferredName || existingApplication.preferred_name,
       });
-      return NextResponse.json({ ok: true, alreadyJoined: true, accountExists: true });
+      return NextResponse.json({ ok: true });
     }
     if (existingApplication.status === "declined" || existingApplication.status === "withdrawn") {
-      return NextResponse.json(
-        { error: "This beta request is no longer open. Contact support if you need help." },
-        { status: 403 }
-      );
+      return NextResponse.json({ ok: true });
     }
     const resent = await issueCompletionInvite({ application: existingApplication, client });
     if (!resent.ok) {
       return NextResponse.json({ error: resent.error }, { status: 503 });
     }
-    return NextResponse.json({ ok: true, alreadyJoined: true, resent: true });
+    return NextResponse.json({ ok: true });
   }
 
   const inserted = await insertBetaApplication(client, {
@@ -167,9 +164,9 @@ export async function POST(request: Request) {
         if (!resent.ok) {
           return NextResponse.json({ error: resent.error }, { status: 503 });
         }
-        return NextResponse.json({ ok: true, alreadyJoined: true, resent: true });
+        return NextResponse.json({ ok: true });
       }
-      return NextResponse.json({ ok: true, alreadyJoined: true });
+      return NextResponse.json({ ok: true });
     }
     console.error("[beta] insert failed", inserted.error.message);
     return NextResponse.json(
@@ -204,7 +201,7 @@ export async function POST(request: Request) {
     if (!invited.ok) {
       return NextResponse.json({ error: invited.error }, { status: 503 });
     }
-    return NextResponse.json({ ok: true, alreadyJoined: false });
+    return NextResponse.json({ ok: true });
   }
 
   const invited = await issueCompletionInvite({
@@ -220,5 +217,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: invited.error }, { status: 503 });
   }
 
-  return NextResponse.json({ ok: true, alreadyJoined: false });
+  return NextResponse.json({ ok: true });
 }

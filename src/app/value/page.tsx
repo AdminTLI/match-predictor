@@ -31,7 +31,12 @@ async function ValueBoardData() {
     );
   }
   const entitlements = await entitlementsForSession(session);
-  if (!entitlements || entitlements.needsPlanSelection || !entitlements.features.allowValueBoardFull) {
+  if (
+    !entitlements ||
+    entitlements.needsPlanSelection ||
+    entitlements.needsPayment ||
+    !entitlements.features.allowValueBoardFull
+  ) {
     return (
       <UpgradePrompt
         title="Value board is on Oracle"

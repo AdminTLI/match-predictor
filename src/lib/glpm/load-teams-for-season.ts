@@ -6,7 +6,7 @@
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { loadPromotedTeamIds } from "@/lib/glpm/promotion";
 import {
@@ -25,7 +25,7 @@ export type GlpmTeamPickerOption = {
 };
 
 function getClient(): Client {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 async function loadTeamsForSeasonUncached(

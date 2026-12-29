@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import { loadGlpmTeamsForSeasonCached } from "@/lib/glpm/load-teams-for-season";
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 /**

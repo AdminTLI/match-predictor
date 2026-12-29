@@ -1,6 +1,7 @@
 import { HomeLiveScoresPanel } from "@/components/glpm/HomeLiveScoresPanel";
-import { createServerClient, tryCreateServiceClient } from "@/lib/supabase";
+import { tryCreateServiceClient } from "@/lib/supabase";
 import { emptyLiveScoresBoard, loadLiveScoresBoard } from "@/lib/glpm/live-scores/load";
+import { redactPublicLiveScoresBoard } from "@/lib/glpm/redact-public-board";
 
 /**
  * Isolated async boundary so live-score enrichment await graphs do not share
@@ -11,12 +12,17 @@ export async function HomeLiveScoresSection({
 }: {
   variant?: "app" | "marketing";
 } = {}) {
-  const client = tryCreateServiceClient() ?? createServerClient();
+  const client = tryCreateServiceClient();
   let board = emptyLiveScoresBoard();
   try {
-    board = await loadLiveScoresBoard(client);
+    if (client) {
+      board = await loadLiveScoresBoard(client);
+    }
   } catch (error) {
     console.warn("[home] live scores load failed", error);
+  }
+  if (variant === "marketing") {
+    board = redactPublicLiveScoresBoard(board);
   }
   return <HomeLiveScoresPanel board={board} variant={variant} />;
 }

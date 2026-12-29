@@ -4,7 +4,11 @@ import { unpaidProductApiDenial } from "./unpaid-gate";
 describe("unpaidProductApiDenial", () => {
   it("returns 402 when a plan must be selected", () => {
     expect(
-      unpaidProductApiDenial({ needsPlanSelection: true, effectiveTier: "free" })
+      unpaidProductApiDenial({
+        needsPlanSelection: true,
+        needsPayment: false,
+        effectiveTier: "free",
+      })
     ).toEqual({
       status: 402,
       error: "Choose a plan to continue.",
@@ -14,7 +18,11 @@ describe("unpaidProductApiDenial", () => {
 
   it("allows accepted users who still have access", () => {
     expect(
-      unpaidProductApiDenial({ needsPlanSelection: false, effectiveTier: "pulse" })
+      unpaidProductApiDenial({
+        needsPlanSelection: false,
+        needsPayment: false,
+        effectiveTier: "pulse",
+      })
     ).toBeNull();
   });
 });

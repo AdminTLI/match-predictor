@@ -100,7 +100,7 @@ export async function assertLiveSession(session: SessionPayload): Promise<boolea
   if (!session.sid) return false;
   if (process.env.VITEST) return true;
   const client = db();
-  if (!client) return true;
+  if (!client) return false;
 
   const { data, error } = await client
     .from("auth_sessions")

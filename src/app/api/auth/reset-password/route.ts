@@ -1,20 +1,20 @@
 import { NextResponse } from "next/server";
-import {
-  allowRateLimitedRequest,
-  clientIpFromRequest,
-} from "@/lib/auth/rate-limit";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { completePasswordReset } from "@/lib/auth/password-reset";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (
-    !allowRateLimitedRequest(`reset-password:${clientIpFromRequest(request)}`, {
-      limit: 8,
-      windowMs: 60_000,
-    })
-  ) {
-    return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
+  const limited = await allowDurableRateLimit(
+    `reset-password:${clientIpFromRequest(request)}`,
+    { limit: 8, windowMs: 60_000 }
+  );
+  if (!limited.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
+    );
   }
 
   let body: { token?: unknown; password?: unknown };

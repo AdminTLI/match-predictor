@@ -46,12 +46,12 @@ export function PlanSelectionGate() {
   const { data, loading } = useBillingMe();
 
   useEffect(() => {
-    if (loading || !data?.needsPlanSelection) return;
+    if (loading || (!data?.needsPlanSelection && !data?.needsPayment)) return;
     if (isExempt(pathname)) return;
-    router.replace("/home");
-  }, [data?.needsPlanSelection, loading, pathname, router]);
+    router.replace("/billing#plans");
+  }, [data?.needsPayment, data?.needsPlanSelection, loading, pathname, router]);
 
-  if (loading || !data?.needsPlanSelection || isExempt(pathname)) {
+  if (loading || (!data?.needsPlanSelection && !data?.needsPayment) || isExempt(pathname)) {
     return null;
   }
 
@@ -64,18 +64,19 @@ export function PlanSelectionGate() {
         className="w-full max-w-lg rounded-3xl border border-glass-border bg-background p-6 shadow-xl"
       >
         <h2 id="plan-gate-title" className="text-xl font-bold text-foreground">
-          Choose your plan to continue
+          {data.needsPayment ? "Payment needed to continue" : "Choose your plan to continue"}
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Your free trial has ended. Select Pulse, Edge, or Oracle to unlock the rest of the app.
-          Home stays available while you choose.
+          {data.needsPayment
+            ? "The renewal payment did not go through, and the 3 extra days have ended. Update your card on the billing page to restore access."
+            : "Your free trial has ended. Select Pulse, Edge, or Oracle to unlock the rest of the app. Home stays available while you choose."}
         </p>
         <button
           type="button"
           className="chromatic-cta mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-slate-950 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
           onClick={() => router.push("/billing#plans")}
         >
-          Select a plan
+          {data.needsPayment ? "Update payment" : "Select a plan"}
         </button>
       </div>
     </div>

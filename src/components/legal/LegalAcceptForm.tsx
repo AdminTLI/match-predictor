@@ -50,7 +50,11 @@ export function LegalAcceptForm({ nextPath }: { nextPath: string }) {
           Privacy policy
         </Link>
         , and{" "}
-        <a href={"/legal/download/terms"} className="font-semibold text-primary underline">
+        <a
+          href="/legal/download/terms"
+          download="beyondxg-terms.html"
+          className="font-semibold text-primary underline"
+        >
           download a copy
         </a>{" "}
         before you continue.

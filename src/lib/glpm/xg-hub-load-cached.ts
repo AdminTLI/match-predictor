@@ -3,7 +3,7 @@
  */
 
 import { unstable_cache } from "next/cache";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import {
   loadGlpmXgHubPayload,
   type LoadGlpmXgHubPayloadOpts,
@@ -12,7 +12,7 @@ import type { GlpmXgHubPayload } from "@/lib/glpm/hub-types";
 import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 export type CachedXgHubOpts = {

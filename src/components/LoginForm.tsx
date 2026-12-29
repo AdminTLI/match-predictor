@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { TurnstileField } from "@/components/auth/TurnstileField";
 import { BrandLogo } from "@/components/BrandLogo";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import { BRAND_TAGLINE } from "@/lib/brand";
@@ -13,8 +14,12 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [challengeRequired, setChallengeRequired] = useState(false);
+  const [challengeRequired, setChallengeRequired] = useState(
+    Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim())
+  );
   const [humanAck, setHumanAck] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,11 +31,16 @@ export function LoginForm() {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, humanAck }),
+        body: JSON.stringify({ username, password, humanAck, turnstileToken }),
       });
 
       const data = (await response.json().catch(() => null)) as
-        | { error?: string; needsLegalAccept?: boolean; challengeRequired?: boolean }
+        | {
+            error?: string;
+            needsLegalAccept?: boolean;
+            billingRedirect?: boolean;
+            challengeRequired?: boolean;
+          }
         | null;
       if (!response.ok) {
         if (data?.challengeRequired) setChallengeRequired(true);
@@ -38,7 +48,9 @@ export function LoginForm() {
         return;
       }
 
-      const destination = safeInternalPath(searchParams.get("next"), "/home");
+      const destination = data?.billingRedirect
+        ? "/billing#plans"
+        : safeInternalPath(searchParams.get("next"), "/home");
       // Full load so the new session cookie is sent. Client navigation can reuse
       // logged-out prefetches of /home that middleware redirected back to /login.
       if (data?.needsLegalAccept) {
@@ -106,7 +118,9 @@ export function LoginForm() {
           />
         </div>
 
-        {challengeRequired ? (
+        {turnstileEnabled ? <TurnstileField onToken={setTurnstileToken} /> : null}
+
+        {challengeRequired && !turnstileEnabled ? (
           <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"

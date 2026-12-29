@@ -6,14 +6,15 @@ import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-acce
 import { PredictionResultDisplay } from "@/components/PredictionResult";
 import { brandPageTitle } from "@/lib/brand";
 import { resolvePredictionTeamNames } from "@/lib/prediction/resolve-team-names";
-import { createServerClient } from "@/lib/supabase";
+import { tryCreateServiceClient } from "@/lib/supabase";
 import { formatKickoffLocal } from "@/lib/utils/kickoff-display";
 import { ArrowLeft, Calendar, Clock, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 async function fetchPrediction(id: string) {
-  const supabase = createServerClient();
+  const supabase = tryCreateServiceClient();
+  if (!supabase) return null;
   const { data, error } = await supabase
     .from("predictions")
     .select(
@@ -37,7 +38,10 @@ export async function generateMetadata({
     return { title: brandPageTitle("Not found", "Prediction") };
   }
 
-  const supabase = createServerClient();
+  const supabase = tryCreateServiceClient();
+  if (!supabase) {
+    return { title: brandPageTitle("Prediction", "Prediction") };
+  }
   const { homeTeamName, awayTeamName } = await resolvePredictionTeamNames(supabase, {
     id: data.id,
     home_team_id: data.home_team_id,
@@ -75,7 +79,10 @@ export default async function PredictionDetailPage({
     notFound();
   }
 
-  const supabase = createServerClient();
+  const supabase = tryCreateServiceClient();
+  if (!supabase) {
+    notFound();
+  }
   const { homeTeamName, awayTeamName } = await resolvePredictionTeamNames(supabase, {
     id: data.id,
     home_team_id: data.home_team_id,

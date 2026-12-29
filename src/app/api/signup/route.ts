@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import {
-  allowRateLimitedRequest,
-  clientIpFromRequest,
-} from "@/lib/auth/rate-limit";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (
-    !allowRateLimitedRequest(`signup:${clientIpFromRequest(request)}`, {
-      limit: 8,
-      windowMs: 60_000,
-    })
-  ) {
-    return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
+  const limited = await allowDurableRateLimit(`signup:${clientIpFromRequest(request)}`, {
+    limit: 8,
+    windowMs: 60_000,
+  });
+  if (!limited.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
+    );
   }
 
   return NextResponse.json(

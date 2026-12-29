@@ -1,13 +1,22 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Stripe from "stripe";
+import { subscriptionPeriodEnd } from "@/lib/billing/stripe-fields";
+import { claimBillingEmail, releaseBillingEmail } from "@/lib/email/billing-log";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
 import {
   EMAIL_TEMPLATE_ACCOUNT_EXISTS,
   EMAIL_TEMPLATE_COMPLETE_REGISTRATION,
   EMAIL_TEMPLATE_PASSWORD_CHANGED,
   EMAIL_TEMPLATE_PASSWORD_RESET,
+  EMAIL_TEMPLATE_ANNUAL_RENEWAL,
+  EMAIL_TEMPLATE_CANCELLATION,
+  EMAIL_TEMPLATE_EMAIL_CHANGE,
+  EMAIL_TEMPLATE_PAYMENT_DUE,
   EMAIL_TEMPLATE_PAYMENT_FAILED,
   EMAIL_TEMPLATE_RECEIPT,
+  EMAIL_TEMPLATE_SAVE_OFFER,
+  EMAIL_TEMPLATE_SUBSCRIPTION_CONFIRMED,
+  EMAIL_TEMPLATE_TRIAL_ENDING,
   EMAIL_TEMPLATE_WAITLIST,
   EMAIL_TEMPLATE_WELCOME,
   displayName,
@@ -150,7 +159,9 @@ export async function sendCheckoutReceipt(input: {
     return;
   }
 
-  await sendTemplateEmail({
+  await sendOnce(input.client, {
+    key: `payment-receipt/${input.session.id}`,
+    userId: userId ?? null,
     to: email,
     template: EMAIL_TEMPLATE_RECEIPT,
     variables: {
@@ -158,8 +169,8 @@ export async function sendCheckoutReceipt(input: {
       PLAN_NAME: input.planName,
       AMOUNT: formatEurAmount(input.session.amount_total, input.session.currency ?? "eur"),
       RECEIPT_ID: input.session.id,
+      NEXT_CHARGE: "the next renewal date",
     },
-    idempotencyKey: `payment-receipt/${input.session.id}`,
   });
 }
 
@@ -197,7 +208,10 @@ export async function sendInvoiceReceipt(input: {
   const planName =
     input.invoice.lines?.data?.[0]?.description?.trim() || "BeyondxG subscription";
 
-  await sendTemplateEmail({
+  const nextCharge = formatUnixDate(input.invoice.period_end);
+  await sendOnce(input.client, {
+    key: `payment-receipt/${input.invoice.id ?? input.invoice.number}`,
+    userId,
     to: email,
     template: EMAIL_TEMPLATE_RECEIPT,
     variables: {
@@ -205,8 +219,8 @@ export async function sendInvoiceReceipt(input: {
       PLAN_NAME: planName,
       AMOUNT: formatEurAmount(input.invoice.amount_paid, input.invoice.currency ?? "eur"),
       RECEIPT_ID: input.invoice.id ?? input.invoice.number ?? "invoice",
+      NEXT_CHARGE: nextCharge,
     },
-    idempotencyKey: `payment-receipt/${input.invoice.id ?? input.invoice.number}`,
   });
 }
 
@@ -239,7 +253,9 @@ export async function sendInvoicePaymentFailed(input: {
   const planName =
     input.invoice.lines?.data?.[0]?.description?.trim() || "BeyondxG subscription";
 
-  await sendTemplateEmail({
+  await sendOnce(input.client, {
+    key: `payment-failed/${input.invoice.id ?? input.invoice.number}`,
+    userId,
     to: email,
     template: EMAIL_TEMPLATE_PAYMENT_FAILED,
     variables: {
@@ -250,6 +266,143 @@ export async function sendInvoicePaymentFailed(input: {
         input.invoice.currency ?? "eur"
       ),
     },
-    idempotencyKey: `payment-failed/${input.invoice.id ?? input.invoice.number}`,
   });
 }
+
+function formatUnixDate(unix: number | null | undefined): string {
+  if (!unix) return "the next renewal date";
+  return new Date(unix * 1000).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+export async function sendOnce(
+  client: SupabaseClient,
+  input: {
+    key: string;
+    userId: string | null;
+    to: string;
+    template: string;
+    variables: Record<string, string>;
+  }
+): Promise<void> {
+  const claim = await claimBillingEmail(client, {
+    key: input.key,
+    userId: input.userId,
+    template: input.template,
+  });
+  if (claim === "duplicate") return;
+  const sent = await sendTemplateEmail({
+    to: input.to,
+    template: input.template,
+    variables: input.variables,
+    idempotencyKey: input.key,
+  });
+  if (!sent) {
+    await releaseBillingEmail(client, input.key);
+    throw new Error(`email send failed: ${input.template}`);
+  }
+}
+
+export async function sendSubscriptionConfirmed(input: {
+  client: SupabaseClient;
+  session: Stripe.Checkout.Session;
+  subscription: Stripe.Subscription;
+}): Promise<void> {
+  const userId = input.session.metadata?.userId ?? null;
+  const contact = userId ? await lookupUserContact(input.client, userId) : null;
+  const email =
+    contact?.email ||
+    input.session.customer_details?.email ||
+    input.session.customer_email ||
+    null;
+  if (!email) return;
+
+  const plan = input.session.metadata?.planTier ?? "BeyondxG";
+  const interval = input.session.metadata?.billingInterval === "annual" ? "yearly" : "monthly";
+  await sendOnce(input.client, {
+    key: `subscription-confirmed/${input.subscription.id}`,
+    userId,
+    to: email,
+    template: EMAIL_TEMPLATE_SUBSCRIPTION_CONFIRMED,
+    variables: {
+      USER_NAME: contact?.name ?? "there",
+      PLAN_NAME: plan.charAt(0).toUpperCase() + plan.slice(1),
+      AMOUNT: formatEurAmount(input.session.amount_total, input.session.currency ?? "eur"),
+      BILLING_INTERVAL: interval,
+      NEXT_CHARGE: formatUnixDate(subscriptionPeriodEnd(input.subscription)),
+    },
+  });
+}
+
+export async function sendCancellationEmail(input: {
+  client: SupabaseClient;
+  userId: string;
+  refundCents: number;
+}): Promise<void> {
+  const contact = await lookupUserContact(input.client, input.userId);
+  if (!contact) return;
+  const detail =
+    input.refundCents > 0
+      ? `A refund of ${formatEurAmount(input.refundCents, "eur")} will be returned to your card.`
+      : "Access continues until the end of the period you already paid for.";
+  await sendOnce(input.client, {
+    key: `cancellation/${input.userId}/${Date.now()}`,
+    userId: input.userId,
+    to: contact.email,
+    template: EMAIL_TEMPLATE_CANCELLATION,
+    variables: {
+      USER_NAME: contact.name,
+      PLAN_NAME: "BeyondxG subscription",
+      NEXT_CHARGE: detail,
+    },
+  });
+}
+
+export async function sendSaveOfferAccepted(input: {
+  client: SupabaseClient;
+  userId: string;
+}): Promise<void> {
+  const contact = await lookupUserContact(input.client, input.userId);
+  if (!contact) return;
+  await sendOnce(input.client, {
+    key: `save-offer/${input.userId}`,
+    userId: input.userId,
+    to: contact.email,
+    template: EMAIL_TEMPLATE_SAVE_OFFER,
+    variables: {
+      USER_NAME: contact.name,
+      OFFER_LINE:
+        "Your subscription stays active. The 25% discount is applied to the next charges described on the billing page.",
+    },
+  });
+}
+
+export async function sendEmailChangeConfirmation(input: {
+  email: string;
+  name?: string | null;
+  confirmUrl: string;
+  userId: string;
+  tokenHash: string;
+}): Promise<boolean> {
+  const sent = await sendTemplateEmail({
+    to: input.email,
+    template: EMAIL_TEMPLATE_EMAIL_CHANGE,
+    variables: {
+      USER_NAME: displayName(input.name),
+      CONFIRM_URL: input.confirmUrl,
+    },
+    idempotencyKey: `email-change/${input.userId}/${input.tokenHash.slice(0, 16)}`,
+  });
+  return Boolean(sent);
+}
+
+export {
+  EMAIL_TEMPLATE_ANNUAL_RENEWAL,
+  EMAIL_TEMPLATE_PAYMENT_DUE,
+  EMAIL_TEMPLATE_TRIAL_ENDING,
+  formatUnixDate,
+  lookupUserContact,
+};

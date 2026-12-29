@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
 import { loadTeamsDirectory } from "@/lib/glpm/teams-directory";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   const competitionId = competitionRaw ? Number(competitionRaw) : null;
   const q = url.searchParams.get("q");
 
-  const client = tryCreateServiceClient() ?? createServerClient();
+  const client = requireServiceClient();
   const payload = await loadTeamsDirectory(client, {
     competitionId: Number.isFinite(competitionId as number) ? competitionId : null,
     q,

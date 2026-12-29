@@ -5,7 +5,7 @@ import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-acce
 import { PredictionHistoryCard } from "@/components/predictions/PredictionHistoryCard";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { loadPredictionHistoryFeed } from "@/lib/prediction/load-history-feed";
-import { createServerClient } from "@/lib/supabase";
+import { tryCreateServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +27,10 @@ export default async function PredictionsPage() {
 
   let items: Awaited<ReturnType<typeof loadPredictionHistoryFeed>> = [];
   try {
-    const supabase = createServerClient();
-    items = await loadPredictionHistoryFeed(supabase, 50);
+    const supabase = tryCreateServiceClient();
+    if (supabase) {
+      items = await loadPredictionHistoryFeed(supabase, 50);
+    }
   } catch {
     items = [];
   }

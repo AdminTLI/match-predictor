@@ -2,7 +2,7 @@ import { after, NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
 import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
 import { redactCxPredictPayload } from "@/lib/glpm/redact-predict";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import {
   persistGlpmCxPrediction,
   runGlpmCxPredict,
@@ -11,7 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 export async function POST(req: Request) {

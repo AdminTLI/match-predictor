@@ -6,7 +6,7 @@ import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
   title: "Pricing - Subscription plans",
-  description: `${BRAND_NAME} beta is free. Join the beta, finish setup from email, then open the app. Subscription plans are listed here. Prices will be published after beta.`,
+  description: `${BRAND_NAME} plans: Pulse, Edge, and Oracle. After beta, a 14-day Oracle trial starts when you finish setup. Prices include VAT.`,
   path: "/pricing",
 });
 
@@ -23,8 +23,8 @@ export default function PricingPage() {
           Free in Beta
         </h1>
         <p className="mt-3 text-base text-slate-600 dark:text-slate-400 sm:text-lg">
-          Join the beta and get access at no charge. Subscription plans stay listed below.
-          After beta, new accounts get a 2-week free trial, then 50% off monthly plans for 3 months.
+          Join the beta and get access at no charge. After beta, finishing setup starts a 14-day Oracle
+          trial. Then choose Pulse, Edge, or Oracle.
         </p>
         <Link
           href="/beta"
@@ -42,11 +42,11 @@ export default function PricingPage() {
           Subscription plans
         </h2>
         <div className="mt-8">
-          <PricingCards hidePrices />
+          <PricingCards />
         </div>
         <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-slate-600 dark:text-slate-400">
-          After beta ends, you get a 2-week free trial to try the product and choose a
-          subscription. After the trial, monthly plans are 50% off for 3 months.
+          Monthly plans renew each month. Annual plans renew each year. Prices include VAT.
+          The trial does not charge a card.
         </p>
       </div>
 

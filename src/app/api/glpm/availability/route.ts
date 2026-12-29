@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
 import { loadTeamAvailability, hasAbsenceInSquad } from "@/lib/glpm/availability";
 import { resolveTeamDefaultXi } from "@/lib/glpm/resolve-default-xi";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 export async function GET(req: Request) {

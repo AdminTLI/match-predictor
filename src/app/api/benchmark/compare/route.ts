@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolvePortfolioOwner } from "@/lib/auth/resolve-owner";
+import { requireBillingFeature } from "@/lib/billing/require-feature";
 import { loadBenchmarkCompare } from "@/lib/benchmark/compare";
 import { parseBenchmarkWindow } from "@/lib/benchmark/windows";
 
@@ -15,6 +16,16 @@ export async function GET(request: NextRequest) {
     const denied = owner.response;
     denied.headers.set("Cache-Control", "private, no-store");
     return denied;
+  }
+
+  const gate = await requireBillingFeature(
+    owner.owner.userId,
+    owner.owner.role,
+    "allowPortfolio"
+  );
+  if (!gate.ok) {
+    gate.response.headers.set("Cache-Control", "private, no-store");
+    return gate.response;
   }
 
   const window = parseBenchmarkWindow(

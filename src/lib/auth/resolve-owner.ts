@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireSession } from "@/lib/auth/require-session";
+import { requireBillingFeature } from "@/lib/billing/require-feature";
 import { tryCreateServiceClient } from "@/lib/supabase";
 
 export type PortfolioOwner = {
@@ -89,6 +90,9 @@ export async function resolvePortfolioOwner(
       response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
+
+  const gate = await requireBillingFeature(data.id, auth.session.role, "allowPortfolio");
+  if (!gate.ok) return gate;
 
   return {
     ok: true,

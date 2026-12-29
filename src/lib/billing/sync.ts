@@ -10,29 +10,72 @@ import {
 } from "@/lib/billing/intro-abuse";
 import { getStripe } from "@/lib/billing/stripe";
 import type { PaidPlanTier } from "@/lib/billing/types";
-import { ensureAnnualThenMonthlySchedule } from "@/lib/billing/annual-schedule";
-import { sendCheckoutReceipt } from "@/lib/email/messages";
+import { discountAlreadyUsed, recordDiscountUse } from "@/lib/billing/discounts";
+import {
+  customerIdFrom,
+  subscriptionPeriodEnd,
+} from "@/lib/billing/stripe-fields";
+import { sendCheckoutReceipt, sendSubscriptionConfirmed } from "@/lib/email/messages";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function db(client: SupabaseClient): any {
   return client;
 }
 
+const STALE_CLAIM_MS = 5 * 60 * 1000;
+
 export async function claimWebhookEvent(
   client: SupabaseClient,
   eventId: string,
   eventType: string
 ): Promise<"claimed" | "duplicate"> {
+  const now = new Date().toISOString();
   const { error } = await db(client).from("billing_webhook_events").insert({
     event_id: eventId,
     event_type: eventType,
-    processed_at: new Date().toISOString(),
+    status: "processing",
+    claimed_at: now,
+    processed_at: now,
   });
-  if (error) {
-    if (error.code === "23505") return "duplicate";
+  if (!error) return "claimed";
+  if (error.code !== "23505") {
     throw new Error(`webhook_events insert failed: ${error.message}`);
   }
+
+  const { data } = await db(client)
+    .from("billing_webhook_events")
+    .select("status,claimed_at")
+    .eq("event_id", eventId)
+    .maybeSingle();
+  if (data?.status === "done") return "duplicate";
+
+  const claimedAt = data?.claimed_at ? new Date(data.claimed_at).getTime() : 0;
+  if (Number.isFinite(claimedAt) && Date.now() - claimedAt < STALE_CLAIM_MS) {
+    throw new Error("webhook event is already processing");
+  }
+
+  const { error: reclaimError } = await db(client)
+    .from("billing_webhook_events")
+    .update({ status: "processing", claimed_at: now, event_type: eventType })
+    .eq("event_id", eventId)
+    .neq("status", "done");
+  if (reclaimError) {
+    throw new Error(`webhook_events reclaim failed: ${reclaimError.message}`);
+  }
   return "claimed";
+}
+
+export async function markWebhookEventDone(
+  client: SupabaseClient,
+  eventId: string
+): Promise<void> {
+  const { error } = await db(client)
+    .from("billing_webhook_events")
+    .update({ status: "done", processed_at: new Date().toISOString() })
+    .eq("event_id", eventId);
+  if (error) {
+    throw new Error(`webhook_events done failed: ${error.message}`);
+  }
 }
 
 async function userIdFromCustomerId(
@@ -62,10 +105,7 @@ export async function upsertSubscriptionFromStripe(
     typeof sub.customer === "string" ? sub.customer : sub.customer?.id;
   if (!customerId) return;
 
-  let userId = await userIdFromCustomerId(client, customerId);
-  if (!userId && sub.metadata?.userId) {
-    userId = sub.metadata.userId;
-  }
+  const userId = await userIdFromCustomerId(client, customerId);
   if (!userId) {
     console.error("[billing] subscription missing user mapping", sub.id);
     return;
@@ -73,12 +113,22 @@ export async function upsertSubscriptionFromStripe(
 
   const priceId = priceIdFromSubscription(sub);
   const resolved = resolvePlanFromPriceId(priceId);
-  const planTier: PaidPlanTier | null =
-    resolved?.plan ??
-    (sub.metadata?.planTier as PaidPlanTier | undefined) ??
-    null;
+  const planTier: PaidPlanTier | null = resolved?.plan ?? null;
 
-  const periodEnd = (sub as { current_period_end?: number }).current_period_end;
+  const { data: previous } = await db(client)
+    .from("billing_subscriptions")
+    .select("status,past_due_since,access_revoked_at")
+    .eq("id", sub.id)
+    .maybeSingle();
+
+  const periodEnd = subscriptionPeriodEnd(sub);
+  let pastDueSince: string | null = previous?.past_due_since ?? null;
+  if (sub.status === "past_due" || sub.status === "unpaid") {
+    pastDueSince = pastDueSince ?? new Date().toISOString();
+  } else if (sub.status === "active" || sub.status === "trialing") {
+    pastDueSince = null;
+  }
+
   const { error } = await db(client).from("billing_subscriptions").upsert(
     {
       id: sub.id,
@@ -91,20 +141,17 @@ export async function upsertSubscriptionFromStripe(
         ? new Date(periodEnd * 1000).toISOString()
         : null,
       cancel_at_period_end: Boolean(sub.cancel_at_period_end),
+      past_due_since: pastDueSince,
+      access_revoked_at: previous?.access_revoked_at ?? null,
+      stripe_created_at: sub.created
+        ? new Date(sub.created * 1000).toISOString()
+        : null,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "id" }
   );
   if (error) {
-    console.error("[billing] subscription upsert failed", error.message);
-  }
-
-  if (planTier && resolved?.interval === "annual") {
-    try {
-      await ensureAnnualThenMonthlySchedule(getStripe(), sub, planTier);
-    } catch (err) {
-      console.error("[billing] annual-to-monthly schedule failed", err);
-    }
+    throw new Error(`subscription upsert failed: ${error.message}`);
   }
 }
 
@@ -121,7 +168,63 @@ export async function markSubscriptionDeleted(
     })
     .eq("id", subscriptionId);
   if (error) {
-    console.error("[billing] subscription delete sync failed", error.message);
+    throw new Error(`subscription delete sync failed: ${error.message}`);
+  }
+}
+
+export async function revokeSubscriptionAccess(
+  client: SupabaseClient,
+  subscriptionId: string
+): Promise<void> {
+  const { error } = await db(client)
+    .from("billing_subscriptions")
+    .update({
+      access_revoked_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", subscriptionId);
+  if (error) {
+    throw new Error(`subscription revoke failed: ${error.message}`);
+  }
+}
+
+export async function recordFailedRenewal(
+  client: SupabaseClient,
+  subscriptionId: string,
+  failedAt: string
+): Promise<void> {
+  const { data } = await db(client)
+    .from("billing_subscriptions")
+    .select("past_due_since")
+    .eq("id", subscriptionId)
+    .maybeSingle();
+  const existing = data?.past_due_since as string | null | undefined;
+  if (existing && existing <= failedAt) return;
+  const { error } = await db(client)
+    .from("billing_subscriptions")
+    .update({
+      past_due_since: failedAt,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", subscriptionId);
+  if (error) {
+    throw new Error(`past due timestamp failed: ${error.message}`);
+  }
+}
+
+export async function restoreSubscriptionAccess(
+  client: SupabaseClient,
+  subscriptionId: string
+): Promise<void> {
+  const { error } = await db(client)
+    .from("billing_subscriptions")
+    .update({
+      access_revoked_at: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", subscriptionId);
+  if (error) {
+    throw new Error(`subscription restore failed: ${error.message}`);
   }
 }
 
@@ -258,6 +361,97 @@ export async function fulfillSubscriptionCheckout(
   if (!subId) return;
 
   const stripe = getStripe();
-  const sub = await stripe.subscriptions.retrieve(subId);
+  const sub = await stripe.subscriptions.retrieve(subId, {
+    expand: ["default_payment_method", "latest_invoice"],
+  });
+  await reconcilePostTrialDiscount(client, session, sub);
   await upsertSubscriptionFromStripe(client, sub);
+  await sendSubscriptionConfirmed({ client, session, subscription: sub });
+}
+
+async function fingerprintFromSubscription(
+  sub: Stripe.Subscription
+): Promise<string | null> {
+  const stripe = getStripe();
+  const method = sub.default_payment_method;
+  const methodId = typeof method === "string" ? method : method?.id;
+  if (!methodId) return null;
+  const full =
+    typeof method === "object" && method && "card" in method
+      ? method
+      : await stripe.paymentMethods.retrieve(methodId);
+  return full.card?.fingerprint ?? null;
+}
+
+async function reconcilePostTrialDiscount(
+  client: SupabaseClient,
+  session: Stripe.Checkout.Session,
+  sub: Stripe.Subscription
+): Promise<void> {
+  const userId = session.metadata?.userId ?? sub.metadata?.userId;
+  if (!userId) return;
+  const email =
+    session.customer_details?.email ||
+    session.customer_email ||
+    session.metadata?.email ||
+    "";
+  const fingerprint = await fingerprintFromSubscription(sub);
+  if (fingerprint) {
+    const { error } = await db(client)
+      .from("billing_subscriptions")
+      .update({ payment_fingerprint: fingerprint })
+      .eq("id", sub.id);
+    if (error) console.error("[billing] fingerprint save failed", error.message);
+  }
+
+  const couponApplied = Boolean(session.total_details?.amount_discount);
+  if (!couponApplied) return;
+
+  const reused = await discountAlreadyUsed(client, {
+    kind: "post_trial_50",
+    userId,
+    email,
+    fingerprint,
+  });
+  const stripe = getStripe();
+  if (reused) {
+    await stripe.subscriptions.update(sub.id, { discounts: [] });
+    const invoiceId =
+      typeof sub.latest_invoice === "string"
+        ? sub.latest_invoice
+        : sub.latest_invoice?.id;
+    const discountCents = session.total_details?.amount_discount ?? 0;
+    if (invoiceId && discountCents > 0) {
+      const customerId = customerIdFrom(sub.customer);
+      if (customerId) {
+        await stripe.invoiceItems.create({
+          customer: customerId,
+          amount: discountCents,
+          currency: session.currency ?? "eur",
+          description: "Post-trial discount not available for this card or email",
+        });
+        const invoice = await stripe.invoices.create({
+          customer: customerId,
+          auto_advance: true,
+          collection_method: "charge_automatically",
+        });
+        if (invoice.id) await stripe.invoices.pay(invoice.id);
+      }
+    }
+    return;
+  }
+
+  await recordDiscountUse(client, {
+    kind: "post_trial_50",
+    userId,
+    email,
+    fingerprint,
+  });
+  await db(client)
+    .from("billing_customers")
+    .update({
+      post_trial_discount_used_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId);
 }

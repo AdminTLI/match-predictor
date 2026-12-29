@@ -42,4 +42,11 @@ describe("isGlpmCronAuthorized", () => {
     expect(isGlpmCronAuthorized(req({ secret: "sync-secret" }))).toBe(false);
     expect(isGlpmCronAuthorized(req({ secret: "nope" }))).toBe(false);
   });
+
+  it("rejects missing Authorization and different-length tokens", () => {
+    process.env.SYNC_CRON_SECRET = "sync-secret";
+    expect(isGlpmCronAuthorized(req())).toBe(false);
+    expect(isGlpmCronAuthorized(req({ auth: "Bearer sync-secret-extra" }))).toBe(false);
+    expect(isGlpmCronAuthorized(req({ auth: "Basic sync-secret" }))).toBe(false);
+  });
 });

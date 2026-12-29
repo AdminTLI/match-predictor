@@ -7,7 +7,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import {
   annotateSeasonReadiness,
   loadGlpmSeasonReadiness,
@@ -46,7 +46,7 @@ type CachedCatalog = {
 };
 
 function getClient(): Client {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 export async function loadGlpmHubCatalog(client: Client): Promise<GlpmHubCatalog> {

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { pickDefaultGlpmSeasonId } from "@/lib/glpm/season-ready";
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 /** List GLPM competitions and seasons for Clubs pickers / league hub. */

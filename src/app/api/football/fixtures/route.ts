@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { lookupFixtures } from "@/lib/api/football-lookup";
 import { sanitizeUserFacingMessage } from "@/lib/api/user-facing-messages";
 import { RateLimitError, UpstreamApiError } from "@/lib/types/prediction";
 
 export async function GET(request: NextRequest) {
+  const guard = await guardProductApi(request, {
+    route: "football-fixtures",
+    limit: 60,
+    windowMs: 60_000,
+    feature: "allowHome",
+  });
+  if (!guard.ok) return guard.response;
+
   const leagueId = Number(request.nextUrl.searchParams.get("league"));
   if (!Number.isFinite(leagueId)) {
     return NextResponse.json({ error: "Missing or invalid league parameter" }, { status: 400 });

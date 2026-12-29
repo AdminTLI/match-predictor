@@ -7,6 +7,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { IntroExpiryBanner } from "@/components/billing/IntroExpiryBanner";
 import { PlanSelectionGate } from "@/components/billing/PlanSelectionGate";
+import { TrialStartedNotice } from "@/components/billing/TrialStartedNotice";
+import { PaymentGraceBanner } from "@/components/billing/PaymentGraceBanner";
 import { PortfolioProvider } from "@/components/portfolio/PortfolioProvider";
 import { BetSlipCart } from "@/components/portfolio/BetSlipCart";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
@@ -124,10 +126,12 @@ export default function RootLayout({
             </div>
             <Nav />
             <IntroExpiryBanner />
+            <PaymentGraceBanner />
             <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden">{children}</main>
             <SiteFooter />
             <BetSlipCart />
             <PlanSelectionGate />
+            <TrialStartedNotice />
           </PortfolioProvider>
         </ThemeProvider>
       </body>

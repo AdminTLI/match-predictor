@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireSession } from "@/lib/auth/require-session";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { SM_LEAGUE } from "@/lib/sportmonks/constants";
 import { persistOddsSnapshots } from "@/lib/glpm/odds-snapshots";
@@ -26,7 +26,12 @@ type UploadBody = {
  * Re-uploads append with a new captured_at; board/autofill prefer newest.
  */
 export async function POST(req: Request) {
-  const auth = await requireSession(req);
+  const auth = await guardProductApi(req, {
+    route: "odds-upload-snapshots",
+    limit: 20,
+    windowMs: 60_000,
+    feature: "allowValueBoardFull",
+  });
   if (!auth.ok) return auth.response;
 
   try {

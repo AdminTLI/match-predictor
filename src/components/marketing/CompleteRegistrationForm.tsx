@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { TurnstileField } from "@/components/auth/TurnstileField";
 import { BETA_COUNTRIES } from "@/lib/marketing/beta";
 
 type CompleteRegistrationFormProps = {
@@ -28,6 +29,9 @@ export function CompleteRegistrationForm({
   const [acceptDisclaimer, setAcceptDisclaimer] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [humanAck, setHumanAck] = useState(false);
+  const turnstileEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
 
   const fieldClass =
     "w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -63,6 +67,8 @@ export function CompleteRegistrationForm({
           phone: phone || undefined,
           password,
           acceptDisclaimer,
+          turnstileToken,
+          humanAck,
         }),
       });
       const data = (await response.json().catch(() => null)) as
@@ -209,6 +215,20 @@ export function CompleteRegistrationForm({
           . BeyondxG is entertainment / research only and not betting advice.
         </span>
       </label>
+
+      {turnstileEnabled ? <TurnstileField onToken={setTurnstileToken} /> : null}
+
+      {!turnstileEnabled ? (
+        <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <input
+            type="checkbox"
+            checked={humanAck}
+            onChange={(event) => setHumanAck(event.target.checked)}
+            className="mt-1"
+          />
+          <span>Confirm you are creating this account as a person.</span>
+        </label>
+      ) : null}
 
       {error ? (
         <p

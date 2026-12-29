@@ -1,4 +1,8 @@
 import type { MetadataRoute } from "next";
+import {
+  gatedRobotsDisallows,
+  ROBOTS_ALLOW_PATHS,
+} from "@/lib/marketing/robots-rules";
 import { getSiteUrl } from "@/lib/marketing/site";
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,22 +11,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/home",
-          "/predict",
-          "/league",
-          "/predictions",
-          "/reports",
-          "/world-cup",
-          "/nations-league",
-          "/value",
-          "/portfolio",
-          "/billing",
-          "/profile",
-          "/admin",
-          "/api/",
-        ],
+        allow: [...ROBOTS_ALLOW_PATHS],
+        disallow: gatedRobotsDisallows(),
       },
       {
         userAgent: [

@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import {
   fbrefStoreAvailable,
   listFbrefTeams,
   listFbrefWorldCupMatches,
 } from "@/lib/fbref/supabase-store";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const guard = await guardProductApi(request, {
+    route: "fbref-matches",
+    limit: 40,
+    windowMs: 60_000,
+    feature: "allowTournaments",
+  });
+  if (!guard.ok) return guard.response;
+
   if (!fbrefStoreAvailable()) {
     return NextResponse.json(
       {

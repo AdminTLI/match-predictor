@@ -8,13 +8,12 @@ import {
 } from "@/lib/auth/challenge";
 import { hasEnvOperator, requireAuthConfig } from "@/lib/auth/config";
 import { verifyCredentials } from "@/lib/auth/credentials";
-import {
-  allowRateLimitedRequest,
-  clientIpFromRequest,
-} from "@/lib/auth/rate-limit";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 import { openAuthSession } from "@/lib/auth/sessions";
 import { hasCurrentTermsAcceptance } from "@/lib/legal/acceptance";
+import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { userAgentFromHeaders } from "@/lib/legal/request-meta";
 import { TERMS_VERSION } from "@/lib/legal/versions";
 
@@ -37,16 +36,24 @@ function denyInvalid(request: Request, extra?: Record<string, unknown>) {
 
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request);
-  if (!allowRateLimitedRequest(`login:min:${ip}`, { limit: 5, windowMs: 60_000 })) {
+  const minuteLimit = await allowDurableRateLimit(`login:min:${ip}`, {
+    limit: 5,
+    windowMs: 60_000,
+  });
+  if (!minuteLimit.allowed) {
     return NextResponse.json(
       { error: "Too many sign-in attempts. Try again shortly." },
-      { status: 429 }
+      { status: 429, headers: { "Retry-After": String(minuteLimit.retryAfterSec) } }
     );
   }
-  if (!allowRateLimitedRequest(`login:hour:${ip}`, { limit: 20, windowMs: 60 * 60_000 })) {
+  const hourLimit = await allowDurableRateLimit(`login:hour:${ip}`, {
+    limit: 20,
+    windowMs: 60 * 60_000,
+  });
+  if (!hourLimit.allowed) {
     return NextResponse.json(
       { error: "Too many sign-in attempts. Try again later." },
-      { status: 429 }
+      { status: 429, headers: { "Retry-After": String(hourLimit.retryAfterSec) } }
     );
   }
 
@@ -147,7 +154,15 @@ export async function POST(request: Request) {
       accepted ? TERMS_VERSION : null,
       opened.sid
     );
-    const response = NextResponse.json({ ok: true, needsLegalAccept: !accepted });
+    const entitlements = await getUserEntitlements(beta.userId, { role: beta.role });
+    const billingRedirect = Boolean(
+      entitlements?.needsPlanSelection || entitlements?.needsPayment
+    );
+    const response = NextResponse.json({
+      ok: true,
+      needsLegalAccept: !accepted,
+      billingRedirect,
+    });
     setSessionCookie(response, token);
     return response;
   }

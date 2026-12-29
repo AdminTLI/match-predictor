@@ -13,7 +13,7 @@ export function PortfolioAccessGate() {
     );
   }
 
-  if (data && !data.features.allowPortfolio) {
+  if (data && (data.needsPlanSelection || data.needsPayment || !data.features.allowPortfolio)) {
     return (
       <UpgradePrompt
         title="Portfolio is on Oracle"

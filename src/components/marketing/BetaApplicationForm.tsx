@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useMemo, useState, type ReactNode } from "react";
+import { TurnstileField } from "@/components/auth/TurnstileField";
 import {
   BETA_BILLING,
   BETA_COUNTRIES,
@@ -121,8 +122,12 @@ export function BetaApplicationForm() {
   const [alreadyJoined, setAlreadyJoined] = useState(false);
   const [accountExists, setAccountExists] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [challengeRequired, setChallengeRequired] = useState(false);
+  const [challengeRequired, setChallengeRequired] = useState(
+    Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim())
+  );
   const [humanAck, setHumanAck] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
 
   const canSubmit = useMemo(
     () => Boolean(email.trim()) && ageConfirmed && researchAck && privacyAck && termsAck,
@@ -165,6 +170,7 @@ export function BetaApplicationForm() {
           marketingOptIn,
           companyWebsite,
           humanAck,
+          turnstileToken,
         }),
       });
       const data = (await response.json().catch(() => null)) as
@@ -512,7 +518,11 @@ export function BetaApplicationForm() {
               Terms of Use
             </Link>
             . I can{" "}
-            <a href={"/legal/download/terms"} className="font-semibold text-primary underline">
+            <a
+              href="/legal/download/terms"
+              download="beyondxg-terms.html"
+              className="font-semibold text-primary underline"
+            >
               download a copy
             </a>{" "}
             to keep for my records.
@@ -543,7 +553,9 @@ export function BetaApplicationForm() {
         .
       </aside>
 
-      {challengeRequired ? (
+      {turnstileEnabled ? <TurnstileField onToken={setTurnstileToken} /> : null}
+
+      {challengeRequired && !turnstileEnabled ? (
         <label className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
           <input
             type="checkbox"

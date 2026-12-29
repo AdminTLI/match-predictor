@@ -5,7 +5,7 @@ import { PredictionForm } from "@/components/PredictionForm";
 import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { loadSameDayCxUiPayload } from "@/lib/glpm-cx/hydrate-cx-payload";
 import { loadGlpmPickerBootstrap } from "@/lib/glpm/load-teams-for-season";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { tryCreateServiceClient } from "@/lib/supabase";
 
 export const metadata: Metadata = {
   title: "Predict",
@@ -54,8 +54,10 @@ export default async function PredictPage({
 
     if (Number.isFinite(matchSmId) && matchSmId > 0) {
       try {
-        const client = tryCreateServiceClient() ?? createServerClient();
-        initialResult = await loadSameDayCxUiPayload(client, matchSmId);
+        const client = tryCreateServiceClient();
+        if (client) {
+          initialResult = await loadSameDayCxUiPayload(client, matchSmId);
+        }
       } catch (err) {
         console.warn("[predict] CX hydrate failed", err);
       }

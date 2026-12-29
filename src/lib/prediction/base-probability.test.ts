@@ -26,10 +26,6 @@ describe("computeBaseProbability", () => {
       homeStats: stats(1.5, 1.2),
       awayStats: stats(1.8, 0.9),
       leagueAvgGoals: 1.35,
-      homeLeagueId: 39,
-      awayLeagueId: 39,
-      h2hMeetingCount: 5,
-      h2hHasData: true,
     });
     expect(result.homeXg).toBeGreaterThan(0);
     expect(result.awayXg).toBeGreaterThan(0);

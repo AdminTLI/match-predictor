@@ -745,7 +745,7 @@ export function MatchDetailBody({
         }
       />
 
-      {phase === "finished" ? <PredictedVsActualPanel match={match} /> : null}
+      {phase === "finished" && !hidePortfolio ? <PredictedVsActualPanel match={match} /> : null}
     </div>
   );
 }

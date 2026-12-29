@@ -23,7 +23,8 @@ export default function BetaPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
           Fill in this form and we will email you a link to finish creating your account. After you
-          choose a username and password, you can open the research tools. Beta access is free.
+          choose a username and password, you can open the research tools. Beta access is free. After
+          beta, finishing setup starts a 14-day Oracle trial.
         </p>
         <p className="mt-3 text-sm text-muted">
           Already have an account?{" "}

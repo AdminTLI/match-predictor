@@ -6,6 +6,8 @@ describe("wcMatchRowToInternationalForm", () => {
     const row = wcMatchRowToInternationalForm({
       id: "m1",
       date: "2026-06-11",
+      time: null,
+      group_code: "A",
       home_team_id: "h1",
       away_team_id: "a1",
       home_team_name: "Mexico",
@@ -24,6 +26,8 @@ describe("wcMatchRowToInternationalForm", () => {
     const row = wcMatchRowToInternationalForm({
       id: "m2",
       date: "2026-06-18",
+      time: null,
+      group_code: "A",
       home_team_id: "h1",
       away_team_id: "a2",
       home_team_name: "Mexico",

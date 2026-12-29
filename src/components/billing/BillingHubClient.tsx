@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PricingCards } from "@/components/marketing/PricingCards";
+import { TurnstileField } from "@/components/auth/TurnstileField";
 import type { BillingMeResponse } from "@/components/billing/types";
 import {
   PRICING_POST_TRIAL_DISCOUNT_MONTHS,
@@ -57,6 +58,14 @@ export function BillingHubClient() {
   const [busy, setBusy] = useState<string | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [withdrawalWaiver, setWithdrawalWaiver] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [cancelReason, setCancelReason] = useState("too_expensive");
+  const [cancelNote, setCancelNote] = useState("");
+  const [cancelStep, setCancelStep] = useState<"idle" | "reason" | "offer">("idle");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
+  const [refundReason, setRefundReason] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -82,6 +91,26 @@ export function BillingHubClient() {
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("checkout") !== "sub_success") return;
+    setConfirming(true);
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      void refresh();
+      if (tries >= 8) {
+        window.clearInterval(timer);
+        setConfirming(false);
+      }
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  useEffect(() => {
+    if (data?.planTier) setConfirming(false);
+  }, [data?.planTier]);
+
   function checkoutConsentReady(): boolean {
     if (!acceptTerms || !withdrawalWaiver) {
       setError(
@@ -102,6 +131,7 @@ export function BillingHubClient() {
       billing,
       acceptTerms,
       withdrawalWaiver,
+      turnstileToken,
     });
     setBusy(null);
     if (result.error || !result.url) {
@@ -133,19 +163,39 @@ export function BillingHubClient() {
   }
 
   const features = data?.features;
-  const statusLine = data?.introActive
-    ? `Free trial · ends ${formatDate(data.introEndsAt)}`
-    : data?.planTier
-      ? `${tierLabel(data.planTier)} · ${data.billingInterval ?? "monthly"} · ${data.subscriptionStatus ?? "active"}`
-      : data?.needsPlanSelection
-        ? "Trial ended · choose a plan to continue"
-        : "No paid plan yet";
+  const statusLine = confirming
+    ? "Confirming your subscription"
+    : data?.introActive
+      ? `Free trial · ends ${formatDate(data.introEndsAt)}`
+      : data?.needsPayment
+        ? "Payment overdue · update your card to continue"
+        : data?.paymentGraceActive
+          ? "Payment due · access continues for 3 days"
+          : data?.planTier
+            ? `${tierLabel(data.planTier)} · ${data.billingInterval ?? "monthly"} · ${data.subscriptionStatus ?? "active"}`
+            : data?.needsPlanSelection
+              ? "Trial ended · choose a plan to continue"
+              : "No paid plan yet";
 
   return (
     <div className="space-y-12">
       {error ? (
         <p className="text-sm font-medium text-rose-600 dark:text-rose-400" role="alert">
           {error}
+        </p>
+      ) : null}
+      {notice ? <p className="text-sm text-foreground">{notice}</p> : null}
+      {confirming ? (
+        <p className="text-sm text-muted">Confirming your subscription. This page updates when payment is confirmed.</p>
+      ) : null}
+      {data?.paymentGraceActive ? (
+        <p className="text-sm text-amber-700 dark:text-amber-300">
+          The renewal payment failed. Update your card within 3 days to keep access.
+        </p>
+      ) : null}
+      {data?.needsPayment ? (
+        <p className="text-sm text-rose-600 dark:text-rose-400">
+          The extra 3 days have ended. Update your card to restore access.
         </p>
       ) : null}
 
@@ -224,19 +274,23 @@ export function BillingHubClient() {
           <p className="max-w-2xl text-sm text-muted">
             {data?.introActive
               ? `Your ${PRICING_TRIAL_DAYS}-day free trial is active. Paid plans unlock after it ends.`
-              : data?.needsPlanSelection
-                ? `Choose Pulse, Edge, or Oracle. Monthly plans are ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months after the trial.`
-                : "Upgrade or switch tiers anytime. Annual billing is 10 months for the first year, then continues month-to-month."}
+              : data?.postTrialOfferEligible
+                ? `Choose Pulse, Edge, or Oracle. Monthly plans are ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months.`
+                : data?.needsPlanSelection
+                  ? "Choose Pulse, Edge, or Oracle."
+                  : "Upgrade or switch tiers anytime. Annual plans renew each year."}
           </p>
         </div>
 
         <div className="space-y-3 rounded-2xl border border-glass-border bg-surface/50 p-4 text-sm">
           <p className="font-semibold text-foreground">Checkout confirmations</p>
           <p className="text-muted">
-            Monthly plans renew each month until you cancel. Annual plans are prepaid for the first
-            year, then continue month-to-month. The free trial does not auto-renew. After the trial,
-            monthly checkout applies {PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for{" "}
-            {PRICING_POST_TRIAL_DISCOUNT_MONTHS} months. Cancel in the billing portal.
+            Monthly plans renew each month until you cancel. Annual plans renew each year. The free
+            trial does not auto-renew.
+            {data?.postTrialOfferEligible
+              ? ` Monthly checkout applies ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months.`
+              : ""}{" "}
+            Cancel from this page.
           </p>
           <label className="flex gap-3">
             <input
@@ -251,7 +305,11 @@ export function BillingHubClient() {
                 Terms of Use
               </Link>
               . I can{" "}
-              <a href={"/legal/download/terms"} className="font-semibold text-primary underline">
+              <a
+                href="/legal/download/terms"
+                download="beyondxg-terms.html"
+                className="font-semibold text-primary underline"
+              >
                 download a copy
               </a>
               .
@@ -270,6 +328,8 @@ export function BillingHubClient() {
             </span>
           </label>
         </div>
+
+        {turnstileEnabled ? <TurnstileField onToken={setTurnstileToken} /> : null}
 
         {!data?.introActive ? (
           <PricingCards
@@ -293,8 +353,7 @@ export function BillingHubClient() {
           Payment and invoices
         </h2>
         <p className="max-w-2xl text-sm text-muted">
-          Update your card, download invoices, or cancel in the Stripe customer portal. Cancel is as
-          easy as subscribe.
+          Update your card or download invoices in the Stripe customer portal. Cancel from this page.
         </p>
         <div className="flex flex-wrap gap-3">
           <button
@@ -313,6 +372,136 @@ export function BillingHubClient() {
           </Link>
         </div>
       </section>
+
+      {data?.planTier ? (
+        <section className="space-y-4 border-t border-glass-border pt-10">
+          <h2 className="text-lg font-bold text-foreground">Cancel plan</h2>
+          {cancelStep === "idle" ? (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-glass-border px-5 text-sm font-bold"
+              onClick={() => setCancelStep("reason")}
+            >
+              Cancel subscription
+            </button>
+          ) : (
+            <div className="space-y-3">
+              <label className="block text-sm">
+                Reason
+                <select
+                  className="mt-1 w-full rounded-xl border border-glass-border bg-surface px-3 py-2"
+                  value={cancelReason}
+                  onChange={(event) => setCancelReason(event.target.value)}
+                >
+                  <option value="too_expensive">Too expensive</option>
+                  <option value="not_using">Not using it enough</option>
+                  <option value="missing_feature">Missing a feature</option>
+                  <option value="switching">Switching to something else</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <textarea
+                className="w-full rounded-xl border border-glass-border bg-surface px-3 py-2 text-sm"
+                placeholder="Optional note"
+                value={cancelNote}
+                onChange={(event) => setCancelNote(event.target.value)}
+              />
+              {cancelStep === "reason" && data.saveOfferAvailable ? (
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
+                  onClick={() => setCancelStep("offer")}
+                >
+                  Continue
+                </button>
+              ) : null}
+              {cancelStep === "offer" ? (
+                <div className="space-y-3 rounded-2xl border border-glass-border p-4 text-sm">
+                  <p>
+                    {data.billingInterval === "annual"
+                      ? "Stay, and the next annual renewal is 25% off."
+                      : "Stay, and the next 3 monthly payments are 25% off."}
+                  </p>
+                  <button
+                    type="button"
+                    className="mr-3 inline-flex min-h-11 items-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
+                    onClick={() => void submitCancel("accept_offer")}
+                  >
+                    Accept offer
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center rounded-full border border-glass-border px-5 text-sm font-bold"
+                    onClick={() => void submitCancel("confirm")}
+                  >
+                    Cancel anyway
+                  </button>
+                </div>
+              ) : null}
+              {cancelStep === "reason" && !data.saveOfferAvailable ? (
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center rounded-full border border-glass-border px-5 text-sm font-bold"
+                  onClick={() => void submitCancel("confirm")}
+                >
+                  Confirm cancellation
+                </button>
+              ) : null}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      <section className="space-y-3 border-t border-glass-border pt-10">
+        <h2 className="text-lg font-bold text-foreground">Refund request</h2>
+        <p className="text-sm text-muted">
+          Refunds are reviewed by support. Record the request here, then email support@beyondxg.com.
+        </p>
+        <input
+          className="w-full rounded-xl border border-glass-border bg-surface px-3 py-2 text-sm"
+          placeholder="Reason for the refund request"
+          value={refundReason}
+          onChange={(event) => setRefundReason(event.target.value)}
+        />
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center rounded-full border border-glass-border px-5 text-sm font-bold"
+          onClick={() => void submitRefund()}
+        >
+          Record refund request
+        </button>
+      </section>
     </div>
   );
+
+  async function submitCancel(action: "accept_offer" | "confirm") {
+    setBusy(action);
+    setError(null);
+    const result = await postJson("/api/billing/cancel", {
+      action,
+      reason: cancelReason,
+      note: cancelNote,
+    });
+    setBusy(null);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setNotice(action === "accept_offer" ? "Discount applied. Your plan stays active." : "Cancellation confirmed.");
+    setCancelStep("idle");
+    await refresh();
+  }
+
+  async function submitRefund() {
+    setBusy("refund");
+    setError(null);
+    const result = await postJson("/api/billing/refund-request", { reason: refundReason });
+    setBusy(null);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setNotice("Refund request recorded. Email support@beyondxg.com to continue.");
+    setRefundReason("");
+  }
 }

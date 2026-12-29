@@ -37,6 +37,13 @@ export type UserEntitlements = {
   introEndsAt: string | null;
   introDaysLeft: number | null;
   needsPlanSelection: boolean;
+  /** Failed renewal is past the 72-hour grace window. */
+  needsPayment: boolean;
+  paymentGraceActive: boolean;
+  paymentGraceEndsAt: string | null;
+  showTrialWelcome: boolean;
+  postTrialOfferEligible: boolean;
+  saveOfferAvailable: boolean;
   stripeCustomerId: string | null;
   ctaHint: BillingCtaHint;
   features: EntitlementFeatures;

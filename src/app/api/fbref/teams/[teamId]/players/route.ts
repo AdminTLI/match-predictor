@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import {
   fbrefStoreAvailable,
   listFbrefPlayerStatsForTeam,
@@ -9,6 +10,14 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ teamId: string }> }
 ) {
+  const guard = await guardProductApi(_request, {
+    route: "fbref-players",
+    limit: 40,
+    windowMs: 60_000,
+    feature: "allowTeams",
+  });
+  if (!guard.ok) return guard.response;
+
   const { teamId } = await context.params;
   if (!teamId?.trim()) {
     return NextResponse.json({ error: "Missing teamId" }, { status: 400 });

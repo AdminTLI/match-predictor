@@ -4,6 +4,7 @@ import {
   BRAND_NAME,
   BRAND_SITE_ORIGIN,
   BRAND_TAGLINE,
+  canonicalizePublicOrigin,
   capitalizeTitle,
 } from "@/lib/brand";
 import {
@@ -20,7 +21,7 @@ export function getSiteUrl(): string {
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
     process.env.SITE_URL?.trim();
   if (explicit) {
-    return explicit.replace(/\/$/, "");
+    return canonicalizePublicOrigin(explicit);
   }
   // Production must not silently publish *.vercel.app in sitemap/canonicals.
   if (
@@ -50,7 +51,7 @@ type MarketingMetadataInput = {
 
 /** Unique title, description, canonical, and Open Graph for indexable marketing pages.
  * `title` is the keyword segment only - layout template and OG/Twitter add `| ${BRAND_NAME}` once.
- * First word is always capitalised; use `Section - Detail` when nesting pages.
+ * First word is always capitalised. Lead nested pages with the unique query, not a section prefix.
  */
 export function buildMarketingMetadata({
   title,
@@ -62,9 +63,11 @@ export function buildMarketingMetadata({
   const normalisedTitle = capitalizeTitle(title);
   const titledOnce = `${normalisedTitle} | ${BRAND_NAME}`;
   return {
-    title: normalisedTitle,
+    // Root page.js titles do not inherit the layout template, so set the
+    // document title absolutely and keep BeyondxG to a single mention.
+    title: { absolute: titledOnce },
     description,
-    alternates: { canonical: path === "/" ? "/" : path },
+    alternates: { canonical: url },
     openGraph: {
       title: titledOnce,
       description,
@@ -124,7 +127,7 @@ export function softwareApplicationJsonLd() {
       "@type": "Offer",
       priceCurrency: "EUR",
       price: "0",
-      description: "Free for approved beta testers. Paid plan prices will be published after beta.",
+      description: "Free for approved beta testers. After beta, a 14-day Oracle trial, then Pulse, Edge, or Oracle.",
     },
   };
 }

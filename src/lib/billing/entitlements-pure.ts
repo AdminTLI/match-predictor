@@ -73,25 +73,63 @@ export function featuresForTest(tier: PlanTier): EntitlementFeatures {
   };
 }
 
+export function paymentGraceEndsAt(
+  pastDueSince: string | null | undefined,
+  graceHours: number
+): string | null {
+  if (!pastDueSince) return null;
+  const start = new Date(pastDueSince).getTime();
+  if (!Number.isFinite(start)) return null;
+  return new Date(start + graceHours * 60 * 60 * 1000).toISOString();
+}
+
+export function subscriptionGrantsAccess(input: {
+  status: string | null;
+  accessRevokedAt: string | null;
+  pastDueSince: string | null;
+  now: Date;
+  graceHours: number;
+}): { grantsAccess: boolean; graceActive: boolean; needsPayment: boolean; graceEndsAt: string | null } {
+  if (input.accessRevokedAt) {
+    return { grantsAccess: false, graceActive: false, needsPayment: false, graceEndsAt: null };
+  }
+  if (input.status === "active" || input.status === "trialing") {
+    return { grantsAccess: true, graceActive: false, needsPayment: false, graceEndsAt: null };
+  }
+  if (input.status === "past_due" || input.status === "unpaid") {
+    const graceEndsAt = paymentGraceEndsAt(input.pastDueSince, input.graceHours);
+    const graceActive = Boolean(graceEndsAt) && new Date(graceEndsAt as string).getTime() > input.now.getTime();
+    return {
+      grantsAccess: graceActive,
+      graceActive,
+      needsPayment: !graceActive,
+      graceEndsAt,
+    };
+  }
+  return { grantsAccess: false, graceActive: false, needsPayment: false, graceEndsAt: null };
+}
+
 export function resolveEffectiveAccess(input: {
   introActive: boolean;
   introOfferUsed: boolean;
   hasActiveSub: boolean;
   planTier: PaidPlanTier | null;
+  needsPayment?: boolean;
 }): {
   effectiveTier: PlanTier;
   needsPlanSelection: boolean;
   ctaHint: BillingCtaHint;
 } {
   const needsPlanSelection =
-    input.introOfferUsed && !input.introActive && !input.hasActiveSub;
+    input.introOfferUsed && !input.introActive && !input.hasActiveSub && !input.needsPayment;
 
   let effectiveTier: PlanTier = "free";
   if (input.introActive) effectiveTier = "oracle";
-  else if (input.planTier) effectiveTier = input.planTier;
+  else if (input.planTier && input.hasActiveSub) effectiveTier = input.planTier;
 
   let ctaHint: BillingCtaHint = "resubscribe";
   if (input.introActive) ctaHint = "manage";
+  else if (input.needsPayment) ctaHint = "manage";
   else if (needsPlanSelection) ctaHint = "choose_plan";
   else if (input.hasActiveSub) ctaHint = "manage";
   else if (!input.introOfferUsed) ctaHint = "start_intro";

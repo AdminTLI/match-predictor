@@ -17,6 +17,15 @@ export async function requireBillingFeature(
       ),
     };
   }
+  if (entitlements.needsPayment) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Update your payment method to continue.", code: "needs_payment" },
+        { status: 402 }
+      ),
+    };
+  }
   if (entitlements.needsPlanSelection) {
     return {
       ok: false,

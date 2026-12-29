@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { redactPublicValueTeaser } from "./redact-teaser";
 
 describe("redactPublicValueTeaser", () => {
-  it("keeps match identity and book odds while dummying locked fields", () => {
+  it("hides match identity, odds, and model scores on the public teaser", () => {
     const [row] = redactPublicValueTeaser([
       {
         matchSmId: 9,
@@ -18,11 +18,13 @@ describe("redactPublicValueTeaser", () => {
         rowId: "1x2-home",
       },
     ]);
-    expect(row?.homeTeamName).toBe("Ajax");
-    expect(row?.bookOdds).toBe(2.05);
+    expect(row?.homeTeamName).toBe("Home");
+    expect(row?.awayTeamName).toBe("Away");
+    expect(row?.bookOdds).toBe(1.9);
     expect(row?.marketLabel).toBe("Market");
     expect(row?.family).toBeNull();
     expect(row?.ovrScore).toBe(80);
     expect(row?.reliabilityScore).toBe(70);
+    expect(row?.matchSmId).not.toBe(9);
   });
 });

@@ -175,7 +175,7 @@ export function ProfileClient() {
       }
       applyProfile(json.profile);
       setEmailPassword("");
-      setEmailSuccess("Email updated. Sign in with this address next time.");
+      setEmailSuccess("Check the new inbox and confirm the link. The current email stays until then.");
     } catch {
       setEmailError("Unable to update the email.");
     } finally {

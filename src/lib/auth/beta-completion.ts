@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { BETA_COUNTRIES } from "@/lib/marketing/beta";
 import { createBetaAccess } from "@/lib/auth/beta-access";
+import { isBetaProductAccessOpen } from "@/lib/billing/config";
 import { startFreeTrial } from "@/lib/billing/customers";
 import { introEndsAtFromNow } from "@/lib/billing/entitlements";
 import { lookupAccountByUsername, recordLegalAcceptance } from "@/lib/legal/acceptance";
@@ -262,6 +263,7 @@ export async function completeBetaRegistration(input: {
     return { ok: false, error: "An account with that email already exists. Sign in to continue.", status: 409 };
   }
 
+  const verifiedAt = new Date().toISOString();
   const created = await createBetaAccess({
     email: application.email,
     username: input.parsed.username,
@@ -288,10 +290,16 @@ export async function completeBetaRegistration(input: {
   }
 
   try {
+    await db(client)
+      .from("beta_access")
+      .update({ email_verified_at: verifiedAt, updated_at: verifiedAt })
+      .eq("id", account.id);
     await startFreeTrial(client, {
       userId: account.id,
       email: application.email,
-      introEndsAt: introEndsAtFromNow(),
+      startedAt: verifiedAt,
+      introEndsAt: introEndsAtFromNow(new Date(verifiedAt)),
+      launchTrial: !isBetaProductAccessOpen(new Date(verifiedAt)),
     });
   } catch (err) {
     console.error("[beta] free trial start failed", err);
@@ -306,7 +314,7 @@ export async function completeBetaRegistration(input: {
     userAgent: input.userAgent ?? null,
   });
   if (!recorded.ok) {
-    console.error("[beta] legal acceptance was not recorded", application.email);
+    console.error("[beta] legal acceptance was not recorded");
   }
 
   const { error: completeError } = await db(client)

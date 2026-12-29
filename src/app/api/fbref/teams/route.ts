@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { fbrefStoreAvailable, listFbrefTeams } from "@/lib/fbref/supabase-store";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const guard = await guardProductApi(request, {
+    route: "fbref-teams",
+    limit: 40,
+    windowMs: 60_000,
+    feature: "allowTeams",
+  });
+  if (!guard.ok) return guard.response;
+
   if (!fbrefStoreAvailable()) {
     return NextResponse.json(
       {

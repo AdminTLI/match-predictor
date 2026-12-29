@@ -9,9 +9,9 @@ import { breadcrumbListJsonLd, buildMarketingMetadata } from "@/lib/marketing/si
 import { TOOL_PAGES } from "@/lib/marketing/tools";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Tools - Free football probability and expected value calculators",
+  title: "Free expected goals and probability calculators",
   description:
-    "Free research calculators for Poisson expected goals, implied probability, and expected value. Educational tools - not live tips.",
+    "Free expected goals calculator plus implied probability and expected value tools. Educational maths for football research, not live tips.",
   path: "/tools",
 });
 

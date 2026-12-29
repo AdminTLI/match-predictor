@@ -9,12 +9,12 @@ export type ToolPageMeta = {
 export const TOOL_PAGES: ToolPageMeta[] = [
   {
     slug: "poisson-xg",
-    title: "Poisson expected goals calculator",
-    h1: "Poisson expected goals calculator",
+    title: "Expected goals calculator",
+    h1: "Expected goals calculator",
     description:
-      "Enter two expected goals values to estimate 1X2 probabilities and fair decimal odds with a simple independent Poisson model. Research only.",
+      "Free expected goals calculator: enter home and away xG to estimate 1X2 probabilities, BTTS, totals, and fair decimal odds. Research only.",
     summary:
-      "Turn home and away expected goals into scoreline probabilities, 1X2 shares, and fair odds. Illustrative math - not BeyondxG live model output.",
+      "Turn home and away expected goals into scoreline probabilities, 1X2 shares, and fair odds. Illustrative Poisson math - not BeyondxG live model output.",
   },
   {
     slug: "implied-probability",

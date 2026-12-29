@@ -15,6 +15,7 @@ export function betaFailureKey(request: Request): string {
 }
 
 export function challengeRequired(key: string): boolean {
+  if (turnstileConfigured()) return true;
   const existing = failureCounts.get(key);
   if (!existing || existing.resetAt < Date.now()) return false;
   return existing.count >= FAILURE_THRESHOLD;

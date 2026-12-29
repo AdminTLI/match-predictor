@@ -7,7 +7,7 @@ import { TeamIdentityClient } from "@/components/glpm/TeamIdentityClient";
 import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { resolveClubSlugFromDb } from "@/lib/glpm/load-club-slugs";
 import { clubTeamPageHref } from "@/lib/glpm/team-slug";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 
 export async function generateMetadata({
   params,
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ teamSlug: string }>;
 }): Promise<Metadata> {
   const { teamSlug } = await params;
-  const client = tryCreateServiceClient() ?? createServerClient();
+  const client = requireServiceClient();
   const resolved = await resolveClubSlugFromDb(client, teamSlug);
   return { title: resolved ? resolved.name : "Team" };
 }
@@ -39,7 +39,7 @@ export default async function TeamClubPage({
       />
     );
   }
-  const client = tryCreateServiceClient() ?? createServerClient();
+  const client = requireServiceClient();
   const resolved = await resolveClubSlugFromDb(client, teamSlug);
   if (!resolved) notFound();
 

@@ -1,6 +1,21 @@
 export const BRAND_NAME = "BeyondxG";
 
-export const BRAND_SITE_ORIGIN = "https://beyondxg.com";
+/** Production host that returns 200. Apex `beyondxg.com` 308s here. */
+export const BRAND_SITE_ORIGIN = "https://www.beyondxg.com";
+
+/** Keep sitemap, canonicals, and billing return URLs on the host that serves 200. */
+export function canonicalizePublicOrigin(origin: string): string {
+  const trimmed = origin.trim().replace(/\/$/, "");
+  try {
+    const url = new URL(trimmed);
+    if (url.hostname === "beyondxg.com") {
+      url.hostname = "www.beyondxg.com";
+    }
+    return url.origin;
+  } catch {
+    return trimmed;
+  }
+}
 
 export const BRAND_TAGLINE =
   "Win probabilities, expected goals, and match insights built from form, lineups, weather, and historical results.";
@@ -21,7 +36,7 @@ export function capitalizeTitle(title: string): string {
 
 /**
  * Page title segment only - root layout appends `| ${BRAND_NAME}` once.
- * Use `section` for nested pages: `Tools - Poisson calculator | BeyondxG`.
+ * Nested pages should lead with the unique query, for example `Expected goals calculator | BeyondxG`.
  */
 export function brandPageTitle(page: string, section?: string): string {
   const pagePart = capitalizeTitle(page);

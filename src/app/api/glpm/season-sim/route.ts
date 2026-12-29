@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import {
   persistSeasonSimRun,
   runSeasonMonteCarlo,
@@ -11,7 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 export async function POST(req: Request) {

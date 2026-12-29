@@ -13,7 +13,11 @@ Create **separate Products** per tier (Pulse, Edge, Oracle). The 14-day trial is
 | Oracle | €99.99 / month | Recurring monthly |
 | Oracle | €999.90 / year | Recurring yearly |
 
-Create a coupon `STRIPE_COUPON_POST_TRIAL_50`: 50% off, duration repeating, 3 months. Checkout applies it to monthly plans after the free trial.
+Create a coupon `STRIPE_COUPON_POST_TRIAL_50`: 50% off, duration repeating, 3 months. Checkout applies it to monthly plans after the free trial, unless the account, card, or email already used it.
+
+Create `STRIPE_COUPON_SAVE_MONTHLY_25`: 25% off, duration repeating, 3 months.
+
+Create `STRIPE_COUPON_SAVE_ANNUAL_25`: 25% off, duration once. It applies to the next annual renewal.
 
 Copy each Price ID into Vercel / `.env.local` (`STRIPE_PRICE_*`).
 
@@ -23,8 +27,8 @@ Dashboard → Settings → Billing → Customer portal:
 
 - Payment method update
 - Invoice history
-- Cancel subscription
-- (Optional) plan upgrades/downgrades between Pulse / Edge / Oracle
+- Cancel subscription: off. Cancellation goes through the billing page so the reason is recorded.
+- Plan changes between Pulse / Edge / Oracle
 
 ## Tax
 
@@ -53,7 +57,10 @@ Events:
 - `invoice.paid`
 - `invoice.payment_failed`
 - `charge.dispute.created`
+- `charge.dispute.closed`
 - `charge.refunded`
 - `radar.early_fraud_warning.created`
+
+Failed renewals: set Stripe retries so a subscription becomes unpaid rather than cancelled. The app keeps access for 72 hours after the first failed renewal.
 
 Local: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`

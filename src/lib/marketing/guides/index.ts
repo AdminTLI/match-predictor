@@ -120,10 +120,10 @@ export const GUIDE_PAGES: GuidePage[] = [
   },
   {
     slug: "expected-goals",
-    title: "Expected goals and match probabilities",
+    title: "Expected goals (xG) and match probabilities",
     h1: "Expected goals models for football match probabilities",
     description:
-      "How expected goals style estimates feed Poisson-style score distributions and BeyondxG match probabilities. Education for researchers - not live tips.",
+      "How expected goals feed score distributions, 1X2, BTTS, and totals. Includes a free xG calculator for research, not live tips.",
     summary:
       "Expected goals summarise chance quality. Turning those estimates into 1X2, BTTS, and totals still requires a score distribution and honest limitations.",
     sections: [
@@ -176,6 +176,11 @@ export const GUIDE_PAGES: GuidePage[] = [
         q: "Do higher xG teams always win?",
         plain:
           "No. Chance quality improves the estimate of strength, but individual matches remain high variance.",
+      },
+      {
+        q: "Is there a free expected goals calculator?",
+        plain:
+          "Yes. The public Poisson expected goals calculator turns two xG inputs into 1X2 probabilities and fair odds. It is teaching math, not live league model output.",
       },
     ],
     relatedTools: ["poisson-xg", "implied-probability"],
@@ -280,10 +285,10 @@ export const GUIDE_PAGES: GuidePage[] = [
   },
   {
     slug: "reading-model-reliability",
-    title: "Reading model reliability metrics",
+    title: "How to read football model reliability",
     h1: "How to read model reliability metrics",
     description:
-      "Hit rates, calibration, and sample size for locked league baselines - research metrics, not subscriber betting P&L.",
+      "Hit rates, calibration, and sample size for locked league baselines. Research metrics you can inspect, not a betting P&L.",
     summary:
       "Reliability tables show how locked model lines behaved historically by league and market. They are research metrics with variance, not a profit ledger.",
     sections: [

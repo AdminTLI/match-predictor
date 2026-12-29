@@ -129,7 +129,7 @@ describe("computePlayerPropsPayload with WC overlays", () => {
       substitutes: [],
       hasLineupData: true,
       hasScoutlystData: false,
-      squadSource: "official",
+      squadSource: "fifa_official",
       preferredFormation: "4-2-3-1",
       snapshotDate: null,
     };
@@ -148,7 +148,7 @@ describe("computePlayerPropsPayload with WC overlays", () => {
         substitutes: [],
         hasLineupData: true,
         hasScoutlystData: false,
-        squadSource: "official",
+        squadSource: "fifa_official",
         preferredFormation: null,
         snapshotDate: null,
       },

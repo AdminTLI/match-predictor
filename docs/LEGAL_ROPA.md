@@ -23,10 +23,10 @@ This register is an internal working document. It is not a public page.
 
 ## 3. Billing
 
-- Data: Stripe customer/subscription IDs, plan, invoices, intro-abuse fingerprint and normalised email.
-- Purpose: take payment, prevent intro abuse, keep tax records.
-- Basis: contract; legal obligation.
-- Retention: invoices 7 years; intro-abuse records up to about 3 years.
+- Data: Stripe customer/subscription IDs, plan, invoices, intro-abuse fingerprint and normalised email, card fingerprints used to limit repeat discount use, cancellation reasons and notes, refund requests, pending email-change tokens.
+- Purpose: take payment, record cancellation and refund requests, prevent repeat use of a limited discount, confirm a new email address, keep tax records.
+- Basis: contract; legitimate interest; legal obligation.
+- Retention: invoices 7 years; intro-abuse and discount-use records up to about 3 years; cancellation and refund records up to about 3 years; pending email-change links until used or expired.
 - Recipients: Stripe, Supabase, Resend.
 
 ## 4. Product use

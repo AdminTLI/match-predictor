@@ -3,11 +3,14 @@ import {
   getAppOrigin,
   getPlanPriceId,
   getPostTrialCouponId,
+  isBetaProductAccessOpen,
   isStripeTaxEnabled,
 } from "@/lib/billing/config";
-import { ensureStripeCustomer } from "@/lib/billing/customers";
+import { ensureStripeCustomer, getBillingCustomer } from "@/lib/billing/customers";
+import { discountAlreadyUsed } from "@/lib/billing/discounts";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { clientIpFromHeaders } from "@/lib/billing/intro-abuse";
+import { limitBillingRequest, rejectCrossOrigin } from "@/lib/billing/request-guard";
 import { resolveBillingUser } from "@/lib/billing/resolve-billing-user";
 import { getStripe, tryGetStripe } from "@/lib/billing/stripe";
 import {
@@ -16,6 +19,8 @@ import {
   type PaidPlanTier,
 } from "@/lib/billing/types";
 import { tryCreateServiceClient } from "@/lib/supabase";
+import { challengeRequired, verifyFormChallenge } from "@/lib/auth/challenge";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { recordLegalAcceptance } from "@/lib/legal/acceptance";
 import { parseCheckoutConsent } from "@/lib/legal/checkout-consent";
 import { userAgentFromHeaders } from "@/lib/legal/request-meta";
@@ -30,6 +35,8 @@ type CheckoutBody = {
   billing?: string;
   acceptTerms?: unknown;
   withdrawalWaiver?: unknown;
+  humanAck?: unknown;
+  turnstileToken?: unknown;
 };
 
 function randomSuffix(len = 8): string {
@@ -42,11 +49,17 @@ function randomSuffix(len = 8): string {
 }
 
 export async function POST(request: NextRequest) {
+  const originDenied = rejectCrossOrigin(request);
+  if (originDenied) return originDenied;
+
   const auth = await resolveBillingUser(request);
   if (!auth.ok) {
     auth.response.headers.set("Cache-Control", "private, no-store");
     return auth.response;
   }
+
+  const limited = await limitBillingRequest(request, "billing-checkout", auth.user.userId);
+  if (limited) return limited;
 
   if (!tryGetStripe()) {
     return NextResponse.json(
@@ -78,6 +91,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const ip = clientIpFromRequest(request);
+  const challengeOk = await verifyFormChallenge({
+    required: challengeRequired(`checkout:${auth.user.userId}`),
+    humanAck: body.humanAck ?? true,
+    turnstileToken: body.turnstileToken,
+    ip,
+  });
+  if (!challengeOk) {
+    return NextResponse.json(
+      { error: "Please confirm you are starting checkout as a person." },
+      { status: 401, headers: PRIVATE_NO_STORE }
+    );
+  }
+
   const recorded = await recordLegalAcceptance({
     userId: auth.user.userId,
     username: auth.user.username,
@@ -91,6 +118,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { error: "Unable to record checkout consent." },
       { status: 503, headers: PRIVATE_NO_STORE }
+    );
+  }
+
+  if (isBetaProductAccessOpen()) {
+    return NextResponse.json(
+      { error: "Paid plans open after the beta. The free trial starts after that." },
+      { status: 409, headers: PRIVATE_NO_STORE }
     );
   }
 
@@ -173,12 +207,41 @@ async function startSubscriptionCheckout(opts: {
     username: user.username,
   });
 
+  const stripeForLookup = getStripe();
+  const existing = await stripeForLookup.subscriptions.list({
+    customer: stripeCustomerId,
+    status: "all",
+    limit: 10,
+  });
+  const live = existing.data.find((sub) =>
+    ["active", "trialing", "past_due", "unpaid", "incomplete"].includes(sub.status)
+  );
+  if (live) {
+    return NextResponse.json(
+      {
+        error:
+          live.status === "past_due" || live.status === "unpaid"
+            ? "Update your payment method on the billing page to restore this subscription."
+            : "You already have a subscription. Change plans from the billing portal.",
+      },
+      { status: 409, headers: PRIVATE_NO_STORE }
+    );
+  }
+
+  const customer = await getBillingCustomer(client, user.userId);
   const postTrialCouponId = getPostTrialCouponId();
+  const discountUsed = await discountAlreadyUsed(client, {
+    kind: "post_trial_50",
+    userId: user.userId,
+    email: user.email,
+  });
   const applyPostTrialDiscount =
     billing === "monthly" &&
     Boolean(entitlements?.introOfferUsed) &&
     !entitlements?.introActive &&
-    !entitlements?.planTier;
+    !entitlements?.planTier &&
+    !customer?.post_trial_discount_used_at &&
+    !discountUsed;
   if (applyPostTrialDiscount && !postTrialCouponId) {
     console.warn("[billing/checkout] post-trial coupon is not configured");
   }

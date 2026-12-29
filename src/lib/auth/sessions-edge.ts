@@ -6,7 +6,7 @@ export async function assertLiveSessionEdge(session: SessionPayload): Promise<bo
   if (process.env.VITEST) return true;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/rest\/v1\/?$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return true;
+  if (!url || !key) return false;
 
   const headers = {
     apikey: key,

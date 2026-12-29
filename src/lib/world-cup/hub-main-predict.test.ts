@@ -13,6 +13,8 @@ const germanyCuracao: WcMatchRow = {
   status: "scheduled",
   home_team_id: "de",
   away_team_id: "cw",
+  home_goals: null,
+  away_goals: null,
   home_team_name: "Germany",
   away_team_name: "Curaçao",
   venue_city: "Houston",

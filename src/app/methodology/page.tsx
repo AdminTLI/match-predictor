@@ -7,8 +7,8 @@ import { CONTACT_EMAIL } from "@/lib/marketing/copy";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Methodology - How models estimate win probability and expected goals",
-  description: `How ${BRAND_NAME} league models turn club context into win probabilities, expected goals style estimates, fair odds, and Value Opportunities.`,
+  title: "Football model methodology for xG and win probability",
+  description: `How ${BRAND_NAME} turns form, lineups, and xG-style context into win probabilities, score distributions, and fair odds. No public tip lists.`,
   path: "/methodology",
 });
 
@@ -193,6 +193,12 @@ export default function MethodologyPage() {
           className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
         >
           Guides
+        </Link>
+        <Link
+          href="/tools/poisson-xg"
+          className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+        >
+          Expected goals calculator
         </Link>
         <Link
           href="/disclaimer"

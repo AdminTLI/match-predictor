@@ -1,4 +1,4 @@
-import { getUserEntitlements } from "@/lib/billing/entitlements";
+import { getUserEntitlements, openAccessEntitlements } from "@/lib/billing/entitlements";
 import { featuresForTest } from "@/lib/billing/entitlements-pure";
 import type { UserEntitlements } from "@/lib/billing/types";
 import { lookupAccountByUsername } from "@/lib/legal/acceptance";
@@ -8,24 +8,7 @@ export async function entitlementsForSession(
   session: SessionPayload
 ): Promise<UserEntitlements | null> {
   if (session.role === "admin") {
-    return {
-      userId: session.sub,
-      role: "admin",
-      effectiveTier: "oracle",
-      planTier: "oracle",
-      billingInterval: null,
-      subscriptionStatus: "active",
-      currentPeriodEnd: null,
-      cancelAtPeriodEnd: false,
-      introOfferUsed: true,
-      introActive: false,
-      introEndsAt: null,
-      introDaysLeft: null,
-      needsPlanSelection: false,
-      stripeCustomerId: null,
-      ctaHint: "manage",
-      features: featuresForTest("oracle"),
-    };
+    return openAccessEntitlements(session.sub, "admin");
   }
 
   const account = await lookupAccountByUsername(session.sub);
@@ -44,6 +27,12 @@ export async function entitlementsForSession(
       introEndsAt: null,
       introDaysLeft: null,
       needsPlanSelection: false,
+      needsPayment: false,
+      paymentGraceActive: false,
+      paymentGraceEndsAt: null,
+      showTrialWelcome: false,
+      postTrialOfferEligible: false,
+      saveOfferAvailable: false,
       stripeCustomerId: null,
       ctaHint: "start_intro",
       features: featuresForTest("free"),

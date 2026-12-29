@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 import { allowDurableRateLimit, rateLimitKey } from "@/lib/auth/durable-rate-limit";
-import { createServerClient, tryCreateServiceClient } from "@/lib/supabase";
+import { requireSession } from "@/lib/auth/require-session";
+import { tryCreateServiceClient } from "@/lib/supabase";
 import { emptyLiveScoresBoard, loadLiveScoresBoard } from "@/lib/glpm/live-scores/load";
+import { redactPublicLiveScoresBoard } from "@/lib/glpm/redact-public-board";
+import { entitlementsForSession } from "@/lib/billing/session-entitlements";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * Public board payload for the home Live Scores panel.
- * Client polls this about once a minute while the tab is visible.
+ * Live Scores board. Anonymous callers get scores only.
+ * Signed-in entitled users also receive locked pre-match markets.
  */
 export async function GET(req: Request) {
   const limited = await allowDurableRateLimit(rateLimitKey("live-scores", req), {
@@ -23,9 +26,28 @@ export async function GET(req: Request) {
   }
 
   try {
-    const client = tryCreateServiceClient() ?? createServerClient();
+    const client = tryCreateServiceClient();
+    if (!client) {
+      return NextResponse.json(emptyLiveScoresBoard(), {
+        status: 200,
+        headers: {
+          "Cache-Control": "private, no-store, max-age=0",
+        },
+      });
+    }
     const board = await loadLiveScoresBoard(client);
-    return NextResponse.json(board, {
+    const auth = await requireSession(req);
+    let includeMarkets = false;
+    if (auth.ok) {
+      const entitlements = await entitlementsForSession(auth.session);
+      includeMarkets = Boolean(
+        entitlements &&
+          !entitlements.needsPayment &&
+          !entitlements.needsPlanSelection &&
+          entitlements.features.allowHome
+      );
+    }
+    return NextResponse.json(includeMarkets ? board : redactPublicLiveScoresBoard(board), {
       headers: {
         "Cache-Control": "private, no-store, max-age=0",
       },

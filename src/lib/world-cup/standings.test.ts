@@ -25,6 +25,7 @@ describe("group standings orientation", () => {
       {
         id: "m1",
         date: "2026-06-14",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: curacaoId,
@@ -55,6 +56,7 @@ describe("group standings orientation", () => {
       {
         id: "1",
         date: "2026-06-14",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: ecuadorId,
@@ -67,6 +69,7 @@ describe("group standings orientation", () => {
       {
         id: "2",
         date: "2026-06-14",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: curacaoId,
@@ -79,6 +82,7 @@ describe("group standings orientation", () => {
       {
         id: "3",
         date: "2026-06-20",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: curacaoId,
@@ -91,6 +95,7 @@ describe("group standings orientation", () => {
       {
         id: "4",
         date: "2026-06-20",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: ivoryId,
@@ -103,6 +108,7 @@ describe("group standings orientation", () => {
       {
         id: "5",
         date: "2026-06-25",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: germanyId,
@@ -115,6 +121,7 @@ describe("group standings orientation", () => {
       {
         id: "6",
         date: "2026-06-25",
+        time: null,
         group_code: "E",
         status: "finished",
         home_team_id: ivoryId,

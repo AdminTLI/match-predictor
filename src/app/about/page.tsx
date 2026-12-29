@@ -10,8 +10,8 @@ import { legalIdentityLine } from "@/lib/legal/identity";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "About - Match intelligence for football researchers",
-  description: `What ${BRAND_NAME} builds: league-first football research, transparent standards, and beta access for adults who price fixtures carefully.`,
+  title: "About the club football research platform",
+  description: `${BRAND_NAME} builds league-first football research: win probabilities, expected goals style estimates, and fair odds for adults 18+.`,
   path: "/about",
 });
 

@@ -8,8 +8,8 @@ import { LEAGUE_PAGES } from "@/lib/marketing/leagues";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Features - Football prediction software",
-  description: `League-first football prediction software from ${BRAND_NAME}: hubs, market probabilities, fair odds, and Value Opportunities for research.`,
+  title: "Football prediction software features",
+  description: `${BRAND_NAME} features: xG-style estimates, 1X2/BTTS/totals, fair-odds compare, and league hubs for club research. After beta, a 14-day Oracle trial. Estimates only.`,
   path: "/features",
 });
 
@@ -97,6 +97,11 @@ export default function FeaturesPage() {
         ))}
       </div>
 
+      <p className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        After beta, finishing account setup starts a 14-day Oracle trial. Pulse, Edge, and Oracle are
+        listed on the pricing page. Annual plans renew each year.
+      </p>
+
       <DisclaimerBanner className="mt-10" />
 
       <div className="mt-10 flex flex-wrap gap-3">
@@ -111,6 +116,12 @@ export default function FeaturesPage() {
           className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
         >
           How models work
+        </Link>
+        <Link
+          href="/tools/poisson-xg"
+          className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+        >
+          Expected goals calculator
         </Link>
       </div>
     </div>

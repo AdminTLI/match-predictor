@@ -2,11 +2,16 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripeWebhookSecret } from "@/lib/billing/config";
 import { getStripe, tryGetStripe } from "@/lib/billing/stripe";
+import { subscriptionIdFromInvoice } from "@/lib/billing/stripe-fields";
 import {
   claimWebhookEvent,
   fulfillIntroCheckout,
   fulfillSubscriptionCheckout,
   markSubscriptionDeleted,
+  markWebhookEventDone,
+  recordFailedRenewal,
+  restoreSubscriptionAccess,
+  revokeSubscriptionAccess,
   upsertSubscriptionFromStripe,
 } from "@/lib/billing/sync";
 import { sendInvoicePaymentFailed, sendInvoiceReceipt } from "@/lib/email/messages";
@@ -57,13 +62,16 @@ export async function POST(request: NextRequest) {
 
     try {
       await dispatchStripeEvent(client, event);
+      await markWebhookEventDone(client, event.id);
     } catch (err) {
-      // Allow Stripe retries by releasing the claim if processing failed.
+      // Leave the processing claim in place briefly, then allow a retry by
+      // clearing it. A crash before this catch is reclaimed after the stale window.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (client as any)
         .from("billing_webhook_events")
         .delete()
-        .eq("event_id", event.id);
+        .eq("event_id", event.id)
+        .eq("status", "processing");
       throw err;
     }
 
@@ -108,10 +116,9 @@ async function dispatchStripeEvent(
       }
       case "customer.subscription.created":
       case "customer.subscription.updated": {
-        await upsertSubscriptionFromStripe(
-          client,
-          event.data.object as Stripe.Subscription
-        );
+        const incoming = event.data.object as Stripe.Subscription;
+        const latest = await stripe.subscriptions.retrieve(incoming.id);
+        await upsertSubscriptionFromStripe(client, latest);
         break;
       }
       case "customer.subscription.deleted": {
@@ -124,13 +131,7 @@ async function dispatchStripeEvent(
       case "invoice.paid":
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice;
-        const subRef = (
-          invoice as Stripe.Invoice & {
-            subscription?: string | Stripe.Subscription | null;
-          }
-        ).subscription;
-        const subId =
-          typeof subRef === "string" ? subRef : subRef?.id ?? null;
+        const subId = subscriptionIdFromInvoice(invoice);
         if (subId) {
           const sub = await stripe.subscriptions.retrieve(subId);
           await upsertSubscriptionFromStripe(client, sub);
@@ -139,12 +140,42 @@ async function dispatchStripeEvent(
           await sendInvoiceReceipt({ client, invoice });
         }
         if (event.type === "invoice.payment_failed") {
+          if (subId) {
+            await recordFailedRenewal(
+              client,
+              subId,
+              invoice.created ? new Date(invoice.created * 1000).toISOString() : new Date().toISOString()
+            );
+          }
           await sendInvoicePaymentFailed({ client, invoice });
         }
         break;
       }
-      case "charge.dispute.created":
-      case "charge.refunded":
+      case "charge.refunded": {
+        const charge = event.data.object as Stripe.Charge;
+        await applyRefundAccess(client, charge);
+        break;
+      }
+      case "charge.dispute.created": {
+        const dispute = event.data.object as Stripe.Dispute;
+        const subId = await subscriptionIdFromCharge(dispute.charge);
+        if (subId) await revokeSubscriptionAccess(client, subId);
+        console.warn("[stripe webhook] dispute opened", event.id);
+        break;
+      }
+      case "charge.dispute.closed": {
+        const dispute = event.data.object as Stripe.Dispute;
+        const subId = await subscriptionIdFromCharge(dispute.charge);
+        if (!subId) break;
+        if (dispute.status === "won") {
+          await restoreSubscriptionAccess(client, subId);
+          const sub = await stripe.subscriptions.retrieve(subId);
+          await upsertSubscriptionFromStripe(client, sub);
+        } else if (dispute.status === "lost") {
+          await revokeSubscriptionAccess(client, subId);
+        }
+        break;
+      }
       case "radar.early_fraud_warning.created": {
         console.warn("[stripe webhook] risk event", event.type, event.id);
         break;
@@ -152,4 +183,36 @@ async function dispatchStripeEvent(
     default:
       break;
   }
+}
+
+async function subscriptionIdFromCharge(
+  chargeRef: string | Stripe.Charge | null | undefined
+): Promise<string | null> {
+  const stripe = getStripe();
+  const chargeId = typeof chargeRef === "string" ? chargeRef : chargeRef?.id;
+  if (!chargeId) return null;
+  const charge = await stripe.charges.retrieve(chargeId);
+  const invoiceRef = (
+    charge as Stripe.Charge & { invoice?: string | Stripe.Invoice | null }
+  ).invoice;
+  const invoiceId = typeof invoiceRef === "string" ? invoiceRef : invoiceRef?.id;
+  if (!invoiceId) return null;
+  const invoice = await stripe.invoices.retrieve(invoiceId);
+  return subscriptionIdFromInvoice(invoice);
+}
+
+async function applyRefundAccess(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: any,
+  charge: Stripe.Charge
+): Promise<void> {
+  const refunded = charge.amount_refunded ?? 0;
+  const amount = charge.amount ?? 0;
+  if (refunded <= 0) return;
+  if (refunded < amount) {
+    console.warn("[stripe webhook] partial refund", charge.id);
+    return;
+  }
+  const subId = await subscriptionIdFromCharge(charge.id);
+  if (subId) await revokeSubscriptionAccess(client, subId);
 }

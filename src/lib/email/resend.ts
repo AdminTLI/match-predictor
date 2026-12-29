@@ -13,6 +13,13 @@ export const EMAIL_TEMPLATE_WAITLIST = "waitlist-confirmation";
 export const EMAIL_TEMPLATE_ACCOUNT_EXISTS = "account-exists";
 export const EMAIL_TEMPLATE_PASSWORD_RESET = "password-reset";
 export const EMAIL_TEMPLATE_PASSWORD_CHANGED = "password-changed";
+export const EMAIL_TEMPLATE_SUBSCRIPTION_CONFIRMED = "subscription-confirmed";
+export const EMAIL_TEMPLATE_TRIAL_ENDING = "trial-ending";
+export const EMAIL_TEMPLATE_ANNUAL_RENEWAL = "annual-renewal";
+export const EMAIL_TEMPLATE_PAYMENT_DUE = "payment-due";
+export const EMAIL_TEMPLATE_CANCELLATION = "cancellation-confirmed";
+export const EMAIL_TEMPLATE_SAVE_OFFER = "save-offer-accepted";
+export const EMAIL_TEMPLATE_EMAIL_CHANGE = "confirm-email-change";
 
 export function getResendClient(): Resend | null {
   const apiKey = process.env.RESEND_API_KEY;

@@ -32,6 +32,11 @@ const PLAN_NAME = resendVar("PLAN_NAME");
 const AMOUNT = resendVar("AMOUNT");
 const RECEIPT_ID = resendVar("RECEIPT_ID");
 const PREFERENCES_URL = resendVar("PREFERENCES_URL");
+const TRIAL_END = resendVar("TRIAL_END");
+const NEXT_CHARGE = resendVar("NEXT_CHARGE");
+const BILLING_INTERVAL = resendVar("BILLING_INTERVAL");
+const CONFIRM_URL = resendVar("CONFIRM_URL");
+const OFFER_LINE = resendVar("OFFER_LINE");
 
 export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinition[] = [
   {
@@ -248,6 +253,7 @@ export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinition[] = [
       { key: "PLAN_NAME", type: "string" },
       { key: "AMOUNT", type: "string" },
       { key: "RECEIPT_ID", type: "string" },
+      { key: "NEXT_CHARGE", type: "string", fallbackValue: "the next renewal date" },
     ],
     content: {
       preview: "We received your payment. Keep this receipt for your records.",
@@ -256,6 +262,7 @@ export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinition[] = [
       greeting: `Hi ${USER_NAME},`,
       paragraphs: [
         `We received your payment of ${AMOUNT} for ${PLAN_NAME}. This email is your receipt.`,
+        `The next charge is on ${NEXT_CHARGE}.`,
       ],
       primaryCta: { href: productionEmailUrl("/billing"), label: "View billing" },
       secondaryCta: { href: productionEmailUrl("/home"), label: "Open the app" },
@@ -293,6 +300,180 @@ export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinition[] = [
         { label: "Amount", value: AMOUNT },
       ],
       note: "If you need help, reply to this email or write to support@beyondxg.com.",
+    },
+  },
+  {
+    alias: "subscription-confirmed",
+    name: "Subscription confirmed",
+    subject: "Your BeyondxG subscription is confirmed",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "PLAN_NAME", type: "string" },
+      { key: "AMOUNT", type: "string" },
+      { key: "BILLING_INTERVAL", type: "string" },
+      { key: "NEXT_CHARGE", type: "string" },
+    ],
+    content: {
+      preview: "Your plan is active. You can cancel from the billing page.",
+      eyebrow: "Billing",
+      title: "Subscription confirmed",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [
+        `Your ${PLAN_NAME} plan is active, billed ${BILLING_INTERVAL}. The amount charged today is ${AMOUNT}.`,
+        "You can cancel from the billing page. A separate receipt follows for the payment.",
+      ],
+      primaryCta: { href: productionEmailUrl("/billing"), label: "View billing" },
+      details: [
+        { label: "Plan", value: PLAN_NAME },
+        { label: "Billing", value: BILLING_INTERVAL },
+        { label: "Amount", value: AMOUNT },
+        { label: "Next charge", value: NEXT_CHARGE },
+      ],
+      note: "Cancel is as easy as subscribe. Billing questions can go to support@beyondxg.com.",
+    },
+  },
+  {
+    alias: "trial-ending",
+    name: "Trial ending",
+    subject: "Your BeyondxG trial ends soon",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "TRIAL_END", type: "string" },
+      { key: "OFFER_LINE", type: "string" },
+    ],
+    content: {
+      preview: "Your 14-day Oracle trial is ending. Choose a plan to keep access.",
+      eyebrow: "Free trial",
+      title: "Your trial ends soon",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [
+        `Your free Oracle trial ends on ${TRIAL_END}. After that, choose Pulse, Edge, or Oracle to keep using the app.`,
+        `${OFFER_LINE}`,
+      ],
+      primaryCta: { href: productionEmailUrl("/billing#plans"), label: "Choose a plan" },
+      details: [{ label: "Trial ends", value: TRIAL_END }],
+      note: "The trial does not charge a card. You only pay if you choose a plan.",
+    },
+  },
+  {
+    alias: "annual-renewal",
+    name: "Annual renewal reminder",
+    subject: "Your BeyondxG annual plan renews soon",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "PLAN_NAME", type: "string" },
+      { key: "NEXT_CHARGE", type: "string" },
+      { key: "AMOUNT", type: "string" },
+    ],
+    content: {
+      preview: "Your annual plan renews soon. You can cancel from the billing page.",
+      eyebrow: "Billing",
+      title: "Annual renewal reminder",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [
+        `Your ${PLAN_NAME} annual plan renews on ${NEXT_CHARGE}. The renewal amount is ${AMOUNT}.`,
+        "If you want to cancel, do that from the billing page before the renewal date.",
+      ],
+      primaryCta: { href: productionEmailUrl("/billing"), label: "View billing" },
+      details: [
+        { label: "Plan", value: PLAN_NAME },
+        { label: "Renews", value: NEXT_CHARGE },
+        { label: "Amount", value: AMOUNT },
+      ],
+    },
+  },
+  {
+    alias: "payment-due",
+    name: "Payment still due",
+    subject: "Your BeyondxG payment is still due",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "PLAN_NAME", type: "string", fallbackValue: "BeyondxG subscription" },
+      { key: "NEXT_CHARGE", type: "string" },
+    ],
+    content: {
+      preview: "Update your card to keep access after the extra 3 days.",
+      eyebrow: "Billing",
+      title: "Payment still due",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [
+        `We still could not collect the renewal for ${PLAN_NAME}. Access continues until ${NEXT_CHARGE}.`,
+        "Update your card on the billing page before then.",
+      ],
+      primaryCta: { href: productionEmailUrl("/billing"), label: "Update payment method" },
+    },
+  },
+  {
+    alias: "cancellation-confirmed",
+    name: "Cancellation confirmed",
+    subject: "Your BeyondxG cancellation is confirmed",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "PLAN_NAME", type: "string", fallbackValue: "BeyondxG subscription" },
+      { key: "NEXT_CHARGE", type: "string" },
+    ],
+    content: {
+      preview: "Your cancellation is recorded.",
+      eyebrow: "Billing",
+      title: "Cancellation confirmed",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [
+        `Your ${PLAN_NAME} cancellation is recorded. ${NEXT_CHARGE}`,
+      ],
+      primaryCta: { href: productionEmailUrl("/billing"), label: "View billing" },
+    },
+  },
+  {
+    alias: "save-offer-accepted",
+    name: "Save offer accepted",
+    subject: "Your BeyondxG discount is active",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "OFFER_LINE", type: "string" },
+    ],
+    content: {
+      preview: "Your subscription stays active with the discount you accepted.",
+      eyebrow: "Billing",
+      title: "Discount applied",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [`${OFFER_LINE}`],
+      primaryCta: { href: productionEmailUrl("/billing"), label: "View billing" },
+    },
+  },
+  {
+    alias: "confirm-email-change",
+    name: "Confirm email change",
+    subject: "Confirm your new BeyondxG email",
+    from: FROM_INFO,
+    replyTo: REPLY_SUPPORT,
+    variables: [
+      { key: "USER_NAME", type: "string", fallbackValue: "there" },
+      { key: "CONFIRM_URL", type: "string" },
+    ],
+    content: {
+      preview: "Confirm this address before it replaces the email on your account.",
+      eyebrow: "Security",
+      title: "Confirm your new email",
+      greeting: `Hi ${USER_NAME},`,
+      paragraphs: [
+        "Someone asked to use this address for a BeyondxG account. Confirm it with the button below. The current email stays in place until you confirm.",
+        "This link expires in 1 hour.",
+      ],
+      primaryCta: { href: CONFIRM_URL, label: "Confirm email" },
+      fallbackUrl: CONFIRM_URL,
+      note: "If you did not ask for this change, you can ignore this email.",
     },
   },
 ];

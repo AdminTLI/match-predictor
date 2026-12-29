@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  allowRateLimitedRequest,
-  clientIpFromRequest,
-} from "@/lib/auth/rate-limit";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { tryCreateServiceClient } from "@/lib/supabase";
 import { getPricingPlan, type PricingPlanId } from "@/lib/marketing/pricing";
 import { sendWaitlistConfirmationEmail } from "@/lib/email/messages";
@@ -47,13 +45,15 @@ async function insertWaitlistRow(
 }
 
 export async function POST(request: Request) {
-  if (
-    !allowRateLimitedRequest(`waitlist:${clientIpFromRequest(request)}`, {
-      limit: 12,
-      windowMs: 60_000,
-    })
-  ) {
-    return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
+  const limited = await allowDurableRateLimit(`waitlist:${clientIpFromRequest(request)}`, {
+    limit: 12,
+    windowMs: 60_000,
+  });
+  if (!limited.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
+    );
   }
 
   let body: WaitlistBody;

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
-  BETA_PRODUCT_ACCESS_OPEN,
   INTRO_EXPIRY_BANNER_DAYS,
+  isBetaProductAccessOpen,
 } from "@/lib/billing/config";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { resolveBillingUser } from "@/lib/billing/resolve-billing-user";
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
       username: auth.user.username,
       email: auth.user.email,
       showIntroExpiryBanner,
-      betaAccessOpen: BETA_PRODUCT_ACCESS_OPEN,
+      betaAccessOpen: isBetaProductAccessOpen(),
     },
     { headers: PRIVATE_NO_STORE }
   );

@@ -23,11 +23,11 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://checkout.stripe.com https://api.stripe.com https://billing.stripe.com",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
-  "frame-src https://challenges.cloudflare.com",
+  "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
+  "frame-src https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com",
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
       {
         source: "/signup",
         destination: "/beta",
-        permanent: false,
+        permanent: true,
       },
     ];
   },

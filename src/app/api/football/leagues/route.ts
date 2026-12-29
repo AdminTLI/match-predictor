@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardProductApi } from "@/lib/auth/product-guard";
 import { lookupLeagues } from "@/lib/api/football-lookup";
 import type { EntityType } from "@/lib/types/football-lookup";
 
 export async function GET(request: NextRequest) {
+  const guard = await guardProductApi(request, {
+    route: "football-leagues",
+    limit: 60,
+    windowMs: 60_000,
+    feature: "allowHome",
+  });
+  if (!guard.ok) return guard.response;
+
   const country = request.nextUrl.searchParams.get("country")?.trim();
   if (!country) {
     return NextResponse.json({ error: "Missing country parameter" }, { status: 400 });

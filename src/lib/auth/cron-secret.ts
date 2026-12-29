@@ -15,6 +15,18 @@ export function resolveCronSecret(): string | undefined {
   );
 }
 
+function timingSafeEqualStrings(left: string, right: string): boolean {
+  const encoder = new TextEncoder();
+  const leftBytes = encoder.encode(left);
+  const rightBytes = encoder.encode(right);
+  const length = Math.max(leftBytes.length, rightBytes.length);
+  let diff = leftBytes.length === rightBytes.length ? 0 : 1;
+  for (let i = 0; i < length; i += 1) {
+    diff |= (leftBytes[i] ?? 0) ^ (rightBytes[i] ?? 0);
+  }
+  return diff === 0;
+}
+
 /**
  * Bearer-only cron authorization. Query-string secrets are rejected so the
  * value cannot leak via logs, Referer, or browser history.
@@ -31,5 +43,5 @@ export function isCronBearerAuthorized(
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
   if (!match?.[1]) return false;
 
-  return match[1] === secret;
+  return timingSafeEqualStrings(match[1], secret);
 }

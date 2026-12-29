@@ -17,13 +17,14 @@ import {
   loadHomeStandingsBlocks,
   toFixturesLeagues,
 } from "@/lib/glpm/home-league-blocks";
+import { redactPublicFixtureLeagues } from "@/lib/glpm/redact-public-board";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 import Link from "next/link";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Live scores - Fixtures and ML value opportunities",
+  title: "Football prediction software with xG and fair odds",
   description:
-    "BeyondxG uses advanced xG modelling and statistical analysis to evaluate team performance, predict match outcomes, calculate fair odds and identify potential value opportunities across football leagues.",
+    "BeyondxG turns club form, lineups, and xG-style context into win probabilities, expected goals, and fair odds across eight leagues. Research estimates only.",
   path: "/",
 });
 
@@ -45,7 +46,7 @@ export default async function LandingPage() {
       return [];
     });
     const leagueBlocks = await leagueBlocksP;
-    fixturesLeagues = toFixturesLeagues(leagueBlocks);
+    fixturesLeagues = redactPublicFixtureLeagues(toFixturesLeagues(leagueBlocks));
 
     const [picks, standings] = await Promise.all([
       picksP,
@@ -80,6 +81,50 @@ export default async function LandingPage() {
 
       <section className="mt-14">
         <MarketingValueTeaser picks={valuePicks} />
+      </section>
+
+      <section className="mt-14 rounded-3xl border border-glass-border bg-surface/40 px-5 py-8 sm:px-8">
+        <h2 className="text-xl font-bold text-foreground sm:text-2xl">
+          Research tools, guides, and model notes
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          Public pages explain the maths before beta access. Use the free expected goals calculator,
+          read how xG becomes match probabilities, and inspect methodology, sources, and reliability.
+          After beta, finishing setup starts a 14-day Oracle trial. Then choose Pulse, Edge, or Oracle.
+          Annual plans renew each year.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/tools/poisson-xg"
+            className="rounded-full bg-slate-950 px-5 py-2.5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
+          >
+            Expected goals calculator
+          </Link>
+          <Link
+            href="/guides/expected-goals"
+            className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+          >
+            Expected goals guide
+          </Link>
+          <Link
+            href="/features"
+            className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+          >
+            Features
+          </Link>
+          <Link
+            href="/methodology"
+            className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+          >
+            Methodology
+          </Link>
+          <Link
+            href="/performance"
+            className="rounded-full border border-glass-border bg-surface px-5 py-2.5 text-sm font-semibold"
+          >
+            Performance
+          </Link>
+        </div>
       </section>
 
       <p className="mt-14 text-center text-xs leading-relaxed text-slate-400 dark:text-slate-500">

@@ -4,10 +4,9 @@ import {
   parseCompleteRegistration,
 } from "@/lib/auth/beta-completion";
 import { requireAuthConfig } from "@/lib/auth/config";
-import {
-  allowRateLimitedRequest,
-  clientIpFromRequest,
-} from "@/lib/auth/rate-limit";
+import { verifyFormChallenge } from "@/lib/auth/challenge";
+import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
+import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 import { openAuthSession } from "@/lib/auth/sessions";
 import { hasCurrentTermsAcceptance } from "@/lib/legal/acceptance";
@@ -18,13 +17,15 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   const ip = clientIpFromRequest(request);
-  if (
-    !allowRateLimitedRequest(`beta-complete:${ip}`, {
-      limit: 8,
-      windowMs: 60_000,
-    })
-  ) {
-    return NextResponse.json({ error: "Too many requests. Try again shortly." }, { status: 429 });
+  const limited = await allowDurableRateLimit(`beta-complete:${ip}`, {
+    limit: 8,
+    windowMs: 60_000,
+  });
+  if (!limited.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
+    );
   }
 
   let body: unknown;
@@ -32,6 +33,20 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  const challengeBody = body as { humanAck?: unknown; turnstileToken?: unknown };
+  const challengeOk = await verifyFormChallenge({
+    required: true,
+    humanAck: challengeBody.humanAck,
+    turnstileToken: challengeBody.turnstileToken,
+    ip,
+  });
+  if (!challengeOk) {
+    return NextResponse.json(
+      { error: "Please confirm you are creating this account as a person." },
+      { status: 401 }
+    );
   }
 
   const parsed = parseCompleteRegistration(body);

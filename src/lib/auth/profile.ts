@@ -395,25 +395,76 @@ export async function changeProfileEmail(input: {
     return { ok: false, error: "An account with that email already exists.", status: 409 };
   }
 
-  const { error } = await db(loaded.client)
-    .from("beta_access")
-    .update({
-      email: parsed.email,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", loaded.account.id);
+  const { createHash, randomBytes } = await import("crypto");
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+  const { error } = await db(loaded.client).from("profile_email_changes").insert({
+    user_id: loaded.account.id,
+    new_email: parsed.email,
+    token_hash: tokenHash,
+    expires_at: expiresAt,
+  });
   if (error) {
-    if (error.code === "23505" || /duplicate|unique/i.test(error.message)) {
-      return { ok: false, error: "An account with that email already exists.", status: 409 };
-    }
-    console.error("[profile] email update failed", error.message);
-    return { ok: false, error: "Unable to update the email. Please try again.", status: 500 };
+    console.error("[profile] email change request failed", error.message);
+    return { ok: false, error: "Unable to start the email change. Please try again.", status: 500 };
   }
 
-  await syncBillingEmail(loaded.client, loaded.account.id, parsed.email);
+  const { sendEmailChangeConfirmation } = await import("@/lib/email/messages");
+  const { emailAbsoluteUrl } = await import("@/lib/email/origin");
+  const sent = await sendEmailChangeConfirmation({
+    email: parsed.email,
+    name: loaded.account.fullName,
+    confirmUrl: `${emailAbsoluteUrl("/confirm-email")}?token=${encodeURIComponent(token)}`,
+    userId: loaded.account.id,
+    tokenHash,
+  });
+  if (!sent) {
+    return { ok: false, error: "Unable to send the confirmation email. Please try again.", status: 503 };
+  }
 
   const refreshed = await loadProfileAccount(loaded.account.username, loaded.client);
   return { ok: true, profile: toPublicProfile(refreshed, loaded.account.username) };
+}
+
+export async function confirmProfileEmailChange(token: string): Promise<
+  { ok: true } | { ok: false; error: string; status: number }
+> {
+  const client = tryCreateServiceClient();
+  if (!client) return { ok: false, error: "Database is not configured.", status: 503 };
+  const { createHash } = await import("crypto");
+  const tokenHash = createHash("sha256").update(token.trim()).digest("hex");
+  const { data } = await db(client)
+    .from("profile_email_changes")
+    .select("id,user_id,new_email,expires_at,confirmed_at")
+    .eq("token_hash", tokenHash)
+    .maybeSingle();
+  if (!data || data.confirmed_at) {
+    return { ok: false, error: "This confirmation link is invalid or already used.", status: 400 };
+  }
+  if (new Date(data.expires_at).getTime() <= Date.now()) {
+    return { ok: false, error: "This confirmation link has expired.", status: 410 };
+  }
+  if (await emailTaken(client, data.new_email, data.user_id)) {
+    return { ok: false, error: "An account with that email already exists.", status: 409 };
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await db(client)
+    .from("beta_access")
+    .update({ email: data.new_email, updated_at: now })
+    .eq("id", data.user_id);
+  if (error) {
+    console.error("[profile] email confirm failed", error.message);
+    return { ok: false, error: "Unable to update the email.", status: 500 };
+  }
+  await syncBillingEmail(client, data.user_id, data.new_email);
+  await db(client)
+    .from("profile_email_changes")
+    .update({ confirmed_at: now })
+    .eq("id", data.id);
+  return { ok: true };
 }
 
 export async function changeProfilePassword(input: {

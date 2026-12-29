@@ -6,8 +6,8 @@ import { BRAND_NAME } from "@/lib/brand";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Sources - Football data behind match probabilities",
-  description: `Football data providers and platforms behind ${BRAND_NAME} match intelligence - fixtures, stats, odds, xG, and weather.`,
+  title: "Football data sources for xG, fixtures, and odds",
+  description: `SportMonks, odds feeds, Understat-style xG overlays, and weather behind ${BRAND_NAME}. Transparency notes, not a public data API.`,
   path: "/sources",
 });
 
@@ -29,8 +29,9 @@ const SOURCES = [
     detail: "Legacy and supplemental match catalog sync where still used in the wider platform.",
   },
   {
-    name: "Understat-style xG overlays",
-    detail: "Season team and player xG-style context for selected leagues when available.",
+    name: "Understat xG overlays",
+    detail:
+      "Season team and player xG-style context for selected leagues when available. BeyondxG does not publish an Understat API or raw provider dump.",
   },
   {
     name: "FBref & Opta-style imports",
@@ -82,7 +83,8 @@ export default function SourcesPage() {
         <p className="mt-2">
           Trust requires knowing what feeds the research stack. We name provider categories so you
           can judge coverage, refresh cadence, and limitations - without dumping proprietary joins
-          or implying that any single feed guarantees accuracy.
+          or implying that any single feed guarantees accuracy. There is no public BeyondxG or
+          Understat API on this site.
         </p>
       </section>
 

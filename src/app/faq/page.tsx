@@ -84,9 +84,57 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
         </Link>{" "}
         and the free{" "}
         <Link href="/tools/poisson-xg" className="font-semibold text-primary underline">
-          Poisson calculator
+          expected goals calculator
         </Link>
         .
+      </>
+    ),
+  },
+  {
+    q: "Is there a free expected goals calculator?",
+    plain:
+      "Yes. The public expected goals calculator turns home and away xG into 1X2 probabilities, BTTS, totals, and fair odds. It is teaching Poisson math, not live league model output.",
+    a: (
+      <>
+        Yes. The public{" "}
+        <Link href="/tools/poisson-xg" className="font-semibold text-primary underline">
+          expected goals calculator
+        </Link>{" "}
+        turns home and away xG into 1X2 probabilities, BTTS, totals, and fair odds. It is teaching
+        Poisson math, not live league model output.
+      </>
+    ),
+  },
+  {
+    q: "Do you offer an Understat API or public data API?",
+    plain:
+      "No. BeyondxG does not publish a public API or an Understat API. Sources lists the provider categories used in the research stack.",
+    a: (
+      <>
+        No. BeyondxG does not publish a public API or an Understat API. See{" "}
+        <Link href="/sources" className="font-semibold text-primary underline">
+          data sources
+        </Link>{" "}
+        for the provider categories used in the research stack.
+      </>
+    ),
+  },
+  {
+    q: "Do you publish xG predictions today?",
+    plain:
+      "No public tip lists or match-slug prediction pages. The homepage can show fixture teasers. Full research tools stay behind invited sign-in.",
+    a: (
+      <>
+        No public tip lists or match-slug prediction pages. The homepage can show fixture teasers.
+        Full research tools stay behind invited sign-in. Public{" "}
+        <Link href="/guides" className="font-semibold text-primary underline">
+          guides
+        </Link>{" "}
+        and{" "}
+        <Link href="/tools" className="font-semibold text-primary underline">
+          calculators
+        </Link>{" "}
+        explain the research framing instead.
       </>
     ),
   },
@@ -199,20 +247,20 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "Do you offer annual pricing?",
     plain:
-      "Beta accounts use the product at no charge. Monthly and annual prices will be published after beta.",
-    a: "Beta accounts use the product at no charge. Pulse, Edge, and Oracle are listed on the pricing page. Monthly and annual prices will be published after beta.",
+      "Yes. Pulse is €14.99 a month or €149.90 a year. Edge is €39.99 a month or €399.90 a year. Oracle is €99.99 a month or €999.90 a year. Prices include VAT. Annual plans renew each year.",
+    a: "Yes. Pulse is €14.99 a month or €149.90 a year. Edge is €39.99 a month or €399.90 a year. Oracle is €99.99 a month or €999.90 a year. Prices include VAT. Monthly plans renew each month. Annual plans renew each year.",
   },
   {
     q: "How do cancellation and the 14-day withdrawal right work?",
     plain:
-      "You can cancel in the billing portal. Paid digital access starts only after you request immediate access and acknowledge that the 14-day withdrawal right ends once access begins.",
-    a: "You can cancel in the Stripe billing portal. Cancel is as easy as subscribe. Because paid access is digital content supplied immediately, checkout asks you to request that access starts at once and to acknowledge that you lose the 14-day EU withdrawal right once access begins.",
+      "Cancel from the billing page. Access continues until the end of the paid period, except after the first annual year, when you can cancel and receive a refund for unused time. Paid digital access starts only after you request immediate access and acknowledge that the 14-day withdrawal right ends once access begins.",
+    a: "Cancel from the billing page. Monthly plans and the first annual year stay available until the paid period ends. After the first annual year, you can cancel and receive a refund for the unused time. Because paid access is digital content supplied immediately, checkout asks you to request that access starts at once and to acknowledge that you lose the 14-day EU withdrawal right once access begins. If a renewal payment fails, access continues for 72 hours. After that, update the card to continue.",
   },
   {
     q: "Do you offer a free trial?",
     plain:
-      "The beta is free. After beta, a 14-day free trial starts when you finish profile verification. After the trial, monthly plans are 50% off for 3 months.",
-    a: "The beta is free. After beta, finishing profile verification starts a 14-day free trial. When the trial ends, choose Pulse, Edge, or Oracle. Monthly plans are then 50% off for 3 months.",
+      "The beta is free. After beta, finishing account setup from the emailed link starts a 14-day Oracle trial. The trial does not charge a card. When it ends, choose Pulse, Edge, or Oracle.",
+    a: "The beta is free. After beta, finishing account setup from the emailed link starts a 14-day Oracle trial. The trial does not charge a card and does not turn into a paid plan on its own. When the trial ends, choose Pulse, Edge, or Oracle.",
   },
   {
     q: "How does beta access work?",

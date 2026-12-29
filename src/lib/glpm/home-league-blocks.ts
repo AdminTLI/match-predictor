@@ -1,4 +1,4 @@
-import { createServerClient, tryCreateServiceClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { loadGlpmHubPayloadCached } from "@/lib/glpm/hub-load-cached";
 import type { GlpmHubPayload } from "@/lib/glpm/hub-load";
@@ -35,7 +35,7 @@ export type HomeLeagueBlock = {
 };
 
 function getClient() {
-  return tryCreateServiceClient() ?? createServerClient();
+  return requireServiceClient();
 }
 
 let homePackRebuildScheduled = false;

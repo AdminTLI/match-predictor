@@ -97,7 +97,7 @@ export const PRICING_PLANS: PricingPlan[] = [
 ];
 
 /** Short legal/marketing line for footers. */
-export const PRICING_INTRO_DISCLOSURE = `One ${PRICING_TRIAL_DAYS}-day free trial per account after profile verification. After the trial, monthly plans are ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months. Annual plans are prepaid for the first year, then continue month-to-month.`;
+export const PRICING_INTRO_DISCLOSURE = `One ${PRICING_TRIAL_DAYS}-day Oracle trial per account after profile verification. After the trial, choose Pulse, Edge, or Oracle. Monthly plans renew each month. Annual plans renew each year. Prices include VAT.`;
 
 export function getPricingPlan(id: string | null | undefined): PricingPlan | undefined {
   if (!id) return undefined;

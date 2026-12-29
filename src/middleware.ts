@@ -5,6 +5,18 @@ import { getSessionTokenFromRequest, verifySessionToken } from "@/lib/auth/sessi
 import { assertLiveSessionEdge } from "@/lib/auth/sessions-edge";
 import { sessionHasCurrentTerms } from "@/lib/legal/versions";
 
+const NOINDEX_HEADER = "noindex, nofollow";
+
+const NOINDEX_PUBLIC_PATHS = new Set([
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/unsubscribe",
+  "/confirm-email",
+  "/beta/complete",
+]);
+
 const PUBLIC_EXACT_PATHS = new Set([
   "/",
   "/login",
@@ -12,6 +24,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/forgot-password",
   "/reset-password",
   "/unsubscribe",
+  "/confirm-email",
   "/beta",
   "/pricing",
   "/features",
@@ -33,6 +46,7 @@ const PUBLIC_EXACT_PATHS = new Set([
   "/api/auth/forgot-password",
   "/api/auth/reset-password",
   "/api/unsubscribe",
+  "/api/profile/email/confirm",
   "/api/webhooks/stripe",
   "/api/waitlist",
   "/api/beta",
@@ -80,9 +94,14 @@ function isDataOpsPath(pathname: string): boolean {
   return pathname.startsWith("/api/soccerdata/");
 }
 
+function withNoIndex(response: NextResponse): NextResponse {
+  response.headers.set("X-Robots-Tag", NOINDEX_HEADER);
+  return response;
+}
+
 function denyUnauthenticated(request: NextRequest, pathname: string): NextResponse {
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return withNoIndex(NextResponse.json({ error: "Unauthorized" }, { status: 401 }));
   }
 
   const loginUrl = new URL("/login", request.url);
@@ -90,7 +109,7 @@ function denyUnauthenticated(request: NextRequest, pathname: string): NextRespon
     const next = `${pathname}${request.nextUrl.search}`;
     loginUrl.searchParams.set("next", next);
   }
-  return NextResponse.redirect(loginUrl);
+  return withNoIndex(NextResponse.redirect(loginUrl));
 }
 
 const LEGAL_GATE_EXEMPT_PATHS = new Set([
@@ -112,19 +131,18 @@ function denyMissingLegalAccept(request: NextRequest, pathname: string): NextRes
     const next = `${pathname}${request.nextUrl.search}`;
     acceptUrl.searchParams.set("next", next);
   }
-  return NextResponse.redirect(acceptUrl);
+  return withNoIndex(NextResponse.redirect(acceptUrl));
 }
 
 function denyAuthNotConfigured(request: NextRequest, pathname: string): NextResponse {
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json(
-      { error: "Authentication is not configured" },
-      { status: 503 }
+    return withNoIndex(
+      NextResponse.json({ error: "Authentication is not configured" }, { status: 503 })
     );
   }
 
   const loginUrl = new URL("/login", request.url);
-  return NextResponse.redirect(loginUrl);
+  return withNoIndex(NextResponse.redirect(loginUrl));
 }
 
 export async function middleware(request: NextRequest) {
@@ -134,7 +152,11 @@ export async function middleware(request: NextRequest) {
 
   // Public marketing / auth entry points never need a session.
   if (isPublicPath(rawPathname)) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (NOINDEX_PUBLIC_PATHS.has(pathname)) {
+      return withNoIndex(response);
+    }
+    return response;
   }
 
   // Fail closed: without AUTH_SECRET the product is locked, not open.
@@ -163,7 +185,7 @@ export async function middleware(request: NextRequest) {
     return denyMissingLegalAccept(request, pathname);
   }
 
-  return NextResponse.next();
+  return withNoIndex(NextResponse.next());
 }
 
 export const config = {

@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
-import { requireSession } from "@/lib/auth/require-session";
+import { requireAdmin } from "@/lib/auth/require-session";
 
 /**
- * Session cookie OR Bearer cron secret. Used for data-ops routes that middleware
- * already allows via either path.
+ * Admin session OR Bearer cron secret. Regular user sessions cannot run data-ops.
  */
 export async function requireOpsAccess(
   request: NextRequest | Request
@@ -12,7 +11,5 @@ export async function requireOpsAccess(
   if (isCronBearerAuthorized(request)) {
     return { ok: true };
   }
-  const session = await requireSession(request);
-  if (session.ok) return { ok: true };
-  return session;
+  return requireAdmin(request);
 }

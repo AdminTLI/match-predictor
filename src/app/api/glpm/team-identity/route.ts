@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
 import { loadTeamIdentity } from "@/lib/glpm/team-identity";
-import { tryCreateServiceClient, createServerClient } from "@/lib/supabase";
+import { requireServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   const competitionRaw = url.searchParams.get("competitionId");
   const competitionId = competitionRaw ? Number(competitionRaw) : null;
 
-  const client = tryCreateServiceClient() ?? createServerClient();
+  const client = requireServiceClient();
   let teamSmId = teamSmIdRaw ? Number(teamSmIdRaw) : NaN;
   if (!Number.isFinite(teamSmId) && teamSlug) {
     const { resolveClubSlugFromDb } = await import("@/lib/glpm/load-club-slugs");

@@ -11,6 +11,7 @@ import { PoissonXgCalculator } from "@/components/marketing/tools/PoissonXgCalcu
 import {
   breadcrumbListJsonLd,
   buildMarketingMetadata,
+  faqPageJsonLd,
 } from "@/lib/marketing/site";
 import { TOOL_PAGES, getToolBySlug } from "@/lib/marketing/tools";
 
@@ -29,7 +30,7 @@ export async function generateMetadata({
   const tool = getToolBySlug(slug);
   if (!tool) return {};
   return buildMarketingMetadata({
-    title: `Tools - ${tool.title}`,
+    title: tool.title,
     description: tool.description,
     path: `/tools/${tool.slug}`,
   });
@@ -54,6 +55,24 @@ const LIMITATIONS: Record<string, string[]> = {
     "Past model edges are not indicative of future results.",
   ],
 };
+
+const POISSON_FAQS = [
+  {
+    q: "How do I use this expected goals calculator?",
+    plain:
+      "Enter home and away expected goals. The calculator builds a Poisson score matrix and turns it into 1X2 probabilities, BTTS, totals, and fair decimal odds.",
+  },
+  {
+    q: "Is this the live BeyondxG league model?",
+    plain:
+      "No. This is independent Poisson teaching math. Live league cards use richer club models behind beta access.",
+  },
+  {
+    q: "Can I use this as soccer expected points or match tips?",
+    plain:
+      "No. The outputs are illustrative probabilities and fair odds for research. They are not tips, stake instructions, or expected points forecasts.",
+  },
+] as const;
 
 const WORKFLOWS: Record<string, string[]> = {
   "poisson-xg": [
@@ -94,7 +113,10 @@ export default async function ToolPage({
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
       <JsonLd
-        data={breadcrumbListJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href })))}
+        data={[
+          breadcrumbListJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href }))),
+          ...(tool.slug === "poisson-xg" ? [faqPageJsonLd([...POISSON_FAQS])] : []),
+        ]}
       />
       <MarketingBreadcrumbs items={crumbs} />
       <div className="mt-6">
@@ -137,6 +159,22 @@ export default async function ToolPage({
           ))}
         </ul>
       </section>
+
+      {tool.slug === "poisson-xg" ? (
+        <section className="mt-12">
+          <h2 className="text-xl font-bold text-foreground">Expected goals calculator FAQ</h2>
+          <dl className="mt-4 space-y-4">
+            {POISSON_FAQS.map((item) => (
+              <div key={item.q}>
+                <dt className="text-sm font-bold text-foreground">{item.q}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {item.plain}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       <section className="mt-12 border-t border-glass-border pt-8">
         <h2 className="text-lg font-bold text-foreground">Related research</h2>

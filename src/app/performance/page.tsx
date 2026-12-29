@@ -12,7 +12,7 @@ import {
 } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Performance - Football model reliability metrics",
+  title: "Football model performance and reliability",
   description:
     "Locked league reliability metrics for BTTS, O/U 2.5, 1X2, and double chance. Research hit rates - not subscriber betting P&L.",
   path: "/performance",

@@ -8,6 +8,10 @@ export type BillingCustomerRecord = {
   intro_offer_used: boolean;
   intro_started_at: string | null;
   intro_ends_at: string | null;
+  trial_welcome_seen_at: string | null;
+  launch_trial_granted_at: string | null;
+  post_trial_discount_used_at: string | null;
+  save_offer_used_at: string | null;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,7 +26,7 @@ export async function getBillingCustomer(
   const { data, error } = await db(client)
     .from("billing_customers")
     .select(
-      "user_id,stripe_customer_id,email,intro_offer_used,intro_started_at,intro_ends_at"
+      "user_id,stripe_customer_id,email,intro_offer_used,intro_started_at,intro_ends_at,trial_welcome_seen_at,launch_trial_granted_at,post_trial_discount_used_at,save_offer_used_at"
     )
     .eq("user_id", userId)
     .maybeSingle();
@@ -75,14 +79,19 @@ export async function startFreeTrial(
     userId: string;
     email: string | null;
     introEndsAt: string;
+    startedAt?: string;
+    launchTrial?: boolean;
   }
 ): Promise<void> {
   const existing = await getBillingCustomer(client, input.userId);
-  if (existing?.intro_started_at || existing?.intro_offer_used) {
+  if (!input.launchTrial && (existing?.intro_started_at || existing?.intro_offer_used)) {
+    return;
+  }
+  if (input.launchTrial && existing?.launch_trial_granted_at) {
     return;
   }
 
-  const now = new Date().toISOString();
+  const now = input.startedAt ?? new Date().toISOString();
   const { error } = await db(client).from("billing_customers").upsert(
     {
       user_id: input.userId,
@@ -91,12 +100,30 @@ export async function startFreeTrial(
       intro_offer_used: true,
       intro_started_at: now,
       intro_ends_at: input.introEndsAt,
-      updated_at: now,
+      launch_trial_granted_at: input.launchTrial ? now : existing?.launch_trial_granted_at ?? null,
+      trial_welcome_seen_at: input.launchTrial ? null : existing?.trial_welcome_seen_at ?? null,
+      updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id" }
   );
   if (error) {
     throw new Error(`Failed to start free trial: ${error.message}`);
+  }
+}
+
+export async function markTrialWelcomeSeen(
+  client: SupabaseClient,
+  userId: string
+): Promise<void> {
+  const { error } = await db(client)
+    .from("billing_customers")
+    .update({
+      trial_welcome_seen_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId);
+  if (error) {
+    throw new Error(`Failed to save trial notice: ${error.message}`);
   }
 }
 

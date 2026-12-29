@@ -18,7 +18,7 @@ export default function BillingPage() {
       <PageHero
         eyebrow="Account"
         title="Billing"
-        description="See your plan, what you can access, change tiers, and manage payment methods or invoices."
+        description="See your trial or plan, choose a subscription, cancel, and manage payment methods or invoices."
       />
       <BillingHubClient />
     </PageShell>

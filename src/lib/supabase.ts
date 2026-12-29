@@ -36,6 +36,15 @@ export function tryCreateServiceClient(): SupabaseClient<Database> | null {
   return createServiceClient();
 }
 
+/** Server-only DB client. Never fall back to the public anon key. */
+export function requireServiceClient(): SupabaseClient<Database> {
+  const client = tryCreateServiceClient();
+  if (!client) {
+    throw new Error("Database is not configured");
+  }
+  return client;
+}
+
 export type Database = {
   public: {
     Tables: {

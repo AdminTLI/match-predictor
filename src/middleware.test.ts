@@ -41,6 +41,8 @@ describe("middleware path helpers", () => {
     expect(isPublicPath("/forgot-password")).toBe(true);
     expect(isPublicPath("/reset-password")).toBe(true);
     expect(isPublicPath("/unsubscribe")).toBe(true);
+    expect(isPublicPath("/confirm-email")).toBe(true);
+    expect(isPublicPath("/api/profile/email/confirm")).toBe(true);
     expect(isPublicPath("/api/auth/forgot-password")).toBe(true);
     expect(isPublicPath("/api/auth/reset-password")).toBe(true);
     expect(isPublicPath("/api/unsubscribe")).toBe(true);
@@ -78,6 +80,21 @@ describe("middleware fail-closed", () => {
     delete process.env.AUTH_SECRET;
     const res = await middleware(makeRequest("/pricing"));
     expect(res.status).toBe(200);
+    expect(res.headers.get("x-robots-tag")).toBeNull();
+  });
+
+  it("marks public auth pages noindex", async () => {
+    delete process.env.AUTH_SECRET;
+    const res = await middleware(makeRequest("/login"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+
+  it("marks gated app redirects noindex", async () => {
+    delete process.env.AUTH_SECRET;
+    const res = await middleware(makeRequest("/home"));
+    expect(res.status).toBeGreaterThanOrEqual(300);
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 });
 

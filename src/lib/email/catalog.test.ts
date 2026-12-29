@@ -17,6 +17,13 @@ describe("email template catalog", () => {
       "password-changed",
       "payment-receipt",
       "payment-failed",
+      "subscription-confirmed",
+      "trial-ending",
+      "annual-renewal",
+      "payment-due",
+      "cancellation-confirmed",
+      "save-offer-accepted",
+      "confirm-email-change",
     ]);
   });
 

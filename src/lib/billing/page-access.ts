@@ -13,6 +13,6 @@ export function canUsePageFeature(
   feature: keyof EntitlementFeatures
 ): boolean {
   if (!entitlements) return false;
-  if (entitlements.needsPlanSelection) return false;
+  if (entitlements.needsPlanSelection || entitlements.needsPayment) return false;
   return Boolean(entitlements.features[feature]);
 }
