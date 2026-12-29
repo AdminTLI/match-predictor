@@ -120,7 +120,7 @@ export async function getUserEntitlements(
 
   const introEndsAt = customer?.intro_ends_at ?? null;
   const introOfferUsed = Boolean(customer?.intro_offer_used);
-  const introActive =
+  const introWindowOpen =
     Boolean(introEndsAt) && new Date(introEndsAt as string).getTime() > now.getTime();
 
   const subStatus = (subscription?.status ?? null) as SubscriptionStatus;
@@ -132,6 +132,7 @@ export async function getUserEntitlements(
     graceHours: PAYMENT_GRACE_HOURS,
   });
   const hasActiveSub = paid.grantsAccess;
+  const introActive = introWindowOpen && !hasActiveSub;
   const planTier: PaidPlanTier | null =
     hasActiveSub && isPaidPlanTier(subscription?.plan_tier)
       ? subscription!.plan_tier

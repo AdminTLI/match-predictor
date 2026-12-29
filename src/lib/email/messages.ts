@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Stripe from "stripe";
 import { subscriptionPeriodEnd } from "@/lib/billing/stripe-fields";
+import { getStripe } from "@/lib/billing/stripe";
 import { claimBillingEmail, releaseBillingEmail } from "@/lib/email/billing-log";
 import { unsubscribeUrl } from "@/lib/email/unsubscribe";
 import {
@@ -141,6 +142,32 @@ async function lookupUserContact(
   };
 }
 
+export function receiptPlanName(description: string | null | undefined): string {
+  const raw = description?.trim() || "BeyondxG subscription";
+  return raw.replace(/^\d+\s*[x×]\s+/i, "");
+}
+
+export function invoiceNumberForReceipt(input: {
+  number?: string | null;
+  id?: string | null;
+}): string {
+  return input.number?.trim() || input.id?.trim() || "invoice";
+}
+
+async function invoiceNumberFromCheckout(
+  session: Stripe.Checkout.Session
+): Promise<string> {
+  const invoiceRef = session.invoice;
+  const invoiceId = typeof invoiceRef === "string" ? invoiceRef : invoiceRef?.id;
+  if (!invoiceId) return session.id;
+  try {
+    const invoice = await getStripe().invoices.retrieve(invoiceId);
+    return invoiceNumberForReceipt(invoice);
+  } catch {
+    return invoiceId;
+  }
+}
+
 export async function sendCheckoutReceipt(input: {
   client: SupabaseClient;
   session: Stripe.Checkout.Session;
@@ -166,9 +193,10 @@ export async function sendCheckoutReceipt(input: {
     template: EMAIL_TEMPLATE_RECEIPT,
     variables: {
       USER_NAME: contact?.name ?? "there",
-      PLAN_NAME: input.planName,
+      PLAN_NAME: receiptPlanName(input.planName),
       AMOUNT: formatEurAmount(input.session.amount_total, input.session.currency ?? "eur"),
       RECEIPT_ID: input.session.id,
+      INVOICE_NUMBER: await invoiceNumberFromCheckout(input.session),
       NEXT_CHARGE: "the next renewal date",
     },
   });
@@ -205,8 +233,7 @@ export async function sendInvoiceReceipt(input: {
     return;
   }
 
-  const planName =
-    input.invoice.lines?.data?.[0]?.description?.trim() || "BeyondxG subscription";
+  const planName = receiptPlanName(input.invoice.lines?.data?.[0]?.description);
 
   const nextCharge = formatUnixDate(input.invoice.period_end);
   await sendOnce(input.client, {
@@ -219,6 +246,7 @@ export async function sendInvoiceReceipt(input: {
       PLAN_NAME: planName,
       AMOUNT: formatEurAmount(input.invoice.amount_paid, input.invoice.currency ?? "eur"),
       RECEIPT_ID: input.invoice.id ?? input.invoice.number ?? "invoice",
+      INVOICE_NUMBER: invoiceNumberForReceipt(input.invoice),
       NEXT_CHARGE: nextCharge,
     },
   });

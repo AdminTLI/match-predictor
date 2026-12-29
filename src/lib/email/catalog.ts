@@ -245,7 +245,7 @@ export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinition[] = [
   {
     alias: "payment-receipt",
     name: "Payment receipt",
-    subject: "Your BeyondxG payment receipt",
+    subject: "Your BeyondxG Payment Receipt - {{{INVOICE_NUMBER}}}",
     from: FROM_INFO,
     replyTo: REPLY_SUPPORT,
     variables: [
@@ -253,6 +253,7 @@ export const EMAIL_TEMPLATE_DEFINITIONS: EmailTemplateDefinition[] = [
       { key: "PLAN_NAME", type: "string" },
       { key: "AMOUNT", type: "string" },
       { key: "RECEIPT_ID", type: "string" },
+      { key: "INVOICE_NUMBER", type: "string" },
       { key: "NEXT_CHARGE", type: "string", fallbackValue: "the next renewal date" },
     ],
     content: {

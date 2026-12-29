@@ -259,8 +259,8 @@ const FAQS: { q: string; a: ReactNode; plain: string }[] = [
   {
     q: "Do you offer a free trial?",
     plain:
-      "The beta is free. After beta, finishing account setup from the emailed link starts a 14-day Oracle trial. The trial does not charge a card. When it ends, choose Pulse, Edge, or Oracle.",
-    a: "The beta is free. After beta, finishing account setup from the emailed link starts a 14-day Oracle trial. The trial does not charge a card and does not turn into a paid plan on its own. When the trial ends, choose Pulse, Edge, or Oracle.",
+      "The beta is free. After beta, finishing account setup from the emailed link starts a 14-day Oracle trial. The trial does not charge a card. You can choose Pulse, Edge, or Oracle during the trial or after it ends.",
+    a: "The beta is free. After beta, finishing account setup from the emailed link starts a 14-day Oracle trial. The trial does not charge a card and does not turn into a paid plan on its own. You can choose Pulse, Edge, or Oracle from Billing during the trial or after it ends.",
   },
   {
     q: "How does beta access work?",

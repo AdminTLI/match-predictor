@@ -1,7 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Stripe from "stripe";
 import { resolvePlanFromPriceId } from "@/lib/billing/config";
-import { activateIntroWindow } from "@/lib/billing/customers";
+import {
+  activateIntroWindow,
+  endIntroWindowOnPaidStart,
+  getBillingCustomer,
+} from "@/lib/billing/customers";
 import { introEndsAtFromNow } from "@/lib/billing/entitlements";
 import {
   hasIntroRedemptionForFingerprint,
@@ -152,6 +156,102 @@ export async function upsertSubscriptionFromStripe(
   );
   if (error) {
     throw new Error(`subscription upsert failed: ${error.message}`);
+  }
+
+  if (["active", "trialing", "past_due", "unpaid"].includes(sub.status)) {
+    await endIntroWindowOnPaidStart(client, userId);
+  }
+}
+
+export function checkoutSessionIdLooksValid(sessionId: string): boolean {
+  return /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(sessionId) && sessionId.length <= 200;
+}
+
+export function checkoutSessionBelongsToUser(
+  session: Pick<Stripe.Checkout.Session, "client_reference_id" | "metadata" | "customer">,
+  input: { userId: string; stripeCustomerId: string | null }
+): boolean {
+  const owner =
+    session.client_reference_id === input.userId ||
+    session.metadata?.userId === input.userId;
+  if (!owner) return false;
+  const customerId = customerIdFrom(session.customer);
+  if (input.stripeCustomerId && customerId && input.stripeCustomerId !== customerId) {
+    return false;
+  }
+  return true;
+}
+
+/** Save a completed Checkout session when the webhook has not arrived yet. */
+export async function confirmSubscriptionCheckoutForUser(
+  client: SupabaseClient,
+  userId: string,
+  sessionId: string
+): Promise<"confirmed" | "pending" | "missing"> {
+  if (!checkoutSessionIdLooksValid(sessionId)) return "missing";
+
+  const stripe = getStripe();
+  let session: Stripe.Checkout.Session;
+  try {
+    session = await stripe.checkout.sessions.retrieve(sessionId);
+  } catch {
+    return "missing";
+  }
+
+  const billing = await getBillingCustomer(client, userId);
+  if (
+    !checkoutSessionBelongsToUser(session, {
+      userId,
+      stripeCustomerId: billing?.stripe_customer_id ?? null,
+    })
+  ) {
+    return "missing";
+  }
+  if (session.mode !== "subscription") return "missing";
+  if (session.status !== "complete" || session.payment_status === "unpaid") {
+    return "pending";
+  }
+
+  await fulfillSubscriptionCheckout(client, session);
+  return "confirmed";
+}
+
+export async function localSubscriptionNeedsStripeSync(
+  client: SupabaseClient,
+  userId: string
+): Promise<boolean> {
+  const { data } = await db(client)
+    .from("billing_subscriptions")
+    .select("status,access_revoked_at")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data || data.access_revoked_at) return true;
+  return data.status !== "active" && data.status !== "trialing";
+}
+
+/** Pull the customer's Stripe subscriptions when a webhook did not arrive. */
+export async function reconcileCustomerSubscriptions(
+  client: SupabaseClient,
+  userId: string
+): Promise<void> {
+  const { data } = await db(client)
+    .from("billing_customers")
+    .select("stripe_customer_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  const customerId = data?.stripe_customer_id as string | undefined;
+  if (!customerId) return;
+
+  const stripe = getStripe();
+  const subscriptions = await stripe.subscriptions.list({
+    customer: customerId,
+    status: "all",
+    limit: 10,
+  });
+  for (const subscription of subscriptions.data) {
+    await upsertSubscriptionFromStripe(client, subscription);
   }
 }
 
@@ -366,7 +466,11 @@ export async function fulfillSubscriptionCheckout(
   });
   await reconcilePostTrialDiscount(client, session, sub);
   await upsertSubscriptionFromStripe(client, sub);
-  await sendSubscriptionConfirmed({ client, session, subscription: sub });
+  try {
+    await sendSubscriptionConfirmed({ client, session, subscription: sub });
+  } catch (err) {
+    console.error("[billing] subscription confirmation email failed", err);
+  }
 }
 
 async function fingerprintFromSubscription(

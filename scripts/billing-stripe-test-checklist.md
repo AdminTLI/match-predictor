@@ -13,6 +13,7 @@
 1. **Free trial**
    - Finish profile verification as a fresh accepted user.
    - Confirm `/billing` shows a 14-day free trial with full access.
+   - Confirm `/billing` still shows Pulse, Edge, and Oracle so a plan can start during the trial.
    - Value / Portfolio / Overall unlock during the trial.
 
 2. **Anti-abuse (same card)**

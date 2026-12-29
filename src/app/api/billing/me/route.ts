@@ -5,6 +5,11 @@ import {
 } from "@/lib/billing/config";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { resolveBillingUser } from "@/lib/billing/resolve-billing-user";
+import { tryGetStripe } from "@/lib/billing/stripe";
+import {
+  localSubscriptionNeedsStripeSync,
+  reconcileCustomerSubscriptions,
+} from "@/lib/billing/sync";
 import { tryCreateServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +29,16 @@ export async function GET(request: NextRequest) {
       { error: "Database is not configured." },
       { status: 503, headers: PRIVATE_NO_STORE }
     );
+  }
+
+  if (tryGetStripe()) {
+    try {
+      if (await localSubscriptionNeedsStripeSync(client, auth.user.userId)) {
+        await reconcileCustomerSubscriptions(client, auth.user.userId);
+      }
+    } catch (err) {
+      console.error("[billing] subscription reconcile failed", err);
+    }
   }
 
   const entitlements = await getUserEntitlements(auth.user.userId, {

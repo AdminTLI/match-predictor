@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "The free trial starts automatically after profile verification. Choose a plan after the trial ends.",
+          "The free trial starts automatically after profile verification. Choose a plan from Billing during the trial or after it ends.",
       },
       { status: 410, headers: PRIVATE_NO_STORE }
     );
@@ -183,15 +183,6 @@ async function startSubscriptionCheckout(opts: {
     role: user.role,
     client,
   });
-  if (entitlements?.introActive) {
-    return NextResponse.json(
-      {
-        error:
-          "Your free trial is still active. Choose a plan after it ends.",
-      },
-      { status: 409, headers: PRIVATE_NO_STORE }
-    );
-  }
 
   const priceId = getPlanPriceId(plan, billing);
   if (!priceId) {
@@ -252,7 +243,7 @@ async function startSubscriptionCheckout(opts: {
     customer: stripeCustomerId,
     client_reference_id: user.userId,
     line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${origin}/billing?checkout=sub_success`,
+    success_url: `${origin}/billing?checkout=sub_success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/billing?checkout=canceled`,
     ...(applyPostTrialDiscount && postTrialCouponId
       ? { discounts: [{ coupon: postTrialCouponId }] }

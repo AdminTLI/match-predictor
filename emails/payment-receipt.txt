@@ -2,6 +2,7 @@ Payment received
 
 Hi {{{USER_NAME}}},
 We received your payment of {{{AMOUNT}}} for {{{PLAN_NAME}}}. This email is your receipt.
+The next charge is on {{{NEXT_CHARGE}}}.
 
 View billing: https://www.beyondxg.com/billing
 Open the app: https://www.beyondxg.com/home

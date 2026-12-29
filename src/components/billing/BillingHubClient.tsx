@@ -67,8 +67,8 @@ export function BillingHubClient() {
   const [refundReason, setRefundReason] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const refresh = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) setLoading(true);
     setError(null);
     try {
       const res = await fetch("/api/billing/me", { credentials: "same-origin" });
@@ -95,21 +95,42 @@ export function BillingHubClient() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("checkout") !== "sub_success") return;
     setConfirming(true);
+    const sessionId = params.get("session_id");
     let tries = 0;
+    let cancelled = false;
+    const confirmThenRefresh = async () => {
+      if (sessionId) {
+        await postJson("/api/billing/confirm-checkout", { sessionId });
+      }
+      if (!cancelled) await refresh({ silent: true });
+    };
+    void confirmThenRefresh();
     const timer = window.setInterval(() => {
       tries += 1;
-      void refresh();
+      void refresh({ silent: true });
       if (tries >= 8) {
         window.clearInterval(timer);
         setConfirming(false);
       }
     }, 2000);
-    return () => window.clearInterval(timer);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, [refresh]);
 
   useEffect(() => {
     if (data?.planTier) setConfirming(false);
   }, [data?.planTier]);
+
+  useEffect(() => {
+    if (cancelStep !== "offer") return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && !busy) setCancelStep("reason");
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cancelStep, busy]);
 
   function checkoutConsentReady(): boolean {
     if (!acceptTerms || !withdrawalWaiver) {
@@ -269,11 +290,11 @@ export function BillingHubClient() {
       >
         <div className="space-y-2">
           <h2 id="billing-change-heading" className="text-lg font-bold text-foreground">
-            {data?.needsPlanSelection ? "Select your plan" : "Change plan"}
+            {data?.needsPlanSelection || data?.introActive ? "Select your plan" : "Change plan"}
           </h2>
           <p className="max-w-2xl text-sm text-muted">
             {data?.introActive
-              ? `Your ${PRICING_TRIAL_DAYS}-day free trial is active. Paid plans unlock after it ends.`
+              ? `Your ${PRICING_TRIAL_DAYS}-day free trial is active. You can start Pulse, Edge, or Oracle now. Paid access begins at checkout.`
               : data?.postTrialOfferEligible
                 ? `Choose Pulse, Edge, or Oracle. Monthly plans are ${PRICING_POST_TRIAL_DISCOUNT_PERCENT}% off for ${PRICING_POST_TRIAL_DISCOUNT_MONTHS} months.`
                 : data?.needsPlanSelection
@@ -331,18 +352,16 @@ export function BillingHubClient() {
 
         {turnstileEnabled ? <TurnstileField onToken={setTurnstileToken} /> : null}
 
-        {!data?.introActive ? (
-          <PricingCards
-            selectedPlan={data?.planTier ?? null}
-            showIntroNote={false}
-            onPlanSelect={(planId, billing) => void choosePlan(planId, billing)}
-            ctaLabel={(planId) =>
-              busy === `plan:${planId}`
-                ? "Redirecting…"
-                : getPricingPlan(planId)?.cta ?? "Choose plan"
-            }
-          />
-        ) : null}
+        <PricingCards
+          selectedPlan={data?.planTier ?? null}
+          showIntroNote={false}
+          onPlanSelect={(planId, billing) => void choosePlan(planId, billing)}
+          ctaLabel={(planId) =>
+            busy === `plan:${planId}`
+              ? "Redirecting…"
+              : getPricingPlan(planId)?.cta ?? "Choose plan"
+          }
+        />
       </section>
 
       <section
@@ -415,29 +434,6 @@ export function BillingHubClient() {
                   Continue
                 </button>
               ) : null}
-              {cancelStep === "offer" ? (
-                <div className="space-y-3 rounded-2xl border border-glass-border p-4 text-sm">
-                  <p>
-                    {data.billingInterval === "annual"
-                      ? "Stay, and the next annual renewal is 25% off."
-                      : "Stay, and the next 3 monthly payments are 25% off."}
-                  </p>
-                  <button
-                    type="button"
-                    className="mr-3 inline-flex min-h-11 items-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white dark:bg-white dark:text-slate-950"
-                    onClick={() => void submitCancel("accept_offer")}
-                  >
-                    Accept offer
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-flex min-h-11 items-center rounded-full border border-glass-border px-5 text-sm font-bold"
-                    onClick={() => void submitCancel("confirm")}
-                  >
-                    Cancel anyway
-                  </button>
-                </div>
-              ) : null}
               {cancelStep === "reason" && !data.saveOfferAvailable ? (
                 <button
                   type="button"
@@ -471,6 +467,55 @@ export function BillingHubClient() {
           Record refund request
         </button>
       </section>
+
+      {cancelStep === "offer" && data?.saveOfferAvailable ? (
+        <div
+          className="fixed inset-0 z-[85] flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-sm sm:items-center"
+          onClick={() => {
+            if (!busy) setCancelStep("reason");
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="save-offer-title"
+            className="w-full max-w-lg rounded-3xl border border-glass-border bg-background p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="save-offer-title" className="text-xl font-bold text-foreground">
+              Stay on your plan
+            </h2>
+            <p className="mt-2 text-sm text-muted">
+              {data.billingInterval === "annual"
+                ? "Stay, and the next annual renewal is 25% off."
+                : "Stay, and the next 3 monthly payments are 25% off."}
+            </p>
+            {error ? (
+              <p className="mt-3 text-sm font-medium text-rose-600 dark:text-rose-400" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                disabled={busy !== null}
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-sm font-bold text-white disabled:opacity-50 dark:bg-white dark:text-slate-950"
+                onClick={() => void submitCancel("accept_offer")}
+              >
+                {busy === "accept_offer" ? "Applying offer" : "Accept offer"}
+              </button>
+              <button
+                type="button"
+                disabled={busy !== null}
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-glass-border px-5 text-sm font-bold text-rose-600 disabled:opacity-50 dark:text-rose-400"
+                onClick={() => void submitCancel("confirm")}
+              >
+                {busy === "confirm" ? "Cancelling" : "Cancel anyway"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 

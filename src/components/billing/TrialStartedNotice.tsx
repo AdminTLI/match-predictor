@@ -47,7 +47,8 @@ export function TrialStartedNotice() {
         </h2>
         <p className="mt-2 text-sm text-muted">
           You have full Oracle access for 14 days, until {formatDate(data.introEndsAt)}. No card is
-          needed during the trial. After it ends, choose Pulse, Edge, or Oracle to keep going.
+          needed during the trial. You can choose Pulse, Edge, or Oracle from Billing during the
+          trial, or after it ends.
         </p>
         <button
           type="button"

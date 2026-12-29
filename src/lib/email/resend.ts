@@ -1,4 +1,10 @@
 import { Resend } from "resend";
+import {
+  getEmailTemplateDefinition,
+  renderTemplateHtml,
+  renderTemplateText,
+} from "@/lib/email/catalog";
+import { escapeHtml } from "@/lib/email/layout";
 
 export const EMAIL_FROM_INFO = "BeyondxG <info@beyondxg.com>";
 export const EMAIL_FROM_NOREPLY = "BeyondxG <noreply@beyondxg.com>";
@@ -105,8 +111,80 @@ export async function sendTemplateEmail(options: {
     await sleep(retryAfterMs(error) * (attempt + 1));
   }
 
-  console.error("[email] send failed", options.template, lastError?.message ?? "unknown error");
+  const message = lastError?.message ?? "unknown error";
+  if (templateUnavailable(message)) {
+    const fallback = await sendRenderedTemplate(resend, options);
+    if (fallback) return fallback;
+  }
+
+  console.error("[email] send failed", options.template, message);
   return null;
+}
+
+function templateUnavailable(message: string): boolean {
+  const haystack = message.toLowerCase();
+  return (
+    haystack.includes("template") &&
+    (haystack.includes("not found") ||
+      haystack.includes("not published") ||
+      haystack.includes("draft"))
+  );
+}
+
+export function fillTemplateVariables(
+  source: string,
+  variables: TemplateVariables,
+  html: boolean
+): string {
+  return source.replace(/\{\{\{([A-Z0-9_]+)\}\}\}/g, (_, key: string) => {
+    const value = variables[key];
+    const text = value == null ? "" : String(value);
+    return html ? escapeHtml(text) : text;
+  });
+}
+
+async function sendRenderedTemplate(
+  resend: Resend,
+  options: {
+    to: string;
+    template: string;
+    variables: TemplateVariables;
+    idempotencyKey: string;
+    from?: string;
+    replyTo?: string;
+    unsubscribeUrl?: string;
+  }
+): Promise<{ id: string } | null> {
+  let definition;
+  try {
+    definition = getEmailTemplateDefinition(options.template);
+  } catch {
+    return null;
+  }
+
+  const { data, error } = await resend.emails.send(
+    {
+      from: options.from ?? definition.from,
+      to: [options.to],
+      replyTo: options.replyTo ?? definition.replyTo,
+      subject: fillTemplateVariables(definition.subject, options.variables, false),
+      html: fillTemplateVariables(renderTemplateHtml(options.template), options.variables, true),
+      text: fillTemplateVariables(renderTemplateText(options.template), options.variables, false),
+      headers: options.unsubscribeUrl
+        ? {
+            "List-Unsubscribe": `<${options.unsubscribeUrl}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          }
+        : undefined,
+    },
+    { idempotencyKey: `${options.idempotencyKey}/rendered` }
+  );
+  if (error || !data?.id) {
+    console.error("[email] rendered send failed", options.template, error?.message ?? "unknown error");
+    return null;
+  }
+  console.info("[email] sent rendered", options.template, data.id);
+  return { id: data.id };
 }
 
 export function displayName(value: string | null | undefined): string {

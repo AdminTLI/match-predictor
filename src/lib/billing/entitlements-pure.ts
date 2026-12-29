@@ -124,14 +124,14 @@ export function resolveEffectiveAccess(input: {
     input.introOfferUsed && !input.introActive && !input.hasActiveSub && !input.needsPayment;
 
   let effectiveTier: PlanTier = "free";
-  if (input.introActive) effectiveTier = "oracle";
-  else if (input.planTier && input.hasActiveSub) effectiveTier = input.planTier;
+  if (input.planTier && input.hasActiveSub) effectiveTier = input.planTier;
+  else if (input.introActive) effectiveTier = "oracle";
 
   let ctaHint: BillingCtaHint = "resubscribe";
-  if (input.introActive) ctaHint = "manage";
-  else if (input.needsPayment) ctaHint = "manage";
+  if (input.needsPayment) ctaHint = "manage";
   else if (needsPlanSelection) ctaHint = "choose_plan";
   else if (input.hasActiveSub) ctaHint = "manage";
+  else if (input.introActive) ctaHint = "choose_plan";
   else if (!input.introOfferUsed) ctaHint = "start_intro";
 
   return { effectiveTier, needsPlanSelection, ctaHint };

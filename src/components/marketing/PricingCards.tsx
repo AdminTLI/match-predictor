@@ -141,10 +141,10 @@ export function PricingCards({
                 <button
                   type="button"
                   onClick={() => onPlanSelect(plan.id, billing)}
-                  className={`mt-8 flex min-h-11 w-full items-center justify-center rounded-full py-3 text-center text-sm font-bold transition ${
+                  className={`pricing-choose-cta mt-8 flex min-h-11 w-full items-center justify-center rounded-full py-3 text-center text-sm font-bold ${
                     highlighted
                       ? "chromatic-cta bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                      : "border border-glass-border bg-surface text-foreground hover:bg-surface-hover"
+                      : "pricing-choose-cta-secondary"
                   }`}
                 >
                   {label}
@@ -152,10 +152,10 @@ export function PricingCards({
               ) : (
                 <Link
                   href={ctaHref(plan.id, billing)}
-                  className={`mt-8 flex min-h-11 items-center justify-center rounded-full py-3 text-center text-sm font-bold transition ${
+                  className={`pricing-choose-cta mt-8 flex min-h-11 items-center justify-center rounded-full py-3 text-center text-sm font-bold ${
                     highlighted
                       ? "chromatic-cta bg-slate-950 text-white dark:bg-white dark:text-slate-950"
-                      : "border border-glass-border bg-surface text-foreground hover:bg-surface-hover"
+                      : "pricing-choose-cta-secondary"
                   }`}
                 >
                   {label}

@@ -111,6 +111,25 @@ export async function startFreeTrial(
   }
 }
 
+/** Close any remaining free-trial window once a paid plan starts. */
+export async function endIntroWindowOnPaidStart(
+  client: SupabaseClient,
+  userId: string,
+  endedAt = new Date().toISOString()
+): Promise<void> {
+  const { error } = await db(client)
+    .from("billing_customers")
+    .update({
+      intro_ends_at: endedAt,
+      updated_at: endedAt,
+    })
+    .eq("user_id", userId)
+    .gt("intro_ends_at", endedAt);
+  if (error) {
+    throw new Error(`Failed to end intro window: ${error.message}`);
+  }
+}
+
 export async function markTrialWelcomeSeen(
   client: SupabaseClient,
   userId: string

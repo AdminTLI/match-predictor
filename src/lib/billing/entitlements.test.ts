@@ -11,8 +11,21 @@ describe("billing entitlements pure helpers", () => {
     });
     expect(access.effectiveTier).toBe("oracle");
     expect(access.needsPlanSelection).toBe(false);
+    expect(access.ctaHint).toBe("choose_plan");
     expect(featuresForTest("oracle").allowPortfolio).toBe(true);
     expect(featuresForTest("oracle").allowValueBoardFull).toBe(true);
+  });
+
+  it("uses the paid plan when a subscription starts during trial", () => {
+    const access = resolveEffectiveAccess({
+      introActive: true,
+      introOfferUsed: true,
+      hasActiveSub: true,
+      planTier: "pulse",
+    });
+    expect(access.effectiveTier).toBe("pulse");
+    expect(access.needsPlanSelection).toBe(false);
+    expect(access.ctaHint).toBe("manage");
   });
 
   it("requires plan selection after trial without subscription", () => {
