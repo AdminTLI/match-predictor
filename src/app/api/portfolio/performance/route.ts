@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolvePortfolioOwner } from "@/lib/auth/resolve-owner";
 import { requireBillingFeature } from "@/lib/billing/require-feature";
-import { loadBenchmarkCompare } from "@/lib/benchmark/compare";
 import { parseBenchmarkWindow } from "@/lib/benchmark/windows";
+import { loadPortfolioPerformance } from "@/lib/portfolio/performance";
 
 export const dynamic = "force-dynamic";
 
@@ -33,17 +33,16 @@ export async function GET(request: NextRequest) {
   );
 
   try {
-    const compare = await loadBenchmarkCompare({
+    const performance = await loadPortfolioPerformance({
       userId: owner.owner.userId,
       window,
-      plan: owner.owner.plan,
       role: owner.owner.role,
     });
-    return NextResponse.json(compare, { headers: PRIVATE_NO_STORE });
+    return NextResponse.json(performance, { headers: PRIVATE_NO_STORE });
   } catch (err) {
-    console.error("[benchmark/compare] GET", err);
+    console.error("[portfolio/performance] GET", err);
     return NextResponse.json(
-      { error: "Failed to load benchmark compare" },
+      { error: "Failed to load performance" },
       { status: 500, headers: PRIVATE_NO_STORE }
     );
   }

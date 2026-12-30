@@ -2083,6 +2083,48 @@ body {
     max-width: 100%;
   }
 
+  .features-showcase-rail {
+    display: flex;
+    align-items: stretch;
+    gap: 1.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0.35rem 0.15rem 0.35rem;
+    list-style: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.15rem;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .features-showcase-rail::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
+  .features-showcase-card {
+    display: flex;
+    flex: 0 0 min(20rem, calc(100vw - 4.75rem));
+    width: min(20rem, calc(100vw - 4.75rem));
+    flex-direction: column;
+    gap: 0.5rem;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  @media (min-width: 640px) {
+    .features-showcase-rail {
+      scroll-snap-type: none;
+    }
+
+    .features-showcase-card {
+      scroll-snap-align: none;
+      scroll-snap-stop: normal;
+    }
+  }
+
   .home-hscroll-fade {
     pointer-events: none;
     position: absolute;

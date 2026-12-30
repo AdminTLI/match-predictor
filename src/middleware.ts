@@ -3,7 +3,7 @@ import { getAuthConfig } from "@/lib/auth/config";
 import { isCronBearerAuthorized } from "@/lib/auth/cron-secret";
 import { getSessionTokenFromRequest, verifySessionToken } from "@/lib/auth/session";
 import { assertLiveSessionEdge } from "@/lib/auth/sessions-edge";
-import { sessionHasCurrentTerms } from "@/lib/legal/versions";
+import { sessionHasValidTerms } from "@/lib/legal/versions";
 
 const NOINDEX_HEADER = "noindex, nofollow";
 
@@ -181,7 +181,7 @@ export async function middleware(request: NextRequest) {
     return denyUnauthenticated(request, pathname);
   }
 
-  if (!LEGAL_GATE_EXEMPT_PATHS.has(pathname) && !sessionHasCurrentTerms(session.tv)) {
+  if (!LEGAL_GATE_EXEMPT_PATHS.has(pathname) && !sessionHasValidTerms(session)) {
     return denyMissingLegalAccept(request, pathname);
   }
 

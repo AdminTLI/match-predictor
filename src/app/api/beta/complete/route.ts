@@ -9,9 +9,9 @@ import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
 import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 import { openAuthSession } from "@/lib/auth/sessions";
-import { hasCurrentTermsAcceptance } from "@/lib/legal/acceptance";
+import { getLatestTermsAcceptance } from "@/lib/legal/acceptance";
 import { userAgentFromHeaders } from "@/lib/legal/request-meta";
-import { TERMS_VERSION } from "@/lib/legal/versions";
+import { isTermsAcceptanceFresh } from "@/lib/legal/versions";
 
 export const runtime = "nodejs";
 
@@ -86,15 +86,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const accepted = await hasCurrentTermsAcceptance({
+  const terms = await getLatestTermsAcceptance({
     userId: completed.userId,
     username: completed.username,
   });
+  const accepted = isTermsAcceptanceFresh(terms?.acceptedAt);
   const token = await createSessionToken(
     completed.username,
     config.secret,
     "user",
-    accepted ? TERMS_VERSION : null,
+    terms,
     opened.sid
   );
   const response = NextResponse.json({

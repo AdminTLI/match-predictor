@@ -19,15 +19,6 @@ export type CxContextConfig = {
   travelModerateMult: number;
   altitudeThresholdM: number;
   altitudeAwayPenalty: number;
-  /** Hourly precip (mm) at/above which light rain dampens xG. */
-  weatherLightRainMm: number;
-  weatherLightRainMult: number;
-  /** Hourly precip (mm) at/above which heavier rain dampens xG further. */
-  weatherHeavyRainMm: number;
-  weatherHeavyRainMult: number;
-  /** 10 m wind (km/h) at/above which high wind dampens xG. */
-  weatherHighWindKph: number;
-  weatherHighWindMult: number;
   xgFloor: number;
   xgCeiling: number;
 };
@@ -44,13 +35,6 @@ export const DEFAULT_CX_CONTEXT_CONFIG: CxContextConfig = {
   travelModerateMult: 0.98,
   altitudeThresholdM: 1000,
   altitudeAwayPenalty: 0.97,
-  // Open-Meteo hourly precip is usually <1 mm for drizzle; 5 mm/h almost never fires.
-  weatherLightRainMm: 0.5,
-  weatherLightRainMult: 0.99,
-  weatherHeavyRainMm: 2,
-  weatherHeavyRainMult: 0.96,
-  weatherHighWindKph: 35,
-  weatherHighWindMult: 0.97,
   xgFloor: 0.15,
   xgCeiling: 4.5,
 };
@@ -91,33 +75,12 @@ export function cxAltitudeMultipliers(
   return { home: 1, away: config.altitudeAwayPenalty };
 }
 
-export type CxWeatherInput = {
-  precipitationMm?: number | null;
-  windSpeedKph?: number | null;
-};
-
-export function cxWeatherMultiplier(
-  weather: CxWeatherInput | null | undefined,
-  config: CxContextConfig = DEFAULT_CX_CONTEXT_CONFIG
-): number {
-  if (!weather) return 1;
-  let m = 1;
-  const rain = weather.precipitationMm ?? 0;
-  const wind = weather.windSpeedKph ?? 0;
-  // Heavier rain replaces light rain (do not stack both precip tiers).
-  if (rain >= config.weatherHeavyRainMm) m *= config.weatherHeavyRainMult;
-  else if (rain >= config.weatherLightRainMm) m *= config.weatherLightRainMult;
-  if (wind >= config.weatherHighWindKph) m *= config.weatherHighWindMult;
-  return m;
-}
-
 export type CxSideFeatures = {
   restDays: number | null;
   travelKm: number | null;
   restMult: number;
   travelMult: number;
   altitudeMult: number;
-  weatherMult: number;
   lineupMult: number;
 };
 
@@ -136,17 +99,15 @@ function clampXg(v: number, config: CxContextConfig): number {
 export function applyCxToXg(args: {
   homeXg: number;
   awayXg: number;
-  home: Omit<CxSideFeatures, "restMult" | "travelMult" | "altitudeMult" | "weatherMult"> & {
+  home: Omit<CxSideFeatures, "restMult" | "travelMult" | "altitudeMult"> & {
     restMult?: number;
     travelMult?: number;
     altitudeMult?: number;
-    weatherMult?: number;
   };
-  away: Omit<CxSideFeatures, "restMult" | "travelMult" | "altitudeMult" | "weatherMult"> & {
+  away: Omit<CxSideFeatures, "restMult" | "travelMult" | "altitudeMult"> & {
     restMult?: number;
     travelMult?: number;
     altitudeMult?: number;
-    weatherMult?: number;
   };
   config?: CxContextConfig;
 }): CxApplyResult {
@@ -158,15 +119,13 @@ export function applyCxToXg(args: {
   const awayTravel = args.away.travelMult ?? cxTravelMultiplier(args.away.travelKm ?? 0, config);
   const homeAlt = args.home.altitudeMult ?? 1;
   const awayAlt = args.away.altitudeMult ?? 1;
-  const homeWeather = args.home.weatherMult ?? 1;
-  const awayWeather = args.away.weatherMult ?? 1;
   const homeLineup = args.home.lineupMult ?? 1;
   const awayLineup = args.away.lineupMult ?? 1;
 
-  const homeEnv = homeRest * homeTravel * homeAlt * homeWeather;
-  const awayEnv = awayRest * awayTravel * awayAlt * awayWeather;
+  const homeEnv = homeRest * homeTravel * homeAlt;
+  const awayEnv = awayRest * awayTravel * awayAlt;
 
-  // Context dampers (rest/travel/weather/alt) systematically push Unders when ≤1.
+  // Context dampers (rest/travel/alt) systematically push Unders when ≤1.
   // Preserve pre-CX total goals while keeping the post-multiplier home/away share.
   // Lineup is applied after mean-preserve so absences can move totals.
   const rawHome = args.homeXg * homeEnv;
@@ -186,7 +145,6 @@ export function applyCxToXg(args: {
     rest: number,
     travel: number,
     alt: number,
-    weather: number,
     lineup: number,
     preserve: number,
     beforeLineup: number,
@@ -196,7 +154,6 @@ export function applyCxToXg(args: {
     { name: "× Rest", value: rest },
     { name: "× Travel", value: travel },
     { name: "× Altitude", value: alt },
-    { name: "× Weather", value: weather },
     { name: "× Mean-preserve", value: preserve },
     { name: "After environment", value: beforeLineup },
     { name: "× Lineup", value: lineup },
@@ -213,7 +170,6 @@ export function applyCxToXg(args: {
       restMult: homeRest,
       travelMult: homeTravel,
       altitudeMult: homeAlt,
-      weatherMult: homeWeather,
       lineupMult: homeLineup,
       combinedMult: homeCombined,
       baseXg: args.homeXg,
@@ -222,7 +178,6 @@ export function applyCxToXg(args: {
         homeRest,
         homeTravel,
         homeAlt,
-        homeWeather,
         homeLineup,
         meanPreserveScale,
         homeBeforeLineup,
@@ -235,7 +190,6 @@ export function applyCxToXg(args: {
       restMult: awayRest,
       travelMult: awayTravel,
       altitudeMult: awayAlt,
-      weatherMult: awayWeather,
       lineupMult: awayLineup,
       combinedMult: awayCombined,
       baseXg: args.awayXg,
@@ -244,7 +198,6 @@ export function applyCxToXg(args: {
         awayRest,
         awayTravel,
         awayAlt,
-        awayWeather,
         awayLineup,
         meanPreserveScale,
         awayBeforeLineup,

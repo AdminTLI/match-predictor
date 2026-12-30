@@ -1,5 +1,3 @@
-import type { BenchmarkAggregate } from "@/lib/benchmark/aggregate";
-
 export type BenchmarkSuggestion = {
   id: string;
   title: string;
@@ -16,94 +14,25 @@ export type SuggestionBucket = {
 };
 
 /**
- * Research-only coaching tips. Never mention internal selection thresholds.
+ * Research-only coaching tips from the user's own book. Never reference platform
+ * results or internal selection thresholds.
  */
 export function buildBenchmarkSuggestions(input: {
-  platform: BenchmarkAggregate;
-  you: BenchmarkAggregate;
+  settled: number;
+  openCount: number;
   byFamily?: SuggestionBucket[];
   byLeague?: SuggestionBucket[];
   byBookmaker?: SuggestionBucket[];
 }): BenchmarkSuggestion[] {
   const out: BenchmarkSuggestion[] = [];
-  const { platform: p, you: y } = input;
 
-  if (y.settled < 8) {
+  if (input.settled < 8) {
     out.push({
       id: "sample-size",
       title: "Build a clearer sample",
       detail:
-        "You have few settled results in this window. Treat short stretches as noise and compare again after more settlements land.",
+        "You have few settled results so far. Treat short stretches as noise and check back after more settlements land.",
       tone: "neutral",
-    });
-  }
-
-  if (
-    y.hitRate != null &&
-    p.hitRate != null &&
-    y.settled >= 5 &&
-    p.settled >= 5 &&
-    y.hitRate + 0.08 < p.hitRate
-  ) {
-    out.push({
-      id: "hit-gap",
-      title: "Hit rate trails the platform",
-      detail:
-        "Your win rate is behind the platform benchmark in this window. Prefer clearer model edges and avoid stacking thin longshots in the same slate.",
-      tone: "watch",
-    });
-  }
-
-  if (
-    y.hitRate != null &&
-    p.hitRate != null &&
-    y.settled >= 5 &&
-    y.hitRate > p.hitRate + 0.05
-  ) {
-    out.push({
-      id: "hit-lead",
-      title: "Hit rate is ahead",
-      detail:
-        "Your selection hit rate beats the platform benchmark here. Keep the same discipline on stake sizing so variance does not erase the edge.",
-      tone: "positive",
-    });
-  }
-
-  if (
-    y.avgOdds != null &&
-    p.avgOdds != null &&
-    y.settled + y.openCount >= 5 &&
-    y.avgOdds > p.avgOdds * 1.25
-  ) {
-    out.push({
-      id: "odds-long",
-      title: "You are taking longer prices",
-      detail: `Your average odds (${y.avgOdds.toFixed(2)}) sit well above the platform average (${p.avgOdds.toFixed(2)}). Longer prices raise variance - mix in shorter, higher-confidence lines if the drawdown feels sharp.`,
-      tone: "watch",
-    });
-  }
-
-  if (
-    y.avgOdds != null &&
-    p.avgOdds != null &&
-    y.settled + y.openCount >= 5 &&
-    y.avgOdds < p.avgOdds * 0.85
-  ) {
-    out.push({
-      id: "odds-short",
-      title: "You are on shorter prices",
-      detail: `Your average odds (${y.avgOdds.toFixed(2)}) are shorter than the platform average (${p.avgOdds.toFixed(2)}). That can stabilize results, but make sure the price still clears a meaningful edge versus the model.`,
-      tone: "neutral",
-    });
-  }
-
-  if (y.roi != null && p.roi != null && y.settled >= 5 && y.roi + 0.15 < p.roi) {
-    out.push({
-      id: "roi-gap",
-      title: "ROI lag versus benchmark",
-      detail:
-        "Settled return trails the platform ledger in this window. Review losing clusters by league and market family before increasing stake size.",
-      tone: "watch",
     });
   }
 
@@ -174,12 +103,12 @@ export function buildBenchmarkSuggestions(input: {
     });
   }
 
-  if (y.openCount > 0 && y.settled === 0) {
+  if (input.openCount > 0 && input.settled === 0) {
     out.push({
       id: "open-only",
       title: "Waiting on settlements",
       detail:
-        "You have open positions but no settled results in this window yet. Revisit the benchmark after those matches finish.",
+        "You have open positions but no settled results yet. Check back after those matches finish.",
       tone: "neutral",
     });
   }
@@ -189,7 +118,7 @@ export function buildBenchmarkSuggestions(input: {
       id: "steady",
       title: "Stay process-first",
       detail:
-        "No sharp red flags in this window. Keep logging stakes and prices consistently so the next review stays comparable.",
+        "No sharp red flags in your book. Keep logging stakes and prices consistently so the next review stays comparable.",
       tone: "positive",
     });
   }

@@ -99,7 +99,19 @@ describe("middleware fail-closed", () => {
 });
 
 describe("middleware legal gate", () => {
-  it("sends signed-in users without current Terms to /legal/accept", async () => {
+  it("sends users whose acceptance is over 30 days old to /legal/accept", async () => {
+    process.env.AUTH_SECRET = "middleware-legal-secret";
+    const token = await createSessionToken("tester", process.env.AUTH_SECRET, "user", {
+      version: TERMS_VERSION,
+      acceptedAt: Math.floor(Date.now() / 1000) - 31 * 24 * 60 * 60,
+    });
+    const res = await middleware(
+      makeRequest("/home", { cookie: `${SESSION_COOKIE_NAME}=${token}` })
+    );
+    expect(res.headers.get("location")).toContain("/legal/accept");
+  });
+
+  it("sends signed-in users without accepted Terms to /legal/accept", async () => {
     process.env.AUTH_SECRET = "middleware-legal-secret";
     const token = await createSessionToken("tester", process.env.AUTH_SECRET, "user", null);
     const res = await middleware(
@@ -110,14 +122,12 @@ describe("middleware legal gate", () => {
     expect(res.headers.get("location")).toContain("/legal/accept");
   });
 
-  it("allows product pages after current Terms are in the session", async () => {
+  it("allows product pages within 30 days of accepting, even after a version bump", async () => {
     process.env.AUTH_SECRET = "middleware-legal-secret";
-    const token = await createSessionToken(
-      "tester",
-      process.env.AUTH_SECRET,
-      "user",
-      TERMS_VERSION
-    );
+    const token = await createSessionToken("tester", process.env.AUTH_SECRET, "user", {
+      version: "2026-01-01",
+      acceptedAt: Math.floor(Date.now() / 1000) - 29 * 24 * 60 * 60,
+    });
     const res = await middleware(
       makeRequest("/home", { cookie: `${SESSION_COOKIE_NAME}=${token}` })
     );

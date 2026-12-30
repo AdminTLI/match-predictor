@@ -11,13 +11,11 @@ describe("applyCxToXg mean-preserve", () => {
       home: {
         restDays: 2,
         travelKm: 0,
-        weatherMult: 0.96,
         lineupMult: 1,
       },
       away: {
         restDays: 2,
         travelKm: 800,
-        weatherMult: 0.96,
         lineupMult: 1,
       },
     });
@@ -35,18 +33,23 @@ describe("applyCxToXg mean-preserve", () => {
       home: {
         restDays: 7,
         travelKm: 0,
-        weatherMult: 1,
         lineupMult: 0.9,
       },
       away: {
         restDays: 7,
         travelKm: 0,
-        weatherMult: 1,
         lineupMult: 1,
       },
     });
     expect(result.homeXg + result.awayXg).toBeLessThan(1.4 + 1.1 - 0.05);
     expect(result.homeXg).toBeCloseTo(1.4 * 0.9, 5);
     expect(result.awayXg).toBeCloseTo(1.1, 5);
+  });
+
+  it("has no weather step in the club context waterfall", () => {
+    const side = { restDays: 7, travelKm: 0, lineupMult: 1 };
+    const result = applyCxToXg({ homeXg: 1.4, awayXg: 1.1, home: side, away: side });
+    const names = [...result.home.steps, ...result.away.steps].map((step) => step.name);
+    expect(names.some((name) => /weather/i.test(name))).toBe(false);
   });
 });

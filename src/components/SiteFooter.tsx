@@ -22,10 +22,6 @@ export async function SiteFooter() {
             <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
               {BRAND_TAGLINE} Built for fans who want clear numbers, not noise.
             </p>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              After beta, a 14-day Oracle trial. Pulse, Edge, and Oracle are monthly or annual.
-              Annual plans renew each year.
-            </p>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="mt-3 inline-flex min-h-11 max-w-full items-center break-all text-sm font-semibold text-indigo-600 dark:text-cyan-400"

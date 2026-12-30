@@ -57,7 +57,7 @@ export function MarketingHero() {
         <div className="mt-7 flex flex-col items-center gap-3.5">
           <JoinBetaButton />
           <p className="text-xs text-slate-400 dark:text-slate-500">
-            Join the beta. We email a link to finish setup, then you can open the app.
+            Free 14-day trial access with all features included
           </p>
         </div>
       </div>

@@ -1,5 +1,6 @@
 /**
- * Build rest / travel / altitude / weather features for GLPM-CX.
+ * Build rest / travel / altitude features for GLPM-CX.
+ * Weather is loaded for display only and never changes club xG.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -7,9 +8,7 @@ import type { Database } from "@/lib/supabase";
 import {
   cxRestDaysMultiplier,
   cxTravelMultiplier,
-  cxWeatherMultiplier,
   DEFAULT_CX_CONTEXT_CONFIG,
-  type CxWeatherInput,
 } from "@/lib/glpm-cx/apply-cx";
 import { resolveHubMatchWeather } from "@/lib/glpm/hub-weather";
 import { isRegularSeasonMatch } from "@/lib/glpm/regular-season";
@@ -268,7 +267,6 @@ export type CxBuiltFeatures = {
   homeTravelKm: number;
   awayTravelKm: number;
   venueAltitudeM: number | null;
-  weather: CxWeatherInput | null;
   weatherSummary: string | null;
   weatherDisplay: {
     status: "available" | "unavailable" | "estimated";
@@ -276,7 +274,6 @@ export type CxBuiltFeatures = {
     tempC: number | null;
     precipMm: number | null;
     windKph: number | null;
-    modelEffect: string;
     source: string | null;
     kickoffAt?: string | null;
     endsAt?: string | null;
@@ -288,7 +285,6 @@ export type CxBuiltFeatures = {
     restMult: number;
     travelMult: number;
     altitudeMult: number;
-    weatherMult: number;
   };
   away: {
     restDays: number | null;
@@ -296,7 +292,6 @@ export type CxBuiltFeatures = {
     restMult: number;
     travelMult: number;
     altitudeMult: number;
-    weatherMult: number;
   };
 };
 
@@ -358,7 +353,6 @@ export async function buildCxContextFeatures(
   // Club Predict does not apply altitude. Venue altitude stays stored for other products.
   const alt = { home: 1, away: 1 };
 
-  let weather: CxWeatherInput | null = null;
   let weatherSummary: string | null = null;
   let weatherDisplay: CxBuiltFeatures["weatherDisplay"] = {
     status: hasFixture ? "unavailable" : "estimated",
@@ -366,7 +360,6 @@ export async function buildCxContextFeatures(
     tempC: null,
     precipMm: null,
     windKph: null,
-    modelEffect: "No live weather multiplier",
     source: null,
     kickoffAt: venue.kickoffAt,
     endsAt: null,
@@ -420,10 +413,6 @@ export async function buildCxContextFeatures(
             forecast,
             instant
           );
-          weather = {
-            precipitationMm: mapped.precipMm ?? null,
-            windSpeedKph: mapped.windKph ?? null,
-          };
           const timeline = buildMatchWeatherTimeline(forecast, instant);
           weatherDisplay = {
             status: "available",
@@ -431,7 +420,6 @@ export async function buildCxContextFeatures(
             tempC: mapped.tempC ?? weatherDisplay.tempC,
             precipMm: mapped.precipMm ?? null,
             windKph: mapped.windKph ?? null,
-            modelEffect: "No live weather multiplier",
             source: "open-meteo",
             kickoffAt: timeline?.kickoffAt ?? instant,
             endsAt: timeline?.endsAt ?? null,
@@ -454,29 +442,14 @@ export async function buildCxContextFeatures(
             observedProxy: false,
           });
         } catch {
-          weather = weather ?? null;
+          // Display only: keep whatever forecast the hub lookup returned.
         }
       }
     } catch {
-      weather = null;
+      // Display only: a missing forecast must not block the prediction.
     }
   }
 
-  const weatherMult = cxWeatherMultiplier(weather, config);
-  const modelBits: string[] = [];
-  if ((weather?.precipitationMm ?? 0) >= config.weatherHeavyRainMm) {
-    modelBits.push("heavier rain");
-  } else if ((weather?.precipitationMm ?? 0) >= config.weatherLightRainMm) {
-    modelBits.push("light rain");
-  }
-  if ((weather?.windSpeedKph ?? 0) >= config.weatherHighWindKph) {
-    modelBits.push("high wind");
-  }
-  weatherDisplay.modelEffect = modelBits.length
-    ? `Current CX weather multiplier uses ${modelBits.join(" and ")}`
-    : weatherDisplay.status === "available"
-      ? "Conditions shown separately from the model effect"
-      : "Weather missing; no extremes invented";
   weatherSummary =
     weatherDisplay.status === "available"
       ? `${weatherDisplay.condition ?? "Forecast"}${
@@ -498,7 +471,6 @@ export async function buildCxContextFeatures(
     homeTravelKm,
     awayTravelKm,
     venueAltitudeM: null,
-    weather,
     weatherSummary,
     weatherDisplay,
     home: {
@@ -507,7 +479,6 @@ export async function buildCxContextFeatures(
       restMult: cxRestDaysMultiplier(homeRest.days ?? config.restBaselineDays, config),
       travelMult: cxTravelMultiplier(homeTravelKm, config),
       altitudeMult: alt.home,
-      weatherMult,
     },
     away: {
       restDays: awayRest.days,
@@ -515,7 +486,6 @@ export async function buildCxContextFeatures(
       restMult: cxRestDaysMultiplier(awayRest.days ?? config.restBaselineDays, config),
       travelMult: cxTravelMultiplier(awayTravelKm, config),
       altitudeMult: alt.away,
-      weatherMult,
     },
   };
 }

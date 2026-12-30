@@ -99,7 +99,7 @@ export async function PATCH(request: NextRequest) {
       result.profile.username,
       config.secret,
       auth.session.role,
-      auth.session.tv ?? null,
+      { version: auth.session.tv ?? null, acceptedAt: auth.session.ta ?? null },
       auth.session.sid
     );
     setSessionCookie(response, token);

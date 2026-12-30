@@ -838,7 +838,6 @@ export function GlpmInsightsDashboard({
     travelKm: number,
     restDays: number | null,
     restNote: string | null,
-    weatherSummary: string | null,
     lineupSummary: string,
     formMult: number,
     postApplyXg: number
@@ -855,14 +854,6 @@ export function GlpmInsightsDashboard({
         name: "Travel",
         multiplier: side.travelMult,
         detail: `${Math.round(travelKm)} km to the venue (penalty only above 500 km)`,
-      },
-      {
-        name: "Weather",
-        multiplier: side.weatherMult,
-        detail:
-          payload.context.weatherDisplay?.modelEffect ??
-          weatherSummary ??
-          "No forecast nudge (needs heavy rain or high wind)",
       },
     ];
     let running = side.baseXg;
@@ -914,7 +905,6 @@ export function GlpmInsightsDashboard({
     payload.context.homeTravelKm,
     payload.context.homeRestDays,
     payload.context.homeRestNote ?? null,
-    payload.context.weatherSummary,
     payload.lineup.summary,
     payload.form.homeMult,
     payload.apply.homeXg
@@ -924,7 +914,6 @@ export function GlpmInsightsDashboard({
     payload.context.awayTravelKm,
     payload.context.awayRestDays,
     payload.context.awayRestNote ?? null,
-    payload.context.weatherSummary,
     payload.lineup.summary,
     payload.form.awayMult,
     payload.apply.awayXg

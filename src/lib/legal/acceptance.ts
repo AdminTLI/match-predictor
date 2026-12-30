@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { tryCreateServiceClient } from "@/lib/supabase";
-import { currentLegalVersions, TERMS_VERSION } from "@/lib/legal/versions";
+import { currentLegalVersions, type TermsAcceptance } from "@/lib/legal/versions";
 
 export type LegalAcceptanceEvent =
   | "beta_apply"
@@ -54,18 +54,19 @@ export async function recordLegalAcceptance(
   return { ok: true };
 }
 
-export async function hasCurrentTermsAcceptance(opts: {
+/** Most recent Terms acceptance of any version, however old. Callers decide if it is still fresh. */
+export async function getLatestTermsAcceptance(opts: {
   userId?: string | null;
   username?: string | null;
-}): Promise<boolean> {
+}): Promise<TermsAcceptance | null> {
   const client = tryCreateServiceClient();
-  if (!client) return false;
+  if (!client) return null;
 
   let query = db(client)
     .from("legal_acceptances")
-    .select("id")
-    .eq("terms_version", TERMS_VERSION)
+    .select("terms_version,created_at")
     .in("event_type", ["signup", "first_login", "reaccept", "checkout"])
+    .order("created_at", { ascending: false })
     .limit(1);
 
   if (opts.userId) {
@@ -73,15 +74,22 @@ export async function hasCurrentTermsAcceptance(opts: {
   } else if (opts.username) {
     query = query.ilike("username", opts.username);
   } else {
-    return false;
+    return null;
   }
 
   const { data, error } = await query;
   if (error) {
     console.error("[legal] acceptance lookup failed", error.message);
-    return false;
+    return null;
   }
-  return Array.isArray(data) && data.length > 0;
+  const row = Array.isArray(data) ? data[0] : null;
+  if (!row) return null;
+  const acceptedAtMs = Date.parse(String(row.created_at));
+  if (!Number.isFinite(acceptedAtMs)) return null;
+  return {
+    version: String(row.terms_version),
+    acceptedAt: Math.floor(acceptedAtMs / 1000),
+  };
 }
 
 export async function lookupAccountByUsername(username: string): Promise<{

@@ -1,8 +1,21 @@
 /**
- * Chronological weather outcome study. Does not change live CX weather multipliers.
+ * Chronological weather outcome study. Offline only: club predictions do not use weather.
  */
 
-import { cxWeatherMultiplier } from "@/lib/glpm-cx/apply-cx";
+/** Retired CX weather multiplier, kept here so the study can still score it. */
+export function studyWeatherMultiplier(weather: {
+  precipitationMm?: number | null;
+  windSpeedKph?: number | null;
+}): number {
+  const rain = weather.precipitationMm ?? 0;
+  const wind = weather.windSpeedKph ?? 0;
+  let m = 1;
+  // Heavier rain replaces light rain (do not stack both precip tiers).
+  if (rain >= 2) m *= 0.96;
+  else if (rain >= 0.5) m *= 0.99;
+  if (wind >= 35) m *= 0.97;
+  return m;
+}
 
 export type WeatherStudyMatch = {
   matchSmId: number;
@@ -54,7 +67,7 @@ export function scoreWeatherStudy(rows: WeatherStudyMatch[], mode: "base" | "cur
     let home = row.predHomeXg;
     let away = row.predAwayXg;
     if (mode !== "base" && (row.precipMm != null || row.windKph != null)) {
-      const current = cxWeatherMultiplier({
+      const current = studyWeatherMultiplier({
         precipitationMm: row.precipMm,
         windSpeedKph: row.windKph,
       });

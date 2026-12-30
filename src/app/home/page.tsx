@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { TrialEndedHomeNotice } from "@/components/billing/TrialEndedHomeNotice";
 import { BrandLogo } from "@/components/BrandLogo";
-import { PlatformBenchmarkCompare } from "@/components/benchmark/PlatformBenchmarkCompare";
 import { HomeLeagueFixturesPanel } from "@/components/glpm/HomeLeagueFixturesPanel";
 import { HomeLeagueStandingsPanel } from "@/components/glpm/HomeLeagueStandingsPanel";
 import {
@@ -11,6 +10,7 @@ import {
   HomeLiveScoresSection,
 } from "@/components/glpm/HomeLiveScoresSection";
 import { PageShell } from "@/components/layout/PageShell";
+import { UserPerformancePanel } from "@/components/portfolio/UserPerformancePanel";
 import { BRAND_HERO_EYEBROW, BRAND_HERO_SUBTITLE } from "@/lib/brand";
 import {
   emptyHomeLeagueBlocks,
@@ -82,7 +82,7 @@ export default async function HomePage() {
       </section>
 
       <section className="mt-12">
-        <PlatformBenchmarkCompare />
+        <UserPerformancePanel showLinks showValuePicks />
       </section>
 
       <section className="mt-12">

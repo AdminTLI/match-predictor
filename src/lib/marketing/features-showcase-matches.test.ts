@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FEATURES_SHOWCASE_MATCHES } from "@/lib/marketing/features-showcase-matches";
 
 describe("FEATURES_SHOWCASE_MATCHES", () => {
-  it("keeps the three showcase fixtures and clubs fixed", () => {
+  it("keeps the showcase fixtures and clubs fixed", () => {
     expect(
       FEATURES_SHOWCASE_MATCHES.map((item) => ({
         leagueName: item.leagueName,
@@ -12,6 +12,13 @@ describe("FEATURES_SHOWCASE_MATCHES", () => {
         awayTeamSmId: item.match.awayTeamSmId,
       }))
     ).toEqual([
+      {
+        leagueName: "Eerste Divisie",
+        homeName: "NAC Breda",
+        awayName: "Heracles",
+        homeTeamSmId: 637,
+        awayTeamSmId: 1403,
+      },
       {
         leagueName: "Premier League",
         homeName: "Manchester City",

@@ -8,7 +8,7 @@ import {
   recordLegalAcceptance,
 } from "@/lib/legal/acceptance";
 import { clientIpFromHeaders, userAgentFromHeaders } from "@/lib/legal/request-meta";
-import { TERMS_VERSION, sessionHasCurrentTerms } from "@/lib/legal/versions";
+import { TERMS_VERSION } from "@/lib/legal/versions";
 
 export const runtime = "nodejs";
 
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     userId: account?.id ?? null,
     username: auth.session.sub,
     email: account?.email ?? null,
-    eventType: sessionHasCurrentTerms(auth.session.tv) ? "reaccept" : "first_login",
+    eventType: auth.session.tv ? "reaccept" : "first_login",
     ip: clientIpFromHeaders(request.headers),
     userAgent: userAgentFromHeaders(request.headers),
   });
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     auth.session.sub,
     config.secret,
     auth.session.role,
-    TERMS_VERSION,
+    { version: TERMS_VERSION, acceptedAt: Math.floor(Date.now() / 1000) },
     auth.session.sid
   );
   const response = NextResponse.json({ ok: true });

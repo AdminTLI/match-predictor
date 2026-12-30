@@ -37,7 +37,6 @@ function redactCxContext(context: CxBuiltFeatures): CxBuiltFeatures {
     homeTravelKm: context.homeTravelKm,
     awayTravelKm: context.awayTravelKm,
     venueAltitudeM: context.venueAltitudeM,
-    weather: null,
     weatherSummary: context.weatherSummary,
     weatherDisplay: context.weatherDisplay,
     home: {
@@ -46,7 +45,6 @@ function redactCxContext(context: CxBuiltFeatures): CxBuiltFeatures {
       restMult: 1,
       travelMult: 1,
       altitudeMult: 1,
-      weatherMult: 1,
     },
     away: {
       restDays: context.awayRestDays,
@@ -54,7 +52,6 @@ function redactCxContext(context: CxBuiltFeatures): CxBuiltFeatures {
       restMult: 1,
       travelMult: 1,
       altitudeMult: 1,
-      weatherMult: 1,
     },
   };
 }

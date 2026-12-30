@@ -12,10 +12,10 @@ import { allowDurableRateLimit } from "@/lib/auth/durable-rate-limit";
 import { clientIpFromRequest } from "@/lib/auth/rate-limit";
 import { createSessionToken, setSessionCookie } from "@/lib/auth/session";
 import { openAuthSession } from "@/lib/auth/sessions";
-import { hasCurrentTermsAcceptance } from "@/lib/legal/acceptance";
+import { getLatestTermsAcceptance } from "@/lib/legal/acceptance";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { userAgentFromHeaders } from "@/lib/legal/request-meta";
-import { TERMS_VERSION } from "@/lib/legal/versions";
+import { isTermsAcceptanceFresh } from "@/lib/legal/versions";
 
 export const runtime = "nodejs";
 
@@ -119,12 +119,13 @@ export async function POST(request: Request) {
     if (!opened.ok) {
       return NextResponse.json({ error: opened.error }, { status: 503 });
     }
-    const accepted = await hasCurrentTermsAcceptance({ username: config.username! });
+    const terms = await getLatestTermsAcceptance({ username: config.username! });
+    const accepted = isTermsAcceptanceFresh(terms?.acceptedAt);
     const token = await createSessionToken(
       config.username!,
       config.secret,
       "admin",
-      accepted ? TERMS_VERSION : null,
+      terms,
       opened.sid
     );
     const response = NextResponse.json({ ok: true, needsLegalAccept: !accepted });
@@ -143,15 +144,16 @@ export async function POST(request: Request) {
     if (!opened.ok) {
       return NextResponse.json({ error: opened.error }, { status: 503 });
     }
-    const accepted = await hasCurrentTermsAcceptance({
+    const terms = await getLatestTermsAcceptance({
       userId: beta.userId,
       username: beta.username,
     });
+    const accepted = isTermsAcceptanceFresh(terms?.acceptedAt);
     const token = await createSessionToken(
       beta.username,
       config.secret,
       beta.role,
-      accepted ? TERMS_VERSION : null,
+      terms,
       opened.sid
     );
     const entitlements = await getUserEntitlements(beta.userId, { role: beta.role });

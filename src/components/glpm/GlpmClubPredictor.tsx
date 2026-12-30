@@ -511,7 +511,7 @@ export function GlpmClubPredictor({
           <div className="flex justify-center">
             <InfoTip label="Fixture context" size="sm">
               <p className="max-w-xs text-xs leading-relaxed">
-                Using this fixture for rest, travel, weather, and lineup context
+                Using this fixture for rest, travel, and lineup context
                 so the numbers match the homepage card.
               </p>
             </InfoTip>

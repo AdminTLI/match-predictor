@@ -3,6 +3,7 @@ import {
   chronologicalSplit,
   recommendWeatherWeight,
   scoreWeatherStudy,
+  studyWeatherMultiplier,
   type WeatherStudyMatch,
 } from "./weather-outcome-study";
 
@@ -50,5 +51,11 @@ describe("weather outcome study", () => {
       { n: 10, xgMae: 0.8, xgRmse: 1, logLoss1x2: 1.02, brier1x2: 0.61 }
     );
     expect(rec.toLowerCase()).toContain("do not increase weather weight");
+  });
+
+  it("keeps the retired multiplier tiers for offline scoring", () => {
+    expect(studyWeatherMultiplier({ precipitationMm: 0.2, windSpeedKph: 10 })).toBe(1);
+    expect(studyWeatherMultiplier({ precipitationMm: 0.6, windSpeedKph: 10 })).toBeCloseTo(0.99, 5);
+    expect(studyWeatherMultiplier({ precipitationMm: 3, windSpeedKph: 40 })).toBeCloseTo(0.96 * 0.97, 5);
   });
 });

@@ -1,14 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { BenchmarkAggregate } from "@/lib/benchmark/aggregate";
+import { useMemo } from "react";
 import { buildPortfolioInsightsBundle } from "@/lib/benchmark/portfolio-insights";
 import type { BenchmarkSuggestion } from "@/lib/benchmark/suggestions";
-import {
-  BENCHMARK_WINDOWS,
-  DEFAULT_BENCHMARK_WINDOW,
-  type BenchmarkWindow,
-} from "@/lib/benchmark/windows";
 import type { PortfolioPosition } from "@/components/portfolio/types";
 
 type SummaryBuckets = {
@@ -35,19 +29,6 @@ type SummaryBuckets = {
   }>;
 };
 
-type CompareResponse = {
-  platform: BenchmarkAggregate;
-  you: BenchmarkAggregate;
-};
-
-const WINDOW_LABELS: Record<BenchmarkWindow, string> = {
-  "1d": "1d",
-  "1w": "1w",
-  "1m": "1m",
-  "6m": "6m",
-  "1y": "1y",
-};
-
 function pct(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "-";
   return `${(n * 100).toFixed(1)}%`;
@@ -62,12 +43,6 @@ function money(n: number | null | undefined): string {
 function oddsFmt(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n) || n <= 1) return "-";
   return n.toFixed(2);
-}
-
-function deltaPct(n: number | null | undefined): string {
-  if (n == null || !Number.isFinite(n)) return "-";
-  const sign = n > 0 ? "+" : "";
-  return `${sign}${(n * 100).toFixed(1)}pp`;
 }
 
 function toneClass(tone: BenchmarkSuggestion["tone"]): string {
@@ -87,60 +62,9 @@ export function PortfolioInsightsPanel({
   positions: PortfolioPosition[];
   summary: SummaryBuckets | null;
 }) {
-  const [window, setWindow] = useState<BenchmarkWindow>(DEFAULT_BENCHMARK_WINDOW);
-  const [platform, setPlatform] = useState<BenchmarkAggregate | null>(null);
-  const [you, setYou] = useState<BenchmarkAggregate | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await fetch(`/api/benchmark/compare?window=${window}`, {
-          credentials: "same-origin",
-          cache: "no-store",
-        });
-        if (!res.ok) {
-          if (!cancelled) {
-            setPlatform(null);
-            setYou(null);
-            setError(
-              res.status === 401 || res.status === 403
-                ? "Sign in to load portfolio insights."
-                : "Could not load insights."
-            );
-          }
-          return;
-        }
-        const json = (await res.json()) as CompareResponse;
-        if (!cancelled) {
-          setPlatform(json.platform ?? null);
-          setYou(json.you ?? null);
-        }
-      } catch {
-        if (!cancelled) {
-          setError("Could not load insights.");
-          setPlatform(null);
-          setYou(null);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [window]);
-
   const bundle = useMemo(() => {
-    if (!platform || !you) return null;
+    if (!summary) return null;
     return buildPortfolioInsightsBundle({
-      platform,
-      you,
       positions: positions.map((p) => ({
         status: p.status,
         hit: p.hit,
@@ -150,47 +74,23 @@ export function PortfolioInsightsPanel({
         family: p.family,
         settledAt: p.settledAt,
       })),
-      byFamily: summary?.byFamily,
-      byLeague: summary?.byLeague,
-      byBookmaker: summary?.byBookmaker,
+      byFamily: summary.byFamily,
+      byLeague: summary.byLeague,
+      byBookmaker: summary.byBookmaker,
     });
-  }, [platform, you, positions, summary]);
+  }, [positions, summary]);
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="type-section-title">Insights</h2>
-          <p className="mt-0.5 text-xs text-muted">
-            Deeper stats on your book versus the platform ledger
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {BENCHMARK_WINDOWS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setWindow(id)}
-              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${
-                window === id
-                  ? "bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950"
-                  : "border border-glass-border bg-surface/50 text-muted"
-              }`}
-            >
-              {WINDOW_LABELS[id]}
-            </button>
-          ))}
-        </div>
+      <div>
+        <h2 className="type-section-title">Insights</h2>
+        <p className="mt-0.5 text-xs text-muted">
+          Deeper stats on all your open and settled bets
+        </p>
       </div>
 
-      {error ? (
-        <p className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
-          {error}
-        </p>
-      ) : null}
-
-      {loading && !bundle ? (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+      {!bundle ? (
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4" aria-busy="true">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
@@ -204,22 +104,6 @@ export function PortfolioInsightsPanel({
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              {
-                label: "Hit vs platform",
-                value: deltaPct(bundle.deltas.hitRate),
-              },
-              {
-                label: "ROI vs platform",
-                value: deltaPct(bundle.deltas.roi),
-              },
-              {
-                label: "Avg odds (you)",
-                value: oddsFmt(you?.avgOdds),
-              },
-              {
-                label: "Avg odds (platform)",
-                value: oddsFmt(platform?.avgOdds),
-              },
               {
                 label: "Avg stake",
                 value:

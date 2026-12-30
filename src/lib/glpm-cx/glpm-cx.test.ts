@@ -3,7 +3,6 @@ import {
   applyCxToXg,
   cxRestDaysMultiplier,
   cxTravelMultiplier,
-  cxWeatherMultiplier,
 } from "@/lib/glpm-cx/apply-cx";
 import {
   deriveMarketsFromScoreMatrix,
@@ -33,7 +32,6 @@ describe("glpm-cx applyCxToXg", () => {
         restMult: 1,
         travelMult: 1,
         altitudeMult: 1,
-        weatherMult: 1,
         lineupMult: 1,
       },
       away: {
@@ -42,7 +40,6 @@ describe("glpm-cx applyCxToXg", () => {
         restMult: 1,
         travelMult: 1,
         altitudeMult: 1,
-        weatherMult: 1,
         lineupMult: 1,
       },
     });
@@ -60,7 +57,6 @@ describe("glpm-cx applyCxToXg", () => {
         restMult: 0.9,
         travelMult: 1,
         altitudeMult: 1,
-        weatherMult: 1,
         lineupMult: 1,
       },
       away: {
@@ -69,7 +65,6 @@ describe("glpm-cx applyCxToXg", () => {
         restMult: 1,
         travelMult: 0.95,
         altitudeMult: 1,
-        weatherMult: 1,
         lineupMult: 1,
       },
     });
@@ -90,7 +85,6 @@ describe("glpm-cx applyCxToXg", () => {
         restMult: 0.9,
         travelMult: 1,
         altitudeMult: 1,
-        weatherMult: 1,
         lineupMult: 0.9,
       },
       away: {
@@ -99,7 +93,6 @@ describe("glpm-cx applyCxToXg", () => {
         restMult: 1,
         travelMult: 0.95,
         altitudeMult: 1,
-        weatherMult: 1,
         lineupMult: 1,
       },
     });
@@ -115,27 +108,6 @@ describe("glpm-cx applyCxToXg", () => {
     expect(cxRestDaysMultiplier(125)).toBeLessThan(1);
     expect(cxTravelMultiplier(100)).toBe(1);
     expect(cxTravelMultiplier(2000)).toBeLessThan(1);
-  });
-
-  it("applies weather multipliers for light rain, heavy rain, and high wind", () => {
-    expect(cxWeatherMultiplier(null)).toBe(1);
-    expect(cxWeatherMultiplier({ precipitationMm: 0.2, windSpeedKph: 10 })).toBe(1);
-    expect(cxWeatherMultiplier({ precipitationMm: 0.6, windSpeedKph: 10 })).toBeCloseTo(
-      0.99,
-      5
-    );
-    expect(cxWeatherMultiplier({ precipitationMm: 2.5, windSpeedKph: 10 })).toBeCloseTo(
-      0.96,
-      5
-    );
-    expect(cxWeatherMultiplier({ precipitationMm: 0, windSpeedKph: 36 })).toBeCloseTo(
-      0.97,
-      5
-    );
-    expect(cxWeatherMultiplier({ precipitationMm: 3, windSpeedKph: 40 })).toBeCloseTo(
-      0.96 * 0.97,
-      5
-    );
   });
 });
 

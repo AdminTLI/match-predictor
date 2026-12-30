@@ -29,7 +29,6 @@ type WeatherDisplay = {
   tempC: number | null;
   precipMm: number | null;
   windKph: number | null;
-  modelEffect: string;
   source: string | null;
   kickoffAt?: string | null;
   endsAt?: string | null;

@@ -17,7 +17,7 @@ export type GlossaryEntry = {
 export const GLPM_CX_GLOSSARY = {
   modelBadge: {
     label: "GLPM vs GLPM-CX",
-    what: "GLPM is the club model. GLPM-CX starts from that view and then accounts for rest, travel, weather, lineup, and recent form.",
+    what: "GLPM is the club model. GLPM-CX starts from that view and then accounts for rest, travel, lineup, and recent form.",
     how: "Use Base to see the club model on its own. Use With context to see how the match setting changes the picture.",
   },
   homeAwayXg: {
@@ -154,7 +154,7 @@ export const GLPM_CX_GLOSSARY = {
   weather: {
     label: "Weather context",
     what: "Forecast conditions at the home venue around kickoff.",
-    how: "Hover a time on the forecast to see rain, temperature, and wind. The forecast is shown as match context.",
+    how: "Hover a time on the forecast to see rain, temperature, and wind. The forecast is for information only and does not change expected goals.",
     caveat: "If the forecast is missing, the page leaves weather blank.",
   },
   lineupImpact: {
@@ -165,7 +165,7 @@ export const GLPM_CX_GLOSSARY = {
   },
   xgWaterfall: {
     label: "Base xG to context-adjusted xG",
-    what: "How rest, travel, weather, lineup, and recent form move each side's expected goals away from the base view.",
+    what: "How rest, travel, lineup, and recent form move each side's expected goals away from the base view.",
     how: "A factor that stays level does not change the projection. A lower figure means that factor takes expected goals away. A higher figure means it adds expected goals.",
   },
   finishingDelta: {

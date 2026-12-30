@@ -1,6 +1,6 @@
 # Weather outcome study
 
-Live weather multipliers were left unchanged.
+Club predictions do not use weather. This study scores the retired CX weather multipliers offline, and "current" below refers to those retired values.
 
 ## Sample
 

@@ -64,6 +64,22 @@ function cumStats(rows: SettledPoint[]): Map<
   return out;
 }
 
+export type CumulativeRoiPoint = {
+  /** ISO date (YYYY-MM-DD) bucket. */
+  date: string;
+  cumRoi: number;
+};
+
+/** Daily cumulative ROI for a single set of settled rows. */
+export function buildCumulativeRoiSeries(
+  settled: SettledPoint[]
+): CumulativeRoiPoint[] {
+  return [...cumStats(settled)].map(([date, stats]) => ({
+    date,
+    cumRoi: stats.cumRoi,
+  }));
+}
+
 /** Build aligned daily cumulative ROI / hit-rate series for charting. */
 export function buildBenchmarkCompareSeries(
   platformSettled: SettledPoint[],

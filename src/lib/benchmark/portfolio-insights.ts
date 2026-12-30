@@ -1,4 +1,3 @@
-import type { BenchmarkAggregate } from "@/lib/benchmark/aggregate";
 import {
   buildBenchmarkSuggestions,
   type BenchmarkSuggestion,
@@ -139,8 +138,6 @@ export function buildPortfolioDeepStats(
 }
 
 export function buildPortfolioInsightsBundle(input: {
-  platform: BenchmarkAggregate;
-  you: BenchmarkAggregate;
   positions: PortfolioInsightPosition[];
   byFamily?: SuggestionBucket[];
   byLeague?: SuggestionBucket[];
@@ -148,16 +145,11 @@ export function buildPortfolioInsightsBundle(input: {
 }): {
   deep: PortfolioDeepStats;
   suggestions: BenchmarkSuggestion[];
-  deltas: {
-    hitRate: number | null;
-    roi: number | null;
-    avgOdds: number | null;
-  };
 } {
   const deep = buildPortfolioDeepStats(input.positions);
   const suggestions = buildBenchmarkSuggestions({
-    platform: input.platform,
-    you: input.you,
+    settled: input.positions.filter((p) => p.status === "settled").length,
+    openCount: input.positions.filter((p) => p.status === "open").length,
     byFamily: input.byFamily,
     byLeague: input.byLeague,
     byBookmaker: input.byBookmaker,
@@ -192,19 +184,5 @@ export function buildPortfolioInsightsBundle(input: {
   return {
     deep,
     suggestions: suggestions.slice(0, 5),
-    deltas: {
-      hitRate:
-        input.you.hitRate != null && input.platform.hitRate != null
-          ? input.you.hitRate - input.platform.hitRate
-          : null,
-      roi:
-        input.you.roi != null && input.platform.roi != null
-          ? input.you.roi - input.platform.roi
-          : null,
-      avgOdds:
-        input.you.avgOdds != null && input.platform.avgOdds != null
-          ? input.you.avgOdds - input.platform.avgOdds
-          : null,
-    },
   };
 }

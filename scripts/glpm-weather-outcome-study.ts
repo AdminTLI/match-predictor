@@ -6,9 +6,9 @@ import {
   chronologicalSplit,
   recommendWeatherWeight,
   scoreWeatherStudy,
+  studyWeatherMultiplier,
   type WeatherStudyMatch,
 } from "../src/lib/glpm/weather-outcome-study";
-import { cxWeatherMultiplier } from "../src/lib/glpm-cx/apply-cx";
 
 function fmt(n: number | null): string {
   return n == null ? "-" : n.toFixed(4);
@@ -259,7 +259,7 @@ async function main() {
     rows.reduce((sum, r) => {
       return (
         sum +
-        cxWeatherMultiplier({
+        studyWeatherMultiplier({
           precipitationMm: r.precipMm,
           windSpeedKph: r.windKph,
         })
@@ -268,7 +268,7 @@ async function main() {
 
   const report = `# Weather outcome study
 
-Live weather multipliers were left unchanged.
+Club predictions do not use weather. This study scores the retired CX weather multipliers offline, and "current" below refers to those retired values.
 
 ## Sample
 

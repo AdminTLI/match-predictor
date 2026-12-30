@@ -60,6 +60,35 @@ function showcaseMatch(args: {
  */
 export const FEATURES_SHOWCASE_MATCHES: FeaturesShowcaseMatch[] = [
   {
+    leagueName: "Eerste Divisie",
+    match: showcaseMatch({
+      matchSmId: -9104,
+      homeName: "NAC Breda",
+      awayName: "Heracles",
+      homeTeamSmId: 637,
+      awayTeamSmId: 1403,
+      date: "2027-05-23",
+      kickoffAt: "2027-05-23T18:00:00.000Z",
+      venue: "Rat Verlegh Stadion",
+      weather: showcaseWeather({
+        venueName: "Rat Verlegh Stadion",
+        cityName: "Breda",
+        tempC: 5,
+        condition: "Overcast",
+        weatherCode: 3,
+      }),
+      prediction: {
+        homeWin: 0.399025,
+        draw: 0.208511,
+        awayWin: 0.392464,
+        homeXg: 1.6872,
+        awayXg: 1.6733,
+        over25: 0.652579,
+        bttsYes: 0.605483,
+      },
+    }),
+  },
+  {
     leagueName: "Premier League",
     match: showcaseMatch({
       matchSmId: -9101,

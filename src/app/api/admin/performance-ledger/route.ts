@@ -3,6 +3,7 @@ import { loadPerformanceLedger } from "@/lib/admin/performance-ledger";
 import { parseAdminReliabilityMin } from "@/lib/admin/reliability-lane";
 import { parseAdminWindow } from "@/lib/admin/windows";
 import { requireAdmin } from "@/lib/auth/require-session";
+import { refreshPlatformLedger } from "@/lib/benchmark/refresh-ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,12 @@ export async function GET(request: NextRequest) {
   const reliabilityMin = parseAdminReliabilityMin(
     request.nextUrl.searchParams.get("reliabilityMin")
   );
+
+  try {
+    await refreshPlatformLedger();
+  } catch (err) {
+    console.warn("[admin/performance-ledger] ledger refresh skipped", err);
+  }
 
   try {
     const payload = await loadPerformanceLedger({ window, reliabilityMin });

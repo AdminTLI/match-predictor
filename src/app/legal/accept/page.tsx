@@ -4,7 +4,7 @@ import { LegalAcceptForm } from "@/components/legal/LegalAcceptForm";
 import { getServerSession } from "@/lib/auth/get-server-session";
 import { safeInternalPath } from "@/lib/auth/safe-internal-path";
 import { BRAND_NAME } from "@/lib/brand";
-import { sessionHasCurrentTerms } from "@/lib/legal/versions";
+import { sessionHasValidTerms } from "@/lib/legal/versions";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +26,7 @@ export default async function LegalAcceptPage({
 
   const params = await searchParams;
   const nextPath = safeInternalPath(params.next ?? null, "/home");
-  if (sessionHasCurrentTerms(session.tv)) {
+  if (sessionHasValidTerms(session)) {
     redirect(nextPath);
   }
 

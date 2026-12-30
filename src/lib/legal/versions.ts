@@ -22,6 +22,33 @@ export function currentLegalVersions() {
   };
 }
 
-export function sessionHasCurrentTerms(termsVersion: string | null | undefined): boolean {
-  return termsVersion === TERMS_VERSION;
+/** How long one Terms acceptance lasts before we ask again, even if the version changes meanwhile. */
+export const TERMS_ACCEPTANCE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+
+export type TermsAcceptance = {
+  version: string;
+  /** Unix seconds. */
+  acceptedAt: number;
+};
+
+export function isTermsAcceptanceFresh(
+  acceptedAt: number | null | undefined,
+  nowSeconds = Math.floor(Date.now() / 1000)
+): boolean {
+  return (
+    typeof acceptedAt === "number" &&
+    Number.isFinite(acceptedAt) &&
+    nowSeconds - acceptedAt < TERMS_ACCEPTANCE_MAX_AGE_SECONDS
+  );
+}
+
+export function sessionHasValidTerms(session: {
+  tv?: string | null;
+  ta?: number | null;
+}): boolean {
+  if (typeof session.ta === "number") {
+    return isTermsAcceptanceFresh(session.ta);
+  }
+  // Sessions issued before `ta` existed only carry a version. They expire within 7 days.
+  return session.tv === TERMS_VERSION;
 }

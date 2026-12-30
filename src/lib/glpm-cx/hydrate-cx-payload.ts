@@ -118,7 +118,6 @@ async function attachWeatherTimeline(
             loaded.slots.find((slot) => slot.offsetMin === 0)?.windKph ??
             loaded.slots[0]?.windKph ??
             null,
-          modelEffect: current?.modelEffect ?? "Conditions shown separately from the model effect",
           source: current?.source ?? "open-meteo",
           kickoffAt: loaded.kickoffAt,
           endsAt: loaded.endsAt,

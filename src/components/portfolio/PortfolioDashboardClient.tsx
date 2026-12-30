@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Pencil, X } from "lucide-react";
-import { PlatformBenchmarkCompare } from "@/components/benchmark/PlatformBenchmarkCompare";
 import { PortfolioInsightsPanel } from "@/components/portfolio/PortfolioInsightsPanel";
 import { usePortfolio } from "@/components/portfolio/PortfolioProvider";
+import { UserPerformancePanel } from "@/components/portfolio/UserPerformancePanel";
 import type { PortfolioBookmaker, PortfolioPosition } from "@/components/portfolio/types";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
 import {
@@ -400,12 +400,14 @@ export function PortfolioDashboardClient() {
         </p>
       )}
 
-      <PlatformBenchmarkCompare showLinks={false} title="Compare" />
+      <UserPerformancePanel />
 
-      <PortfolioInsightsPanel
-        positions={[...open, ...history]}
-        summary={s ?? null}
-      />
+      {s || !loadError ? (
+        <PortfolioInsightsPanel
+          positions={[...open, ...history]}
+          summary={s ?? null}
+        />
+      ) : null}
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[

@@ -8,8 +8,10 @@ export type SessionPayload = {
   exp: number;
   /** Revocable server session id. Tokens without sid fail closed. */
   sid: string;
-  /** Accepted Terms version, if the user completed clickwrap. */
+  /** Last accepted Terms version, if the user completed clickwrap. */
   tv?: string | null;
+  /** When those Terms were accepted (Unix seconds). */
+  ta?: number | null;
 };
 
 async function importHmacKey(secret: string): Promise<CryptoKey> {
@@ -49,6 +51,7 @@ function decodePayload(encoded: string): SessionPayload | null {
       exp: parsed.exp,
       sid: parsed.sid,
       tv: typeof parsed.tv === "string" ? parsed.tv : null,
+      ta: typeof parsed.ta === "number" ? parsed.ta : null,
     };
   } catch {
     return null;
@@ -72,7 +75,7 @@ export async function createSessionToken(
   username: string,
   secret: string,
   role: AppUserRole = "user",
-  termsVersion: string | null = null,
+  terms: { version: string | null; acceptedAt: number | null } | null = null,
   sid: string = crypto.randomUUID()
 ): Promise<string> {
   const payload: SessionPayload = {
@@ -80,7 +83,8 @@ export async function createSessionToken(
     role,
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
     sid,
-    tv: termsVersion,
+    tv: terms?.version ?? null,
+    ta: terms?.acceptedAt ?? null,
   };
   const encoded = encodePayload(payload);
   const signature = await signPayload(encoded, secret);

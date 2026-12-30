@@ -95,7 +95,7 @@ export type GlpmCxMarketBlock = {
   modelVersion: string;
 };
 
-/** Recency form adjustment applied after the five context multipliers. */
+/** Recency form adjustment applied after the context multipliers. */
 export type GlpmCxFormAdjustment = FormFactorResult & {
   applied: boolean;
   lookback: number;
@@ -241,7 +241,7 @@ export async function runGlpmCxPredict(
     persist?: boolean;
     /**
      * Skip insight/satellite loads. Markets still apply rest, travel,
-     * weather, altitude, and lineup - used for hub card snapshots.
+     * altitude, and lineup - used for hub card snapshots.
      */
     lite?: boolean;
     /** Point-in-time vector cutoff (YYYY-MM-DD) for walk-forward. */
@@ -444,7 +444,6 @@ export async function runGlpmCxPredict(
       restMult: context.home.restMult,
       travelMult: context.home.travelMult,
       altitudeMult: context.home.altitudeMult,
-      weatherMult: context.home.weatherMult,
       lineupMult: lineup.homeMult,
     },
     away: {
@@ -453,7 +452,6 @@ export async function runGlpmCxPredict(
       restMult: context.away.restMult,
       travelMult: context.away.travelMult,
       altitudeMult: context.away.altitudeMult,
-      weatherMult: context.away.weatherMult,
       lineupMult: lineup.awayMult,
     },
   });
@@ -737,7 +735,7 @@ export async function runGlpmCxPredict(
     },
     disclosure: {
       title: "GLPM Contextual Extension",
-      body: "GLPM-CX builds on frozen GLPM base ratings and xG. Rest, travel, weather, lineup, and capped recency form multipliers are applied only in this extension, then Dixon-Coles markets are re-derived. GLPM core engines are unchanged.",
+      body: "GLPM-CX builds on frozen GLPM base ratings and xG. Rest, travel, lineup, and capped recency form multipliers are applied only in this extension, then Dixon-Coles markets are re-derived. GLPM core engines are unchanged.",
     },
     executedAt: new Date().toISOString(),
     predictionId: null,
