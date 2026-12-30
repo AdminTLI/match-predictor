@@ -192,10 +192,12 @@ export function parseLiveClock(input: {
   }
 
   if (raw == null) {
-    const s = (status ?? "").trim();
+    const rawStatus = (status ?? "").trim();
+    const s = rawStatus.toLowerCase() === "ns" ? "Not Started" : rawStatus;
     return {
       phase: "live",
-      label: s ? s.slice(0, 8) : "LIVE",
+      // Full status text: the pill sizes to its content, so never cut it mid-word.
+      label: s || "LIVE",
       aria: s || "Live",
       elapsedMinute: null,
     };

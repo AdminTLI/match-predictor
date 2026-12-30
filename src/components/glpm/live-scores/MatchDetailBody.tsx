@@ -586,7 +586,7 @@ function compactFinishedStatus(statusLabel: string): string {
   ) {
     return "Pens";
   }
-  return raw.length > 6 ? raw.slice(0, 5) : raw;
+  return raw;
 }
 
 function MatchStatusPill({

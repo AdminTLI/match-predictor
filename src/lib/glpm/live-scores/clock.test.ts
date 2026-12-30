@@ -98,6 +98,18 @@ describe("parseLiveClock", () => {
     expect(clock.label).toBe("51'");
   });
 
+  it.each(["Not Started", "Postponed", "Suspended", "Interrupted", "Awaiting Updates"])(
+    "shows the full %s status without cutting it off",
+    (status) => {
+      expect(parseLiveClock({ status }).label).toBe(status);
+    }
+  );
+
+  it("expands the NS short code and falls back to LIVE with no status", () => {
+    expect(parseLiveClock({ stateId: 1, status: "NS" }).label).toBe("Not Started");
+    expect(parseLiveClock({ status: null }).label).toBe("LIVE");
+  });
+
   it("does not prefix 1H or 2H on the pill", () => {
     const first = parseLiveClock({
       stateId: 2,
