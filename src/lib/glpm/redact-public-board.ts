@@ -1,4 +1,3 @@
-import type { HomeFixturesLeague } from "@/components/glpm/HomeLeagueFixturesPanel";
 import type { LiveScoreMatch, LiveScoresBoardPayload } from "@/lib/glpm/live-scores/types";
 
 function redactLiveMatch(match: LiveScoreMatch): LiveScoreMatch {
@@ -24,19 +23,3 @@ export function redactPublicLiveScoresBoard(
   };
 }
 
-/** Keep fixture identity for marketing cards, drop paid model markets. */
-export function redactPublicFixtureLeagues(
-  leagues: HomeFixturesLeague[]
-): HomeFixturesLeague[] {
-  return leagues.map((league) => ({
-    ...league,
-    matches: league.matches.map((match) => ({
-      ...match,
-      prediction: null,
-      predictionPriorSeason: null,
-      predictionSeasonLabel: null,
-      predictionPriorSeasonLabel: null,
-      predictionSource: null,
-    })),
-  }));
-}

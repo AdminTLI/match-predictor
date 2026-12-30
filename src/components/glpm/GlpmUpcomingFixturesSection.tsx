@@ -247,7 +247,7 @@ export function GlpmUpcomingFlipCard({
           <div className="glpm-brief-body">
             {crestDuel}
 
-            {p && !isMarketing ? (
+            {p ? (
               <>
                 <div className="glpm-brief-shape">
                   <div className="glpm-brief-xg">
@@ -322,14 +322,11 @@ export function GlpmUpcomingFlipCard({
                   </div>
                 </div>
               </>
-            ) : isMarketing ? (
-              <p className="glpm-card-empty">
-                Join the beta to unlock model markets for this fixture.
-              </p>
             ) : (
               <p className="glpm-card-empty">
-                Ratings not trained for this pair yet. Open compare once vectors
-                are available.
+                {isMarketing
+                  ? "Ratings not trained for this pair yet."
+                  : "Ratings not trained for this pair yet. Open compare once vectors are available."}
               </p>
             )}
 

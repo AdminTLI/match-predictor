@@ -17,7 +17,6 @@ import {
   loadHomeStandingsBlocks,
   toFixturesLeagues,
 } from "@/lib/glpm/home-league-blocks";
-import { redactPublicFixtureLeagues } from "@/lib/glpm/redact-public-board";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 import Link from "next/link";
 
@@ -46,7 +45,7 @@ export default async function LandingPage() {
       return [];
     });
     const leagueBlocks = await leagueBlocksP;
-    fixturesLeagues = redactPublicFixtureLeagues(toFixturesLeagues(leagueBlocks));
+    fixturesLeagues = toFixturesLeagues(leagueBlocks);
 
     const [picks, standings] = await Promise.all([
       picksP,

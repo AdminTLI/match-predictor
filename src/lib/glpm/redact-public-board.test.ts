@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { HomeFixturesLeague } from "@/components/glpm/HomeLeagueFixturesPanel";
 import type { LiveScoreMatch, LiveScoresBoardPayload } from "@/lib/glpm/live-scores/types";
-import {
-  redactPublicFixtureLeagues,
-  redactPublicLiveScoresBoard,
-} from "./redact-public-board";
+import { redactPublicLiveScoresBoard } from "./redact-public-board";
 
 describe("public board redaction", () => {
   it("drops live-score model markets", () => {
@@ -77,45 +73,5 @@ describe("public board redaction", () => {
     expect(board.matches[0]?.predictedHomeStats).toBeNull();
     expect(board.matches[0]?.interactions).toBeNull();
     expect(board.matches[0]?.homeScore).toBe(1);
-  });
-
-  it("drops upcoming fixture predictions", () => {
-    const leagues: HomeFixturesLeague[] = [
-      {
-        leagueName: "Premier League",
-        competitionId: 8,
-        seasonId: 1,
-        matches: [
-          {
-            matchSmId: 9,
-            homeName: "Home",
-            awayName: "Away",
-            homeTeamSmId: 1,
-            awayTeamSmId: 2,
-            date: null,
-            kickoffAt: null,
-            venue: null,
-            gameweek: 1,
-            prediction: {
-              homeWin: 0.6,
-              draw: 0.2,
-              awayWin: 0.2,
-              homeXg: 1.8,
-              awayXg: 0.7,
-              over25: 0.6,
-              bttsYes: 0.5,
-            },
-            predictionPriorSeason: null,
-            predictionSeasonLabel: "2026/27",
-            predictionPriorSeasonLabel: null,
-            predictionSource: "cx",
-            weather: null,
-          },
-        ],
-      },
-    ];
-    const [league] = redactPublicFixtureLeagues(leagues);
-    expect(league?.matches[0]?.prediction).toBeNull();
-    expect(league?.matches[0]?.homeName).toBe("Home");
   });
 });
