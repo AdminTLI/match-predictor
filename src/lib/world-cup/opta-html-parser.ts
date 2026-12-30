@@ -343,7 +343,10 @@ function extractTitleScore(mainHtml: string): {
     mainHtml.match(/property="og:title"\s+content="([^"]+)"/i);
   if (!titleMatch) return { homeName: null, awayName: null, homeGoals: null, awayGoals: null };
 
-  const title = decodeHtmlEntities(titleMatch[1]);
+  // "(aet)" and "(4-3 pens)" sit next to a team name and would otherwise become part of it.
+  const title = decodeHtmlEntities(titleMatch[1])
+    .replace(/\s*\((?:aet|[^)]*\bpens?)\)/gi, "")
+    .trim();
 
   const scoreMatch = title.match(/^(.+?)\s+(\d+)\s*[-–]\s*(\d+)\s+(.+?)\s+Stats/i);
   if (scoreMatch) {

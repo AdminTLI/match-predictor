@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { refreshNationsLeagueHubSnapshot } from "@/lib/nations-league/hub-load";
+import { expireNationsLeagueHubCache } from "@/lib/nations-league/hub-load-cached";
 import { isGlpmCronAuthorized } from "@/lib/glpm/sportmonks/cronRoute";
 
 export const runtime = "nodejs";
@@ -11,6 +12,7 @@ export async function POST(request: NextRequest) {
   }
   try {
     const payload = await refreshNationsLeagueHubSnapshot();
+    expireNationsLeagueHubCache();
     return NextResponse.json({ ok: true, updatedAt: payload?.updatedAt ?? null });
   } catch (err) {
     const message = err instanceof Error ? err.message : "NL cron failed";

@@ -1,4 +1,5 @@
 import type { WcMatchRow, GroupStandingRow } from "@/lib/world-cup/standings";
+import { findNationsLeagueTeamByName } from "@/lib/data/nations-league-2026-teams";
 import { loadNlGroupDraw, leagueTierFromGroupCode } from "@/lib/nations-league/group-draw";
 
 export type { WcMatchRow as NlMatchRow, GroupStandingRow };
@@ -43,14 +44,66 @@ function applyResult(
   away.teamName = names.get(awayId) ?? away.teamName;
 }
 
-function rankTable(rows: GroupStandingRow[]): GroupStandingRow[] {
-  const sorted = [...rows].sort((a, b) => {
-    if (b.points !== a.points) return b.points - a.points;
-    if (b.goalDifference !== a.goalDifference) return b.goalDifference - a.goalDifference;
-    if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
-    return a.teamName.localeCompare(b.teamName);
-  });
-  return sorted.map((r, i) => ({ ...r, rank: i + 1 }));
+type Criterion = (row: GroupStandingRow) => number;
+
+/** Split a sorted run of teams into groups that are still level on every criterion. */
+function splitLevel(rows: GroupStandingRow[], criteria: Criterion[]): GroupStandingRow[][] {
+  const compare = (a: GroupStandingRow, b: GroupStandingRow) => {
+    for (const value of criteria) {
+      const diff = value(b) - value(a);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  };
+  const groups: GroupStandingRow[][] = [];
+  for (const row of [...rows].sort(compare)) {
+    const last = groups[groups.length - 1];
+    if (last && compare(last[0], row) === 0) last.push(row);
+    else groups.push([row]);
+  }
+  return groups;
+}
+
+/**
+ * UEFA order for teams level on points: results between those teams first (points, goal
+ * difference, goals), restarted for any teams still level, and only then the whole group.
+ * Disciplinary points and access-list position are not stored, so name order is the last resort.
+ */
+function breakTie(tied: GroupStandingRow[], matches: WcMatchRow[]): GroupStandingRow[] {
+  if (tied.length < 2) return tied;
+
+  const mini = new Map(tied.map((r) => [r.teamId, emptyRow(r.teamId, r.teamName)]));
+  for (const m of matches) {
+    if (!m.home_team_id || !m.away_team_id || m.home_goals == null || m.away_goals == null) continue;
+    applyResult(mini, m.home_team_id, m.away_team_id, m.home_goals, m.away_goals, new Map());
+  }
+  const headToHead = (r: GroupStandingRow) => mini.get(r.teamId)!;
+  const groups = splitLevel(tied, [
+    (r) => headToHead(r).points,
+    (r) => headToHead(r).goalDifference,
+    (r) => headToHead(r).goalsFor,
+  ]);
+  if (groups.length > 1) return groups.flatMap((g) => breakTie(g, matches));
+
+  const awayGoals = (r: GroupStandingRow) =>
+    matches.reduce((sum, m) => sum + (m.away_team_id === r.teamId ? (m.away_goals ?? 0) : 0), 0);
+  const awayWins = (r: GroupStandingRow) =>
+    matches.filter(
+      (m) => m.away_team_id === r.teamId && (m.away_goals ?? 0) > (m.home_goals ?? 0)
+    ).length;
+  return splitLevel(tied, [
+    (r) => r.goalDifference,
+    (r) => r.goalsFor,
+    awayGoals,
+    (r) => r.won,
+    awayWins,
+  ]).flatMap((g) => g.sort((a, b) => a.teamName.localeCompare(b.teamName)));
+}
+
+function rankTable(rows: GroupStandingRow[], matches: WcMatchRow[]): GroupStandingRow[] {
+  return splitLevel(rows, [(r) => r.points])
+    .flatMap((tied) => breakTie(tied, matches))
+    .map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
 function emptyRow(teamId: string, teamName: string): GroupStandingRow {
@@ -70,7 +123,7 @@ function emptyRow(teamId: string, teamName: string): GroupStandingRow {
 }
 
 /**
- * Compute standings for every NL mini-group (A1…D2) from finished matches.
+ * Compute standings for every NL mini-group (A1 to D2) from finished matches.
  */
 export function computeAllNlGroupStandings(
   matches: WcMatchRow[],
@@ -82,27 +135,14 @@ export function computeAllNlGroupStandings(
   for (const [groupCode, names] of Object.entries(draw)) {
     const table = new Map<string, GroupStandingRow>();
     for (const name of names) {
-      let teamId: string | null = null;
-      for (const [id, n] of teamNames) {
-        if (n === name || n.toLowerCase() === name.toLowerCase()) {
-          teamId = id;
-          break;
-        }
-      }
-      // Also match by numeric api id string
-      if (!teamId) {
-        for (const [id, n] of teamNames) {
-          if (n.includes(name) || name.includes(n)) {
-            teamId = id;
-            break;
-          }
-        }
-      }
-      const id = teamId ?? `name:${name}`;
+      // The catalog id is the one matches use; a name lookup could hit a team's other stored id.
+      const teamId = findNationsLeagueTeamByName(name)?.id;
+      const id = teamId != null ? String(teamId) : `name:${name}`;
       table.set(id, emptyRow(id, name));
       teamNames.set(id, name);
     }
 
+    const counted: WcMatchRow[] = [];
     for (const m of matches) {
       if (m.status !== "finished") continue;
       if ((m.group_code ?? "").toUpperCase() !== groupCode.toUpperCase()) continue;
@@ -120,6 +160,7 @@ export function computeAllNlGroupStandings(
           emptyRow(m.away_team_id, teamNames.get(m.away_team_id) ?? m.away_team_name ?? "Away")
         );
       }
+      counted.push(m);
       applyResult(
         table,
         m.home_team_id,
@@ -130,7 +171,7 @@ export function computeAllNlGroupStandings(
       );
     }
 
-    result[groupCode] = rankTable([...table.values()]);
+    result[groupCode] = rankTable([...table.values()], counted);
   }
 
   return result;

@@ -1,4 +1,5 @@
 import { getFifaRankingPoints } from "@/lib/prediction/fifa-team-strength";
+import { loadTournamentMatchDetail } from "@/lib/world-cup/load-match-detail";
 import {
   buildCompositesForFixture,
   computePlayerTournamentForm,
@@ -234,6 +235,7 @@ export async function ingestOptaPlayerStatsFixture(
           defensiveSolidity: c.defensiveSolidity,
         })),
         xgDrift,
+        detail: loadTournamentMatchDetail(parsed, files.matchSummary),
       },
       warnings: parsed.warnings,
     });
@@ -248,6 +250,26 @@ export async function ingestOptaPlayerStatsFixture(
   };
 }
 
+const PLAYER_STATS_PAGE_SIZE = 1000;
+
+/** Supabase caps each query at 1000 rows, and the tournament has more than 3000. */
+async function loadAllPlayerMatchStats(
+  supabase: SupabaseClient
+): Promise<Array<Record<string, unknown>>> {
+  const rows: Array<Record<string, unknown>> = [];
+  for (let from = 0; ; from += PLAYER_STATS_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("world_cup_player_match_stats")
+      .select("*")
+      .order("match_id")
+      .order("opta_player_id")
+      .range(from, from + PLAYER_STATS_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...((data ?? []) as Array<Record<string, unknown>>));
+    if (!data || data.length < PLAYER_STATS_PAGE_SIZE) return rows;
+  }
+}
+
 export async function recomputeWcTournamentForm(
   supabase: SupabaseClient
 ): Promise<{ players: number; teams: number }> {
@@ -259,13 +281,7 @@ export async function recomputeWcTournamentForm(
 
   const matchDates = new Map((matches ?? []).map((m) => [String(m.id), m.date as string]));
 
-  const { data: playerStats, error } = await supabase
-    .from("world_cup_player_match_stats")
-    .select("*");
-
-  if (error) throw new Error(error.message);
-
-  const rows = (playerStats ?? []).map((row) => ({
+  const rows = (await loadAllPlayerMatchStats(supabase)).map((row) => ({
     matchId: String(row.match_id),
     matchDate: matchDates.get(String(row.match_id)) ?? null,
     teamApiId: Number(row.team_api_id),

@@ -29,6 +29,7 @@ import {
 } from "@/lib/world-cup/r32-hub-fixtures";
 import { buildR16HubMatchRows } from "@/lib/world-cup/r16-hub-fixtures";
 import { buildQfHubMatchRows } from "@/lib/world-cup/qf-hub-fixtures";
+import { isWorldCupConcluded } from "@/lib/world-cup/tournament-conclusion";
 import {
   resolveMatchPhase,
   shouldRefreshHubPrediction,
@@ -142,6 +143,18 @@ export async function runWorldCupHubSync(): Promise<WorldCupSyncResult> {
     };
   }
   const client = supabase;
+
+  // Nothing left to ingest or predict, and re-simulating would overwrite the stored forecast.
+  if (isWorldCupConcluded()) {
+    return {
+      ok: true,
+      matchesEnriched: 0,
+      predictionsUpserted: 0,
+      tournamentForecastUpdated: false,
+      optaIngested: 0,
+      errors: [],
+    };
+  }
 
   const ingestResult = await ingestPendingOptaResults(client);
   const errors: string[] = [...ingestResult.errors];

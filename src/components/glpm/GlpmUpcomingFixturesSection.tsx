@@ -8,6 +8,7 @@ import type { GlpmHubUpcomingMatch, GlpmHubWeather } from "@/lib/glpm/hub-types"
 import { buildGlpmCompareHref, fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import { FollowMatchButton } from "@/components/portfolio/FollowMatchButton";
 import { MatchEventBadge } from "@/components/portfolio/EventChips";
+import { NationalTeamFlag } from "@/components/world-cup/NationalTeamFlag";
 import { resolveTeamLogo } from "@/lib/data/team-logos";
 import { formatKickoffCardLocal } from "@/lib/utils/kickoff-display";
 
@@ -130,12 +131,22 @@ function MatchWeatherMeta({ weather }: { weather: GlpmHubWeather | null }) {
   );
 }
 
+/** Set for national-team games, which have no SportMonks match id or club crests. */
+export type NationalCardOptions = {
+  /** Shown where club games show the gameweek, e.g. "Quarter-final, first leg". */
+  badge: string;
+  compareHref: string | null;
+  /** Replaces the viewer-local kickoff, used until the browser timezone is known. */
+  kickoffLabel?: string | null;
+};
+
 export function GlpmUpcomingFlipCard({
   match,
   seasonId,
   competitionId,
   dayTone = 0,
   variant = "app",
+  national,
 }: {
   match: GlpmHubUpcomingMatch;
   seasonId?: number | null;
@@ -144,14 +155,37 @@ export function GlpmUpcomingFlipCard({
   dayTone?: 0 | 1;
   /** Marketing home: front face only, unlock CTA to signup. */
   variant?: "app" | "marketing";
+  national?: NationalCardOptions;
 }) {
   const [flipped, setFlipped] = useState(false);
   const isMarketing = variant === "marketing";
   const p = match.prediction;
   const kickoff = formatKickoffCardLocal(match.kickoffAt, match.date);
-  const timeDisplay = kickoff.timeLabel ?? kickoff.fullLabel;
+  const timeDisplay = national?.kickoffLabel ?? kickoff.timeLabel ?? kickoff.fullLabel;
+  const kickoffTitle = national?.kickoffLabel ?? kickoff.fullLabel;
+  const compareHref = national
+    ? national.compareHref
+    : buildGlpmCompareHref(match, seasonId, competitionId);
 
-  const followButton = isMarketing ? null : (
+  const renderCrest = (side: "home" | "away", size: "default" | "card-sm" = "default") => {
+    const name = side === "home" ? match.homeName : match.awayName;
+    if (national) {
+      return (
+        <div className="glpm-brief-crest" aria-hidden>
+          <NationalTeamFlag teamName={name} side={side} size={size} />
+        </div>
+      );
+    }
+    return (
+      <BriefCrest
+        teamSmId={side === "home" ? match.homeTeamSmId : match.awayTeamSmId}
+        name={name}
+        accent={side}
+      />
+    );
+  };
+
+  const followButton = isMarketing || national ? null : (
     <div
       className="glpm-brief-follow"
       onClick={(e) => e.stopPropagation()}
@@ -172,11 +206,7 @@ export function GlpmUpcomingFlipCard({
   const crestDuel = (
     <div className="glpm-brief-duel">
       <div className="glpm-brief-side">
-        <BriefCrest
-          teamSmId={match.homeTeamSmId}
-          name={match.homeName}
-          accent="home"
-        />
+        {renderCrest("home")}
         <p className="glpm-brief-team text-primary" title={match.homeName}>
           <span className="glpm-brief-team-text">{match.homeName}</span>
         </p>
@@ -187,11 +217,7 @@ export function GlpmUpcomingFlipCard({
       </div>
 
       <div className="glpm-brief-side">
-        <BriefCrest
-          teamSmId={match.awayTeamSmId}
-          name={match.awayName}
-          accent="away"
-        />
+        {renderCrest("away")}
         <p className="glpm-brief-team text-accent" title={match.awayName}>
           <span className="glpm-brief-team-text">{match.awayName}</span>
         </p>
@@ -227,17 +253,19 @@ export function GlpmUpcomingFlipCard({
         >
           <header className="glpm-brief-meta">
             <div className="glpm-brief-meta-chips">
-              {match.gameweek != null ? (
+              {national ? (
+                <span className="glpm-card-badge">{national.badge}</span>
+              ) : match.gameweek != null ? (
                 <span className="glpm-card-badge">GW {match.gameweek}</span>
               ) : (
                 <span className="glpm-card-badge">Upcoming</span>
               )}
-              {isMarketing ? null : (
+              {isMarketing || national ? null : (
                 <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
               )}
             </div>
             <div className="glpm-brief-meta-trailing">
-              <p className="glpm-brief-kickoff tabular-nums" title={kickoff.fullLabel}>
+              <p className="glpm-brief-kickoff tabular-nums" title={kickoffTitle}>
                 {timeDisplay}
               </p>
               {followButton}
@@ -324,7 +352,9 @@ export function GlpmUpcomingFlipCard({
               </>
             ) : (
               <p className="glpm-card-empty">
-                {isMarketing
+                {national
+                  ? "No prediction for this game yet."
+                  : isMarketing
                   ? "Ratings not trained for this pair yet."
                   : "Ratings not trained for this pair yet. Open compare once vectors are available."}
               </p>
@@ -372,11 +402,7 @@ export function GlpmUpcomingFlipCard({
                 {followButton}
               </div>
               <div className="glpm-brief-back-teams">
-                <BriefCrest
-                  teamSmId={match.homeTeamSmId}
-                  name={match.homeName}
-                  accent="home"
-                />
+                {renderCrest("home", "card-sm")}
                 <p className="glpm-brief-back-names">
                   <span className="inline-flex min-w-0 items-center gap-1 text-primary">
                     <span className="truncate" title={match.homeName}>
@@ -390,18 +416,16 @@ export function GlpmUpcomingFlipCard({
                     </span>
                   </span>
                 </p>
-                <BriefCrest
-                  teamSmId={match.awayTeamSmId}
-                  name={match.awayName}
-                  accent="away"
-                />
+                {renderCrest("away", "card-sm")}
               </div>
             </div>
           </header>
 
-          <div className="glpm-brief-context glpm-brief-context-back">
-            <MatchWeatherMeta weather={match.weather} />
-          </div>
+          {national && !match.weather ? null : (
+            <div className="glpm-brief-context glpm-brief-context-back">
+              <MatchWeatherMeta weather={match.weather} />
+            </div>
+          )}
 
           {p ? (
             <div className="glpm-card-back-metrics">
@@ -453,18 +477,24 @@ export function GlpmUpcomingFlipCard({
                   {pctLabel(p.awayWin)}
                 </span>
               </div>
-              <MatchEventBadge
-                matchSmId={match.matchSmId}
-                matchPhase="pre"
-                className="glpm-stat-cell-span justify-self-center"
-              />
+              {national ? null : (
+                <MatchEventBadge
+                  matchSmId={match.matchSmId}
+                  matchPhase="pre"
+                  className="glpm-stat-cell-span justify-self-center"
+                />
+              )}
             </div>
           ) : (
             <>
               <p className="glpm-card-empty">
-                Prediction unavailable until both sides have rating vectors.
+                {national
+                  ? "No prediction for this game yet."
+                  : "Prediction unavailable until both sides have rating vectors."}
               </p>
-              <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
+              {national ? null : (
+                <MatchEventBadge matchSmId={match.matchSmId} matchPhase="pre" />
+              )}
             </>
           )}
 
@@ -476,14 +506,16 @@ export function GlpmUpcomingFlipCard({
             >
               Flip back
             </button>
-            <Link
-              href={buildGlpmCompareHref(match, seasonId, competitionId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-slate-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-slate-950"
-            >
-              Open compare
-            </Link>
+            {compareHref ? (
+              <Link
+                href={compareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-slate-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-slate-950"
+              >
+                Open compare
+              </Link>
+            ) : null}
           </div>
         </div>
         )}

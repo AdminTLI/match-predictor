@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { UnlockOverlay } from "@/components/billing/UpgradePrompt";
 import type { EntitlementFeatures } from "@/lib/billing/types";
@@ -265,6 +265,47 @@ const BOARD_DEFAULT_FILTERS: ValueOpportunityFiltersState = {
   requireBookOdds: true,
 };
 
+/** Rows drawn at first and per scroll step. The full board is 1,000+ rows. */
+const ROWS_PER_STEP = 60;
+
+/** Grows the list shortly before the reader reaches its end. */
+function ShowMoreRows({
+  shown,
+  total,
+  onMore,
+}: {
+  shown: number;
+  total: number;
+  onMore: () => void;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const button = ref.current;
+    if (!button || typeof IntersectionObserver === "undefined") return;
+    // Re-created after each step, so it fires again while still in range.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onMore();
+      },
+      { rootMargin: "1200px 0px" }
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [shown, onMore]);
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onMore}
+      className="mx-auto block min-h-11 rounded-full border border-glass-border px-4 text-sm font-semibold text-muted hover:text-foreground"
+    >
+      {`Show more markets (${shown} of ${total})`}
+    </button>
+  );
+}
+
 export function ValueBoardClient({
   initial,
   features,
@@ -423,6 +464,29 @@ export function ValueBoardClient({
     return [...rows].sort((a, b) => compareRows(a, b, sortKey, sortDir));
   }, [payload.rows, filters, portfolioKeys, searchTokens, sortKey, sortDir]);
 
+  // Start from the top again when the reader changes the view, but not when a
+  // slip or portfolio update recomputes the same list mid-scroll.
+  const viewKey = JSON.stringify([
+    leagueSmId,
+    windowHours,
+    filters,
+    searchTokens,
+    sortKey,
+    sortDir,
+  ]);
+  const [drawn, setDrawn] = useState({ viewKey, count: ROWS_PER_STEP });
+  const drawnCount = drawn.viewKey === viewKey ? drawn.count : ROWS_PER_STEP;
+  const visibleRows = filtered.slice(0, drawnCount);
+  const showMoreRows = useCallback(
+    () =>
+      setDrawn((prev) => ({
+        viewKey,
+        count:
+          (prev.viewKey === viewKey ? prev.count : ROWS_PER_STEP) + ROWS_PER_STEP,
+      })),
+    [viewKey]
+  );
+
   return (
     <div className="space-y-6">
       <div
@@ -517,7 +581,7 @@ export function ValueBoardClient({
         <>
           {layout !== "desktop" ? (
             <ValueBoardMobileList
-              rows={filtered}
+              rows={visibleRows}
               bankroll={parseBankrollEuros(filters.bankroll)}
               lockMetrics={lockMetrics}
               lockScores={lockScores}
@@ -648,7 +712,7 @@ export function ValueBoardClient({
               </tr>
             </thead>
             <tbody>
-              {filtered.map((row) => (
+              {visibleRows.map((row) => (
                 <BoardRow
                   key={`${row.matchSmId}:${row.rowId}`}
                   row={row}
@@ -661,6 +725,13 @@ export function ValueBoardClient({
             </tbody>
           </table>
             </div>
+          ) : null}
+          {visibleRows.length < filtered.length ? (
+            <ShowMoreRows
+              shown={visibleRows.length}
+              total={filtered.length}
+              onMore={showMoreRows}
+            />
           ) : null}
         </>
       ) : null}

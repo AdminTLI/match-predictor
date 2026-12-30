@@ -14,7 +14,10 @@
       "away_team": "Morocco",
       "fifa_match_id": "400021536",
       "cest_date": "2026-07-09",
-      "cest_time": "22:00"
+      "cest_time": "22:00",
+      "home_goals": 2,
+      "away_goals": 0,
+      "status": "finished"
     },
     {
       "match_number": 98,
@@ -27,7 +30,10 @@
       "away_team": "Belgium",
       "fifa_match_id": "400021538",
       "cest_date": "2026-07-10",
-      "cest_time": "21:00"
+      "cest_time": "21:00",
+      "home_goals": 2,
+      "away_goals": 1,
+      "status": "finished"
     },
     {
       "match_number": 99,
@@ -40,7 +46,10 @@
       "away_team": "England",
       "fifa_match_id": "400021539",
       "cest_date": "2026-07-11",
-      "cest_time": "23:00"
+      "cest_time": "23:00",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "finished"
     },
     {
       "match_number": 100,
@@ -53,7 +62,10 @@
       "away_team": "Switzerland",
       "fifa_match_id": "400021537",
       "cest_date": "2026-07-12",
-      "cest_time": "03:00"
+      "cest_time": "03:00",
+      "home_goals": 3,
+      "away_goals": 1,
+      "status": "finished"
     }
   ]
 }

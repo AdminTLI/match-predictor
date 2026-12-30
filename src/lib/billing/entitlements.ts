@@ -32,9 +32,20 @@ type CustomerRow = {
   intro_offer_used: boolean | null;
   intro_started_at: string | null;
   intro_ends_at: string | null;
+  launch_trial_granted_at: string | null;
   trial_welcome_seen_at: string | null;
   post_trial_discount_used_at: string | null;
   save_offer_used_at: string | null;
+};
+
+const CUSTOMER_COLUMNS =
+  "stripe_customer_id,intro_offer_used,intro_started_at,intro_ends_at,launch_trial_granted_at,trial_welcome_seen_at,post_trial_discount_used_at,save_offer_used_at";
+
+type AccountRow = {
+  email: string | null;
+  status: string | null;
+  email_verified_at: string | null;
+  role: string | null;
 };
 
 type SubscriptionRow = {
@@ -95,28 +106,42 @@ export async function getUserEntitlements(
     return openAccessEntitlements(userId, role);
   }
 
-  await ensureFreeTrialStarted(client, userId, now);
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = client as any;
+  const loadCustomer = (): Promise<{ data: CustomerRow | null }> =>
+    db
+      .from("billing_customers")
+      .select(CUSTOMER_COLUMNS)
+      .eq("user_id", userId)
+      .maybeSingle();
 
-  const { data: customer } = (await db
-    .from("billing_customers")
-    .select(
-      "stripe_customer_id,intro_offer_used,intro_started_at,intro_ends_at,trial_welcome_seen_at,post_trial_discount_used_at,save_offer_used_at"
-    )
-    .eq("user_id", userId)
-    .maybeSingle()) as { data: CustomerRow | null };
+  const [customerRes, { data: subscription }, { data: account }] =
+    (await Promise.all([
+      loadCustomer(),
+      db
+        .from("billing_subscriptions")
+        .select(
+          "status,plan_tier,billing_interval,current_period_end,cancel_at_period_end,past_due_since,access_revoked_at"
+        )
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      db
+        .from("beta_access")
+        .select("email,status,email_verified_at,role")
+        .eq("id", userId)
+        .maybeSingle(),
+    ])) as [
+      { data: CustomerRow | null },
+      { data: SubscriptionRow | null },
+      { data: AccountRow | null },
+    ];
 
-  const { data: subscription } = (await db
-    .from("billing_subscriptions")
-    .select(
-      "status,plan_tier,billing_interval,current_period_end,cancel_at_period_end,past_due_since,access_revoked_at"
-    )
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()) as { data: SubscriptionRow | null };
+  let customer = customerRes.data;
+  if (await ensureFreeTrialStarted(client, userId, now, customer, account)) {
+    customer = (await loadCustomer()).data;
+  }
 
   const introEndsAt = customer?.intro_ends_at ?? null;
   const introOfferUsed = Boolean(customer?.intro_offer_used);
@@ -152,11 +177,6 @@ export async function getUserEntitlements(
     needsPayment: paid.needsPayment,
   });
 
-  const { data: account } = (await db
-    .from("beta_access")
-    .select("email")
-    .eq("id", userId)
-    .maybeSingle()) as { data: { email: string | null } | null };
   const discountUsed = access.needsPlanSelection
     ? await discountAlreadyUsed(client, {
         kind: "post_trial_50",
@@ -205,43 +225,20 @@ export function introEndsAtFromNow(now = new Date()): string {
   return end.toISOString();
 }
 
+/** Returns true when a trial write was attempted, so the caller re-reads the customer. */
 async function ensureFreeTrialStarted(
   client: SupabaseClient,
   userId: string,
-  now: Date
-): Promise<void> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const db = client as any;
-  const { data: customer } = (await db
-    .from("billing_customers")
-    .select("intro_offer_used,intro_started_at,launch_trial_granted_at")
-    .eq("user_id", userId)
-    .maybeSingle()) as {
-    data: {
-      intro_offer_used: boolean | null;
-      intro_started_at: string | null;
-      launch_trial_granted_at: string | null;
-    } | null;
-  };
-
-  const { data: account } = (await db
-    .from("beta_access")
-    .select("email,status,email_verified_at,role")
-    .eq("id", userId)
-    .maybeSingle()) as {
-    data: {
-      email: string | null;
-      status: string | null;
-      email_verified_at: string | null;
-      role: string | null;
-    } | null;
-  };
-  if (!account || account.status !== "accepted" || account.role === "admin") return;
+  now: Date,
+  customer: CustomerRow | null,
+  account: AccountRow | null
+): Promise<boolean> {
+  if (!account || account.status !== "accepted" || account.role === "admin") return false;
 
   const launchTrial = !customer?.launch_trial_granted_at;
   const alreadyStarted = Boolean(customer?.intro_started_at || customer?.intro_offer_used);
-  if (!launchTrial && alreadyStarted) return;
-  if (!launchTrial && !account.email_verified_at) return;
+  if (!launchTrial && alreadyStarted) return false;
+  if (!launchTrial && !account.email_verified_at) return false;
 
   const startedAt = launchTrial
     ? now.toISOString()
@@ -258,4 +255,5 @@ async function ensureFreeTrialStarted(
   } catch (err) {
     console.error("[billing] free trial start failed", err);
   }
+  return true;
 }

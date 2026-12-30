@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -186,23 +186,33 @@ function RoiChart({ series }: { series: CumulativeRoiPoint[] }) {
 export function UserPerformancePanel({
   showLinks = false,
   showValuePicks = false,
+  initialData = null,
 }: {
   showLinks?: boolean;
   showValuePicks?: boolean;
+  /** Server-loaded results; the first client fetch is skipped when present. */
+  initialData?: PortfolioPerformance | null;
 }) {
-  const [window, setWindow] = useState<BenchmarkWindow>(DEFAULT_BENCHMARK_WINDOW);
-  const [data, setData] = useState<PortfolioPerformance | null>(null);
+  const [window, setWindow] = useState<BenchmarkWindow>(
+    initialData?.window ?? DEFAULT_BENCHMARK_WINDOW
+  );
+  const [data, setData] = useState<PortfolioPerformance | null>(initialData);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialData);
+  const loadedWindow = useRef<BenchmarkWindow | null>(initialData?.window ?? null);
+  const latestRequest = useRef(0);
 
   const load = useCallback(async (w: BenchmarkWindow) => {
+    const requestId = ++latestRequest.current;
+    loadedWindow.current = null;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/portfolio/performance?window=${w}`, {
+      const res = await fetch(`/api/portfolio/performance?window=${w}&picks=${showValuePicks ? 1 : 0}`, {
         credentials: "same-origin",
         cache: "no-store",
       });
+      if (requestId !== latestRequest.current) return;
       if (!res.ok) {
         setData(null);
         setError(
@@ -214,16 +224,21 @@ export function UserPerformancePanel({
         );
         return;
       }
-      setData((await res.json()) as PortfolioPerformance);
+      const body = (await res.json()) as PortfolioPerformance;
+      if (requestId !== latestRequest.current) return;
+      setData(body);
+      loadedWindow.current = w;
     } catch {
+      if (requestId !== latestRequest.current) return;
       setData(null);
       setError("Could not load your performance.");
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
-  }, []);
+  }, [showValuePicks]);
 
   useEffect(() => {
+    if (loadedWindow.current === window) return;
     void load(window);
   }, [load, window]);
 

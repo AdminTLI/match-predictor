@@ -52,6 +52,16 @@ function normalizeLookupName(name: string): string {
 
 let fbrefTeamByNormalizedName: Map<string, { id: string; name: string }> | null = null;
 
+let fbrefTeamList: ReturnType<typeof listFbrefTeams> | null = null;
+
+function listFbrefTeamsOnce(): ReturnType<typeof listFbrefTeams> {
+  fbrefTeamList ??= listFbrefTeams().catch((err) => {
+    fbrefTeamList = null;
+    throw err;
+  });
+  return fbrefTeamList;
+}
+
 async function loadFbrefTeamNameIndex(): Promise<Map<string, { id: string; name: string }>> {
   if (fbrefTeamByNormalizedName) return fbrefTeamByNormalizedName;
 
@@ -63,6 +73,17 @@ async function loadFbrefTeamNameIndex(): Promise<Map<string, { id: string; name:
   }
   fbrefTeamByNormalizedName = index;
   return index;
+}
+
+/**
+ * Every stored id for a team name. National teams exist twice in `teams` (an FBref id and a
+ * numeric API id), each holding part of the match history.
+ */
+export async function resolveAllTeamIdsByName(teamName: string): Promise<string[]> {
+  const key = normalizeLookupName(teamName);
+  if (!key) return [];
+  const teams = await listFbrefTeamsOnce();
+  return teams.filter((row) => normalizeLookupName(row.name) === key).map((row) => row.id);
 }
 
 export async function resolveFbrefTeamIdByName(

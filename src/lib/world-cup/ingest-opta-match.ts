@@ -6,6 +6,7 @@ import { resolveOfficialFixtureTeams } from "@/lib/world-cup/fixture-venues";
 import { buildWcMatchSummary } from "@/lib/world-cup/match-summary";
 import type { OptaParsedMatch } from "@/lib/world-cup/opta-html-parser";
 import { parseOptaMatchFromFile } from "@/lib/world-cup/opta-html-parser";
+import { fillTeamTotalsFromSavedPlayerStats } from "@/lib/world-cup/player-stats-team-totals";
 import { resolveApiTeamId } from "@/lib/world-cup/resolve-api-team-id";
 import { resolveWcMatchFromParsedTeams } from "@/lib/world-cup/resolve-wc-match";
 import { assertOptaHtmlBundle } from "@/lib/world-cup/wc-opta-results-dir";
@@ -101,7 +102,7 @@ export async function ingestOptaMatchFile(
   }
 
   assertOptaHtmlBundle(filePath);
-  const parsed = parseOptaMatchFromFile(filePath);
+  const parsed = fillTeamTotalsFromSavedPlayerStats(parseOptaMatchFromFile(filePath));
   if (!parsed.homeTeamApiId || !parsed.awayTeamApiId) {
     throw new Error(`Could not resolve teams in ${filePath}`);
   }

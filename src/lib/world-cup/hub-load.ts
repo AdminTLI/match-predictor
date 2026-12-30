@@ -37,6 +37,8 @@ import {
 } from "@/lib/world-cup/r32-hub-fixtures";
 import { buildR16HubMatchRows } from "@/lib/world-cup/r16-hub-fixtures";
 import { buildQfHubMatchRows } from "@/lib/world-cup/qf-hub-fixtures";
+import { buildFinalRoundsHubMatchRows } from "@/lib/world-cup/final-rounds-hub-fixtures";
+import { isWorldCupConcluded } from "@/lib/world-cup/tournament-conclusion";
 import { filterWorldCup2026GroupStageMatches } from "@/lib/world-cup/tournament-fixtures";
 import { buildCompletePredictionsMap } from "@/lib/world-cup/run-tournament-forecast";
 import { runDeterministicTournamentForecast } from "@/lib/world-cup/tournament-simulation";
@@ -530,8 +532,10 @@ async function fetchLiveWcMatchContext(): Promise<{
   liveById: Map<string, LiveMatchPatch>;
   liveRows: LiveWcMatchRow[];
 }> {
-  const live = await fetchLiveWcMatchRows();
-  const ingestById = await fetchIngestGoalPatches();
+  const [live, ingestById] = await Promise.all([
+    fetchLiveWcMatchRows(),
+    fetchIngestGoalPatches(),
+  ]);
   return mergeLiveWithIngestPatches(live, ingestById);
 }
 
@@ -617,6 +621,8 @@ export function isDisplayableUpcomingMatch(m: {
 function filterDisplayUpcoming(
   upcoming: WorldCupHubPayload["upcoming"]
 ): WorldCupHubPayload["upcoming"] {
+  // Duplicate rows without a score would otherwise read as "live" forever.
+  if (isWorldCupConcluded()) return [];
   return upcoming.filter(isDisplayableUpcomingMatch);
 }
 
@@ -634,6 +640,7 @@ function enrichKnockoutUpcomingRows(
     ...buildR32HubMatchRows(teamNames),
     ...buildR16HubMatchRows(teamNames),
     ...buildQfHubMatchRows(teamNames),
+    ...buildFinalRoundsHubMatchRows(teamNames),
   ]
     .filter((m) => !recentById.has(m.id))
     .map((m) =>
@@ -726,8 +733,10 @@ async function fetchAllPredictionsByMatch(): Promise<Map<string, Record<string, 
     };
   };
 
-  const calibration = await loadWcCalibrationConfig();
-  const { data } = await wcClient.from("world_cup_predictions").select(PREDICTION_COLUMNS);
+  const [calibration, { data }] = await Promise.all([
+    loadWcCalibrationConfig(),
+    wcClient.from("world_cup_predictions").select(PREDICTION_COLUMNS),
+  ]);
   const out = new Map<string, Record<string, unknown>>();
   for (const row of data ?? []) {
     const matchId = row.match_id as string;
@@ -875,12 +884,15 @@ export async function mergeLiveMatchScoresIntoPayload(
   };
 }
 
+type HubStandings = Pick<
+  WorldCupHubPayload,
+  "groupMatrix" | "thirdPlaceRanking" | "knockoutProjection"
+>;
+
 /** Recompute group tables from live DB rows (fixes stale snapshot standings). */
-export async function refreshHubStandingsFromDb(
-  payload: WorldCupHubPayload
-): Promise<WorldCupHubPayload> {
+async function loadHubStandingsFromDb(): Promise<HubStandings | null> {
   const supabase = tryCreateServiceClient();
-  if (!supabase) return payload;
+  if (!supabase) return null;
 
   const wcClient = supabase as unknown as {
     from: (table: string) => {
@@ -922,12 +934,7 @@ export async function refreshHubStandingsFromDb(
     fairPlay
   );
 
-  return {
-    ...payload,
-    groupMatrix,
-    thirdPlaceRanking,
-    knockoutProjection,
-  };
+  return { groupMatrix, thirdPlaceRanking, knockoutProjection };
 }
 
 /** Re-align cached recent rows when ingest source home/away differs from fixture DB. */
@@ -980,7 +987,17 @@ async function realignRecentResultsFromIngests(
  * Fast read path: load precomputed snapshot from Supabase (+ optional live score merge).
  */
 export async function loadWorldCupHubPayload(): Promise<WorldCupHubPayload | null> {
-  let snapshot = await loadHubSnapshotPayload();
+  const loadLiveContext = () =>
+    Promise.all([
+      fetchLiveWcMatchContext(),
+      loadHubStandingsFromDb(),
+      fetchAllPredictionsByMatch(),
+    ]);
+
+  let [snapshot, context] = await Promise.all([
+    loadHubSnapshotPayload(),
+    loadLiveContext(),
+  ]);
   if (!snapshot?.updatedAt) {
     try {
       snapshot = await buildWorldCupHubPayload();
@@ -988,15 +1005,15 @@ export async function loadWorldCupHubPayload(): Promise<WorldCupHubPayload | nul
       console.warn("WC hub cold build failed:", err);
       return null;
     }
+    // The cold build ingests results, so anything read before it is stale.
+    context = await loadLiveContext();
   }
   if (!snapshot) return null;
 
-  let live = await fetchLiveWcMatchContext();
-  live = mergeLiveWithRecentRows(live, snapshot.recent);
+  const [liveContext, standings, allPredByMatch] = context;
+  const live = mergeLiveWithRecentRows(liveContext, snapshot.recent);
   const withLiveScores = await mergeLiveMatchScoresIntoPayload(snapshot, live);
-  const withStandings = await refreshHubStandingsFromDb(withLiveScores);
-  const repartitioned = repartitionRecentAndUpcoming(withStandings);
-  const allPredByMatch = await fetchAllPredictionsByMatch();
+  const repartitioned = repartitionRecentAndUpcoming({ ...withLiveScores, ...standings });
   const r32PredByMatch = new Map(
     [...allPredByMatch].filter(([matchId]) => isR32HubMatchId(matchId))
   );
@@ -1020,7 +1037,7 @@ export async function buildWorldCupHubPayload(
   const supabase = tryCreateServiceClient();
   if (!supabase) return null;
 
-  if (!options.skipIngest) {
+  if (!options.skipIngest && !isWorldCupConcluded()) {
     try {
       await ingestPendingOptaResults(supabase);
     } catch (err) {

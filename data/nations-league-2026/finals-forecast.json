@@ -1,0 +1,100 @@
+{
+ "lockedAt": "2026-12-30T21:52:30.171Z",
+ "modelVersion": "nl-market-v9204-1798666335787-props-2248",
+ "host": "England",
+ "note": "Locked before the March 2027 quarter-finals. Do not regenerate until the tournament is over. Each chance is for winning that game, including extra time or penalties, if those two teams meet.",
+ "quarterFinals": [
+  {
+   "teams": [
+    "Spain",
+    "France"
+   ],
+   "pick": "France",
+   "chance": 0.521
+  },
+  {
+   "teams": [
+    "Norway",
+    "England"
+   ],
+   "pick": "England",
+   "chance": 0.9625
+  },
+  {
+   "teams": [
+    "Netherlands",
+    "Portugal"
+   ],
+   "pick": "Portugal",
+   "chance": 0.5872
+  },
+  {
+   "teams": [
+    "Belgium",
+    "Germany"
+   ],
+   "pick": "Germany",
+   "chance": 0.5708
+  }
+ ],
+ "games": {
+  "nl-finals-sf1": {
+   "home": "England",
+   "away": "Germany",
+   "pick": "England",
+   "chance": 0.6405
+  },
+  "nl-finals-sf2": {
+   "home": "France",
+   "away": "Portugal",
+   "pick": "France",
+   "chance": 0.5712
+  },
+  "nl-finals-f": {
+   "home": "England",
+   "away": "France",
+   "pick": "England",
+   "chance": 0.5261
+  },
+  "nl-finals-3p": {
+   "home": "Germany",
+   "away": "Portugal",
+   "pick": "Portugal",
+   "chance": 0.5603
+  }
+ },
+ "titleChances": [
+  {
+   "team": "England",
+   "chance": 0.3532
+  },
+  {
+   "team": "France",
+   "chance": 0.1721
+  },
+  {
+   "team": "Spain",
+   "chance": 0.151
+  },
+  {
+   "team": "Portugal",
+   "chance": 0.125
+  },
+  {
+   "team": "Germany",
+   "chance": 0.0808
+  },
+  {
+   "team": "Netherlands",
+   "chance": 0.0678
+  },
+  {
+   "team": "Belgium",
+   "chance": 0.0492
+  },
+  {
+   "team": "Norway",
+   "chance": 0.0009
+  }
+ ]
+}

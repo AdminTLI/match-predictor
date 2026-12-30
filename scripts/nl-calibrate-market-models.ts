@@ -3,6 +3,7 @@
  *
  * Usage: npx tsx scripts/nl-calibrate-market-models.ts
  */
+import { fetchAllRows } from "../src/lib/nations-league/fetch-all-rows";
 import {
   loadNlCalibrationConfig,
   NL_CALIBRATION_DEFAULTS,
@@ -31,12 +32,14 @@ async function loadPlayerPropTrainingRows(
   supabase: NonNullable<ReturnType<typeof tryCreateServiceClient>>,
   market: "anytime_scorer" | "goal_or_assist" | "anytime_assist"
 ): Promise<PlayerPropTrainingRow[]> {
-  const { data: evalRows } = await supabase
-    .from("nations_league_player_prop_evaluations")
-    .select("*")
-    .eq("market", market);
+  const evalRows = await fetchAllRows({
+    supabase,
+    table: "nations_league_player_prop_evaluations",
+    select: "*",
+    filter: (q) => q.eq("market", market).order("match_id").order("opta_player_id"),
+  });
   const rows: PlayerPropTrainingRow[] = [];
-  for (const r of evalRows ?? []) {
+  for (const r of evalRows) {
     if (r.predicted_prob == null || r.predicted_lambda == null) continue;
     rows.push({
       hit: Boolean(r.hit),
@@ -61,13 +64,14 @@ async function main() {
   const current = await loadNlCalibrationConfig();
   const deployed = resolveMarketModelsConfig(current);
 
-  const { data: evalRows, error } = await supabase
-    .from("nations_league_market_evaluations")
-    .select("*")
-    .order("computed_at", { ascending: false });
-  if (error) throw new Error(error.message);
+  const evalRows = await fetchAllRows({
+    supabase,
+    table: "nations_league_market_evaluations",
+    select: "*",
+    filter: (q) => q.order("match_id").order("market_id").order("market_key"),
+  });
 
-  const evaluations: MarketEvaluationRow[] = (evalRows ?? []).map((r) => ({
+  const evaluations: MarketEvaluationRow[] = evalRows.map((r) => ({
     matchId: String(r.match_id),
     marketId: r.market_id as MarketEvaluationRow["marketId"],
     predicted: (r.predicted as Record<string, unknown>) ?? {},

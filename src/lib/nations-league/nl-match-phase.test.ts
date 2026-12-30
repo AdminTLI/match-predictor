@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatNlKickoff,
   resolveNlMatchPhase,
   shouldRefreshNlPrediction,
 } from "@/lib/nations-league/nl-match-phase";
@@ -65,5 +66,13 @@ describe("Nations League kickoff phase", () => {
     expect(shouldRefreshNlPrediction("pre")).toBe(true);
     expect(shouldRefreshNlPrediction("live")).toBe(false);
     expect(shouldRefreshNlPrediction("finished")).toBe(false);
+  });
+});
+
+describe("formatNlKickoff", () => {
+  it("shows the stored Central European time without shifting it", () => {
+    expect(formatNlKickoff({ date: "2027-03-25", time: "20:45:00" })).toBe("20:45 CET");
+    expect(formatNlKickoff({ date: "2027-03-28", time: "18:00" })).toBe("18:00 CEST");
+    expect(formatNlKickoff({ date: "2027-06-13", time: null })).toBeNull();
   });
 });

@@ -23,7 +23,7 @@ export type NlOptaIngestResult = {
   skipReason?: string;
 };
 
-function optaSyntheticEventId(matchId: string): number {
+export function optaSyntheticEventId(matchId: string): number {
   let hash = 0;
   for (let i = 0; i < matchId.length; i++) {
     hash = (hash * 31 + matchId.charCodeAt(i)) | 0;

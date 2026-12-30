@@ -1,7 +1,9 @@
 /**
  * Evaluate locked world_cup_predictions against finished match results.
  *
- * Usage: npx tsx scripts/wc-evaluate-predictions.ts
+ * Usage: npx tsx scripts/wc-evaluate-predictions.ts [--missing-only]
+ *
+ * --missing-only leaves matches that already have a grade untouched.
  */
 import type { HubPredictionRow } from "../src/lib/world-cup/hub-main-predict";
 import { alignFinishedMatchForDisplay } from "../src/lib/world-cup/align-finished-match-for-display";
@@ -10,6 +12,8 @@ import { countPreKickoffGroupMatches, tagWcMatchSegments } from "../src/lib/worl
 import { scoreLockedPrediction } from "../src/lib/world-cup/wc-prediction-eval";
 import { loadWcCalibrationConfig } from "../src/lib/world-cup/wc-calibration-config";
 import { ingestSourceForMatch, loadIngestSourceByMatchId } from "../src/lib/world-cup/load-ingest-source-by-match";
+import { normalizeNationalTeamName } from "../src/lib/data/world-cup-2026-teams";
+import { loadKnockoutResults } from "../src/lib/world-cup/tournament-conclusion";
 import { tryCreateServiceClient } from "../src/lib/supabase";
 
 function loadEnvLocal() {
@@ -65,10 +69,22 @@ async function main() {
   const predByMatch = new Map((preds ?? []).map((p) => [p.match_id as string, p]));
   let evaluated = 0;
 
+  const graded = new Set<string>();
+  if (process.argv.includes("--missing-only")) {
+    const { data, error } = await supabase.from("world_cup_prediction_evaluations").select("match_id");
+    if (error) throw new Error(error.message);
+    for (const row of data ?? []) graded.add(String(row.match_id));
+  }
+  // Predictions cover 90 minutes, so extra-time goals must not count.
+  const knockoutById = new Map(
+    loadKnockoutResults().map((k) => [`wc2026-ko-${k.match_number}`, k])
+  );
+
   for (const m of matches ?? []) {
     if (m.home_goals == null || m.away_goals == null) continue;
     const predRow = predByMatch.get(String(m.id));
-    if (!predRow) continue;
+    if (!predRow || graded.has(String(m.id))) continue;
+    const knockout = knockoutById.get(String(m.id));
 
     const ingest = ingestSourceForMatch(ingestByMatch, String(m.id));
     const display = alignFinishedMatchForDisplay(
@@ -84,6 +100,13 @@ async function main() {
       teamNames
     );
     if (!display) continue;
+    if (knockout) {
+      const sameSides =
+        normalizeNationalTeamName(display.homeTeamName) ===
+        normalizeNationalTeamName(knockout.home_team);
+      display.homeGoals = sameSides ? knockout.home_goals_90 : knockout.away_goals_90;
+      display.awayGoals = sameSides ? knockout.away_goals_90 : knockout.home_goals_90;
+    }
 
     const hubPred: HubPredictionRow = orientHubPredictionToMatch(
       {

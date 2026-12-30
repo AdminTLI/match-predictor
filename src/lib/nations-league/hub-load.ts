@@ -8,7 +8,10 @@ import { buildNlHubPredictRequestFromMatch } from "@/lib/nations-league/hub-main
 import { attachNlPlayerPropsToHubPrediction } from "@/lib/nations-league/attach-nl-player-props";
 import { loadNlCalibrationConfig } from "@/lib/nations-league/nl-calibration-config";
 import { enrichHubPredictionWithMarketModels } from "@/lib/world-cup/market-models/enrich-hub-prediction";
-import { NL_COMPETITION_LABEL } from "@/lib/nations-league/group-draw";
+import {
+  NL_2026_LEAGUE_PHASE_START,
+  NL_COMPETITION_LABEL,
+} from "@/lib/nations-league/group-draw";
 import {
   nlKickoffUtcIso,
   resolveNlMatchPhase,
@@ -16,6 +19,7 @@ import {
 } from "@/lib/nations-league/nl-match-phase";
 import { compareByKickoffAsc } from "@/lib/world-cup/sort-matches";
 import type { HubPredictionRow } from "@/lib/world-cup/hub-main-predict";
+import type { WcMatchSummary } from "@/lib/world-cup/match-summary";
 import type { WcMatchRow } from "@/lib/world-cup/standings";
 import type { GroupStandingRow } from "@/lib/world-cup/standings";
 
@@ -28,6 +32,8 @@ export type NationsLeagueHubPayload = {
     WcMatchRow & {
       home_team_name: string;
       away_team_name: string;
+      /** Opta team stats, when the match pages were ingested. */
+      match_summary: WcMatchSummary | null;
     }
   >;
   upcoming: Array<
@@ -137,6 +143,20 @@ async function loadNlMatches(
   }));
 }
 
+async function loadNlMatchSummaries(): Promise<Map<string, WcMatchSummary>> {
+  const supabase = tryCreateServiceClient();
+  if (!supabase) return new Map();
+  const { data, error } = await supabase
+    .from("nations_league_player_stats_ingests")
+    .select("match_id, summary:parsed_summary->matchSummary");
+  if (error) throw new Error(error.message);
+  const byMatch = new Map<string, WcMatchSummary>();
+  for (const row of data ?? []) {
+    if (row.summary) byMatch.set(String(row.match_id), row.summary as unknown as WcMatchSummary);
+  }
+  return byMatch;
+}
+
 export async function buildNationsLeagueHubPayload(): Promise<NationsLeagueHubPayload> {
   const supabase = tryCreateServiceClient();
   const allMatches = await loadNlMatches();
@@ -166,12 +186,18 @@ export async function buildNationsLeagueHubPayload(): Promise<NationsLeagueHubPa
   const groupMatrix = computeAllNlGroupStandings(finished, teamNames);
   const groupMatrixByTier = groupStandingsByLeagueTier(groupMatrix);
 
+  const summaries = await loadNlMatchSummaries();
+  // `finished` also holds earlier Nations League seasons, which feed form but are not results here.
   const recent = finished
-    .slice()
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
-    .slice(0, 24)
+    .filter((m) => (m.date ?? "") >= NL_2026_LEAGUE_PHASE_START)
+    .sort(
+      (a, b) =>
+        (b.date ?? "").localeCompare(a.date ?? "") ||
+        (a.group_code ?? "").localeCompare(b.group_code ?? "")
+    )
     .map((m) => ({
       ...m,
+      match_summary: summaries.get(m.id) ?? null,
       home_team_name: m.home_team_name ?? "Home",
       away_team_name: m.away_team_name ?? "Away",
     }));

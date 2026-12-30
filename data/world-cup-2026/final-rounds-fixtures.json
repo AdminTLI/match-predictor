@@ -1,0 +1,58 @@
+{
+  "version": "final-rounds-v1",
+  "source": "Official results, cross-checked against Opta Analyst reports and FBref",
+  "fixtures": [
+    {
+      "match_number": 101,
+      "date": "2026-07-14",
+      "kickoff_time": "14:00",
+      "stadium": "AT&T Stadium",
+      "city": "Dallas",
+      "venue_raw": "AT&T Stadium (Neutral Site)",
+      "home_team": "France",
+      "away_team": "Spain",
+      "home_goals": 0,
+      "away_goals": 2,
+      "status": "finished"
+    },
+    {
+      "match_number": 102,
+      "date": "2026-07-15",
+      "kickoff_time": "15:00",
+      "stadium": "Mercedes-Benz Stadium",
+      "city": "Atlanta",
+      "venue_raw": "Mercedes-Benz Stadium (Neutral Site)",
+      "home_team": "England",
+      "away_team": "Argentina",
+      "home_goals": 1,
+      "away_goals": 2,
+      "status": "finished"
+    },
+    {
+      "match_number": 103,
+      "date": "2026-07-18",
+      "kickoff_time": "17:00",
+      "stadium": "Hard Rock Stadium",
+      "city": "Miami",
+      "venue_raw": "Hard Rock Stadium (Neutral Site)",
+      "home_team": "France",
+      "away_team": "England",
+      "home_goals": 4,
+      "away_goals": 6,
+      "status": "finished"
+    },
+    {
+      "match_number": 104,
+      "date": "2026-07-19",
+      "kickoff_time": "15:00",
+      "stadium": "MetLife Stadium",
+      "city": "New York",
+      "venue_raw": "MetLife Stadium (Neutral Site)",
+      "home_team": "Spain",
+      "away_team": "Argentina",
+      "home_goals": 1,
+      "away_goals": 0,
+      "status": "finished"
+    }
+  ]
+}

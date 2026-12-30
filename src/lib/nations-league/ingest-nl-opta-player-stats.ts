@@ -1,4 +1,5 @@
 import { getFifaRankingPoints } from "@/lib/prediction/fifa-team-strength";
+import { loadTournamentMatchDetail } from "@/lib/world-cup/load-match-detail";
 import {
   buildCompositesForFixture,
   computePlayerTournamentForm,
@@ -9,6 +10,8 @@ import {
   type ParsedOptaFixture,
 } from "@/lib/world-cup/opta-player-stats-parser";
 import { mapGoalsBetweenOrientations } from "@/lib/world-cup/match-orientation";
+import { fetchAllRows } from "@/lib/nations-league/fetch-all-rows";
+import { buildNlMatchTotals, saveNlMatchProcessMetrics } from "@/lib/nations-league/nl-match-totals";
 import { resolveNlMatchFromParsedTeams } from "@/lib/nations-league/resolve-nl-match";
 import {
   assertPlayerStatsHtmlBundle,
@@ -190,6 +193,9 @@ export async function ingestNlOptaPlayerStatsFixture(
     }
   }
 
+  const totals = buildNlMatchTotals(parsed, files.matchSummary, resolved.teamsSwappedInInput);
+  await saveNlMatchProcessMetrics(supabase, matchId, totals.match);
+
   const [{ homeXg, awayXg }, territory] = await Promise.all([
     loadXgForMatch(supabase, parsed.homeTeamApiId, parsed.awayTeamApiId),
     loadTerritoryFromIngest(supabase, matchId),
@@ -271,24 +277,29 @@ export async function ingestNlOptaPlayerStatsFixture(
     parsed.warnings.push(`player xG sum drift ${xgDrift.toFixed(2)} vs article`);
   }
 
-  if (!skipIngestLog) {
-    await supabase.from("nations_league_player_stats_ingests").insert({
-      match_id: matchId,
-      source_paths: parsed.sourcePaths,
-      parsed_summary: {
-        homeTeamName: parsed.homeTeamName,
-        awayTeamName: parsed.awayTeamName,
-        playerCount: parsed.players.length,
-        composites: composites.map((c) => ({
-          teamApiId: c.teamApiId,
-          chanceIndex: c.chanceIndex,
-          defensiveSolidity: c.defensiveSolidity,
-        })),
-        xgDrift,
-      },
-      warnings: parsed.warnings,
-    });
-  }
+  const parsedSummary = {
+    homeTeamName: parsed.homeTeamName,
+    awayTeamName: parsed.awayTeamName,
+    playerCount: parsed.players.length,
+    composites: composites.map((c) => ({
+      teamApiId: c.teamApiId,
+      chanceIndex: c.chanceIndex,
+      defensiveSolidity: c.defensiveSolidity,
+    })),
+    xgDrift,
+    matchSummary: totals.summary,
+    detail: loadTournamentMatchDetail(parsed, files.matchSummary),
+  };
+  const ingestLog = supabase.from("nations_league_player_stats_ingests");
+  const { error: logErr } = skipIngestLog
+    ? await ingestLog.update({ parsed_summary: parsedSummary }).eq("match_id", matchId)
+    : await ingestLog.insert({
+        match_id: matchId,
+        source_paths: parsed.sourcePaths,
+        parsed_summary: parsedSummary,
+        warnings: parsed.warnings,
+      });
+  if (logErr) throw new Error(logErr.message);
 
   return {
     fixtureKey: files.fixtureKey,
@@ -313,13 +324,14 @@ export async function recomputeNlTournamentForm(
     (matches ?? []).map((m) => [String(m.id), m.date as string])
   );
 
-  const { data: playerStats, error } = await supabase
-    .from("nations_league_player_match_stats")
-    .select("*");
+  const playerStats = await fetchAllRows({
+    supabase,
+    table: "nations_league_player_match_stats",
+    select: "*",
+    filter: (q) => q.order("match_id").order("opta_player_id"),
+  });
 
-  if (error) throw new Error(error.message);
-
-  const rows = (playerStats ?? []).map((row) => ({
+  const rows = playerStats.map((row) => ({
     matchId: String(row.match_id),
     matchDate: matchDates.get(String(row.match_id)) ?? null,
     teamApiId: Number(row.team_api_id),

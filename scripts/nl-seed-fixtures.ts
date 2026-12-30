@@ -1,11 +1,13 @@
 /**
  * Seed UEFA Nations League 2026/27 fixtures into `matches`:
  * - All 156 league-phase fixtures (official UEFA list)
- * - Knockout / play-off / finals placeholders through June 2027 (+ C/D 2028)
+ * - Knockout and play-off ties from the November 2026 draw, plus finals placeholders
  *
  * Also ensures `nations_league_groups` + `teams` rows exist (same as nl:seed-groups).
  *
- * Usage: npx tsx scripts/nl-seed-fixtures.ts [--dry-run]
+ * Finished matches are never rewritten, and retired knockout placeholders are removed.
+ *
+ * Usage: npx tsx scripts/nl-seed-fixtures.ts [--dry-run] [--knockout-only]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -132,7 +134,11 @@ async function main() {
     throw new Error(`Missing ${fixturesPath}`);
   }
   const payload = JSON.parse(fs.readFileSync(fixturesPath, "utf8")) as FixturesFile;
-  const allFx = [...(payload.leaguePhase ?? []), ...(payload.knockout ?? [])];
+  const knockoutOnly = process.argv.includes("--knockout-only");
+  const allFx = [
+    ...(knockoutOnly ? [] : (payload.leaguePhase ?? [])),
+    ...(payload.knockout ?? []),
+  ];
 
   const teamToGroup = buildNlTeamIdToGroupMap();
   const teamUpserts = new Map<string, { id: string; name: string }>();
@@ -180,7 +186,7 @@ async function main() {
   }
 
   console.log(
-    `Prepared ${matchRows.length} matches (${payload.leaguePhase?.length ?? 0} league, ${payload.knockout?.length ?? 0} knockout/playoff).`
+    `Prepared ${matchRows.length} matches (${allFx.length - (payload.knockout?.length ?? 0)} league, ${payload.knockout?.length ?? 0} knockout/playoff).`
   );
   if (dryRun) {
     console.log("Dry run - first 5:", matchRows.slice(0, 5));
@@ -199,11 +205,31 @@ async function main() {
   const groupCount = await seedGroups(supabase);
   console.log(`Seeded ${groupCount} nations_league_groups rows.`);
 
+  const { data: stored, error: storedErr } = await supabase
+    .from("matches")
+    .select("id, status")
+    .eq("competition", NL_COMPETITION_LABEL);
+  if (storedErr) throw storedErr;
+  const finishedIds = new Set(
+    (stored ?? []).filter((m) => m.status === "finished").map((m) => String(m.id))
+  );
+  const rowsToWrite = matchRows.filter((m) => !finishedIds.has(String(m.id)));
+
+  const knownIds = new Set(matchRows.map((m) => String(m.id)));
+  const retiredIds = (stored ?? [])
+    .map((m) => String(m.id))
+    .filter((id) => /^nl-(qf|po|finals)-/.test(id) && !knownIds.has(id) && !finishedIds.has(id));
+  if (retiredIds.length) {
+    const { error } = await supabase.from("matches").delete().in("id", retiredIds);
+    if (error) throw error;
+    console.log(`Removed ${retiredIds.length} retired placeholders: ${retiredIds.join(", ")}`);
+  }
+
   // Upsert in batches
   const batchSize = 50;
   let upserted = 0;
-  for (let i = 0; i < matchRows.length; i += batchSize) {
-    const batch = matchRows.slice(i, i + batchSize);
+  for (let i = 0; i < rowsToWrite.length; i += batchSize) {
+    const batch = rowsToWrite.slice(i, i + batchSize);
     const { error } = await supabase.from("matches").upsert(batch);
     if (error) throw error;
     upserted += batch.length;

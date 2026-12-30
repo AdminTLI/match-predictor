@@ -37,6 +37,8 @@ export async function loadPortfolioPerformance(input: {
   window: BenchmarkWindow;
   now?: Date;
   role?: string | null;
+  /** Set false where the picks are not shown; building them can be slow. */
+  includeValuePicks?: boolean;
 }): Promise<PortfolioPerformance> {
   const range = benchmarkWindowRange(input.window, input.now ?? new Date());
   const portfolioClient = portfolioServiceClient();
@@ -44,6 +46,7 @@ export async function loadPortfolioPerformance(input: {
     throw new Error("Database is not configured.");
   }
 
+  const includeValuePicks = input.includeValuePicks ?? true;
   const [portfolioRes, topValuePicks, entitlements] = await Promise.all([
     portfolioClient
       .from("user_portfolio_positions")
@@ -51,8 +54,10 @@ export async function loadPortfolioPerformance(input: {
       .eq("user_id", input.userId)
       .is("anonymized_at", null)
       .in("status", ["open", "settled", "void"]),
-    loadTopValuePicksCached(5),
-    getUserEntitlements(input.userId, { role: input.role ?? "user" }),
+    includeValuePicks ? loadTopValuePicksCached(5) : [],
+    includeValuePicks
+      ? getUserEntitlements(input.userId, { role: input.role ?? "user" })
+      : null,
   ]);
 
   if (portfolioRes.error) throw new Error(portfolioRes.error.message);

@@ -2,6 +2,7 @@ import { normalizeNationalTeamName } from "@/lib/data/world-cup-2026-teams";
 import { resolveApiTeamId } from "@/lib/world-cup/resolve-api-team-id";
 import { buildR16HubMatchRows } from "@/lib/world-cup/r16-hub-fixtures";
 import { buildQfHubMatchRows } from "@/lib/world-cup/qf-hub-fixtures";
+import { buildFinalRoundsHubMatchRows } from "@/lib/world-cup/final-rounds-hub-fixtures";
 import {
   buildR32HubMatchRows,
   isKnockoutSlotPlaceholder,
@@ -52,6 +53,7 @@ export function findKnockoutHubMatchForTeamPair(input: {
     ...buildR32HubMatchRows(input.teamNames),
     ...buildR16HubMatchRows(input.teamNames),
     ...buildQfHubMatchRows(input.teamNames),
+    ...buildFinalRoundsHubMatchRows(input.teamNames),
   ];
 
   for (const fx of candidates) {

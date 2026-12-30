@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
-import { loadTeamIdentity } from "@/lib/glpm/team-identity";
+import { loadTeamIdentityCached } from "@/lib/glpm/team-identity";
 import { requireServiceClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -17,25 +17,21 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const teamSmIdRaw = url.searchParams.get("teamSmId");
   const teamSlug = url.searchParams.get("teamSlug");
-  const seasonRaw = url.searchParams.get("seasonId");
-  const seasonId = seasonRaw ? Number(seasonRaw) : null;
   const competitionRaw = url.searchParams.get("competitionId");
   const competitionId = competitionRaw ? Number(competitionRaw) : null;
 
-  const client = requireServiceClient();
   let teamSmId = teamSmIdRaw ? Number(teamSmIdRaw) : NaN;
   if (!Number.isFinite(teamSmId) && teamSlug) {
     const { resolveClubSlugFromDb } = await import("@/lib/glpm/load-club-slugs");
-    const resolved = await resolveClubSlugFromDb(client, teamSlug);
+    const resolved = await resolveClubSlugFromDb(requireServiceClient(), teamSlug);
     if (resolved) teamSmId = resolved.smId;
   }
   if (!Number.isFinite(teamSmId)) {
     return NextResponse.json({ error: "teamSmId is required" }, { status: 400 });
   }
 
-  const payload = await loadTeamIdentity(client, {
+  const payload = await loadTeamIdentityCached({
     teamSmId,
-    seasonId: Number.isFinite(seasonId as number) ? seasonId : null,
     competitionId: Number.isFinite(competitionId as number) ? competitionId : null,
   });
   if (!payload) return NextResponse.json({ error: "Team not found" }, { status: 404 });

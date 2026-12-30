@@ -1,5 +1,5 @@
 import { loadRecentFormEventsForTeam } from "@/lib/data/assemble-football-bundle";
-import { resolveFbrefTeamIdByName } from "@/lib/fbref/comparison-fallback";
+import { resolveAllTeamIdsByName } from "@/lib/fbref/comparison-fallback";
 import {
   listFbrefFinishedMatchesForTeam,
   listFbrefTeamsByIds,
@@ -118,14 +118,22 @@ function mapSyncedEventToForm(
   };
 }
 
-async function loadFbrefInternationalForm(
+/** Numeric API id when the team is known, so rows line up with the xG table and each other. */
+function canonicalTeamId(id: string | null, name: string | undefined): string | null {
+  const apiId = resolveApiTeamId(id ?? "", name ?? "");
+  return apiId > 0 ? String(apiId) : id;
+}
+
+async function loadStoredInternationalForm(
   teamName: string,
   limit: number
 ): Promise<InternationalFormMatch[]> {
-  const team = await resolveFbrefTeamIdByName(teamName);
-  if (!team) return [];
+  const ids = new Set(await resolveAllTeamIdsByName(teamName));
+  if (!ids.size) return [];
 
-  const matches = await listFbrefFinishedMatchesForTeam(team.id, limit);
+  const matches = (
+    await Promise.all([...ids].map((id) => listFbrefFinishedMatchesForTeam(id, limit)))
+  ).flat();
   if (!matches.length) return [];
 
   const teamIds = new Set<string>();
@@ -140,18 +148,17 @@ async function loadFbrefInternationalForm(
   const rows: InternationalFormMatch[] = [];
   for (const m of matches) {
     if (m.home_goals == null || m.away_goals == null) continue;
-    const isHome = m.home_team_id === team.id;
-    const isAway = m.away_team_id === team.id;
-    if (!isHome && !isAway) continue;
+    const homeName = m.home_team_id ? names.get(m.home_team_id) : undefined;
+    const awayName = m.away_team_id ? names.get(m.away_team_id) : undefined;
     rows.push({
       date: m.date,
-      home_team_id: m.home_team_id,
-      away_team_id: m.away_team_id,
+      home_team_id: canonicalTeamId(m.home_team_id, homeName),
+      away_team_id: canonicalTeamId(m.away_team_id, awayName),
       home_goals: m.home_goals,
       away_goals: m.away_goals,
       competition: m.competition,
-      home_team_name: m.home_team_id ? names.get(m.home_team_id) : undefined,
-      away_team_name: m.away_team_id ? names.get(m.away_team_id) : undefined,
+      home_team_name: homeName,
+      away_team_name: awayName,
     });
   }
   return rows;
@@ -169,8 +176,8 @@ export async function loadInternationalFormMatchesForTeam(
   const limit = options?.limit ?? 50;
   const byKey = new Map<string, InternationalFormMatch>();
 
-  const fbrefRows = await loadFbrefInternationalForm(teamName, limit);
-  for (const row of fbrefRows) {
+  const storedRows = await loadStoredInternationalForm(teamName, limit);
+  for (const row of storedRows) {
     mergeFormRow(byKey, row);
   }
 
@@ -183,5 +190,7 @@ export async function loadInternationalFormMatchesForTeam(
     }
   }
 
-  return [...byKey.values()].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  return [...byKey.values()]
+    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+    .slice(0, limit);
 }

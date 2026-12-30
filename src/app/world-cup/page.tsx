@@ -4,30 +4,27 @@ import { PageShell } from "@/components/layout/PageShell";
 import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { GroupMatrixGrid } from "@/components/world-cup/GroupMatrixGrid";
-import { RecentResultsSection, type RecentResultMatch } from "@/components/world-cup/RecentResultsSection";
-import { TournamentForecastPanel } from "@/components/world-cup/TournamentForecastPanel";
-import { UpcomingFixturesSection } from "@/components/world-cup/UpcomingFixturesSection";
-import type { UpcomingMatchCardProps } from "@/components/world-cup/MatchValueFlipCard";
+import { RecentResultsSection } from "@/components/world-cup/RecentResultsSection";
+import { ForecastComparison, ModelFactsGrid } from "@/components/world-cup/TournamentRecap";
 import { WorldCupSectionHelp } from "@/components/world-cup/WorldCupSectionHelp";
 import { WorldCupRefreshButton } from "@/components/world-cup/WorldCupRefreshButton";
 import { loadWorldCupHubPayload } from "@/lib/world-cup/hub-load";
-import { isQfHubMatchId } from "@/lib/world-cup/qf-hub-fixtures";
-import { isR16HubMatchId } from "@/lib/world-cup/r16-hub-fixtures";
-import { isR32HubMatchId } from "@/lib/world-cup/r32-hub-fixtures";
-
-function knockoutRoundLabel(matchId: string): string | null {
-  if (isQfHubMatchId(matchId)) return "Quarter-finals";
-  if (isR16HubMatchId(matchId)) return "Round of 16";
-  if (isR32HubMatchId(matchId)) return "Round of 32";
-  return null;
-}
+import { loadTournamentMatchData } from "@/lib/world-cup/load-tournament-match-data";
+import { buildTournamentMatchView } from "@/lib/world-cup/tournament-match-view";
+import {
+  getWorldCupPodium,
+  knockoutResultFor,
+  knockoutResultNote,
+  knockoutRoundLabel,
+} from "@/lib/world-cup/tournament-conclusion";
+import { buildModelFacts, compareGroups, computeModelRecord } from "@/lib/world-cup/tournament-recap";
 
 /** Always render with fresh hub payload (knockout scores patch on each request). */
 export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "World Cup 2026 - Hub",
-  description: "Group tables and model predictions for FIFA World Cup 2026",
+  description: "FIFA World Cup 2026 final results, and how our forecast compared",
 };
 
 export default async function WorldCupHubPage() {
@@ -64,64 +61,70 @@ export default async function WorldCupHubPage() {
     ])
   );
 
+  const matchData = await loadTournamentMatchData(
+    "world-cup",
+    payload.recent.map((m) => m.id)
+  );
+  const matchView = (m: (typeof payload.recent)[number]) => {
+    const data = matchData[m.id];
+    if (!data || m.home_goals == null || m.away_goals == null) return null;
+    const knockout = knockoutResultFor(m.id);
+    return buildTournamentMatchView({
+      homeTeamId: m.home_team_id,
+      homeName: m.home_team_name,
+      awayName: m.away_team_name,
+      homeGoals: m.home_goals,
+      awayGoals: m.away_goals,
+      venue: m.venue_city,
+      competition: "FIFA World Cup 2026",
+      roundLabel: knockoutRoundLabel(m.id) ?? (m.group_code ? `Group ${m.group_code}` : "Group stage"),
+      decidedBy: knockout?.decidedBy,
+      score90: knockout?.score90,
+      ...data,
+    });
+  };
+
+  const podium = getWorldCupPodium();
+  const groups = compareGroups(payload.groupMatrix);
+
   return (
     <PageShell>
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <PageHero
-          className="mb-0 sm:mb-0"
-          eyebrow="FIFA World Cup 2026 · 48 teams"
-          title="World Cup bettor hub"
-          description="Group standings and model lines from the main national predictor (FIFA World Cup compare mode). Refreshes daily. Decimal odds by default."
-        />
-        <WorldCupRefreshButton initialUpdatedAt={payload.updatedAt} />
-      </div>
+      <PageHero
+        eyebrow="FIFA World Cup 2026 · Final results"
+        title={podium ? `${podium.champion} are world champions` : "World Cup 2026"}
+        description={
+          podium
+            ? `${podium.champion} beat ${podium.runnerUp} ${podium.finalScore} in the final, and ${podium.thirdPlace} finished third. See how our forecast held up, then look back at the results.`
+            : undefined
+        }
+      />
+
+      {podium ? (
+        <section className="mb-10">
+          <h2 className="type-section-title mb-1">Our forecast vs what happened</h2>
+          <p className="type-body-muted mb-4 max-w-2xl">
+            What our model expected before the tournament started, next to the real outcome. A green
+            tick marks what we got right.
+          </p>
+          <ForecastComparison podium={podium} groups={groups} />
+        </section>
+      ) : null}
 
       <section className="mb-10">
-        <h2 className="type-section-title mb-3">Group stage</h2>
-        <WorldCupSectionHelp title="How to read these tables">
-          <p>
-            Standings update from results in the database. Points (Pts) and goal difference (GD)
-            follow normal group rules. The top two in each group qualify directly for the Round of
-            32. This is a <strong>live table projection</strong>, not a model forecast of final
-            group positions.
-          </p>
-          <p>
-            Third-placed teams compete for eight wildcard spots. Badges on third-place rows show
-            whether that team would advance today and their rank among all twelve third-placed
-            teams (1st-12th).
-          </p>
-        </WorldCupSectionHelp>
-        <GroupMatrixGrid
-          groupMatrix={payload.groupMatrix}
-          thirdPlaceByTeamId={thirdPlaceByTeamId}
-        />
-      </section>
-
-      <section className="mb-10">
-        <h2 className="type-section-title mb-3">Tournament forecast</h2>
-        <WorldCupSectionHelp title="Model bracket vs live projection">
-          <p>
-            This is a <strong>full-tournament model forecast</strong>: predicted scores are applied
-            to every remaining group match, then knockout rounds are simulated through the final
-            using the same national predictor. It answers who the model expects to win, reach the
-            final, and finish third.
-          </p>
-          <p>
-            Each knockout tie runs a fresh <strong>Graham national predictor</strong> call for that
-            pairing (venue, form, squad talent, altitude) — not a FIFA-rank shortcut. Later rounds
-            use winners from earlier simulated ties.
-          </p>
-        </WorldCupSectionHelp>
-        <TournamentForecastPanel forecast={payload.tournamentForecast} />
+        <h2 className="type-section-title mb-1">How accurate was the model?</h2>
+        <p className="type-body-muted mb-4 max-w-2xl">
+          The first two figures come from our starting forecast. The rest cover the{" "}
+          {computeModelRecord().matches} matches where we saved a prediction before kickoff. Scores are after 90 minutes.
+        </p>
+        <ModelFactsGrid facts={buildModelFacts(groups)} />
       </section>
 
       {payload.recent.length > 0 && (
         <section className="mb-10">
-          <h2 className="type-section-title mb-3">Recent results</h2>
-          <WorldCupSectionHelp title="Post-match stats">
+          <h2 className="type-section-title mb-3">Final results</h2>
+          <WorldCupSectionHelp title="Match stats">
             <p>
-              Tap a result to expand a full-time summary — score, possession, expected goals,
-              shots, fouls, cards, and more from Opta Analyst match reports.
+              Tap a result for scorers, match stats and how our prediction did.
             </p>
           </WorldCupSectionHelp>
           <RecentResultsSection
@@ -133,52 +136,19 @@ export default async function WorldCupHubPage() {
               awayGoals: m.away_goals,
               date: m.date,
               groupCode: m.group_code,
-              summary: m.match_summary,
-              modelSquadPrediction: m.model_squad_prediction as RecentResultMatch["modelSquadPrediction"],
+              roundLabel: knockoutRoundLabel(m.id),
+              resultNote: knockoutResultNote(m.id),
+              view: matchView(m),
             }))}
           />
         </section>
       )}
 
       <section>
-        <h2 className="type-section-title mb-3">Upcoming · Value matrix</h2>
-        <WorldCupSectionHelp title="Model lines & value">
-          <p>
-            Fixtures are grouped by match day and sorted in official kickoff order (earliest first).
-            Flip a card for odds and +EV. On phone, swipe sideways through fixtures for that day (one
-            card at a time); on larger screens use the arrows when a day has more than three matches.
-            Live and final scores appear in a slim strip under each card without changing the card
-            layout.
-          </p>
-          <p>
-            Pred. score and over/under tiles use the same engine as the main predict page (national
-            compare, FIFA World Cup) and refresh on each daily sync until kickoff; after kickoff the
-            line locks. Fair decimal odds are model predictions, not bookmaker prices.
-          </p>
-        </WorldCupSectionHelp>
-        <UpcomingFixturesSection
-          matches={payload.upcoming.map(
-            (m): UpcomingMatchCardProps => ({
-              matchId: m.id,
-              homeName: m.home_team_name,
-              awayName: m.away_team_name,
-              groupCode: m.group_code,
-              roundLabel: knockoutRoundLabel(m.id),
-              venueCity: m.venue_city ?? null,
-              venueStadium: m.venue_label ?? m.venue ?? null,
-              venueAltitude: m.venue_altitude_meters ?? null,
-              matchDate: m.date,
-              matchTime: m.time,
-              matchPhase: m.match_phase,
-              homeGoals: m.home_goals,
-              awayGoals: m.away_goals,
-              homeFifaRank: m.home_fifa_rank,
-              homeFifaPoints: m.home_fifa_points,
-              awayFifaRank: m.away_fifa_rank,
-              awayFifaPoints: m.away_fifa_points,
-              cardPrediction: m.card_prediction,
-            })
-          )}
+        <h2 className="type-section-title mb-3">Final group tables</h2>
+        <GroupMatrixGrid
+          groupMatrix={payload.groupMatrix}
+          thirdPlaceByTeamId={thirdPlaceByTeamId}
         />
       </section>
 

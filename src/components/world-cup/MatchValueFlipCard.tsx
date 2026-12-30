@@ -8,6 +8,7 @@ import type { MatchPhase } from "@/lib/world-cup/match-kickoff";
 import { buildNationalPredictorUrl } from "@/lib/world-cup/predictor-prefill";
 import { isKnockoutSlotPlaceholder } from "@/lib/world-cup/r32-hub-fixtures";
 import { formatWcVenueKickoff } from "@/lib/world-cup/match-kickoff";
+import { formatNlKickoff } from "@/lib/nations-league/nl-match-phase";
 import { buildGuardedScoreMatrix } from "@/lib/world-cup/score-grid";
 import {
   computeOutcomeEdges,
@@ -125,15 +126,20 @@ export function MatchValueFlipCard(props: UpcomingMatchCardProps) {
 
   const snapshot = cardPrediction?.snapshot;
   const altitude = venueAltitude ?? 0;
+  const altitudeLabel = venueAltitude != null ? `${altitude}m` : "-";
   const highAltitude = altitude > HIGH_ALTITUDE_M;
   const kickoffVenueLabel = venueCity ?? venueStadium ?? null;
-  const kickoff = formatWcVenueKickoff({
-    date: matchDate,
-    time: matchTime,
-    venueCity: kickoffVenueLabel,
-    homeName,
-    awayName,
-  });
+  // Nations League times are stored in Central European time, not stadium-local time.
+  const kickoff =
+    nationalLeagueId === 5
+      ? formatNlKickoff({ date: matchDate, time: matchTime })
+      : formatWcVenueKickoff({
+          date: matchDate,
+          time: matchTime,
+          venueCity: kickoffVenueLabel,
+          homeName,
+          awayName,
+        });
   const predictorUrl =
     predictorUrlOverride ??
     buildNationalPredictorUrl({
@@ -315,7 +321,7 @@ export function MatchValueFlipCard(props: UpcomingMatchCardProps) {
             />
             <StatCell
               label="Altitude"
-              value={`${altitude}m`}
+              value={altitudeLabel}
               warn={highAltitude}
             />
           </div>
@@ -415,7 +421,7 @@ export function MatchValueFlipCard(props: UpcomingMatchCardProps) {
                       underPct != null ? `${(underPct * 100).toFixed(1)}%` : "-"
                     }
                   />
-                  <BackMetric label="Altitude" value={`${altitude}m`} warn={highAltitude} />
+                  <BackMetric label="Altitude" value={altitudeLabel} warn={highAltitude} />
                 </div>
 
                 {snapshot && (
@@ -545,14 +551,16 @@ export function MatchValueFlipCard(props: UpcomingMatchCardProps) {
                   </p>
                 )}
 
-                <div className="wc-back-fifa-row">
-                  <span>
-                    {homeName}: FIFA #{homeFifaRank ?? "-"}
-                  </span>
-                  <span>
-                    {awayName}: FIFA #{awayFifaRank ?? "-"}
-                  </span>
-                </div>
+                {(homeFifaRank != null || awayFifaRank != null) && (
+                  <div className="wc-back-fifa-row">
+                    <span>
+                      {homeName}: FIFA #{homeFifaRank ?? "-"}
+                    </span>
+                    <span>
+                      {awayName}: FIFA #{awayFifaRank ?? "-"}
+                    </span>
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-xs leading-snug text-slate-500">

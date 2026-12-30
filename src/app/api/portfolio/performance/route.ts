@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolvePortfolioOwner } from "@/lib/auth/resolve-owner";
-import { requireBillingFeature } from "@/lib/billing/require-feature";
 import { parseBenchmarkWindow } from "@/lib/benchmark/windows";
 import { loadPortfolioPerformance } from "@/lib/portfolio/performance";
 
@@ -11,21 +10,12 @@ const PRIVATE_NO_STORE = {
 };
 
 export async function GET(request: NextRequest) {
+  // Also enforces the allowPortfolio plan feature.
   const owner = await resolvePortfolioOwner(request);
   if (!owner.ok) {
     const denied = owner.response;
     denied.headers.set("Cache-Control", "private, no-store");
     return denied;
-  }
-
-  const gate = await requireBillingFeature(
-    owner.owner.userId,
-    owner.owner.role,
-    "allowPortfolio"
-  );
-  if (!gate.ok) {
-    gate.response.headers.set("Cache-Control", "private, no-store");
-    return gate.response;
   }
 
   const window = parseBenchmarkWindow(
@@ -37,6 +27,7 @@ export async function GET(request: NextRequest) {
       userId: owner.owner.userId,
       window,
       role: owner.owner.role,
+      includeValuePicks: request.nextUrl.searchParams.get("picks") !== "0",
     });
     return NextResponse.json(performance, { headers: PRIVATE_NO_STORE });
   } catch (err) {

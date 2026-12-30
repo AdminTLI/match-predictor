@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { FeatureLockedPage } from "@/components/billing/FeatureLockedPage";
 import { PageShell } from "@/components/layout/PageShell";
 import { TeamIdentityClient } from "@/components/glpm/TeamIdentityClient";
 import { canUsePageFeature, loadPageEntitlements } from "@/lib/billing/page-access";
 import { resolveClubSlugFromDb } from "@/lib/glpm/load-club-slugs";
+import { loadTeamIdentityCached } from "@/lib/glpm/team-identity";
 import { clubTeamPageHref } from "@/lib/glpm/team-slug";
 import { requireServiceClient } from "@/lib/supabase";
+
+/** Shared by the metadata and the page so the slug is resolved once per request. */
+const resolveClub = cache((teamSlug: string) =>
+  resolveClubSlugFromDb(requireServiceClient(), teamSlug)
+);
 
 export async function generateMetadata({
   params,
@@ -15,9 +21,24 @@ export async function generateMetadata({
   params: Promise<{ teamSlug: string }>;
 }): Promise<Metadata> {
   const { teamSlug } = await params;
-  const client = requireServiceClient();
-  const resolved = await resolveClubSlugFromDb(client, teamSlug);
+  const resolved = await resolveClub(teamSlug);
   return { title: resolved ? resolved.name : "Team" };
+}
+
+async function ClubData({ teamSmId, teamSlug }: { teamSmId: number; teamSlug: string }) {
+  // On failure the client retries through the API and shows the error.
+  const initial = await loadTeamIdentityCached({ teamSmId }).catch((err) => {
+    console.error("[teams] club load failed", err);
+    return null;
+  });
+  return (
+    <TeamIdentityClient
+      key={teamSmId}
+      teamSmId={teamSmId}
+      teamSlug={teamSlug}
+      initial={initial}
+    />
+  );
 }
 
 export default async function TeamClubPage({
@@ -39,8 +60,7 @@ export default async function TeamClubPage({
       />
     );
   }
-  const client = requireServiceClient();
-  const resolved = await resolveClubSlugFromDb(client, teamSlug);
+  const resolved = await resolveClub(teamSlug);
   if (!resolved) notFound();
 
   if (resolved.numericRedirect || resolved.slug !== teamSlug) {
@@ -59,7 +79,7 @@ export default async function TeamClubPage({
   return (
     <PageShell>
       <Suspense fallback={<p className="type-meta">Loading club...</p>}>
-        <TeamIdentityClient teamSmId={resolved.smId} teamSlug={resolved.slug} />
+        <ClubData teamSmId={resolved.smId} teamSlug={resolved.slug} />
       </Suspense>
     </PageShell>
   );

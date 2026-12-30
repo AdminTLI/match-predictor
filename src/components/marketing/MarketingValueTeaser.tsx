@@ -27,7 +27,7 @@ export function MarketingValueTeaser({
             Value opportunities
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            Top open edges ranked by model strength. Join the beta to unlock selections, OVR,
+            Top open edges ranked by model strength. Join the beta to unlock markets, OVR,
             reliability, and full EV detail.
           </p>
         </div>
@@ -53,14 +53,12 @@ export function MarketingValueTeaser({
                   {pick.homeTeamName} vs {pick.awayTeamName}
                 </p>
                 <p className="mt-0.5 text-xs text-muted">
-                  {pick.family ?? "Other"}
-                  {" · "}
                   {formatMatchDate(pick.kickoffAt)}
                   {" · "}
                   <span className="inline-block blur-[5px] select-none" aria-hidden>
                     {pick.marketLabel}
                   </span>
-                  <span className="sr-only">Selection locked</span>
+                  <span className="sr-only">Market locked</span>
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tabular-nums">

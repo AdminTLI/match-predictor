@@ -102,32 +102,34 @@ export async function assertLiveSession(session: SessionPayload): Promise<boolea
   const client = db();
   if (!client) return false;
 
-  const { data, error } = await client
-    .from("auth_sessions")
-    .select("id,username,revoked_at,expires_at")
-    .eq("id", session.sid)
-    .maybeSingle();
-
-  if (error || !data) return false;
-  if (data.revoked_at) return false;
-  if (new Date(data.expires_at).getTime() <= Date.now()) return false;
-  if (String(data.username).toLowerCase() !== session.sub.toLowerCase()) return false;
-
   const config = getAuthConfig();
   const envOperator =
     session.role === "admin" &&
     Boolean(config?.username) &&
     config!.username!.toLowerCase() === session.sub.toLowerCase();
 
+  const [{ data, error }, accountRes] = await Promise.all([
+    client
+      .from("auth_sessions")
+      .select("id,username,revoked_at,expires_at")
+      .eq("id", session.sid)
+      .maybeSingle(),
+    envOperator
+      ? null
+      : client
+          .from("beta_access")
+          .select("status")
+          .ilike("username", session.sub)
+          .maybeSingle(),
+  ]);
+
+  if (error || !data) return false;
+  if (data.revoked_at) return false;
+  if (new Date(data.expires_at).getTime() <= Date.now()) return false;
+  if (String(data.username).toLowerCase() !== session.sub.toLowerCase()) return false;
+
   if (!envOperator) {
-    const { data: account, error: accountError } = await client
-      .from("beta_access")
-      .select("status")
-      .ilike("username", session.sub)
-      .maybeSingle();
-    if (accountError || !account || account.status !== "accepted") {
-      return false;
-    }
+    if (accountRes?.error || accountRes?.data?.status !== "accepted") return false;
   }
 
   void client

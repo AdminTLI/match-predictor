@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase";
+import { unstable_cache } from "next/cache";
+import { cacheAgeLimitKey } from "@/lib/cache-age-limit";
+import { requireServiceClient, type Database } from "@/lib/supabase";
 import { loadTeamAvailability } from "@/lib/glpm/availability";
 import { loadRegularSeasonMatchIds, loadFinishedSeasonMatches } from "@/lib/glpm/load-regular-season-matches";
 import { DEFAULT_GLPM_LEAGUE_IDS } from "@/lib/sportmonks/constants";
@@ -9,7 +11,7 @@ import { resolveClubLogo, imagePathFromPayload } from "@/lib/glpm/club-logo";
 import { assignClubSlugs, clubTeamPageHref } from "@/lib/glpm/team-slug";
 import { loadClubSlugInputs } from "@/lib/glpm/load-club-slugs";
 import { loadGlpmStandingsForCompetition } from "@/lib/glpm/load-standings";
-import { loadGlpmHubCatalog } from "@/lib/glpm/hub-catalog";
+import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { pickFixtureSeasonId } from "@/lib/glpm/season-ready";
 import { loadLatestRatingVector, loadStyleSnapshot } from "@/lib/glpm/load-vectors";
 import { loadTeamSeasonProgress, type TeamSeasonProgress } from "@/lib/glpm/season-progress";
@@ -41,6 +43,11 @@ import { PRIMARY_LABELS, PRIMARY_ORDER } from "@/lib/glpm/engine";
 type Client = SupabaseClient<Database>;
 
 const UPCOMING_LIMIT = 38;
+
+// Match payloads run to 400KB each, so read only the part that is needed.
+// Typed as string: the Supabase type parser cannot resolve JSON paths here.
+const COACHES_SELECT: string = "coaches:payload->coaches";
+const LINEUPS_SELECT: string = "sm_id,lineups:payload->lineups";
 
 export type TeamIdentityXi = ResolvedXi & {
   bench: ResolvedXiPlayer[];
@@ -79,43 +86,182 @@ function scoreLabel(home: number | null, away: number | null): string | null {
   return `${home} - ${away}`;
 }
 
+async function loadTeamCoach(
+  client: Client,
+  team: { manager_sm_id: number | null; manager_name: string | null },
+  teamSmId: number
+) {
+  let coach: {
+    name: string;
+    start: string | null;
+    end: string | null;
+    tenure: string | null;
+    photoUrl: string | null;
+  } | null = null;
+  if (team.manager_sm_id != null) {
+    const { data: coachRow } = await client
+      .from("glpm_coaches")
+      .select("name,payload")
+      .eq("sm_id", team.manager_sm_id)
+      .maybeSingle();
+    const payload = coachRow?.payload as
+      | {
+          image_path?: string;
+          teams?: Array<{ team_id?: number; start?: string; end?: string | null; active?: boolean }>;
+        }
+      | null;
+    const link =
+      payload?.teams?.find((t) => t.team_id === teamSmId && t.active) ??
+      payload?.teams?.find((t) => t.team_id === teamSmId) ??
+      null;
+    coach = {
+      name: coachRow?.name ?? team.manager_name ?? "Unknown",
+      start: link?.start ?? null,
+      end: link?.end ?? null,
+      tenure: link?.start ? `${link.start}${link.active || !link.end ? " to present" : ` to ${link.end}`}` : null,
+      photoUrl: imagePathFromPayload(coachRow?.payload),
+    };
+  } else if (team.manager_name) {
+    coach = { name: team.manager_name, start: null, end: null, tenure: null, photoUrl: null };
+  }
+  if (!coach) {
+    const { data: latest } = await client
+      .from("glpm_matches")
+      .select(COACHES_SELECT)
+      .or(`home_team_sm_id.eq.${teamSmId},away_team_sm_id.eq.${teamSmId}`)
+      .in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS)
+      .lte("kickoff_at", new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString())
+      .order("kickoff_at", { ascending: false })
+      .limit(12);
+    for (const match of (latest ?? []) as unknown as Array<{ coaches: unknown }>) {
+      const coaches = (match.coaches as Array<{ id?: number; common_name?: string; name?: string; meta?: { participant_id?: number } }> | null) ?? [];
+      const hit = coaches.find((c) => c.meta?.participant_id === teamSmId);
+      if (!hit) continue;
+      let tenure: string | null = null;
+      let start: string | null = null;
+      let end: string | null = null;
+      let photoUrl: string | null = null;
+      if (hit.id != null) {
+        const { data: coachRow } = await client
+          .from("glpm_coaches")
+          .select("name,payload")
+          .eq("sm_id", hit.id)
+          .maybeSingle();
+        const payload = coachRow?.payload as
+          | {
+              image_path?: string;
+              teams?: Array<{ team_id?: number; start?: string; end?: string | null; active?: boolean }>;
+            }
+          | null;
+        const link =
+          payload?.teams?.find((t) => t.team_id === teamSmId && t.active) ??
+          payload?.teams?.find((t) => t.team_id === teamSmId) ??
+          null;
+        start = link?.start ?? null;
+        end = link?.end ?? null;
+        tenure = start ? `${start}${link?.active || !end ? " to present" : ` to ${end}`}` : null;
+        photoUrl = imagePathFromPayload(coachRow?.payload);
+        coach = {
+          name: coachRow?.name ?? hit.common_name ?? hit.name ?? "Unknown",
+          start,
+          end,
+          tenure,
+          photoUrl,
+        };
+        if (!tenure && hit.id != null && process.env.SPORTMONKS_API_TOKEN) {
+          try {
+            const sm = createSportmonksClient();
+            const remote = await sm.get<{ data?: { name?: string; image_path?: string; teams?: Array<{ team_id?: number; start?: string; end?: string | null; active?: boolean }> } }>(
+              `/coaches/${hit.id}`,
+              { include: "teams" }
+            );
+            const remoteLink =
+              remote.data?.teams?.find((t) => t.team_id === teamSmId && t.active) ??
+              remote.data?.teams?.find((t) => t.team_id === teamSmId) ??
+              null;
+            if (remoteLink?.start) {
+              coach.start = remoteLink.start;
+              coach.end = remoteLink.end ?? null;
+              coach.tenure = `${remoteLink.start}${remoteLink.active || !remoteLink.end ? " to present" : ` to ${remoteLink.end}`}`;
+            }
+            if (remote.data?.name) coach.name = remote.data.name;
+            if (remote.data?.image_path) coach.photoUrl = remote.data.image_path;
+            await client.from("glpm_coaches").upsert({
+              sm_id: hit.id,
+              name: coach.name,
+              payload: remote.data ?? null,
+              synced_at: new Date().toISOString(),
+            });
+          } catch {
+            // Tenure stays unknown if SportMonks coach payload is unavailable.
+          }
+        }
+      } else {
+        coach = {
+          name: hit.common_name ?? hit.name ?? "Unknown",
+          start: null,
+          end: null,
+          tenure: null,
+          photoUrl: null,
+        };
+      }
+      break;
+    }
+  }
+  return coach;
+}
+
 export async function loadTeamIdentity(
   client: Client,
   opts: { teamSmId: number; seasonId?: number | null; competitionId?: number | null }
 ) {
-  const { data: team } = await client
-    .from("glpm_teams")
-    .select("sm_id,name,official_name,city,area_name,stadium_name,manager_sm_id,manager_name,payload")
-    .eq("sm_id", opts.teamSmId)
-    .maybeSingle();
+  const [
+    { data: team, error: teamError },
+    slugInputs,
+    { data: latest },
+    catalog,
+    { data: teamMatches, error: matchesError },
+    availability,
+  ] = await Promise.all([
+    client
+      .from("glpm_teams")
+      .select("sm_id,name,official_name,city,area_name,stadium_name,manager_sm_id,manager_name,payload")
+      .eq("sm_id", opts.teamSmId)
+      .maybeSingle(),
+    loadClubSlugInputs(client),
+    client
+      .from("glpm_matches")
+      .select("season_id,league_sm_id")
+      .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
+      .in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS)
+      .order("kickoff_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    loadGlpmHubCatalogCached(),
+    client
+      .from("glpm_matches")
+      .select("season_id,league_sm_id")
+      .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
+      .in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS)
+      .limit(400),
+    loadTeamAvailability(client, opts.teamSmId),
+  ]);
+  // Throw rather than return a hollow page that would then be cached.
+  if (teamError || matchesError) {
+    throw new Error((teamError ?? matchesError)!.message);
+  }
   if (!team) return null;
 
-  const slugInputs = await loadClubSlugInputs(client);
   const slugs = assignClubSlugs(slugInputs);
   const teamSlug = slugs.get(team.sm_id) ?? team.name.toLowerCase().replace(/\s+/g, "-");
 
-  const { data: latest } = await client
-    .from("glpm_matches")
-    .select("season_id,league_sm_id")
-    .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
-    .in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS)
-    .order("kickoff_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
   const competitionId = opts.competitionId ?? latest?.league_sm_id ?? null;
-  const catalog = await loadGlpmHubCatalog(client);
   let seasonId =
     competitionId != null
       ? pickFixtureSeasonId(catalog.seasonList, catalog.readiness, competitionId)
       : null;
   if (seasonId == null) seasonId = latest?.season_id ?? null;
 
-  const { data: teamMatches } = await client
-    .from("glpm_matches")
-    .select("season_id,league_sm_id")
-    .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
-    .in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS)
-    .limit(400);
   const seasonIds = [
     ...new Set(
       (teamMatches ?? [])
@@ -149,124 +295,6 @@ export async function loadTeamIdentity(
     competitions[0] ??
     null;
 
-  let coach: {
-    name: string;
-    start: string | null;
-    end: string | null;
-    tenure: string | null;
-    photoUrl: string | null;
-  } | null = null;
-  if (team.manager_sm_id != null) {
-    const { data: coachRow } = await client
-      .from("glpm_coaches")
-      .select("name,payload")
-      .eq("sm_id", team.manager_sm_id)
-      .maybeSingle();
-    const payload = coachRow?.payload as
-      | {
-          image_path?: string;
-          teams?: Array<{ team_id?: number; start?: string; end?: string | null; active?: boolean }>;
-        }
-      | null;
-    const link =
-      payload?.teams?.find((t) => t.team_id === opts.teamSmId && t.active) ??
-      payload?.teams?.find((t) => t.team_id === opts.teamSmId) ??
-      null;
-    coach = {
-      name: coachRow?.name ?? team.manager_name ?? "Unknown",
-      start: link?.start ?? null,
-      end: link?.end ?? null,
-      tenure: link?.start ? `${link.start}${link.active || !link.end ? " to present" : ` to ${link.end}`}` : null,
-      photoUrl: imagePathFromPayload(coachRow?.payload),
-    };
-  } else if (team.manager_name) {
-    coach = { name: team.manager_name, start: null, end: null, tenure: null, photoUrl: null };
-  }
-  if (!coach) {
-    const { data: latest } = await client
-      .from("glpm_matches")
-      .select("payload,home_team_sm_id,away_team_sm_id")
-      .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
-      .in("league_sm_id", DEFAULT_GLPM_LEAGUE_IDS)
-      .lte("kickoff_at", new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString())
-      .order("kickoff_at", { ascending: false })
-      .limit(12);
-    for (const match of latest ?? []) {
-      const coaches = (match.payload as { coaches?: Array<{ id?: number; common_name?: string; name?: string; meta?: { participant_id?: number } }> } | null)?.coaches ?? [];
-      const hit = coaches.find((c) => c.meta?.participant_id === opts.teamSmId);
-      if (!hit) continue;
-      let tenure: string | null = null;
-      let start: string | null = null;
-      let end: string | null = null;
-      let photoUrl: string | null = null;
-      if (hit.id != null) {
-        const { data: coachRow } = await client
-          .from("glpm_coaches")
-          .select("name,payload")
-          .eq("sm_id", hit.id)
-          .maybeSingle();
-        const payload = coachRow?.payload as
-          | {
-              image_path?: string;
-              teams?: Array<{ team_id?: number; start?: string; end?: string | null; active?: boolean }>;
-            }
-          | null;
-        const link =
-          payload?.teams?.find((t) => t.team_id === opts.teamSmId && t.active) ??
-          payload?.teams?.find((t) => t.team_id === opts.teamSmId) ??
-          null;
-        start = link?.start ?? null;
-        end = link?.end ?? null;
-        tenure = start ? `${start}${link?.active || !end ? " to present" : ` to ${end}`}` : null;
-        photoUrl = imagePathFromPayload(coachRow?.payload);
-        coach = {
-          name: coachRow?.name ?? hit.common_name ?? hit.name ?? "Unknown",
-          start,
-          end,
-          tenure,
-          photoUrl,
-        };
-        if (!tenure && hit.id != null && process.env.SPORTMONKS_API_TOKEN) {
-          try {
-            const sm = createSportmonksClient();
-            const remote = await sm.get<{ data?: { name?: string; image_path?: string; teams?: Array<{ team_id?: number; start?: string; end?: string | null; active?: boolean }> } }>(
-              `/coaches/${hit.id}`,
-              { include: "teams" }
-            );
-            const remoteLink =
-              remote.data?.teams?.find((t) => t.team_id === opts.teamSmId && t.active) ??
-              remote.data?.teams?.find((t) => t.team_id === opts.teamSmId) ??
-              null;
-            if (remoteLink?.start) {
-              coach.start = remoteLink.start;
-              coach.end = remoteLink.end ?? null;
-              coach.tenure = `${remoteLink.start}${remoteLink.active || !remoteLink.end ? " to present" : ` to ${remoteLink.end}`}`;
-            }
-            if (remote.data?.name) coach.name = remote.data.name;
-            if (remote.data?.image_path) coach.photoUrl = remote.data.image_path;
-            await client.from("glpm_coaches").upsert({
-              sm_id: hit.id,
-              name: coach.name,
-              payload: remote.data ?? null,
-              synced_at: new Date().toISOString(),
-            });
-          } catch {
-            // Tenure stays unknown if SportMonks coach payload is unavailable.
-          }
-        }
-      } else {
-        coach = {
-          name: hit.common_name ?? hit.name ?? "Unknown",
-          start: null,
-          end: null,
-          tenure: null,
-          photoUrl: null,
-        };
-      }
-      break;
-    }
-  }
-
   const formationCounts = new Map<string, number>();
   const xiCounts = new Map<string, { count: number; names: string[] }>();
   const playerAgg = new Map<
@@ -297,129 +325,172 @@ export async function loadTeamIdentity(
     kickoff_at: string | null;
   }> = [];
 
-  try {
-    for (let from = 0; from < 8000; from += 1000) {
-      let q = client
-        .from("glpm_match_lineup_history")
-        .select(
-          "match_sm_id,player_sm_id,player_name,started,minutes,formation,position_bucket,jersey_number,kickoff_at"
-        )
-        .eq("team_sm_id", opts.teamSmId)
-        .range(from, from + 999);
-      if (seasonId != null) q = q.eq("season_id", seasonId);
-      const { data } = await q;
-      history.push(...(data ?? []));
-      if (!data || data.length < 1000) break;
-    }
-    const matchIds = [...new Set((history ?? []).map((r) => r.match_sm_id))];
-    const regular = await loadRegularSeasonMatchIds(client, seasonId, matchIds);
-    const startersByMatch = new Map<number, string[]>();
-    const formationMatches = new Map<string, Set<number>>();
-    for (const row of history ?? []) {
-      if (!regular.has(row.match_sm_id)) continue;
-      if (row.formation && row.started) {
-        const seen = formationMatches.get(row.formation) ?? new Set<number>();
-        seen.add(row.match_sm_id);
-        formationMatches.set(row.formation, seen);
-      }
-      const cur = playerAgg.get(row.player_sm_id) ?? {
-        playerSmId: row.player_sm_id,
-        name: row.player_name ?? `Player ${row.player_sm_id}`,
-        starts: 0,
-        apps: 0,
-        minutes: null,
-        minutesKnown: false,
-        xg: null,
-        xgMinutes: 0,
-        jersey: row.jersey_number,
-        buckets: new Map<string, number>(),
-      };
-      cur.apps += 1;
-      if (row.jersey_number != null) cur.jersey = row.jersey_number;
-      if (row.position_bucket) {
-        cur.buckets.set(row.position_bucket, (cur.buckets.get(row.position_bucket) ?? 0) + 1);
-      }
-      if (row.started) {
-        cur.starts += 1;
-        const list = startersByMatch.get(row.match_sm_id) ?? [];
-        list.push(cur.name);
-        startersByMatch.set(row.match_sm_id, list);
-      }
-      if (row.minutes != null) {
-        cur.minutes = (cur.minutes ?? 0) + row.minutes;
-        cur.minutesKnown = true;
-      }
-      playerAgg.set(row.player_sm_id, cur);
-    }
-    for (const [formation, matches] of formationMatches) {
-      formationCounts.set(formation, matches.size);
-    }
-    for (const names of startersByMatch.values()) {
-      const key = [...names].sort().join(" | ");
-      const cur = xiCounts.get(key) ?? { count: 0, names: [...names].sort() };
-      cur.count += 1;
-      xiCounts.set(key, cur);
-    }
-  } catch {
-    // History may be empty before ingest.
-  }
-
-  let coverage: { coverage: number; finished: number; withXg: number } | null = null;
-  if (seasonId != null) {
+  const loadHistory = async () => {
     try {
-      const { data } = await client
-        .from("glpm_player_xg_coverage")
-        .select("coverage,finished_regular_matches,matches_with_player_xg")
-        .eq("season_id", seasonId)
-        .maybeSingle();
-      if (data) {
-        coverage = {
-          coverage: Number(data.coverage),
-          finished: data.finished_regular_matches,
-          withXg: data.matches_with_player_xg,
-        };
-      }
-    } catch {
-      coverage = null;
-    }
-  }
-
-  const showSeasonXg = coverage != null && coverage.coverage >= 0.5;
-  if (showSeasonXg && seasonId != null) {
-    try {
-      const xgRows: Array<{ player_sm_id: number; xg: number | null; minutes: number | null }> = [];
       for (let from = 0; from < 8000; from += 1000) {
-        const { data } = await client
-          .from("glpm_player_match_xg")
-          .select("player_sm_id,xg,minutes,match_sm_id")
+        let q = client
+          .from("glpm_match_lineup_history")
+          .select(
+            "match_sm_id,player_sm_id,player_name,started,minutes,formation,position_bucket,jersey_number,kickoff_at"
+          )
           .eq("team_sm_id", opts.teamSmId)
-          .eq("season_id", seasonId)
           .range(from, from + 999);
-        xgRows.push(...(data ?? []));
+        if (seasonId != null) q = q.eq("season_id", seasonId);
+        const { data } = await q;
+        history.push(...(data ?? []));
         if (!data || data.length < 1000) break;
       }
-      for (const row of xgRows) {
-        const cur = playerAgg.get(row.player_sm_id);
-        if (!cur) continue;
-        if (row.xg == null) continue;
-        cur.xg = (cur.xg ?? 0) + Number(row.xg);
-        cur.xgMinutes += row.minutes ?? 0;
+      const matchIds = [...new Set((history ?? []).map((r) => r.match_sm_id))];
+      const regular = await loadRegularSeasonMatchIds(client, seasonId, matchIds);
+      const startersByMatch = new Map<number, string[]>();
+      const formationMatches = new Map<string, Set<number>>();
+      for (const row of history ?? []) {
+        if (!regular.has(row.match_sm_id)) continue;
+        if (row.formation && row.started) {
+          const seen = formationMatches.get(row.formation) ?? new Set<number>();
+          seen.add(row.match_sm_id);
+          formationMatches.set(row.formation, seen);
+        }
+        const cur = playerAgg.get(row.player_sm_id) ?? {
+          playerSmId: row.player_sm_id,
+          name: row.player_name ?? `Player ${row.player_sm_id}`,
+          starts: 0,
+          apps: 0,
+          minutes: null,
+          minutesKnown: false,
+          xg: null,
+          xgMinutes: 0,
+          jersey: row.jersey_number,
+          buckets: new Map<string, number>(),
+        };
+        cur.apps += 1;
+        if (row.jersey_number != null) cur.jersey = row.jersey_number;
+        if (row.position_bucket) {
+          cur.buckets.set(row.position_bucket, (cur.buckets.get(row.position_bucket) ?? 0) + 1);
+        }
+        if (row.started) {
+          cur.starts += 1;
+          const list = startersByMatch.get(row.match_sm_id) ?? [];
+          list.push(cur.name);
+          startersByMatch.set(row.match_sm_id, list);
+        }
+        if (row.minutes != null) {
+          cur.minutes = (cur.minutes ?? 0) + row.minutes;
+          cur.minutesKnown = true;
+        }
+        playerAgg.set(row.player_sm_id, cur);
+      }
+      for (const [formation, matches] of formationMatches) {
+        formationCounts.set(formation, matches.size);
+      }
+      for (const names of startersByMatch.values()) {
+        const key = [...names].sort().join(" | ");
+        const cur = xiCounts.get(key) ?? { count: 0, names: [...names].sort() };
+        cur.count += 1;
+        xiCounts.set(key, cur);
       }
     } catch {
-      // leave xG null
+      // History may be empty before ingest.
     }
+  };
+
+  const loadSeasonXg = async () => {
+    let coverage: { coverage: number; finished: number; withXg: number } | null = null;
+    if (seasonId != null) {
+      try {
+        const { data } = await client
+          .from("glpm_player_xg_coverage")
+          .select("coverage,finished_regular_matches,matches_with_player_xg")
+          .eq("season_id", seasonId)
+          .maybeSingle();
+        if (data) {
+          coverage = {
+            coverage: Number(data.coverage),
+            finished: data.finished_regular_matches,
+            withXg: data.matches_with_player_xg,
+          };
+        }
+      } catch {
+        coverage = null;
+      }
+    }
+
+    const xgRows: Array<{ player_sm_id: number; xg: number | null; minutes: number | null }> = [];
+    const showSeasonXg = coverage != null && coverage.coverage >= 0.5;
+    if (showSeasonXg && seasonId != null) {
+      try {
+        for (let from = 0; from < 8000; from += 1000) {
+          const { data } = await client
+            .from("glpm_player_match_xg")
+            .select("player_sm_id,xg,minutes,match_sm_id")
+            .eq("team_sm_id", opts.teamSmId)
+            .eq("season_id", seasonId)
+            .range(from, from + 999);
+          xgRows.push(...(data ?? []));
+          if (!data || data.length < 1000) break;
+        }
+      } catch {
+        // leave xG null
+      }
+    }
+    return { coverage, showSeasonXg, xgRows };
+  };
+
+  const [
+    coach,
+    ,
+    { coverage, showSeasonXg, xgRows },
+    style,
+    vsStyle,
+    finished,
+    upcomingRaw,
+    standings,
+    ratingVector,
+    seasonProgress,
+  ] = await Promise.all([
+    loadTeamCoach(client, team, opts.teamSmId),
+    loadHistory(),
+    loadSeasonXg(),
+    seasonId != null ? loadStyleSnapshot(client, { teamSmId: opts.teamSmId, seasonId }) : null,
+    seasonId != null ? aggregateVsStyleLift(client, opts.teamSmId, seasonId) : [],
+    seasonId != null ? loadFinishedSeasonMatches(client, seasonId) : [],
+    seasonId != null
+      ? client
+          .from("glpm_matches")
+          .select(
+            "sm_id,home_team_sm_id,away_team_sm_id,match_date,kickoff_at,venue,venue_sm_id,gameweek,payload,league_sm_id,home_score,away_score,stage_name,stage_type"
+          )
+          .eq("season_id", seasonId)
+          .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
+          .or("home_score.is.null,away_score.is.null")
+          .order("kickoff_at", { ascending: true, nullsFirst: false })
+          .order("match_date", { ascending: true })
+          .limit(48)
+      : { data: [] as Array<Record<string, unknown>> },
+    seasonId != null && league
+      ? loadGlpmStandingsForCompetition(client, {
+          competitionId: league.sm_id,
+          leagueName: league.name,
+          seasonId,
+        })
+      : null,
+    seasonId != null
+      ? loadLatestRatingVector(client, { teamSmId: opts.teamSmId, seasonId })
+      : null,
+    seasonId != null
+      ? loadTeamSeasonProgress(client, { seasonId, teamSmId: opts.teamSmId }).catch(
+          (): TeamSeasonProgress | null => null
+        )
+      : null,
+  ]);
+  for (const row of xgRows) {
+    const cur = playerAgg.get(row.player_sm_id);
+    if (!cur) continue;
+    if (row.xg == null) continue;
+    cur.xg = (cur.xg ?? 0) + Number(row.xg);
+    cur.xgMinutes += row.minutes ?? 0;
   }
 
-  const style =
-    seasonId != null
-      ? await loadStyleSnapshot(client, { teamSmId: opts.teamSmId, seasonId })
-      : null;
-
-  const vsStyle = seasonId != null ? await aggregateVsStyleLift(client, opts.teamSmId, seasonId) : [];
-  const availability = await loadTeamAvailability(client, opts.teamSmId);
-
-  const finished =
-    seasonId != null ? await loadFinishedSeasonMatches(client, seasonId) : [];
   const teamFinished = finished
     .filter((m) => m.home_team_sm_id === opts.teamSmId || m.away_team_sm_id === opts.teamSmId)
     .sort((a, b) =>
@@ -431,22 +502,6 @@ export async function loadTeamIdentity(
     nameIds.add(match.home_team_sm_id);
     nameIds.add(match.away_team_sm_id);
   }
-
-  const nowIso = new Date().toISOString();
-  const upcomingRaw =
-    seasonId != null
-      ? await client
-          .from("glpm_matches")
-          .select(
-            "sm_id,home_team_sm_id,away_team_sm_id,match_date,kickoff_at,venue,venue_sm_id,gameweek,payload,league_sm_id,home_score,away_score,stage_name,stage_type"
-          )
-          .eq("season_id", seasonId)
-          .or(`home_team_sm_id.eq.${opts.teamSmId},away_team_sm_id.eq.${opts.teamSmId}`)
-          .or("home_score.is.null,away_score.is.null")
-          .order("kickoff_at", { ascending: true, nullsFirst: false })
-          .order("match_date", { ascending: true })
-          .limit(48)
-      : { data: [] as Array<Record<string, unknown>> };
 
   const upcomingFiltered = ((upcomingRaw.data ?? []) as Array<{
     sm_id: number;
@@ -508,25 +563,26 @@ export async function loadTeamIdentity(
     })
   );
   const upcomingById = new Map(upcomingFiltered.map((row) => [row.sm_id, row]));
-  const upcoming: GlpmHubUpcomingMatch[] = await loadTeamUpcomingCards(
-    client,
-    upcomingFixtures.map((fixture) => {
-      const row = upcomingById.get(fixture.matchSmId);
-      return {
-        sm_id: fixture.matchSmId,
-        home_team_sm_id: fixture.homeTeamSmId,
-        away_team_sm_id: fixture.awayTeamSmId,
-        match_date: fixture.matchDate,
-        kickoff_at: fixture.kickoffAt,
-        venue: fixture.venue,
-        venue_sm_id: row?.venue_sm_id ?? null,
-        gameweek: row?.gameweek ?? null,
-        payload: row?.payload ?? null,
-        homeName: fixture.homeName,
-        awayName: fixture.awayName,
-      };
-    })
-  );
+  const loadUpcomingCards = () =>
+    loadTeamUpcomingCards(
+      client,
+      upcomingFixtures.map((fixture) => {
+        const row = upcomingById.get(fixture.matchSmId);
+        return {
+          sm_id: fixture.matchSmId,
+          home_team_sm_id: fixture.homeTeamSmId,
+          away_team_sm_id: fixture.awayTeamSmId,
+          match_date: fixture.matchDate,
+          kickoff_at: fixture.kickoffAt,
+          venue: fixture.venue,
+          venue_sm_id: row?.venue_sm_id ?? null,
+          gameweek: row?.gameweek ?? null,
+          payload: row?.payload ?? null,
+          homeName: fixture.homeName,
+          awayName: fixture.awayName,
+        };
+      })
+    );
 
   const lastFinished = teamFinished[0] ?? null;
   const lastMatch = lastFinished
@@ -551,21 +607,95 @@ export async function loadTeamIdentity(
       }
     : null;
 
-  const payloadByMatch = new Map<number, unknown>();
-  if (finishedIdsNeedPayload(teamFinished.map((m) => m.sm_id)).length) {
-    const ids = teamFinished.map((m) => m.sm_id);
-    for (let i = 0; i < ids.length; i += 40) {
+  const finishedIds = teamFinished.map((m) => m.sm_id);
+  const nextFixture = upcomingFixtures[0] ?? null;
+  // Player totals only read the lineups, which are about half of each payload.
+  const lineupsByMatch = new Map<number, unknown>();
+  const loadFinishedLineups = () =>
+    Promise.all(
+      chunkIds(finishedIds, 20).map(async (ids) => {
+        const { data } = await client
+          .from("glpm_matches")
+          .select(LINEUPS_SELECT)
+          .in("sm_id", ids);
+        for (const row of (data ?? []) as unknown as Array<{ sm_id: number; lineups: unknown }>) {
+          lineupsByMatch.set(row.sm_id, { lineups: row.lineups });
+        }
+      })
+    );
+  const loadPayload = async (matchSmId: number): Promise<unknown> => {
+    const { data } = await client
+      .from("glpm_matches")
+      .select("payload")
+      .eq("sm_id", matchSmId)
+      .maybeSingle();
+    return data?.payload ?? null;
+  };
+  const loadNextXi = async (matchSmId: number) => {
+    const payload = await loadPayload(matchSmId);
+    const resolved = await resolveTeamDefaultXi(client, {
+      teamSmId: opts.teamSmId,
+      seasonId,
+      matchSmId,
+      payload,
+      mode: "display",
+    });
+    return { resolved, payload };
+  };
+  const stats: Array<{
+    match_sm_id: number;
+    team_sm_id: number;
+    is_home: boolean;
+    goals: number | null;
+    xg: number | null;
+    xg_conceded: number | null;
+    xg_source: string | null;
+    payload: unknown;
+    shots: number | null;
+    shots_on_target: number | null;
+    big_chances: number | null;
+    possession_pct: number | null;
+    ppda: number | null;
+  }> = [];
+  const loadStats = async () => {
+    for (let i = 0; i < finishedIds.length; i += 100) {
       const { data } = await client
-        .from("glpm_matches")
-        .select("sm_id,payload")
-        .in("sm_id", ids.slice(i, i + 40));
-      for (const row of data ?? []) payloadByMatch.set(row.sm_id, row.payload);
+        .from("glpm_match_team_stats")
+        .select(
+          "match_sm_id,team_sm_id,is_home,goals,xg,xg_conceded,xg_source,payload,shots,shots_on_target,big_chances,possession_pct,ppda"
+        )
+        .in("match_sm_id", finishedIds.slice(i, i + 100));
+      stats.push(...((data ?? []) as typeof stats));
     }
-  }
+  };
+  const playerIds = [...playerAgg.keys()];
+  const loadPlayers = async () =>
+    playerIds.length
+      ? client
+          .from("glpm_players")
+          .select("sm_id,short_name,first_name,last_name,payload")
+          .in("sm_id", playerIds)
+      : { data: [] };
+
+  const [upcoming, lastPayloadRow, nextXi, { data: playerRows }]: [
+    GlpmHubUpcomingMatch[],
+    unknown,
+    Awaited<ReturnType<typeof loadNextXi>> | null,
+    Awaited<ReturnType<typeof loadPlayers>>,
+    unknown,
+    unknown,
+  ] = await Promise.all([
+    loadUpcomingCards(),
+    lastFinished ? loadPayload(lastFinished.sm_id) : null,
+    nextFixture ? loadNextXi(nextFixture.matchSmId) : null,
+    loadPlayers(),
+    loadFinishedLineups(),
+    loadStats(),
+  ]);
 
   let lastOfficialXi: TeamIdentityXi | null = null;
   if (lastFinished) {
-    const lastPayload = payloadByMatch.get(lastFinished.sm_id) ?? lastFinished.payload;
+    const lastPayload = lastPayloadRow ?? lastFinished.payload;
     const payloadXi = lastPlayedXiFromFixture(lastPayload, opts.teamSmId);
     const bench = benchFromFixture(
       lastPayload && typeof lastPayload === "object" ? (lastPayload as never) : null,
@@ -609,23 +739,11 @@ export async function loadTeamIdentity(
   }
 
   let nextMatchXi: TeamIdentityXi | null = null;
-  const nextFixture = upcomingFixtures[0] ?? null;
-  if (nextFixture) {
-    const { data: nextPayload } = await client
-      .from("glpm_matches")
-      .select("payload")
-      .eq("sm_id", nextFixture.matchSmId)
-      .maybeSingle();
-    const resolved = await resolveTeamDefaultXi(client, {
-      teamSmId: opts.teamSmId,
-      seasonId,
-      matchSmId: nextFixture.matchSmId,
-      payload: nextPayload?.payload ?? null,
-      mode: "display",
-    });
+  if (nextFixture && nextXi) {
+    const { resolved, payload: nextPayload } = nextXi;
     const officialBench =
       resolved.source === "official"
-        ? benchFromFixture((nextPayload?.payload as never) ?? null, opts.teamSmId)
+        ? benchFromFixture((nextPayload as never) ?? null, opts.teamSmId)
         : [];
     const xiIds = new Set(resolved.players.map((p) => p.playerSmId));
     const unavailable = new Set(availability.players.map((p) => p.playerSmId));
@@ -665,31 +783,6 @@ export async function loadTeamIdentity(
     };
   }
 
-  const finishedIds = teamFinished.map((m) => m.sm_id);
-  const stats: Array<{
-    match_sm_id: number;
-    team_sm_id: number;
-    is_home: boolean;
-    goals: number | null;
-    xg: number | null;
-    xg_conceded: number | null;
-    xg_source: string | null;
-    payload: unknown;
-    shots: number | null;
-    shots_on_target: number | null;
-    big_chances: number | null;
-    possession_pct: number | null;
-    ppda: number | null;
-  }> = [];
-  for (let i = 0; i < finishedIds.length; i += 100) {
-    const { data } = await client
-      .from("glpm_match_team_stats")
-      .select(
-        "match_sm_id,team_sm_id,is_home,goals,xg,xg_conceded,xg_source,payload,shots,shots_on_target,big_chances,possession_pct,ppda"
-      )
-      .in("match_sm_id", finishedIds.slice(i, i + 100));
-    stats.push(...((data ?? []) as typeof stats));
-  }
   const statsByMatchTeam = new Map(
     stats.map((row) => [`${row.match_sm_id}:${row.team_sm_id}`, row] as const)
   );
@@ -790,20 +883,8 @@ export async function loadTeamIdentity(
     ppdaAvg: ppdaN ? Math.round((ppdaSum / ppdaN) * 100) / 100 : null,
   };
 
-  const standings =
-    seasonId != null && league
-      ? await loadGlpmStandingsForCompetition(client, {
-          competitionId: league.sm_id,
-          leagueName: league.name,
-          seasonId,
-        })
-      : null;
   const standing = standings?.rows.find((row) => row.teamSmId === opts.teamSmId) ?? null;
 
-  const ratingVector =
-    seasonId != null
-      ? await loadLatestRatingVector(client, { teamSmId: opts.teamSmId, seasonId })
-      : null;
   const ratings = ratingVector
     ? PRIMARY_ORDER.map((key) => ({
         key,
@@ -812,20 +893,8 @@ export async function loadTeamIdentity(
       }))
     : [];
 
-  let seasonProgress: TeamSeasonProgress | null = null;
-  if (seasonId != null) {
-    try {
-      seasonProgress = await loadTeamSeasonProgress(client, {
-        seasonId,
-        teamSmId: opts.teamSmId,
-      });
-    } catch {
-      seasonProgress = null;
-    }
-  }
-
   const counting = aggregateCountingStatsFromFixtures(
-    teamFinished.map((m) => payloadByMatch.get(m.sm_id) ?? m.payload),
+    teamFinished.map((m) => lineupsByMatch.get(m.sm_id) ?? m.payload),
     opts.teamSmId
   );
   const understatRows =
@@ -834,13 +903,6 @@ export async function loadTeamIdentity(
     understatRows.map((row) => [understatPlayerKey(row.playerName), row] as const)
   );
 
-  const playerIds = [...playerAgg.keys()];
-  const { data: playerRows } = playerIds.length
-    ? await client
-        .from("glpm_players")
-        .select("sm_id,short_name,first_name,last_name,payload")
-        .in("sm_id", playerIds)
-    : { data: [] };
   const playerMeta = new Map((playerRows ?? []).map((row) => [row.sm_id, row] as const));
 
   const countingPresent = {
@@ -942,12 +1004,54 @@ export async function loadTeamIdentity(
     coverage,
     showSeasonXg,
     availability,
-    nowIso,
+    nowIso: new Date().toISOString(),
   };
 }
 
-function finishedIdsNeedPayload(ids: number[]): number[] {
-  return ids;
+function chunkIds(ids: number[], size: number): number[][] {
+  return Array.from({ length: Math.ceil(ids.length / size) }, (_, i) =>
+    ids.slice(i * size, i * size + size)
+  );
+}
+
+export type TeamIdentityPayload = NonNullable<Awaited<ReturnType<typeof loadTeamIdentity>>>;
+
+/** Club page data, cached across requests. Holds no user data. */
+export async function loadTeamIdentityCached(opts: {
+  teamSmId: number;
+  competitionId?: number | null;
+}): Promise<TeamIdentityPayload | null> {
+  const { teamSmId, competitionId = null } = opts;
+  if (competitionId != null && !DEFAULT_GLPM_LEAGUE_IDS.includes(competitionId)) {
+    return loadTeamIdentity(requireServiceClient(), { teamSmId, competitionId });
+  }
+
+  let missing = false;
+  try {
+    return await unstable_cache(
+      async () => {
+        const payload = await loadTeamIdentity(requireServiceClient(), {
+          teamSmId,
+          competitionId,
+        });
+        if (!payload) {
+          missing = true;
+          throw new Error("Team not found");
+        }
+        return payload;
+      },
+      [
+        "glpm-team-identity-v1",
+        String(teamSmId),
+        String(competitionId ?? "default"),
+        cacheAgeLimitKey(1800),
+      ],
+      { revalidate: 300, tags: ["glpm-hub", "glpm-teams"] }
+    )();
+  } catch (err) {
+    if (missing) return null;
+    throw err;
+  }
 }
 
 function mostCommonBucket(buckets: Map<string, number>): string | null {

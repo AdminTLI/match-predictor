@@ -1,28 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PageHero } from "@/components/match-predictor/PageHero";
 import { HomeLeagueTabs } from "@/components/glpm/HomeLeagueTabs";
-
-type DirectoryPayload = {
-  competitions: Array<{ smId: number; name: string; areaName: string | null }>;
-  competitionId: number | null;
-  seasonId: number | null;
-  seasonName: string | null;
-  clubs: Array<{
-    smId: number;
-    name: string;
-    slug: string;
-    href: string;
-    logoUrl: string;
-    rank: number | null;
-    points: number | null;
-    played: number | null;
-    form: Array<"W" | "D" | "L">;
-  }>;
-};
+import type { TeamsDirectoryPayload } from "@/lib/glpm/teams-directory";
 
 function FormDots({ form }: { form: Array<"W" | "D" | "L"> }) {
   if (!form.length) return <span className="text-muted">-</span>;
@@ -64,37 +47,20 @@ function ClubCrest({ name, src }: { name: string; src: string }) {
   );
 }
 
-export function TeamsDirectoryClient() {
-  const searchParams = useSearchParams();
+export function TeamsDirectoryClient({ data }: { data: TeamsDirectoryPayload }) {
   const router = useRouter();
-  const competitionId = searchParams.get("competitionId") ?? "";
   const [query, setQuery] = useState("");
-  const [data, setData] = useState<DirectoryPayload | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const qs = new URLSearchParams();
-    if (competitionId) qs.set("competitionId", competitionId);
-    fetch(`/api/glpm/teams-directory?${qs.toString()}`)
-      .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "Unable to load teams");
-        setData(json);
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : "Unable to load teams"));
-  }, [competitionId]);
+  const [switching, startSwitch] = useTransition();
+  // The picked tab lights up at once; the clubs follow when the server responds.
+  const [activeId, setActiveId] = useOptimistic(String(data.competitionId ?? ""));
 
   const clubs = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!data) return [];
     if (!q) return data.clubs;
     return data.clubs.filter((club) => club.name.toLowerCase().includes(q));
   }, [data, query]);
 
-  const tabs = (data?.competitions ?? []).map((c) => ({ id: String(c.smId), label: c.name }));
-  const activeId = competitionId || String(data?.competitionId ?? "");
-
-  if (error) return <p className="text-sm text-rose-600">{error}</p>;
+  const tabs = data.competitions.map((c) => ({ id: String(c.smId), label: c.name }));
 
   return (
     <div className="space-y-6">
@@ -109,9 +75,10 @@ export function TeamsDirectoryClient() {
           activeId={activeId}
           ariaLabel="League"
           onSelect={(id) => {
-            const params = new URLSearchParams(searchParams.toString());
-            params.set("competitionId", id);
-            router.replace(`/teams?${params.toString()}`);
+            startSwitch(() => {
+              setActiveId(id);
+              router.replace(`/teams?competitionId=${id}`, { scroll: false });
+            });
           }}
         />
       ) : null}
@@ -124,12 +91,15 @@ export function TeamsDirectoryClient() {
           placeholder="Find a club"
         />
       </label>
-      {!data ? (
-        <p className="type-meta">Loading clubs...</p>
-      ) : !clubs.length ? (
+      {!clubs.length ? (
         <p className="type-meta">No clubs match this league or search.</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul
+          aria-busy={switching}
+          className={`grid gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${
+            switching ? "opacity-50" : ""
+          }`}
+        >
           {clubs.map((club) => (
             <li key={club.smId}>
               <Link
@@ -152,7 +122,7 @@ export function TeamsDirectoryClient() {
           ))}
         </ul>
       )}
-      {data?.seasonName ? <p className="type-meta">{data.seasonName}</p> : null}
+      {data.seasonName ? <p className="type-meta">{data.seasonName}</p> : null}
     </div>
   );
 }

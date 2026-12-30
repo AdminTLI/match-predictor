@@ -12,6 +12,8 @@ import type {
 import { FollowMatchButton } from "@/components/portfolio/FollowMatchButton";
 import { TrackedEventsPanel } from "@/components/portfolio/EventChips";
 import { matchClockLabel } from "@/lib/glpm/live-scores/clock";
+import { NationalTeamFlag } from "@/components/world-cup/NationalTeamFlag";
+import type { NationalMatchExtras } from "@/lib/world-cup/tournament-match-view";
 import { PredictedVsActualPanel } from "../PredictedVsActualPanel";
 import { TimelineEventIcon } from "./TimelineEventIcon";
 
@@ -552,6 +554,18 @@ function MatchMetricsStrip({
   );
   if (!hasAny) return null;
 
+  return <MetricRows title={title} rows={rows} />;
+}
+
+function MetricRows({
+  title,
+  rows,
+  note,
+}: {
+  title: string;
+  rows: Array<{ label: string; home: string; away: string }>;
+  note?: string | null;
+}) {
   return (
     <div>
       <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-wide text-muted">
@@ -569,6 +583,7 @@ function MatchMetricsStrip({
           </div>
         ))}
       </div>
+      {note ? <p className="mt-2 text-center text-[11px] text-muted">{note}</p> : null}
     </div>
   );
 }
@@ -659,12 +674,16 @@ export function MatchDetailBody({
   match,
   phase,
   variant = "app",
+  national,
 }: {
   match: LiveScoreMatch;
   phase: "live" | "finished";
   variant?: "app" | "marketing";
+  /** Set for national team games: flags instead of crests, and no portfolio tracking. */
+  national?: NationalMatchExtras;
 }) {
-  const hidePortfolio = variant === "marketing";
+  const hidePortfolio = variant === "marketing" || national != null;
+  const showPrediction = phase === "finished" && variant !== "marketing";
   const metrics = metricsFromMatch(match);
 
   return (
@@ -684,6 +703,16 @@ export function MatchDetailBody({
             <span className="mx-1.5 text-muted-subtle">·</span>
             {match.roundLabel}
           </p>
+          {national?.referee || national?.attendance ? (
+            <p className="truncate text-xs text-muted">
+              {[
+                national.referee ? `Referee: ${national.referee}` : null,
+                national.attendance ? `Attendance: ${national.attendance}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          ) : null}
         </div>
         {phase !== "finished" && !hidePortfolio ? (
           <div className="absolute right-0 top-0">
@@ -694,7 +723,11 @@ export function MatchDetailBody({
 
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-4">
         <div className="flex min-w-0 flex-col items-center gap-2.5">
-          <MatchCrest name={match.homeTeamName} logoUrl={match.homeLogoUrl} size="lg" />
+          {national ? (
+            <NationalTeamFlag teamName={match.homeTeamName} side="home" size="lg" />
+          ) : (
+            <MatchCrest name={match.homeTeamName} logoUrl={match.homeLogoUrl} size="lg" />
+          )}
           <p className="w-full truncate text-center text-sm font-semibold text-foreground">
             {match.homeTeamName}
           </p>
@@ -708,7 +741,11 @@ export function MatchDetailBody({
           <MatchStatusPill match={match} phase={phase} />
         </div>
         <div className="flex min-w-0 flex-col items-center gap-2.5">
-          <MatchCrest name={match.awayTeamName} logoUrl={match.awayLogoUrl} size="lg" />
+          {national ? (
+            <NationalTeamFlag teamName={match.awayTeamName} side="away" size="lg" />
+          ) : (
+            <MatchCrest name={match.awayTeamName} logoUrl={match.awayLogoUrl} size="lg" />
+          )}
           <p className="w-full truncate text-center text-sm font-semibold text-foreground">
             {match.awayTeamName}
           </p>
@@ -736,16 +773,26 @@ export function MatchDetailBody({
         emptyLabel={phase === "finished" ? "No key moments recorded." : "No key moments yet."}
       />
 
-      <MatchMetricsStrip
-        home={metrics.home}
-        away={metrics.away}
-        title={phase === "finished" ? "Match stats" : "Live match stats"}
-        includeXg={
-          phase === "finished" || metrics.home.xg != null || metrics.away.xg != null
-        }
-      />
+      {national ? (
+        <MetricRows title="Match stats" rows={national.statRows} note={national.statsNote} />
+      ) : (
+        <MatchMetricsStrip
+          home={metrics.home}
+          away={metrics.away}
+          title={phase === "finished" ? "Match stats" : "Live match stats"}
+          includeXg={
+            phase === "finished" || metrics.home.xg != null || metrics.away.xg != null
+          }
+        />
+      )}
 
-      {phase === "finished" && !hidePortfolio ? <PredictedVsActualPanel match={match} /> : null}
+      {showPrediction ? (
+        <PredictedVsActualPanel
+          match={match}
+          marketsOnly={national != null}
+          score90={national?.score90}
+        />
+      ) : null}
     </div>
   );
 }

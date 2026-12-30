@@ -14,11 +14,25 @@ export async function assertLiveSessionEdge(session: SessionPayload): Promise<bo
     Accept: "application/json",
   };
 
+  const config = getAuthConfig();
+  const envOperator =
+    session.role === "admin" &&
+    Boolean(config?.username) &&
+    config!.username!.toLowerCase() === session.sub.toLowerCase();
+
   try {
-    const sessionRes = await fetch(
-      `${url}/rest/v1/auth_sessions?id=eq.${encodeURIComponent(session.sid)}&select=id,username,revoked_at,expires_at`,
-      { headers, cache: "no-store" }
-    );
+    const [sessionRes, accountRes] = await Promise.all([
+      fetch(
+        `${url}/rest/v1/auth_sessions?id=eq.${encodeURIComponent(session.sid)}&select=id,username,revoked_at,expires_at`,
+        { headers, cache: "no-store" }
+      ),
+      envOperator
+        ? null
+        : fetch(
+            `${url}/rest/v1/beta_access?username=ilike.${encodeURIComponent(session.sub)}&select=status`,
+            { headers, cache: "no-store" }
+          ),
+    ]);
     if (!sessionRes.ok) return false;
     const rows = (await sessionRes.json()) as Array<{
       id: string;
@@ -31,18 +45,8 @@ export async function assertLiveSessionEdge(session: SessionPayload): Promise<bo
     if (new Date(row.expires_at).getTime() <= Date.now()) return false;
     if (row.username.toLowerCase() !== session.sub.toLowerCase()) return false;
 
-    const config = getAuthConfig();
-    const envOperator =
-      session.role === "admin" &&
-      Boolean(config?.username) &&
-      config!.username!.toLowerCase() === session.sub.toLowerCase();
     if (envOperator) return true;
-
-    const accountRes = await fetch(
-      `${url}/rest/v1/beta_access?username=ilike.${encodeURIComponent(session.sub)}&select=status`,
-      { headers, cache: "no-store" }
-    );
-    if (!accountRes.ok) return false;
+    if (!accountRes?.ok) return false;
     const accounts = (await accountRes.json()) as Array<{ status: string }>;
     return accounts[0]?.status === "accepted";
   } catch (err) {

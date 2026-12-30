@@ -1,0 +1,307 @@
+{
+  "version": "original-forecast-v1",
+  "source": "Group predictions saved 2026-06-04 (model wc-hub-v1), before the first match. The bracket was rebuilt from them with the 5 June 2026 model code because the full bracket was not saved at the time. Mexico v South Korea was missing from the saved set and uses 1.36 v 1.34 expected goals.",
+  "champion": "France",
+  "runner_up": "Argentina",
+  "third_place": "Spain",
+  "groups": {
+    "A": [
+      "Mexico",
+      "South Korea",
+      "Czechia",
+      "South Africa"
+    ],
+    "B": [
+      "Switzerland",
+      "Canada",
+      "Bosnia & Herzegovina",
+      "Qatar"
+    ],
+    "C": [
+      "Brazil",
+      "Morocco",
+      "Scotland",
+      "Haiti"
+    ],
+    "D": [
+      "USA",
+      "Türkiye",
+      "Australia",
+      "Paraguay"
+    ],
+    "E": [
+      "Germany",
+      "Ecuador",
+      "Côte d'Ivoire",
+      "Curaçao"
+    ],
+    "F": [
+      "Netherlands",
+      "Japan",
+      "Sweden",
+      "Tunisia"
+    ],
+    "G": [
+      "Belgium",
+      "Iran",
+      "Egypt",
+      "New Zealand"
+    ],
+    "H": [
+      "Spain",
+      "Uruguay",
+      "Saudi Arabia",
+      "Cabo Verde"
+    ],
+    "I": [
+      "France",
+      "Senegal",
+      "Norway",
+      "Iraq"
+    ],
+    "J": [
+      "Argentina",
+      "Austria",
+      "Algeria",
+      "Jordan"
+    ],
+    "K": [
+      "Portugal",
+      "Colombia",
+      "DR Congo",
+      "Uzbekistan"
+    ],
+    "L": [
+      "England",
+      "Croatia",
+      "Panama",
+      "Ghana"
+    ]
+  },
+  "knockout": [
+    {
+      "match_number": 73,
+      "round": "R32",
+      "home_team": "South Korea",
+      "away_team": "Canada",
+      "winner": "South Korea"
+    },
+    {
+      "match_number": 74,
+      "round": "R32",
+      "home_team": "Germany",
+      "away_team": "Scotland",
+      "winner": "Germany"
+    },
+    {
+      "match_number": 75,
+      "round": "R32",
+      "home_team": "Netherlands",
+      "away_team": "Morocco",
+      "winner": "Netherlands"
+    },
+    {
+      "match_number": 76,
+      "round": "R32",
+      "home_team": "Brazil",
+      "away_team": "Japan",
+      "winner": "Brazil"
+    },
+    {
+      "match_number": 77,
+      "round": "R32",
+      "home_team": "France",
+      "away_team": "Sweden",
+      "winner": "France"
+    },
+    {
+      "match_number": 78,
+      "round": "R32",
+      "home_team": "Ecuador",
+      "away_team": "Senegal",
+      "winner": "Senegal"
+    },
+    {
+      "match_number": 79,
+      "round": "R32",
+      "home_team": "Mexico",
+      "away_team": "Saudi Arabia",
+      "winner": "Mexico"
+    },
+    {
+      "match_number": 80,
+      "round": "R32",
+      "home_team": "England",
+      "away_team": "Norway",
+      "winner": "England"
+    },
+    {
+      "match_number": 81,
+      "round": "R32",
+      "home_team": "USA",
+      "away_team": "Côte d'Ivoire",
+      "winner": "USA"
+    },
+    {
+      "match_number": 82,
+      "round": "R32",
+      "home_team": "Belgium",
+      "away_team": "Czechia",
+      "winner": "Belgium"
+    },
+    {
+      "match_number": 83,
+      "round": "R32",
+      "home_team": "Colombia",
+      "away_team": "Croatia",
+      "winner": "Croatia"
+    },
+    {
+      "match_number": 84,
+      "round": "R32",
+      "home_team": "Spain",
+      "away_team": "Austria",
+      "winner": "Spain"
+    },
+    {
+      "match_number": 85,
+      "round": "R32",
+      "home_team": "Switzerland",
+      "away_team": "Algeria",
+      "winner": "Switzerland"
+    },
+    {
+      "match_number": 86,
+      "round": "R32",
+      "home_team": "Argentina",
+      "away_team": "Uruguay",
+      "winner": "Argentina"
+    },
+    {
+      "match_number": 87,
+      "round": "R32",
+      "home_team": "Portugal",
+      "away_team": "Panama",
+      "winner": "Portugal"
+    },
+    {
+      "match_number": 88,
+      "round": "R32",
+      "home_team": "Türkiye",
+      "away_team": "Iran",
+      "winner": "Iran"
+    },
+    {
+      "match_number": 89,
+      "round": "R16",
+      "home_team": "Germany",
+      "away_team": "France",
+      "winner": "France"
+    },
+    {
+      "match_number": 90,
+      "round": "R16",
+      "home_team": "South Korea",
+      "away_team": "Netherlands",
+      "winner": "Netherlands"
+    },
+    {
+      "match_number": 91,
+      "round": "R16",
+      "home_team": "Brazil",
+      "away_team": "Senegal",
+      "winner": "Brazil"
+    },
+    {
+      "match_number": 92,
+      "round": "R16",
+      "home_team": "Mexico",
+      "away_team": "England",
+      "winner": "England"
+    },
+    {
+      "match_number": 93,
+      "round": "R16",
+      "home_team": "Croatia",
+      "away_team": "Spain",
+      "winner": "Spain"
+    },
+    {
+      "match_number": 94,
+      "round": "R16",
+      "home_team": "USA",
+      "away_team": "Belgium",
+      "winner": "Belgium"
+    },
+    {
+      "match_number": 95,
+      "round": "R16",
+      "home_team": "Argentina",
+      "away_team": "Iran",
+      "winner": "Argentina"
+    },
+    {
+      "match_number": 96,
+      "round": "R16",
+      "home_team": "Switzerland",
+      "away_team": "Portugal",
+      "winner": "Portugal"
+    },
+    {
+      "match_number": 97,
+      "round": "QF",
+      "home_team": "France",
+      "away_team": "Netherlands",
+      "winner": "France"
+    },
+    {
+      "match_number": 98,
+      "round": "QF",
+      "home_team": "Spain",
+      "away_team": "Belgium",
+      "winner": "Spain"
+    },
+    {
+      "match_number": 99,
+      "round": "QF",
+      "home_team": "Brazil",
+      "away_team": "England",
+      "winner": "England"
+    },
+    {
+      "match_number": 100,
+      "round": "QF",
+      "home_team": "Argentina",
+      "away_team": "Portugal",
+      "winner": "Argentina"
+    },
+    {
+      "match_number": 101,
+      "round": "SF",
+      "home_team": "France",
+      "away_team": "Spain",
+      "winner": "France"
+    },
+    {
+      "match_number": 102,
+      "round": "SF",
+      "home_team": "England",
+      "away_team": "Argentina",
+      "winner": "Argentina"
+    },
+    {
+      "match_number": 103,
+      "round": "3P",
+      "home_team": "Spain",
+      "away_team": "England",
+      "winner": "Spain"
+    },
+    {
+      "match_number": 104,
+      "round": "F",
+      "home_team": "France",
+      "away_team": "Argentina",
+      "winner": "France"
+    }
+  ]
+}

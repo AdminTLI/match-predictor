@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getAuthConfig, SESSION_COOKIE_NAME } from "@/lib/auth/config";
 import {
@@ -9,8 +10,9 @@ import { assertLiveSession } from "@/lib/auth/sessions";
 /**
  * Read and verify the mp_session cookie in a Server Component / layout.
  * Returns null when auth is unconfigured, cookie missing, or token invalid.
+ * Deduped per request: the page and the site footer both need it.
  */
-export async function getServerSession(): Promise<SessionPayload | null> {
+export const getServerSession = cache(async (): Promise<SessionPayload | null> => {
   const config = getAuthConfig();
   if (!config) return null;
 
@@ -22,7 +24,7 @@ export async function getServerSession(): Promise<SessionPayload | null> {
   if (!session) return null;
   if (!(await assertLiveSession(session))) return null;
   return session;
-}
+});
 
 export async function requireAdminSession(): Promise<SessionPayload | null> {
   const session = await getServerSession();

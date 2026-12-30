@@ -6,6 +6,7 @@
  *
  * Usage: npx tsx scripts/nl-evaluate-player-props.ts
  */
+import { fetchAllRows } from "../src/lib/nations-league/fetch-all-rows";
 import { attachNlPlayerPropsToHubPrediction } from "../src/lib/nations-league/attach-nl-player-props";
 import { runNlHubMainPredict } from "../src/lib/nations-league/hub-main-predict";
 import { tryCreateServiceClient } from "../src/lib/supabase";
@@ -218,13 +219,14 @@ async function main() {
   console.log(`Locked match odds loaded for ${predByMatch.size} finished match(es).`);
 
   // Only evaluate fixtures that already have Opta player stats (skip ~600 empty lookups).
-  const statsMatchRows = await withRetry("list matches with Opta stats", async () => {
-    const { data, error } = await supabase
-      .from("nations_league_player_match_stats")
-      .select("match_id");
-    if (error) throw new Error(error.message);
-    return data ?? [];
-  });
+  const statsMatchRows = await withRetry("list matches with Opta stats", () =>
+    fetchAllRows<{ match_id: string }>({
+      supabase,
+      table: "nations_league_player_match_stats",
+      select: "match_id",
+      filter: (q) => q.order("match_id").order("opta_player_id"),
+    })
+  );
   const statsMatchIds = new Set(
     statsMatchRows.map((row) => String(row.match_id))
   );

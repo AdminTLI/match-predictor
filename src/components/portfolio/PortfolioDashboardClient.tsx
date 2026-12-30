@@ -6,11 +6,17 @@ import { PortfolioInsightsPanel } from "@/components/portfolio/PortfolioInsights
 import { usePortfolio } from "@/components/portfolio/PortfolioProvider";
 import { UserPerformancePanel } from "@/components/portfolio/UserPerformancePanel";
 import type { PortfolioBookmaker, PortfolioPosition } from "@/components/portfolio/types";
+import type { PortfolioPerformance } from "@/lib/portfolio/performance";
 import { GLPM_LEAGUE_META } from "@/lib/glpm/live-scores/league-meta";
 import {
   DEFAULT_STAKE_EUROS,
   NL_BOOKMAKER_PRESETS,
 } from "@/lib/portfolio/bookmakers";
+
+export type PortfolioInitialData = {
+  summary: SummaryResponse;
+  performance: PortfolioPerformance;
+};
 
 type SummaryResponse = {
   summary: {
@@ -342,7 +348,12 @@ function PositionsTable({
   );
 }
 
-export function PortfolioDashboardClient() {
+export function PortfolioDashboardClient({
+  initial = null,
+}: {
+  /** Server-loaded data; without it the dashboard fetches on mount. */
+  initial?: PortfolioInitialData | null;
+}) {
   const {
     bookmakers,
     addCustomBookmaker,
@@ -354,7 +365,9 @@ export function PortfolioDashboardClient() {
     error,
   } = usePortfolio();
 
-  const [summary, setSummary] = useState<SummaryResponse | null>(null);
+  const [summary, setSummary] = useState<SummaryResponse | null>(
+    initial?.summary ?? null
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
   const [customLabel, setCustomLabel] = useState("");
   const [tab, setTab] = useState<"open" | "history" | "archive" | "books">("open");
@@ -371,9 +384,10 @@ export function PortfolioDashboardClient() {
     }
   };
 
+  const hasInitial = initial != null;
   useEffect(() => {
-    void reload();
-  }, []);
+    if (!hasInitial) void reload();
+  }, [hasInitial]);
 
   const open = useMemo(
     () => summary?.positions.filter((p) => p.status === "open") ?? [],
@@ -400,7 +414,7 @@ export function PortfolioDashboardClient() {
         </p>
       )}
 
-      <UserPerformancePanel />
+      <UserPerformancePanel initialData={initial?.performance} />
 
       {s || !loadError ? (
         <PortfolioInsightsPanel

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
@@ -128,7 +129,9 @@ export default function RootLayout({
             <IntroExpiryBanner />
             <PaymentGraceBanner />
             <main className="relative z-10 min-w-0 flex-1 overflow-x-hidden">{children}</main>
-            <SiteFooter />
+            <Suspense fallback={null}>
+              <SiteFooter />
+            </Suspense>
             <BetSlipCart />
             <PlanSelectionGate />
             <TrialStartedNotice />

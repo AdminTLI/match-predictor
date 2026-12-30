@@ -1,3 +1,4 @@
+import { fetchAllRows } from "@/lib/nations-league/fetch-all-rows";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   mergeConfidenceLayer,
@@ -169,11 +170,14 @@ export async function buildNlPostMatchSummary(
   const window24 = summarizeLocked1x2Window(lockedChronological.slice(-24));
   const windowAll = summarizeLocked1x2Window(lockedChronological);
 
-  const { data: props } = await supabase
-    .from("nations_league_player_prop_evaluations")
-    .select("market, predicted_prob, hit");
+  const props = await fetchAllRows({
+    supabase,
+    table: "nations_league_player_prop_evaluations",
+    select: "market, predicted_prob, hit",
+    filter: (q) => q.order("match_id").order("opta_player_id").order("market"),
+  });
   const propSummary: Record<string, { n: number; pred: number; hit: number }> = {};
-  for (const row of props ?? []) {
+  for (const row of props) {
     const m = String(row.market);
     propSummary[m] ??= { n: 0, pred: 0, hit: 0 };
     propSummary[m].n += 1;

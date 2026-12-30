@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardProductApi } from "@/lib/auth/product-guard";
-import { loadTeamsDirectory } from "@/lib/glpm/teams-directory";
-import { requireServiceClient } from "@/lib/supabase";
+import { loadTeamsDirectoryCached } from "@/lib/glpm/teams-directory";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +16,12 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const competitionRaw = url.searchParams.get("competitionId");
   const competitionId = competitionRaw ? Number(competitionRaw) : null;
-  const q = url.searchParams.get("q");
+  const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();
 
-  const client = requireServiceClient();
-  const payload = await loadTeamsDirectory(client, {
-    competitionId: Number.isFinite(competitionId as number) ? competitionId : null,
-    q,
-  });
+  const payload = await loadTeamsDirectoryCached(competitionId);
+  const clubs = q
+    ? payload.clubs.filter((club) => club.name.toLowerCase().includes(q))
+    : payload.clubs;
 
-  return NextResponse.json(payload, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ ...payload, clubs }, { headers: { "Cache-Control": "private, no-store" } });
 }

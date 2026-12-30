@@ -3,6 +3,7 @@
  *
  * Usage: npx tsx scripts/nl-calibrate-player-props.ts
  */
+import { fetchAllRows } from "../src/lib/nations-league/fetch-all-rows";
 import {
   mergePlayerPropMlCoeffs,
   mergePlayerPropSotCoeffs,
@@ -67,13 +68,15 @@ async function main() {
   if (!supabase) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY");
 
   const current = await loadNlCalibrationConfig();
-  const { data: evalRows, error } = await supabase
-    .from("nations_league_player_prop_evaluations")
-    .select("*");
-  if (error) throw new Error(error.message);
+  const evalRows = await fetchAllRows({
+    supabase,
+    table: "nations_league_player_prop_evaluations",
+    select: "*",
+    filter: (q) => q.order("match_id").order("opta_player_id").order("market"),
+  });
 
   const byMarket = new Map<string, Record<string, unknown>[]>();
-  for (const row of evalRows ?? []) {
+  for (const row of evalRows) {
     if (row.predicted_prob == null || row.predicted_lambda == null) continue;
     const market = String(row.market);
     const list = byMarket.get(market) ?? [];

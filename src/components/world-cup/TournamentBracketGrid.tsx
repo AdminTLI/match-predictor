@@ -71,7 +71,8 @@ function TeamLine({
   compact,
 }: {
   teamName: string;
-  goals: number;
+  /** Null hides the score. */
+  goals: number | null;
   isWinner: boolean;
   align?: "left" | "right";
   placeholder?: boolean;
@@ -87,7 +88,7 @@ function TeamLine({
         />
       )}
       <span
-        className={`min-w-0 flex-1 ${compact ? "text-[11px]" : "text-[12px]"} leading-tight ${
+        className={`min-w-0 flex-1 truncate ${compact ? "text-[11px]" : "text-[12px]"} leading-tight ${
           align === "right" ? "text-right" : "text-left"
         } ${
           isWinner
@@ -100,7 +101,7 @@ function TeamLine({
       >
         {teamName}
       </span>
-      {!placeholder && (
+      {!placeholder && goals != null && (
         <span
           className={`w-5 shrink-0 text-center ${compact ? "text-[11px]" : "text-[12px]"} tabular-nums text-slate-400`}
         >
@@ -116,6 +117,7 @@ function MatchBar({
   side,
   placeholder,
   clickable = false,
+  showGoals = true,
   width = BRACKET_MATCH_BAR_WIDTH,
   height = BRACKET_MATCH_BAR_HEIGHT,
 }: {
@@ -123,6 +125,7 @@ function MatchBar({
   side: BracketSide;
   placeholder?: boolean;
   clickable?: boolean;
+  showGoals?: boolean;
   width?: number;
   height?: number;
 }) {
@@ -142,7 +145,7 @@ function MatchBar({
     >
       <TeamLine
         teamName={match.homeTeam.teamName}
-        goals={match.homeGoals}
+        goals={showGoals ? match.homeGoals : null}
         isWinner={homeWins}
         align={side === "right" ? "right" : "left"}
         placeholder={placeholder}
@@ -151,7 +154,7 @@ function MatchBar({
       <div className="my-0.5 border-t border-slate-200/50 dark:border-slate-600/40" />
       <TeamLine
         teamName={match.awayTeam.teamName}
-        goals={match.awayGoals}
+        goals={showGoals ? match.awayGoals : null}
         isWinner={awayWins}
         align={side === "right" ? "right" : "left"}
         placeholder={placeholder}
@@ -171,10 +174,12 @@ function FinalBlock({
   match,
   placeholder,
   clickable = false,
+  showGoals = true,
 }: {
   match: ForecastMatchResult;
   placeholder?: boolean;
   clickable?: boolean;
+  showGoals?: boolean;
 }) {
   const homeWins = !placeholder && match.winner.teamId === match.homeTeam.teamId;
   const champion = homeWins ? match.homeTeam : match.awayTeam;
@@ -197,7 +202,7 @@ function FinalBlock({
       </p>
       <TeamLine
         teamName={champion.teamName}
-        goals={championGoals}
+        goals={showGoals ? championGoals : null}
         isWinner
         placeholder={placeholder}
       />
@@ -207,7 +212,7 @@ function FinalBlock({
       </p>
       <TeamLine
         teamName={runnerUp.teamName}
-        goals={runnerUpGoals}
+        goals={showGoals ? runnerUpGoals : null}
         isWinner={false}
         placeholder={placeholder}
       />
@@ -234,10 +239,12 @@ function ThirdPlaceBar({
   match,
   placeholder,
   clickable = false,
+  showGoals = true,
 }: {
   match: ForecastMatchResult;
   placeholder?: boolean;
   clickable?: boolean;
+  showGoals?: boolean;
 }) {
   return (
     <div className="flex flex-col items-center" style={{ width: BRACKET_FINAL_BAR_WIDTH }}>
@@ -249,6 +256,7 @@ function ThirdPlaceBar({
         side="center"
         placeholder={placeholder}
         clickable={clickable}
+        showGoals={showGoals}
         width={BRACKET_FINAL_BAR_WIDTH}
         height={BRACKET_MATCH_BAR_HEIGHT}
       />
@@ -410,11 +418,19 @@ function buildPlaceholderMatches(): ForecastMatchResult[] {
 export function TournamentBracketGrid({
   matches,
   placeholder = false,
+  linkToPredictor = true,
+  showGoals = true,
+  caption,
 }: {
   matches: ForecastMatchResult[];
   placeholder?: boolean;
+  linkToPredictor?: boolean;
+  showGoals?: boolean;
+  /** Replaces the default help text under the grid. */
+  caption?: string;
 }) {
   const hasData = !placeholder && matches.length > 0;
+  const clickable = hasData && linkToPredictor;
   const displayMatches = hasData ? matches : buildPlaceholderMatches();
   const matchesByNumber = new Map(displayMatches.map((m) => [m.matchNumber, m]));
   const gridWidth = bracketGridWidth();
@@ -535,15 +551,16 @@ export function TournamentBracketGrid({
                     }}
                   >
                   {isFinal ? (
-                    <FinalBlock match={match} placeholder={!hasData} clickable={hasData} />
+                    <FinalBlock match={match} placeholder={!hasData} clickable={clickable} showGoals={showGoals} />
                   ) : isThird ? (
-                    <ThirdPlaceBar match={match} placeholder={!hasData} clickable={hasData} />
+                    <ThirdPlaceBar match={match} placeholder={!hasData} clickable={clickable} showGoals={showGoals} />
                   ) : (
                     <MatchBar
                       match={match}
                       side={slot.side}
                       placeholder={!hasData}
-                      clickable={hasData}
+                      clickable={clickable}
+                      showGoals={showGoals}
                     />
                   )}
                   </div>
@@ -554,16 +571,22 @@ export function TournamentBracketGrid({
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[10px] text-slate-500 md:hidden">
-        {hasData
-          ? "Tap a match to open full stats in Predict · Swipe or use tabs above · Bold = winner"
-          : "Swipe sideways to explore the bracket layout"}
-      </p>
-      <p className="mt-2 hidden text-center text-[10px] text-slate-500 md:block">
-        {hasData
-          ? "Click any match to open full predictor stats in a new tab · Bold = predicted winner"
-          : "Bracket layout · teams appear when group predictions are available"}
-      </p>
+      {caption ? (
+        <p className="mt-2 text-center text-xs text-slate-500">{caption}</p>
+      ) : (
+        <>
+          <p className="mt-2 text-center text-[10px] text-slate-500 md:hidden">
+            {hasData
+              ? "Tap a match to open full stats in Predict · Swipe or use tabs above · Bold = winner"
+              : "Swipe sideways to explore the bracket layout"}
+          </p>
+          <p className="mt-2 hidden text-center text-[10px] text-slate-500 md:block">
+            {hasData
+              ? "Click any match to open full predictor stats in a new tab · Bold = predicted winner"
+              : "Bracket layout · teams appear when group predictions are available"}
+          </p>
+        </>
+      )}
     </div>
   );
 }

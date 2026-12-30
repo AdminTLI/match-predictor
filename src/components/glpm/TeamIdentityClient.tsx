@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   CartesianGrid,
@@ -477,19 +477,31 @@ function SingleProgressCharts({
 
 type SortKey = "name" | "apps" | "starts" | "minutes" | "goals" | "assists" | "shots" | "keyPasses" | "xg" | "xa" | "xgPer90";
 
+const noopSubscribe = () => () => {};
+
 export function TeamIdentityClient({
   teamSmId,
+  initial = null,
 }: {
   teamSmId: number;
   teamSlug: string;
+  /** Server-loaded club data; without it the page fetches on mount. */
+  initial?: IdentityPayload | null;
 }) {
-  const [data, setData] = useState<IdentityPayload | null>(null);
+  const [data, setData] = useState<IdentityPayload | null>(initial);
   const [error, setError] = useState<string | null>(null);
   const [xiMode, setXiMode] = useState<"last" | "next">("last");
   const [sortKey, setSortKey] = useState<SortKey>("minutes");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+  const hasInitial = initial != null;
   useEffect(() => {
+    if (hasInitial) return;
     const qs = new URLSearchParams({ teamSmId: String(teamSmId) });
     fetch(`/api/glpm/team-identity?${qs.toString()}`)
       .then(async (res) => {
@@ -498,7 +510,7 @@ export function TeamIdentityClient({
         setData(json);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Unable to load team"));
-  }, [teamSmId]);
+  }, [teamSmId, hasInitial]);
 
   const unavailableIds = useMemo(
     () => new Set((data?.availability.players ?? []).map((p) => p.playerSmId)),
@@ -531,7 +543,8 @@ export function TeamIdentityClient({
   }
 
   if (error) return <p className="text-sm text-rose-600">{error}</p>;
-  if (!data) return <p className="type-meta">Loading club...</p>;
+  // Kickoff times use the reader's time zone, which the server does not know.
+  if (!data || !hydrated) return <p className="type-meta">Loading club...</p>;
 
   const leaders = {
     xg: [...data.players].filter((p) => p.xg != null).sort((a, b) => (b.xg ?? 0) - (a.xg ?? 0))[0],

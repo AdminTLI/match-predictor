@@ -7,6 +7,7 @@ import {
 import type { LiveScoreMatch } from "@/lib/glpm/live-scores/types";
 
 function pctLabel(p: number): string {
+  if (!Number.isFinite(p)) return "-";
   return `${(p * 100).toFixed(0)}%`;
 }
 
@@ -83,8 +84,19 @@ function ColumnHints() {
   );
 }
 
-export function PredictedVsActualPanel({ match }: { match: LiveScoreMatch }) {
-  const settled = settleScoreMarkets(match.homeScore, match.awayScore);
+export function PredictedVsActualPanel({
+  match,
+  marketsOnly = false,
+  score90,
+}: {
+  match: LiveScoreMatch;
+  /** National team games have no predicted corners, cards or shots to compare. */
+  marketsOnly?: boolean;
+  /** Score after normal time, for games that went to extra time. */
+  score90?: { home: number; away: number } | null;
+}) {
+  const score = score90 ?? { home: match.homeScore, away: match.awayScore };
+  const settled = settleScoreMarkets(score.home, score.away);
   const prediction = match.prediction ?? null;
   const home = match.actualHomeStats ?? null;
   const away = match.actualAwayStats ?? null;
@@ -99,10 +111,10 @@ export function PredictedVsActualPanel({ match }: { match: LiveScoreMatch }) {
       })
     : null;
   const overHit = prediction ? prediction.over25 >= 0.5 === settled.over25 : null;
-  const bttsHit = prediction ? prediction.bttsYes >= 0.5 === settled.btts : null;
+  const bttsHit = prediction && Number.isFinite(prediction.bttsYes) ? prediction.bttsYes >= 0.5 === settled.btts : null;
   const resultHit = favorite != null ? favorite === settled.result : null;
 
-  const hasPredictedStats = Boolean(predHome || predAway || home || away);
+  const hasPredictedStats = !marketsOnly && Boolean(predHome || predAway || home || away);
 
   return (
     <div className="space-y-6">
@@ -120,12 +132,18 @@ export function PredictedVsActualPanel({ match }: { match: LiveScoreMatch }) {
                 Locked snapshot was collapsed. Showing reconstructed model markets.
               </p>
             ) : null}
+            {score90 ? (
+              <p className="mb-2 text-center text-[11px] text-muted">
+                Our predictions cover 90 minutes, so results are judged on the {score.home}-
+                {score.away} score at that point.
+              </p>
+            ) : null}
             <ColumnHints />
             <div className="space-y-1.5">
               <StripRow
                 label="1X2"
                 left={`${pctLabel(prediction.homeWin)} / ${pctLabel(prediction.draw)} / ${pctLabel(prediction.awayWin)}`}
-                right={`${resultLabel(settled.result)} · ${match.homeScore}-${match.awayScore}`}
+                right={`${resultLabel(settled.result)} · ${score.home}-${score.away}`}
                 rightClassName={hitClass(resultHit)}
               />
               <StripRow

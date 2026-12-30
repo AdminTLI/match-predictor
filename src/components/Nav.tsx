@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { ChevronDown, Menu, Settings, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NavPlanChip } from "@/components/billing/NavPlanChip";
+import { clearBillingMe } from "@/components/billing/useBillingMe";
 import { ThemeToggle } from "./ThemeToggle";
 import {
   APP_ACCOUNT_LINKS,
@@ -217,6 +218,7 @@ export function Nav() {
     setIsLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
+      clearBillingMe();
       router.push("/");
       router.refresh();
     } finally {

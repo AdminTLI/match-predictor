@@ -128,11 +128,11 @@
       "matchday": 1,
       "date": "2026-09-25",
       "time": null,
-      "home": "T\u00fcrkiye",
+      "home": "Türkiye",
       "away": "France",
       "round": "Matchday 1",
       "phase": "league",
-      "fixture_key": "nl-lp-2026-09-25-t\u00fcrkiye-france",
+      "fixture_key": "nl-lp-2026-09-25-türkiye-france",
       "seq": 12
     },
     {
@@ -414,11 +414,11 @@
       "matchday": 2,
       "date": "2026-09-28",
       "time": null,
-      "home": "T\u00fcrkiye",
+      "home": "Türkiye",
       "away": "Italy",
       "round": "Matchday 2",
       "phase": "league",
-      "fixture_key": "nl-lp-2026-09-28-t\u00fcrkiye-italy",
+      "fixture_key": "nl-lp-2026-09-28-türkiye-italy",
       "seq": 38
     },
     {
@@ -690,10 +690,10 @@
       "date": "2026-10-02",
       "time": null,
       "home": "Belgium",
-      "away": "T\u00fcrkiye",
+      "away": "Türkiye",
       "round": "Matchday 3",
       "phase": "league",
-      "fixture_key": "nl-lp-2026-10-02-belgium-t\u00fcrkiye",
+      "fixture_key": "nl-lp-2026-10-02-belgium-türkiye",
       "seq": 63
     },
     {
@@ -976,10 +976,10 @@
       "date": "2026-10-05",
       "time": null,
       "home": "Italy",
-      "away": "T\u00fcrkiye",
+      "away": "Türkiye",
       "round": "Matchday 4",
       "phase": "league",
-      "fixture_key": "nl-lp-2026-10-05-italy-t\u00fcrkiye",
+      "fixture_key": "nl-lp-2026-10-05-italy-türkiye",
       "seq": 89
     },
     {
@@ -1151,11 +1151,11 @@
       "matchday": 5,
       "date": "2026-11-12",
       "time": null,
-      "home": "T\u00fcrkiye",
+      "home": "Türkiye",
       "away": "Belgium",
       "round": "Matchday 5",
       "phase": "league",
-      "fixture_key": "nl-lp-2026-11-12-t\u00fcrkiye-belgium",
+      "fixture_key": "nl-lp-2026-11-12-türkiye-belgium",
       "seq": 105
     },
     {
@@ -1493,10 +1493,10 @@
       "date": "2026-11-15",
       "time": null,
       "home": "France",
-      "away": "T\u00fcrkiye",
+      "away": "Türkiye",
       "round": "Matchday 6",
       "phase": "league",
-      "fixture_key": "nl-lp-2026-11-15-france-t\u00fcrkiye",
+      "fixture_key": "nl-lp-2026-11-15-france-türkiye",
       "seq": 136
     },
     {
@@ -1724,236 +1724,408 @@
     {
       "fixture_key": "nl-qf-qf1-leg1",
       "date": "2027-03-25",
-      "time": null,
-      "home": "Winner A1",
-      "away": "Runner-up A4",
-      "home_slot": "Winner A1",
-      "away_slot": "Runner-up A4",
-      "round": "Quarter-finals first leg",
+      "time": "20:45",
+      "home": "Spain",
+      "away": "France",
+      "round": "Quarter-final, first leg",
       "phase": "knockout",
       "tie_code": "QF1",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "Mestalla",
+        "city": "Valencia",
+        "latitude": 39.475,
+        "longitude": -0.358
+      }
     },
     {
       "fixture_key": "nl-qf-qf1-leg2",
       "date": "2027-03-28",
-      "time": null,
-      "home": "Runner-up A4",
-      "away": "Winner A1",
-      "home_slot": "Runner-up A4",
-      "away_slot": "Winner A1",
-      "round": "Quarter-finals second leg",
+      "time": "20:45",
+      "home": "France",
+      "away": "Spain",
+      "round": "Quarter-final, second leg",
       "phase": "knockout",
       "tie_code": "QF1",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Stade de France",
+        "city": "Saint-Denis",
+        "latitude": 48.924,
+        "longitude": 2.36
+      }
     },
     {
       "fixture_key": "nl-qf-qf2-leg1",
-      "date": "2027-03-26",
-      "time": null,
-      "home": "Winner A2",
-      "away": "Runner-up A3",
-      "home_slot": "Winner A2",
-      "away_slot": "Runner-up A3",
-      "round": "Quarter-finals first leg",
+      "date": "2027-03-27",
+      "time": "18:00",
+      "home": "Norway",
+      "away": "England",
+      "round": "Quarter-final, first leg",
       "phase": "knockout",
       "tie_code": "QF2",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "Ullevaal Stadion",
+        "city": "Oslo",
+        "latitude": 59.949,
+        "longitude": 10.734
+      }
     },
     {
       "fixture_key": "nl-qf-qf2-leg2",
-      "date": "2027-03-29",
-      "time": null,
-      "home": "Runner-up A3",
-      "away": "Winner A2",
-      "home_slot": "Runner-up A3",
-      "away_slot": "Winner A2",
-      "round": "Quarter-finals second leg",
+      "date": "2027-03-30",
+      "time": "20:45",
+      "home": "England",
+      "away": "Norway",
+      "round": "Quarter-final, second leg",
       "phase": "knockout",
       "tie_code": "QF2",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Wembley Stadium",
+        "city": "London",
+        "latitude": 51.556,
+        "longitude": -0.28
+      }
     },
     {
       "fixture_key": "nl-qf-qf3-leg1",
       "date": "2027-03-27",
-      "time": null,
-      "home": "Winner A3",
-      "away": "Runner-up A2",
-      "home_slot": "Winner A3",
-      "away_slot": "Runner-up A2",
-      "round": "Quarter-finals first leg",
+      "time": "20:45",
+      "home": "Netherlands",
+      "away": "Portugal",
+      "round": "Quarter-final, first leg",
       "phase": "knockout",
       "tie_code": "QF3",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "De Kuip",
+        "city": "Rotterdam",
+        "latitude": 51.894,
+        "longitude": 4.523
+      }
     },
     {
       "fixture_key": "nl-qf-qf3-leg2",
       "date": "2027-03-30",
-      "time": null,
-      "home": "Runner-up A2",
-      "away": "Winner A3",
-      "home_slot": "Runner-up A2",
-      "away_slot": "Winner A3",
-      "round": "Quarter-finals second leg",
+      "time": "20:45",
+      "home": "Portugal",
+      "away": "Netherlands",
+      "round": "Quarter-final, second leg",
       "phase": "knockout",
       "tie_code": "QF3",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Estádio do Dragão",
+        "city": "Porto",
+        "latitude": 41.162,
+        "longitude": -8.584
+      }
     },
     {
       "fixture_key": "nl-qf-qf4-leg1",
-      "date": "2027-03-26",
-      "time": null,
-      "home": "Winner A4",
-      "away": "Runner-up A1",
-      "home_slot": "Winner A4",
-      "away_slot": "Runner-up A1",
-      "round": "Quarter-finals first leg",
+      "date": "2027-03-25",
+      "time": "20:45",
+      "home": "Belgium",
+      "away": "Germany",
+      "round": "Quarter-final, first leg",
       "phase": "knockout",
       "tie_code": "QF4",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "King Baudouin Stadium",
+        "city": "Brussels",
+        "latitude": 50.896,
+        "longitude": 4.334
+      }
     },
     {
       "fixture_key": "nl-qf-qf4-leg2",
-      "date": "2027-03-29",
-      "time": null,
-      "home": "Runner-up A1",
-      "away": "Winner A4",
-      "home_slot": "Runner-up A1",
-      "away_slot": "Winner A4",
-      "round": "Quarter-finals second leg",
+      "date": "2027-03-28",
+      "time": "20:45",
+      "home": "Germany",
+      "away": "Belgium",
+      "round": "Quarter-final, second leg",
       "phase": "knockout",
       "tie_code": "QF4",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Signal Iduna Park",
+        "city": "Dortmund",
+        "latitude": 51.493,
+        "longitude": 7.452
+      }
     },
     {
       "fixture_key": "nl-po-ab1-leg1",
       "date": "2027-03-25",
-      "time": null,
-      "home": "3rd/4th League A (path 1)",
-      "away": "1st/2nd League B (path 1)",
-      "home_slot": "3rd/4th League A (path 1)",
-      "away_slot": "1st/2nd League B (path 1)",
-      "round": "Promotion/relegation play-off first leg",
+      "time": "20:45",
+      "home": "Bosnia & Herzegovina",
+      "away": "Denmark",
+      "round": "League A/B play-off, first leg",
       "phase": "playoff",
       "tie_code": "AB1",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "Bilino Polje",
+        "city": "Zenica",
+        "latitude": 44.208,
+        "longitude": 17.909
+      }
     },
     {
       "fixture_key": "nl-po-ab1-leg2",
       "date": "2027-03-28",
-      "time": null,
-      "home": "1st/2nd League B (path 1)",
-      "away": "3rd/4th League A (path 1)",
-      "home_slot": "1st/2nd League B (path 1)",
-      "away_slot": "3rd/4th League A (path 1)",
-      "round": "Promotion/relegation play-off second leg",
+      "time": "18:00",
+      "home": "Denmark",
+      "away": "Bosnia & Herzegovina",
+      "round": "League A/B play-off, second leg",
       "phase": "playoff",
       "tie_code": "AB1",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Parken",
+        "city": "Copenhagen",
+        "latitude": 55.703,
+        "longitude": 12.572
+      }
     },
     {
       "fixture_key": "nl-po-ab2-leg1",
-      "date": "2027-03-26",
-      "time": null,
-      "home": "3rd/4th League A (path 2)",
-      "away": "1st/2nd League B (path 2)",
-      "home_slot": "3rd/4th League A (path 2)",
-      "away_slot": "1st/2nd League B (path 2)",
-      "round": "Promotion/relegation play-off first leg",
+      "date": "2027-03-25",
+      "time": "20:45",
+      "home": "Hungary",
+      "away": "Serbia",
+      "round": "League A/B play-off, first leg",
       "phase": "playoff",
       "tie_code": "AB2",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "Puskás Aréna",
+        "city": "Budapest",
+        "latitude": 47.503,
+        "longitude": 19.098
+      }
     },
     {
       "fixture_key": "nl-po-ab2-leg2",
-      "date": "2027-03-29",
-      "time": null,
-      "home": "1st/2nd League B (path 2)",
-      "away": "3rd/4th League A (path 2)",
-      "home_slot": "1st/2nd League B (path 2)",
-      "away_slot": "3rd/4th League A (path 2)",
-      "round": "Promotion/relegation play-off second leg",
+      "date": "2027-03-28",
+      "time": "18:00",
+      "home": "Serbia",
+      "away": "Hungary",
+      "round": "League A/B play-off, second leg",
       "phase": "playoff",
       "tie_code": "AB2",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Rajko Mitić Stadium",
+        "city": "Belgrade",
+        "latitude": 44.783,
+        "longitude": 20.465
+      }
+    },
+    {
+      "fixture_key": "nl-po-ab3-leg1",
+      "date": "2027-03-27",
+      "time": "20:45",
+      "home": "Republic of Ireland",
+      "away": "Croatia",
+      "round": "League A/B play-off, first leg",
+      "phase": "playoff",
+      "tie_code": "AB3",
+      "leg": 1,
+      "venue": {
+        "stadium": "Aviva Stadium",
+        "city": "Dublin",
+        "latitude": 53.335,
+        "longitude": -6.228
+      }
+    },
+    {
+      "fixture_key": "nl-po-ab3-leg2",
+      "date": "2027-03-30",
+      "time": "20:45",
+      "home": "Croatia",
+      "away": "Republic of Ireland",
+      "round": "League A/B play-off, second leg",
+      "phase": "playoff",
+      "tie_code": "AB3",
+      "leg": 2,
+      "venue": {
+        "stadium": "Stadion Poljud",
+        "city": "Split",
+        "latitude": 43.52,
+        "longitude": 16.432
+      }
+    },
+    {
+      "fixture_key": "nl-po-ab4-leg1",
+      "date": "2027-03-27",
+      "time": "20:45",
+      "home": "Slovenia",
+      "away": "Wales",
+      "round": "League A/B play-off, first leg",
+      "phase": "playoff",
+      "tie_code": "AB4",
+      "leg": 1,
+      "venue": {
+        "stadium": "Ljudski vrt",
+        "city": "Maribor",
+        "latitude": 46.563,
+        "longitude": 15.641
+      }
+    },
+    {
+      "fixture_key": "nl-po-ab4-leg2",
+      "date": "2027-03-30",
+      "time": "20:45",
+      "home": "Wales",
+      "away": "Slovenia",
+      "round": "League A/B play-off, second leg",
+      "phase": "playoff",
+      "tie_code": "AB4",
+      "leg": 2,
+      "venue": {
+        "stadium": "Cardiff City Stadium",
+        "city": "Cardiff",
+        "latitude": 51.473,
+        "longitude": -3.203
+      }
     },
     {
       "fixture_key": "nl-po-bc1-leg1",
-      "date": "2027-03-27",
-      "time": null,
-      "home": "3rd/4th League B (path 1)",
-      "away": "1st/2nd League C (path 1)",
-      "home_slot": "3rd/4th League B (path 1)",
-      "away_slot": "1st/2nd League C (path 1)",
-      "round": "Promotion/relegation play-off first leg",
+      "date": "2027-03-25",
+      "time": "18:00",
+      "home": "Cyprus",
+      "away": "North Macedonia",
+      "round": "League B/C play-off, first leg",
       "phase": "playoff",
       "tie_code": "BC1",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "Alphamega Stadium",
+        "city": "Limassol",
+        "latitude": 34.7,
+        "longitude": 32.94
+      }
     },
     {
       "fixture_key": "nl-po-bc1-leg2",
-      "date": "2027-03-30",
-      "time": null,
-      "home": "1st/2nd League C (path 1)",
-      "away": "3rd/4th League B (path 1)",
-      "home_slot": "1st/2nd League C (path 1)",
-      "away_slot": "3rd/4th League B (path 1)",
-      "round": "Promotion/relegation play-off second leg",
+      "date": "2027-03-28",
+      "time": "15:00",
+      "home": "North Macedonia",
+      "away": "Cyprus",
+      "round": "League B/C play-off, second leg",
       "phase": "playoff",
       "tie_code": "BC1",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Toše Proeski Arena",
+        "city": "Skopje",
+        "latitude": 42.006,
+        "longitude": 21.426
+      }
     },
     {
       "fixture_key": "nl-po-bc2-leg1",
-      "date": "2027-03-26",
-      "time": null,
-      "home": "3rd/4th League B (path 2)",
-      "away": "1st/2nd League C (path 2)",
-      "home_slot": "3rd/4th League B (path 2)",
-      "away_slot": "1st/2nd League C (path 2)",
-      "round": "Promotion/relegation play-off first leg",
+      "date": "2027-03-27",
+      "time": "18:00",
+      "home": "Estonia",
+      "away": "Romania",
+      "round": "League B/C play-off, first leg",
       "phase": "playoff",
       "tie_code": "BC2",
       "leg": 1,
-      "placeholder": true
+      "venue": {
+        "stadium": "A. Le Coq Arena",
+        "city": "Tallinn",
+        "latitude": 59.421,
+        "longitude": 24.732
+      }
     },
     {
       "fixture_key": "nl-po-bc2-leg2",
-      "date": "2027-03-29",
-      "time": null,
-      "home": "1st/2nd League C (path 2)",
-      "away": "3rd/4th League B (path 2)",
-      "home_slot": "1st/2nd League C (path 2)",
-      "away_slot": "3rd/4th League B (path 2)",
-      "round": "Promotion/relegation play-off second leg",
+      "date": "2027-03-30",
+      "time": "20:45",
+      "home": "Romania",
+      "away": "Estonia",
+      "round": "League B/C play-off, second leg",
       "phase": "playoff",
       "tie_code": "BC2",
       "leg": 2,
-      "placeholder": true
+      "venue": {
+        "stadium": "Arena Națională",
+        "city": "Bucharest",
+        "latitude": 44.437,
+        "longitude": 26.153
+      }
+    },
+    {
+      "fixture_key": "nl-po-bc3-leg1",
+      "date": "2027-03-27",
+      "time": "15:00",
+      "home": "Faroe Islands",
+      "away": "Georgia",
+      "round": "League B/C play-off, first leg",
+      "phase": "playoff",
+      "tie_code": "BC3",
+      "leg": 1,
+      "venue": {
+        "stadium": "Tórsvøllur",
+        "city": "Tórshavn",
+        "latitude": 62.019,
+        "longitude": -6.78
+      }
+    },
+    {
+      "fixture_key": "nl-po-bc3-leg2",
+      "date": "2027-03-30",
+      "time": "18:00",
+      "home": "Georgia",
+      "away": "Faroe Islands",
+      "round": "League B/C play-off, second leg",
+      "phase": "playoff",
+      "tie_code": "BC3",
+      "leg": 2,
+      "venue": {
+        "stadium": "Batumi Arena",
+        "city": "Batumi",
+        "latitude": 41.64,
+        "longitude": 41.62
+      }
+    },
+    {
+      "fixture_key": "nl-po-bc4-leg1",
+      "date": "2027-03-25",
+      "time": "20:45",
+      "home": "Belarus",
+      "away": "Israel",
+      "round": "League B/C play-off, first leg",
+      "phase": "playoff",
+      "tie_code": "BC4",
+      "leg": 1
+    },
+    {
+      "fixture_key": "nl-po-bc4-leg2",
+      "date": "2027-03-28",
+      "time": "20:45",
+      "home": "Israel",
+      "away": "Belarus",
+      "round": "League B/C play-off, second leg",
+      "phase": "playoff",
+      "tie_code": "BC4",
+      "leg": 2
     },
     {
       "fixture_key": "nl-finals-sf1",
       "date": "2027-06-09",
-      "time": null,
-      "home": "Quarter-final winner 1",
-      "away": "Quarter-final winner 2",
-      "home_slot": "Quarter-final winner 1",
-      "away_slot": "Quarter-final winner 2",
-      "round": "Semi-finals",
+      "time": "21:00",
+      "home": "Norway or England",
+      "away": "Belgium or Germany",
+      "home_slot": "Norway or England",
+      "away_slot": "Belgium or Germany",
+      "round": "Semi-final, 9 or 10 June",
       "phase": "finals",
       "tie_code": "SF1",
       "leg": 1,
@@ -1962,12 +2134,12 @@
     {
       "fixture_key": "nl-finals-sf2",
       "date": "2027-06-10",
-      "time": null,
-      "home": "Quarter-final winner 3",
-      "away": "Quarter-final winner 4",
-      "home_slot": "Quarter-final winner 3",
-      "away_slot": "Quarter-final winner 4",
-      "round": "Semi-finals",
+      "time": "21:00",
+      "home": "Spain or France",
+      "away": "Netherlands or Portugal",
+      "home_slot": "Spain or France",
+      "away_slot": "Netherlands or Portugal",
+      "round": "Semi-final, 9 or 10 June",
       "phase": "finals",
       "tie_code": "SF2",
       "leg": 1,
@@ -1981,7 +2153,7 @@
       "away": "Semi-final loser 2",
       "home_slot": "Semi-final loser 1",
       "away_slot": "Semi-final loser 2",
-      "round": "Third-place play-off",
+      "round": "Third-place match",
       "phase": "finals",
       "tie_code": "3P",
       "leg": 1,
@@ -1990,7 +2162,7 @@
     {
       "fixture_key": "nl-finals-f",
       "date": "2027-06-13",
-      "time": null,
+      "time": "21:00",
       "home": "Semi-final winner 1",
       "away": "Semi-final winner 2",
       "home_slot": "Semi-final winner 1",
@@ -2000,62 +2172,8 @@
       "tie_code": "F",
       "leg": 1,
       "placeholder": true
-    },
-    {
-      "fixture_key": "nl-po-cd1-leg1",
-      "date": "2028-03-23",
-      "time": null,
-      "home": "1st/2nd League D (path 1)",
-      "away": "3rd/4th League C (path 1)",
-      "home_slot": "1st/2nd League D (path 1)",
-      "away_slot": "3rd/4th League C (path 1)",
-      "round": "League C/D play-off first leg",
-      "phase": "playoff",
-      "tie_code": "CD1",
-      "leg": 1,
-      "placeholder": true
-    },
-    {
-      "fixture_key": "nl-po-cd1-leg2",
-      "date": "2028-03-26",
-      "time": null,
-      "home": "3rd/4th League C (path 1)",
-      "away": "1st/2nd League D (path 1)",
-      "home_slot": "3rd/4th League C (path 1)",
-      "away_slot": "1st/2nd League D (path 1)",
-      "round": "League C/D play-off second leg",
-      "phase": "playoff",
-      "tie_code": "CD1",
-      "leg": 2,
-      "placeholder": true
-    },
-    {
-      "fixture_key": "nl-po-cd2-leg1",
-      "date": "2028-03-24",
-      "time": null,
-      "home": "1st/2nd League D (path 2)",
-      "away": "3rd/4th League C (path 2)",
-      "home_slot": "1st/2nd League D (path 2)",
-      "away_slot": "3rd/4th League C (path 2)",
-      "round": "League C/D play-off first leg",
-      "phase": "playoff",
-      "tie_code": "CD2",
-      "leg": 1,
-      "placeholder": true
-    },
-    {
-      "fixture_key": "nl-po-cd2-leg2",
-      "date": "2028-03-27",
-      "time": null,
-      "home": "3rd/4th League C (path 2)",
-      "away": "1st/2nd League D (path 2)",
-      "home_slot": "3rd/4th League C (path 2)",
-      "away_slot": "1st/2nd League D (path 2)",
-      "round": "League C/D play-off second leg",
-      "phase": "playoff",
-      "tie_code": "CD2",
-      "leg": 2,
-      "placeholder": true
     }
-  ]
+  ],
+  "knockout_source": "UEFA fixture list, 20 November 2026. League C/D play-offs were scrapped with the move to three leagues.",
+  "venue_source": "Announced by the national associations or listed on Wikipedia, checked 31 December 2026. Belarus v Israel had no confirmed venue for either leg."
 }

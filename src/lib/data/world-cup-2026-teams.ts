@@ -79,6 +79,7 @@ export function filterToWorldCupTeams(teams: TeamOption[]): TeamOption[] {
 const NATIONAL_TEAM_NAME_ALIASES: Record<string, string> = {
   "bosnia and herzegovina": "bosnia & herzegovina",
   "bosnia-herzegovina": "bosnia & herzegovina",
+  "bosnia\u2013herz": "bosnia & herzegovina",
   "cape verde": "cabo verde",
   "cote d'ivoire": "côte d'ivoire",
   "côte d ivoire": "côte d'ivoire",

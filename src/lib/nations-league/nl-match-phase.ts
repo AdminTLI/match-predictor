@@ -1,4 +1,5 @@
 import { isMatchFinished, type MatchPhase } from "@/lib/world-cup/match-kickoff";
+import { getWcTimezoneLabel } from "@/lib/utils/kickoff-display";
 
 /**
  * UEFA publishes Nations League kickoffs in Central European time (18:00 / 20:45 slots),
@@ -65,6 +66,18 @@ export function nlKickoffUtcIso(input: {
 }): string | null {
   const ms = resolveNlKickoffUtcMs(input);
   return ms != null ? new Date(ms).toISOString() : null;
+}
+
+/** Kickoff label such as "20:45 CET" ("CEST" once summer time starts). Null when no time is published. */
+export function formatNlKickoff(input: {
+  date?: string | null;
+  time?: string | null;
+}): string | null {
+  const clock = parseClock(input.time);
+  const ms = resolveNlKickoffUtcMs(input);
+  if (!clock || ms == null) return null;
+  const hhmm = `${String(clock.hour).padStart(2, "0")}:${String(clock.minute).padStart(2, "0")}`;
+  return `${hhmm} ${getWcTimezoneLabel(new Date(ms))}`;
 }
 
 /**

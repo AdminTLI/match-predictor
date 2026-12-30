@@ -264,6 +264,9 @@ async function main() {
   step(13, totalSteps, "Machine-learning check, hub republish, and plain-language summary");
   run("npx", ["tsx", "scripts/nl-ml-backfill-training-examples.ts"]);
   run("npx", ["tsx", "scripts/nl-ml-train.ts"]);
+  // The steps above retuned the model, so upcoming matches are priced again with the new settings.
+  const repriced = await fillNlLeaguePhasePredictions();
+  console.log(`  Upcoming matches priced with the new settings: ${repriced.refreshed + repriced.predicted}.`);
   const refreshed = await refreshNationsLeagueHubSnapshot({ skipFill: true });
   if (refreshed) {
     console.log(

@@ -317,6 +317,10 @@ function resolveTeamIdByName(
   name: string,
   teamNameById: Map<string, string>
 ): string | null {
+  // Some teams are stored twice under different spellings, so an exact name wins.
+  for (const [id, teamName] of teamNameById) {
+    if (teamName === name) return id;
+  }
   const key = normalizeNationalTeamName(name);
   for (const [id, teamName] of teamNameById) {
     if (normalizeNationalTeamName(teamName) === key) return id;

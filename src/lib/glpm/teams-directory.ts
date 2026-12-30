@@ -1,6 +1,8 @@
+import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/supabase";
-import { loadGlpmHubCatalog } from "@/lib/glpm/hub-catalog";
+import { cacheAgeLimitKey } from "@/lib/cache-age-limit";
+import { requireServiceClient, type Database } from "@/lib/supabase";
+import { loadGlpmHubCatalogCached } from "@/lib/glpm/hub-catalog";
 import { loadGlpmStandingsForCompetition } from "@/lib/glpm/load-standings";
 import { loadGlpmTeamsForSeasonCached } from "@/lib/glpm/load-teams-for-season";
 import { resolveClubLogo } from "@/lib/glpm/club-logo";
@@ -31,11 +33,11 @@ export type TeamsDirectoryPayload = {
   clubs: TeamsDirectoryClub[];
 };
 
-export async function loadTeamsDirectory(
+async function loadTeamsDirectory(
   client: Client,
-  opts: { competitionId?: number | null; q?: string | null }
+  opts: { competitionId: number | null }
 ): Promise<TeamsDirectoryPayload> {
-  const catalog = await loadGlpmHubCatalog(client);
+  const catalog = await loadGlpmHubCatalogCached();
   const competitions = catalog.competitionList
     .filter((row) => DEFAULT_GLPM_LEAGUE_IDS.includes(row.smId))
     .map((row) => ({ smId: row.smId, name: row.name, areaName: row.areaName }));
@@ -98,7 +100,6 @@ export async function loadTeamsDirectory(
     );
   const payloadById = new Map((teamRows ?? []).map((row) => [row.sm_id, row.payload] as const));
 
-  const q = (opts.q ?? "").trim().toLowerCase();
   const clubs: TeamsDirectoryClub[] = teams
     .map((team) => {
       const standing = standingById.get(team.id);
@@ -115,7 +116,6 @@ export async function loadTeamsDirectory(
         form: standing?.form ?? [],
       };
     })
-    .filter((club) => !q || club.name.toLowerCase().includes(q))
     .sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999) || a.name.localeCompare(b.name));
 
   return {
@@ -125,4 +125,41 @@ export async function loadTeamsDirectory(
     seasonName: standings.seasonName ?? seasonName,
     clubs,
   };
+}
+
+/**
+ * Directory for one league, cached across requests. The payload holds no user
+ * data. An empty club list is never cached, so a failed query cannot stick.
+ */
+export async function loadTeamsDirectoryCached(
+  requestedCompetitionId: number | null
+): Promise<TeamsDirectoryPayload> {
+  const competitionId =
+    requestedCompetitionId != null &&
+    DEFAULT_GLPM_LEAGUE_IDS.includes(requestedCompetitionId)
+      ? requestedCompetitionId
+      : null;
+
+  let empty: TeamsDirectoryPayload | null = null;
+  try {
+    return await unstable_cache(
+      async () => {
+        const payload = await loadTeamsDirectory(requireServiceClient(), { competitionId });
+        if (!payload.clubs.length) {
+          empty = payload;
+          throw new Error("Teams directory is empty");
+        }
+        return payload;
+      },
+      [
+        "glpm-teams-directory-v1",
+        String(competitionId ?? "default"),
+        cacheAgeLimitKey(1800),
+      ],
+      { revalidate: 300, tags: ["glpm-hub", "glpm-teams"] }
+    )();
+  } catch (err) {
+    if (empty) return empty;
+    throw err;
+  }
 }
