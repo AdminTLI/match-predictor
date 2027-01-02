@@ -14,6 +14,7 @@ import {
 } from "@/lib/glpm-cx/derived-markets";
 import { fairOddsFromProb } from "@/lib/glpm/hub-prediction-map";
 import { loadGlpmCalibrationConfig } from "@/lib/glpm/glpm-calibration-config";
+import { shotMarketsFromBreakdown } from "@/lib/glpm/evaluate-markets";
 import {
   lookupConfidence,
   valueRowIdToMarketKey,
@@ -150,6 +151,7 @@ export function buildValueBoardCandidates(input: {
   homeLabel: string;
   /** Kept for call-site compatibility; Selection uses Home/Away labels. */
   awayLabel: string;
+  breakdown?: unknown;
 }): Cand[] {
   const overUnderFull: Record<string, { over: number; under: number }> = {};
   for (const [k, v] of Object.entries(input.overUnder)) {
@@ -262,8 +264,62 @@ export function buildValueBoardCandidates(input: {
     );
   }
 
-  // Team totals / shots / SoT are omitted on the weekly board: PropLine Toto +
-  // Pinnacle do not price them for our leagues, so they only create blank rows.
+  for (const line of derived.teamTotals ?? []) {
+    cands.push(
+      {
+        id: `tt-home-over-${line.line}`,
+        market: `Home Over ${line.line}`,
+        family: "Team totals",
+        modelProb: line.homeOver,
+      },
+      {
+        id: `tt-home-under-${line.line}`,
+        market: `Home Under ${line.line}`,
+        family: "Team totals",
+        modelProb: line.homeUnder,
+      },
+      {
+        id: `tt-away-over-${line.line}`,
+        market: `Away Over ${line.line}`,
+        family: "Team totals",
+        modelProb: line.awayOver,
+      },
+      {
+        id: `tt-away-under-${line.line}`,
+        market: `Away Under ${line.line}`,
+        family: "Team totals",
+        modelProb: line.awayUnder,
+      }
+    );
+  }
+
+  const shots = shotMarketsFromBreakdown(input.breakdown);
+  if (shots && shots.totalShots > 0) {
+    for (const line of shots.shotsOverUnder ?? []) {
+      cands.push(
+        {
+          id: `shots-over-${line.line}`,
+          market: `Shots Over ${line.line}`,
+          family: "Shots",
+          modelProb: line.over,
+        },
+        {
+          id: `shots-under-${line.line}`,
+          market: `Shots Under ${line.line}`,
+          family: "Shots",
+          modelProb: line.under,
+        }
+      );
+    }
+    for (const line of shots.sotOver ?? []) {
+      cands.push({
+        id: `sot-over-${line.line}`,
+        market: `SoT Over ${line.line}`,
+        family: "Shots",
+        modelProb: line.over,
+      });
+    }
+  }
 
   return cands.filter((c) => Number.isFinite(c.modelProb) && c.modelProb > 0);
 }
@@ -394,6 +450,7 @@ export async function loadValueBoard(opts?: {
       scoreMatrix: cx.score_matrix as number[][],
       homeLabel: homeTeam,
       awayLabel: awayTeam,
+      breakdown: cx.breakdown,
     });
 
     const rawBookBySel = latestOdds.get(match.sm_id) ?? {};

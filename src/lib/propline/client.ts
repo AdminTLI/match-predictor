@@ -70,8 +70,8 @@ function normalizeEvents(
 }
 
 /**
- * Bulk Toto + Pinnacle odds for every upcoming event in a sport (1 request).
- * Toto covers core markets; Pinnacle fills Asian / European handicap.
+ * Bulk fill-book odds for every upcoming event in a sport (1 request).
+ * Toto stays preferred; later books fill missing Value Opportunities rows.
  */
 export async function fetchProplineBoardLeagueOdds(
   sportKey: string

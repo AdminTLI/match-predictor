@@ -67,6 +67,14 @@ This register is an internal working document. It is not a public page.
 - Basis: legitimate interest.
 - Recipients: Google.
 
+## 9. Website analytics
+
+- Data: pages viewed, device and browser details, approximate location, and Google Analytics cookies, only after the visitor accepts analytics cookies.
+- Purpose: understand which public and product pages are used.
+- Basis: consent. Visitors can refuse or later change the choice on the Cookie notice.
+- Retention: Google Analytics property retention setting.
+- Recipients: Google.
+
 ## Transfers
 
 Vercel, GitHub, Stripe, Resend, Google, and possibly Supabase may process data outside the EEA. Use the EU-US Data Privacy Framework where the vendor is certified, otherwise Standard Contractual Clauses, plus a signed DPA.

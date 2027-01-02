@@ -20,7 +20,7 @@ export function OddsAutoFillBanner({ state }: { state: OddsAutoFillState }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-foreground/90">
           {status === "loading"
-            ? "Pulling Toto / Pinnacle (PropLine)…"
+            ? "Pulling PropLine book odds…"
             : status === "ready"
               ? `Auto-filled from ${
                   Object.values(result?.sourceByRowId ?? {}).includes("toto")
@@ -35,7 +35,7 @@ export function OddsAutoFillBanner({ state }: { state: OddsAutoFillState }) {
                 }${result?.fromCache ? " (cached)" : ""}.`
               : status === "empty"
                 ? (error ??
-                  "No Toto / Pinnacle prices matched this fixture yet. Upload HTML as a fallback.")
+                  "No PropLine prices matched this fixture yet. Upload HTML as a fallback.")
                 : (error ?? "Could not load odds.")}
         </p>
         <button

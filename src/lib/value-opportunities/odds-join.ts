@@ -6,10 +6,9 @@
 
 import { findMatchingEvent } from "@/lib/odds-api/match-teams";
 import {
-  PROPLINE_BOOK_PINNACLE,
   PROPLINE_BOOK_TOTO,
+  PROPLINE_FILL_BOOKS,
 } from "@/lib/propline/config";
-import { isHandicapBoardRowId } from "@/lib/propline/map-toto-to-vo";
 import { valueRowIdToMarketKey } from "@/lib/value-opportunities/confidence-layer";
 
 export type OddsSnapshotRow = {
@@ -83,27 +82,30 @@ function isOddsPortalBook(book: string, source?: string | null): boolean {
   );
 }
 
-/** Prefer Toto; allow Pinnacle only for handicap board selections. OddsPortal fills gaps. */
+/** Prefer Toto and other PropLine fill books. OddsPortal fills remaining gaps. */
 export function isPreferredBookForSelection(
-  selection: string,
+  _selection: string,
   book: string,
   source?: string | null
 ): boolean {
   const b = book.toLowerCase();
-  if (b === PROPLINE_BOOK_TOTO || b === "unibet_nl" || b === "upload") {
+  if (
+    b === PROPLINE_BOOK_TOTO ||
+    b === "unibet_nl" ||
+    b === "upload" ||
+    (PROPLINE_FILL_BOOKS as readonly string[]).includes(b)
+  ) {
     return true;
-  }
-  if (b === PROPLINE_BOOK_PINNACLE) {
-    return isHandicapBoardRowId(selection);
   }
   return isOddsPortalBook(book, source);
 }
 
-function bookRank(selection: string, book: string, source?: string | null): number {
+function bookRank(_selection: string, book: string, source?: string | null): number {
   const b = book.toLowerCase();
-  if (b === PROPLINE_BOOK_TOTO) return 4;
-  if (b === "unibet_nl" || b === "upload") return 3;
-  if (b === PROPLINE_BOOK_PINNACLE && isHandicapBoardRowId(selection)) return 2;
+  if (b === PROPLINE_BOOK_TOTO) return 40;
+  if (b === "unibet_nl" || b === "upload") return 30;
+  const fillIndex = (PROPLINE_FILL_BOOKS as readonly string[]).indexOf(b);
+  if (fillIndex >= 0) return 20 - fillIndex;
   if (isOddsPortalBook(book, source)) return 1;
   return 0;
 }

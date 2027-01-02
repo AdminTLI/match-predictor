@@ -20,7 +20,7 @@ export function normalizeTeamName(name: string): string {
       )
     .replace(/real sociedad/g, "sociedad")
     .replace(/real betis|betis balompie/g, "betis")
-    .replace(/rayo vallecano/g, "rayo")
+    .replace(/rayo vallecano|\bvallecano\b/g, "rayo")
     .replace(/celta de vigo|celta vigo/g, "celta")
     .replace(/wolverhampton wanderers|\bwolves\b/g, "wolves")
     .replace(/queens park rangers|\bqpr\b/g, "qpr")

@@ -38,7 +38,7 @@ describe("odds join OddsPortal fallback", () => {
     expect(isPreferredBookForSelection("1x2-home", "oddsportal_eu_median", "oddsportal")).toBe(
       true
     );
-    expect(isPreferredBookForSelection("1x2-home", "pinnacle")).toBe(false);
+    expect(isPreferredBookForSelection("1x2-home", "pinnacle")).toBe(true);
   });
 
   it("prefers Toto over OddsPortal when both exist", () => {

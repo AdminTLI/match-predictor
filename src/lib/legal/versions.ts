@@ -1,8 +1,8 @@
 /** Bump a version when that document changes in a material way. */
 export const TERMS_VERSION = "2026-12-29";
-export const PRIVACY_VERSION = "2026-12-29";
+export const PRIVACY_VERSION = "2027-01-02";
 export const DISCLAIMER_VERSION = "2026-12-23";
-export const COOKIES_VERSION = "2026-12-23";
+export const COOKIES_VERSION = "2027-01-02";
 
 export const LEGAL_DOCUMENT_VERSIONS = {
   terms: TERMS_VERSION,

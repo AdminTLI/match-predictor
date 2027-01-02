@@ -237,6 +237,11 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
           "Contract and legitimate interest",
         ],
         [
+          "Optional Google Analytics cookies and page-use data",
+          "See which pages are used so we can improve the Service",
+          "Consent, which you can refuse or withdraw on the Cookie notice",
+        ],
+        [
           "API usage logs and hashed network signals",
           "Rate-limit abuse, investigate extraction, and protect compiled datasets",
           "Legitimate interest in security and database-right protection",
@@ -266,6 +271,7 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         "Stripe: payment processing, invoices, and the customer billing portal.",
         "Resend: transactional email such as account-completion links, welcome messages, receipts, and support mail at support@beyondxg.com.",
         "Google Search Console: search-performance reporting for the public marketing site. It does not receive your account password.",
+        "Google Analytics: optional website analytics after you accept analytics cookies. Google receives page, device, and approximate location data. Advertising cookies stay off.",
         "Football, odds, and weather providers listed on the Sources page. They supply match data. We do not send them your password.",
       ],
     },
@@ -291,12 +297,13 @@ export const PRIVACY_DOCUMENT: LegalDocument = {
         "Cancellation reasons, optional notes, and refund requests: kept for up to 3 years, or longer where needed for a billing dispute.",
         "Pending email-change links: kept until the link is used or expires, then deleted.",
         "Session records and security or API usage logs: kept only as long as needed for abuse prevention, device-limit enforcement, and incident handling, then deleted or anonymised.",
+        "Google Analytics data, if you accept analytics cookies: kept according to the Analytics property retention setting.",
       ],
     },
     { type: "h2", text: "6. Cookies and similar storage" },
     {
       type: "p",
-      text: "We use a strictly necessary httpOnly session cookie (mp_session) to keep signed-in users signed in. Theme preference is stored in localStorage on your device. We do not load marketing cookies, advertising pixels, or analytics scripts. See the Cookie notice for details.",
+      text: "We use a strictly necessary httpOnly session cookie (mp_session) to keep signed-in users signed in. Theme preference is stored in localStorage on your device. Optional Google Analytics cookies are set only if you accept analytics. Advertising cookies stay off. See the Cookie notice for details.",
     },
     { type: "h2", text: "7. Automated processing and AI-assisted text" },
     {
@@ -379,12 +386,12 @@ export const COOKIES_DOCUMENT: LegalDocument = {
   slug: "cookies",
   title: "Cookie notice",
   version: COOKIES_VERSION,
-  updatedLabel: `Version ${COOKIES_VERSION}. Strictly necessary storage only.`,
+  updatedLabel: `Version ${COOKIES_VERSION}. Necessary storage, plus optional analytics after consent.`,
   downloadName: `beyondxg-cookies-${COOKIES_VERSION}.html`,
   blocks: [
     {
       type: "p",
-      text: `${LEGAL_ENTITY_NAME} (${identity}) uses only storage that is needed to provide the Service you ask for. We do not use marketing cookies, advertising pixels, or analytics scripts. Because we do not place non-essential cookies, we do not show a marketing consent banner.`,
+      text: `${LEGAL_ENTITY_NAME} (${identity}) uses storage that is needed to provide the Service you ask for, plus optional Google Analytics cookies if you accept them. We do not use advertising pixels. A cookie banner asks for analytics consent on first visit.`,
     },
     { type: "h2", text: "1. Strictly necessary session cookie" },
     {
@@ -397,27 +404,39 @@ export const COOKIES_DOCUMENT: LegalDocument = {
         "Legal basis: necessary to provide the requested signed-in Service",
       ],
     },
-    { type: "h2", text: "2. Theme preference" },
+    { type: "h2", text: "2. Theme and cookie-choice storage" },
     {
       type: "p",
-      text: "The site stores your light or dark theme choice in localStorage on your device (beyondxg-theme and legacy keys). This stays on your device and is not used for advertising or cross-site tracking.",
+      text: "The site stores your light or dark theme choice in localStorage on your device (beyondxg-theme and legacy keys). Your analytics choice is stored as beyondxg-analytics-consent. These stay on your device and are not used for advertising.",
     },
-    { type: "h2", text: "3. What we do not use" },
+    { type: "h2", text: "3. Optional Google Analytics cookies" },
     {
       type: "ul",
       items: [
-        "No Google Analytics or other marketing analytics scripts",
+        "The Google tag loads on every page. Analytics cookies are set only after you choose Accept analytics",
+        "Typical cookies: _ga and _ga_ followed by the Analytics measurement ID",
+        "Purpose: measure page use on BeyondxG",
+        "Google tag ID: GTM-5WZZ6VCN",
+        "Advertising cookies stay denied",
+        "Legal basis: consent",
+        "Change your choice with Change cookie settings on this page",
+      ],
+    },
+    { type: "h2", text: "4. What we do not use" },
+    {
+      type: "ul",
+      items: [
         "No Vercel Analytics script on the live site",
         "No advertising or social pixels",
         "No third-party marketing cookies",
       ],
     },
-    { type: "h2", text: "4. Payment pages" },
+    { type: "h2", text: "5. Payment pages" },
     {
       type: "p",
       text: "If you start checkout, Stripe may set cookies on Stripe-hosted pages under Stripe's own terms. Those pages are not part of our marketing site.",
     },
-    { type: "h2", text: "5. Contact" },
+    { type: "h2", text: "6. Contact" },
     {
       type: "p",
       text: `Questions: ${LEGAL_CONTACT_EMAIL}. See also the Privacy policy.`,

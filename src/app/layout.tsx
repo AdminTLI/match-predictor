@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
+import { GoogleTagScripts } from "@/components/analytics/GoogleTagScripts";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Nav } from "@/components/Nav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -119,6 +121,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
+        <GoogleTagScripts />
         <JsonLd data={[organizationJsonLd(), softwareApplicationJsonLd(), websiteJsonLd()]} />
         <ThemeProvider>
           <PortfolioProvider>
@@ -135,6 +138,7 @@ export default function RootLayout({
             <BetSlipCart />
             <PlanSelectionGate />
             <TrialStartedNotice />
+            <CookieConsentBanner />
           </PortfolioProvider>
         </ThemeProvider>
       </body>

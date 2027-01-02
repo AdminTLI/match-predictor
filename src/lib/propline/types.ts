@@ -16,6 +16,8 @@ export type PropLineMarket = {
   key: string;
   last_update?: string;
   description?: string;
+  /** Canonical team name on team-total markets; null/absent on match totals. */
+  team?: string | null;
   outcomes: PropLineOutcome[];
 };
 

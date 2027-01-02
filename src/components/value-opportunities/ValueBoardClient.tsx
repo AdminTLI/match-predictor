@@ -737,7 +737,7 @@ export function ValueBoardClient({
       ) : null}
 
       <p className="type-meta text-muted">
-        Market odds come from Toto and Pinnacle via PropLine.
+        Market odds come from Toto first, then other PropLine books for missing markets.
         {payload.oddsUpdatedAt
           ? ` Last updated ${new Date(payload.oddsUpdatedAt).toLocaleString()}.`
           : payload.generatedAt

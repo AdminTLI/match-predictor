@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   findMatchingEvent,
+  normalizeTeamName,
   oddsCommenceAlignsWithKickoff,
 } from "@/lib/odds-api/match-teams";
+
+describe("normalizeTeamName aliases", () => {
+  it("maps bare Vallecano onto Rayo", () => {
+    expect(normalizeTeamName("Rayo Vallecano")).toBe("rayo");
+    expect(normalizeTeamName("Vallecano")).toBe("rayo");
+  });
+});
 
 describe("findMatchingEvent kickoff guard", () => {
   const events = [

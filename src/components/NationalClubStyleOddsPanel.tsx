@@ -191,23 +191,6 @@ export function NationalClubStyleOddsPanel({
       });
     }
 
-    if (derived?.goalRanges) {
-      for (const [scope, label] of [
-        ["match", "Match total"],
-        ["home", homeLabel],
-        ["away", awayLabel],
-      ] as const) {
-        const buckets = derived.goalRanges[scope] ?? [];
-        if (!buckets.length) continue;
-        out.push({
-          title: `Goal range - ${label}`,
-          rows: buckets.map((b) =>
-            makeRow(`range-${scope}-${b.label}`, `${label} ${b.label}`, b.probability)
-          ),
-        });
-      }
-    }
-
     if (derived?.europeanHandicap?.length) {
       const ehRows: ValueRow[] = [];
       for (const line of derived.europeanHandicap) {

@@ -1,5 +1,5 @@
 /**
- * Resolve Toto (primary) + Pinnacle handicap (secondary) odds for one fixture.
+ * Resolve PropLine fill-book odds for one fixture. Toto stays preferred.
  * Uses the same PropLine board cache as the /value warm cron. Snapshot writes
  * stay on the warm cron (and HTML upload) so /value OVR does not jump when
  * someone opens /predict between cron slots.
@@ -22,11 +22,7 @@ import {
   PROPLINE_DAILY_LIMIT,
   proplineSportForLeagueSmId,
 } from "@/lib/propline/config";
-import {
-  isPinnacleBoardFillRowId,
-  mapPropLineEventToPinnacleBoardRows,
-  mapPropLineEventToTotoVoRows,
-} from "@/lib/propline/map-toto-to-vo";
+import { mergePropLineEventBoardRows } from "@/lib/propline/map-toto-to-vo";
 import type { PropLineEvent } from "@/lib/propline/types";
 
 type CachedLeagueOdds = {
@@ -58,13 +54,13 @@ function emptyResult(
   };
 }
 
-/** Shared board cache key with warm cron - one league slate, both books. */
+/** Shared board cache key with warm cron - one league slate, fill books. */
 export function proplineBoardCacheKey(sportKey: string): string {
-  return `propline:board:toto-pinnacle:${sportKey}:v2`;
+  return `propline:board:fill-books:${sportKey}:v3`;
 }
 
 /**
- * Load Toto + Pinnacle board odds for a sport (api_cache + soft daily limit).
+ * Load fill-book board odds for a sport (api_cache + soft daily limit).
  */
 export async function loadProplineLeagueBoardOdds(
   sportKey: string,
@@ -100,8 +96,7 @@ export async function loadProplineLeagueBoardOdds(
 }
 
 /**
- * Merge Toto core markets with Pinnacle gap-fill into MatchOddsResult.
- * When Toto is empty, Pinnacle supplies the full core board map.
+ * Merge fill books into MatchOddsResult. Toto wins overlapping selections.
  */
 export function matchOddsResultFromProplineEvent(input: {
   event: PropLineEvent;
@@ -112,47 +107,23 @@ export function matchOddsResultFromProplineEvent(input: {
   requestsUsed: number | null;
   fetchedAt: string | null;
 }): MatchOddsResult {
-  const totoRows = mapPropLineEventToTotoVoRows(input.event);
-  const pinRows = mapPropLineEventToPinnacleBoardRows(
-    input.event,
-    totoRows.length
-  );
+  const boardRows = mergePropLineEventBoardRows(input.event);
 
   const rows: SelectedBookOdds[] = [];
   const bookByRowId: Record<string, string> = {};
   const sourceByRowId: Record<string, OddsBookSource> = {};
-  const seen = new Set<string>();
 
-  for (const row of totoRows) {
-    if (!Number.isFinite(row.price) || row.price <= 1) continue;
-    seen.add(row.rowId);
+  for (const row of boardRows) {
     rows.push({
       rowId: row.rowId,
       price: row.price,
-      source: "toto",
+      source: row.book,
       unibetPreferred: false,
-      pinnaclePrice: null,
-      unibetPrice: null,
+      pinnaclePrice: row.book === "pinnacle" ? row.price : null,
+      unibetPrice: row.book === "unibet" ? row.price : null,
     });
     bookByRowId[row.rowId] = row.price.toFixed(2);
-    sourceByRowId[row.rowId] = "toto";
-  }
-
-  for (const row of pinRows) {
-    if (!isPinnacleBoardFillRowId(row.rowId, totoRows.length)) continue;
-    if (seen.has(row.rowId)) continue;
-    if (!Number.isFinite(row.price) || row.price <= 1) continue;
-    seen.add(row.rowId);
-    rows.push({
-      rowId: row.rowId,
-      price: row.price,
-      source: "pinnacle",
-      unibetPreferred: false,
-      pinnaclePrice: row.price,
-      unibetPrice: null,
-    });
-    bookByRowId[row.rowId] = row.price.toFixed(2);
-    sourceByRowId[row.rowId] = "pinnacle";
+    sourceByRowId[row.rowId] = row.book;
   }
 
   if (!rows.length) {
@@ -169,7 +140,7 @@ export function matchOddsResultFromProplineEvent(input: {
       requestsUsed: input.requestsUsed,
       fetchedAt: input.fetchedAt,
       message:
-        "Matched the fixture but Toto / Pinnacle returned no usable prices yet.",
+        "Matched the fixture but PropLine books returned no usable prices yet.",
     });
   }
 
@@ -247,14 +218,14 @@ export async function getMatchProplineOdds(
   if (leagueSmId == null) {
     return emptyResult({
       message:
-        "leagueSmId is required to load Toto / Pinnacle odds for this fixture.",
+        "leagueSmId is required to load PropLine odds for this fixture.",
     });
   }
 
   const sportKey = proplineSportForLeagueSmId(leagueSmId);
   if (!sportKey) {
     return emptyResult({
-      message: "This league is not covered by the PropLine Toto / Pinnacle board.",
+      message: "This league is not covered by the PropLine board.",
     });
   }
 

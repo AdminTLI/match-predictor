@@ -28,7 +28,7 @@ export type OddsAutoFillState = {
 };
 
 /**
- * Prefer persisted Toto + Pinnacle PropLine snapshots (when matchSmId is known),
+ * Prefer persisted PropLine snapshots (when matchSmId is known),
  * else fetch the same league board as /value (cached + archived to DB).
  * HTML upload remains the manual fallback when PropLine has no prices.
  * Dedupes by league + teams so React Strict Mode double-mounts do not double-spend credits
@@ -97,7 +97,7 @@ export function useOddsAutoFill({
           setStatus("empty");
           setError(
             body.message ??
-              "No Toto / Pinnacle prices yet - upload a book HTML page or wait for the next PropLine warm."
+              "No PropLine prices yet - upload a book HTML page or wait for the next PropLine warm."
           );
         }
       } catch (err) {

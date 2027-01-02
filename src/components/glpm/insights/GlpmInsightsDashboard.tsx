@@ -424,19 +424,6 @@ function ValueOpportunitiesPanel({
       ouRows.push(makeRow(`ou-under-${line}`, `Under ${line}`, ou?.under ?? 0));
     }
 
-    const rangeSections: ValueSection[] = (
-      [
-        ["match", "Match total"],
-        ["home", homeLabel],
-        ["away", awayLabel],
-      ] as const
-    ).map(([scope, label]) => ({
-      title: `Goal range - ${label}`,
-      rows: (activeDerived.goalRanges?.[scope] ?? []).map((b) =>
-        makeRow(`range-${scope}-${b.label}`, `${label} ${b.label}`, b.probability)
-      ),
-    }));
-
     const ehRows: ValueRow[] = [];
     for (const line of activeDerived.europeanHandicap ?? []) {
       const labels = totoEuropeanHandicapLabels(line.line, homeLabel, awayLabel);
@@ -508,7 +495,6 @@ function ValueOpportunitiesPanel({
             },
           ]
         : []),
-      ...rangeSections,
       { title: "European handicap", rows: ehRows },
       { title: "Asian handicap", rows: ahRows },
       { title: "Team totals", rows: ttRows },

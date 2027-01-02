@@ -1,7 +1,12 @@
 /** Bookmaker keys we request from The Odds API (EU). */
 export type OddsBookmakerKey = "pinnacle" | "unibet_nl" | "unibet";
 
-export type OddsBookSource = "pinnacle" | "unibet" | "toto" | "upload";
+export type OddsBookSource =
+  | "pinnacle"
+  | "unibet"
+  | "toto"
+  | "upload"
+  | (string & {});
 
 export type OddsApiOutcome = {
   name: string;

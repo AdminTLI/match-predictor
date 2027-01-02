@@ -7,6 +7,7 @@ import {
   PROPLINE_AH_LINES,
   PROPLINE_BOOK_PINNACLE,
   PROPLINE_BOOK_TOTO,
+  PROPLINE_FILL_BOOKS,
   PROPLINE_OU_LINES,
   PROPLINE_TT_LINES,
 } from "@/lib/propline/config";
@@ -29,14 +30,12 @@ function findBook(
   key: string
 ): PropLineBookmaker | null {
   const books = event.bookmakers ?? [];
-  const exact = books.find((b) => b.key === key);
-  if (exact) return exact;
-  const re = new RegExp(key, "i");
-  return books.find((b) => re.test(b.key) || re.test(b.title)) ?? null;
-}
-
-function totoBook(event: PropLineEvent): PropLineBookmaker | null {
-  return findBook(event, PROPLINE_BOOK_TOTO);
+  const needle = key.toLowerCase();
+  return (
+    books.find((b) => b.key.toLowerCase() === needle) ??
+    books.find((b) => (b.title ?? "").toLowerCase() === needle) ??
+    null
+  );
 }
 
 function pinnacleBook(event: PropLineEvent): PropLineBookmaker | null {
@@ -63,6 +62,23 @@ function push(
 
 function norm(s: string): string {
   return s.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/** Club tokens used when a book shortens "FC Den Bosch" to "Den Bosch". */
+function clubNorm(s: string): string {
+  return norm(s)
+    .replace(/\b(fc|afc|cf|sc|sv|ac|as|ss|us|calcio|club|de|the)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function mentionsTeam(outcomeName: string, teamName: string): boolean {
+  const outcome = clubNorm(outcomeName);
+  const team = clubNorm(teamName);
+  if (!outcome || !team) return false;
+  if (outcome.includes(team) || team.includes(outcome)) return true;
+  const tokens = team.split(" ").filter((t) => t.length >= 4);
+  return tokens.some((t) => outcome.includes(t));
 }
 
 function isDrawName(name: string): boolean {
@@ -129,13 +145,11 @@ function mapDoubleChance(
   out: TotoSelectedOdds[],
   seen: Set<string>
 ) {
-  const h = norm(home);
-  const a = norm(away);
   for (const market of markets) {
     for (const o of market.outcomes ?? []) {
       const n = norm(o.name);
-      const hasHome = n.includes(h);
-      const hasAway = n.includes(a);
+      const hasHome = mentionsTeam(o.name, home);
+      const hasAway = mentionsTeam(o.name, away);
       const hasDraw = n.includes("draw");
       // Toto: "Home/Draw", "Away/Draw", "Home/Away"
       // Pinnacle: "Draw Or Home", "Draw Or Away", "Home Or Away"
@@ -228,7 +242,9 @@ function mapTotals(
 
   for (const market of markets) {
     // Game totals only (team totals have team set).
-    const isTeam = Boolean(market.outcomes?.some((o) => o.team));
+    const isTeam =
+      Boolean(market.team) ||
+      Boolean(market.outcomes?.some((o) => o.team));
     if (isTeam) continue;
 
     for (const line of PROPLINE_OU_LINES) {
@@ -302,12 +318,12 @@ function mapTeamTotals(
     for (const line of PROPLINE_TT_LINES) {
       for (const o of market.outcomes ?? []) {
         if (!pointsClose(o.point, line)) continue;
-        const team = (o.team ?? "").trim();
+        const team = (market.team ?? o.team ?? "").trim();
         if (!team) continue;
         const side =
-          team === home || norm(team) === norm(home)
+          team === home || mentionsTeam(team, home)
             ? "home"
-            : team === away || norm(team) === norm(away)
+            : team === away || mentionsTeam(team, away)
               ? "away"
               : null;
         if (!side) continue;
@@ -394,12 +410,13 @@ function mapShotsOu(
 }
 
 /**
- * Extract Toto decimal prices mapped to VO row ids from one PropLine event.
+ * Extract one book's decimal prices mapped to VO row ids from a PropLine event.
  */
-export function mapPropLineEventToTotoVoRows(
-  event: PropLineEvent
+export function mapPropLineBookToVoRows(
+  event: PropLineEvent,
+  bookKey: string
 ): TotoSelectedOdds[] {
-  const book = totoBook(event);
+  const book = findBook(event, bookKey);
   if (!book) return [];
 
   const home = event.home_team;
@@ -423,6 +440,37 @@ export function mapPropLineEventToTotoVoRows(
   mapShotsOu(marketsByKey(book, "total_shots"), "shots", out, seen);
   mapShotsOu(marketsByKey(book, "total_shots_on_target"), "sot", out, seen);
 
+  return out;
+}
+
+/**
+ * Extract Toto decimal prices mapped to VO row ids from one PropLine event.
+ */
+export function mapPropLineEventToTotoVoRows(
+  event: PropLineEvent
+): TotoSelectedOdds[] {
+  return mapPropLineBookToVoRows(event, PROPLINE_BOOK_TOTO);
+}
+
+export type PropLineBoardPrice = TotoSelectedOdds & { book: string };
+
+/**
+ * Merge fill books onto one board: Toto first, then later books only for
+ * selections still missing.
+ */
+export function mergePropLineEventBoardRows(
+  event: PropLineEvent
+): PropLineBoardPrice[] {
+  const out: PropLineBoardPrice[] = [];
+  const seen = new Set<string>();
+  for (const bookKey of PROPLINE_FILL_BOOKS) {
+    for (const row of mapPropLineBookToVoRows(event, bookKey)) {
+      if (seen.has(row.rowId)) continue;
+      if (!Number.isFinite(row.price) || row.price <= 1) continue;
+      seen.add(row.rowId);
+      out.push({ ...row, book: bookKey });
+    }
+  }
   return out;
 }
 
@@ -462,28 +510,7 @@ export function mapPropLineEventToPinnacleHandicapRows(
 export function mapPropLineEventToPinnacleCoreRows(
   event: PropLineEvent
 ): TotoSelectedOdds[] {
-  const book = pinnacleBook(event);
-  if (!book) return [];
-
-  const home = event.home_team;
-  const away = event.away_team;
-  const out: TotoSelectedOdds[] = [];
-  const seen = new Set<string>();
-
-  mapH2h(marketsByKey(book, "h2h"), home, away, out, seen);
-  mapBtts(marketsByKey(book, "both_teams_to_score"), out, seen);
-  mapDoubleChance(marketsByKey(book, "double_chance"), home, away, out, seen);
-  mapTotals(marketsByKey(book, "totals"), out, seen);
-  mapSpreads(marketsByKey(book, "spreads"), home, away, out, seen);
-  mapEuropeanHandicap(
-    marketsByKey(book, "european_handicap"),
-    home,
-    away,
-    out,
-    seen
-  );
-
-  return out;
+  return mapPropLineBookToVoRows(event, PROPLINE_BOOK_PINNACLE);
 }
 
 /** Prefer handicap-only Pinnacle fill when Toto exists; else full core map. */
@@ -518,11 +545,21 @@ export function isHandicapBoardRowId(rowId: string): boolean {
   );
 }
 
-/** Whether a stored Pinnacle selection may appear on the board beside Toto. */
+/** Whether a stored non-Toto selection may fill a missing board row. */
 export function isPinnacleBoardFillRowId(
   rowId: string,
   totoSelectionCount: number
 ): boolean {
   if (totoSelectionCount <= 0) return true;
-  return isHandicapBoardRowId(rowId);
+  return Boolean(rowId);
+}
+
+/** Rows that may be restored from an older warm when a later wave omitted them. */
+export function isStickyBoardRowId(rowId: string): boolean {
+  return (
+    isHandicapBoardRowId(rowId) ||
+    rowId.startsWith("tt-") ||
+    rowId.startsWith("shots-") ||
+    rowId.startsWith("sot-")
+  );
 }

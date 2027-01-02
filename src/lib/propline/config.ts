@@ -5,8 +5,8 @@ export const PROPLINE_HOST = "https://api.prop-line.com";
 
 /**
  * Soft daily request budget under PropLine free tier (1,000/day).
- * Cron uses 5 slots × 7 leagues = 35 calls/day (Toto + Pinnacle in one
- * request per league); headroom for retries. Ekstraklasa uses HTML upload.
+ * Cron uses 5 slots × 7 leagues = 35 calls/day (one request per league
+ * covering the fill-book set); headroom for retries. Ekstraklasa uses HTML upload.
  */
 export const PROPLINE_DAILY_LIMIT = 80;
 
@@ -24,24 +24,42 @@ export const PROPLINE_LOOKAHEAD_HOURS = 7 * 24;
 
 export const PROPLINE_BOOK_TOTO = "toto" as const;
 export const PROPLINE_BOOK_PINNACLE = "pinnacle" as const;
+export const PROPLINE_BOOK_UNIBET = "unibet" as const;
 
 /** @deprecated Prefer PROPLINE_BOOK_TOTO. */
 export const PROPLINE_BOOKMAKER = PROPLINE_BOOK_TOTO;
 
 /**
- * One bulk call per league: Toto core markets + Pinnacle AH/EH (/ DC) fill.
- * When Toto is absent (Eerste Divisie), Pinnacle core markets fill too; totals
- * mapping de-dupes PropLine's multiple same-line markets.
+ * Books requested in one bulk call per league, in fill priority order.
+ * Toto stays preferred; later books fill missing Value Opportunities rows
+ * (team totals, extra O/U lines, BTTS, handicaps, shots).
  * Still a single PropLine credit per league.
  */
-export const PROPLINE_BOOKMAKERS = [
+export const PROPLINE_FILL_BOOKS = [
   PROPLINE_BOOK_TOTO,
   PROPLINE_BOOK_PINNACLE,
-].join(",");
+  PROPLINE_BOOK_UNIBET,
+  "hardrock",
+  "snai",
+  "eplay24",
+  "betpoint",
+  "winmasters",
+  "veikkaus",
+  "sts",
+  "yajuego",
+  "easybet",
+  "tenbet_za",
+  "sportium",
+  "admiralbet_de",
+  "supersport",
+] as const;
+
+export const PROPLINE_BOOKMAKERS = PROPLINE_FILL_BOOKS.join(",");
 
 /**
  * Markets requested in one bulk call per league.
- * Toto usually returns h2h/totals/BTTS/DC; Pinnacle supplies spreads + EH.
+ * totals includes match O/U and team totals; shots markets fill /predict rows
+ * when a listed book prices them.
  */
 export const PROPLINE_TOTO_MARKETS = [
   "h2h",
@@ -52,8 +70,6 @@ export const PROPLINE_TOTO_MARKETS = [
   "european_handicap",
   "total_shots",
   "total_shots_on_target",
-  "team_shots",
-  "team_shots_on_target",
 ].join(",");
 
 /** Alias kept for callers that already import the markets constant. */

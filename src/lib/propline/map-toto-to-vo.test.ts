@@ -3,6 +3,7 @@ import {
   mapPropLineEventToPinnacleCoreRows,
   mapPropLineEventToPinnacleHandicapRows,
   mapPropLineEventToTotoVoRows,
+  mergePropLineEventBoardRows,
 } from "@/lib/propline/map-toto-to-vo";
 import type { PropLineEvent } from "@/lib/propline/types";
 
@@ -156,6 +157,153 @@ describe("mapPropLineEventToTotoVoRows", () => {
       ],
     };
     expect(mapPropLineEventToTotoVoRows(junk)).toEqual([]);
+  });
+
+  it("maps team totals from market.team", () => {
+    const event: PropLineEvent = {
+      id: "evt-tt",
+      sport_key: "soccer_epl",
+      commence_time: "2026-12-06T15:00:00Z",
+      home_team: "Arsenal",
+      away_team: "Chelsea",
+      bookmakers: [
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "totals",
+              team: "Arsenal",
+              outcomes: [
+                { name: "Over", price_decimal: 1.45, price: -222, point: 1.5 },
+                { name: "Under", price_decimal: 2.7, price: 170, point: 1.5 },
+              ],
+            },
+            {
+              key: "totals",
+              team: "Chelsea",
+              outcomes: [
+                { name: "Over", price_decimal: 2.1, price: 110, point: 0.5 },
+                { name: "Under", price_decimal: 1.72, price: -139, point: 0.5 },
+              ],
+            },
+            {
+              key: "totals",
+              outcomes: [
+                { name: "Over", price_decimal: 1.91, price: -110, point: 2.5 },
+                { name: "Under", price_decimal: 1.91, price: -110, point: 2.5 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const byId = Object.fromEntries(
+      mapPropLineEventToPinnacleCoreRows(event).map((r) => [r.rowId, r.price])
+    );
+    expect(byId["tt-home-over-1.5"]).toBe(1.45);
+    expect(byId["tt-home-under-1.5"]).toBe(2.7);
+    expect(byId["tt-away-over-0.5"]).toBe(2.1);
+    expect(byId["ou-over-2.5"]).toBe(1.91);
+    expect(byId["ou-over-1.5"]).toBeUndefined();
+  });
+
+  it("maps short double-chance labels such as Draw Or Den Bosch", () => {
+    const event: PropLineEvent = {
+      id: "evt-dc",
+      sport_key: "soccer_netherlands_eerste_divisie",
+      commence_time: "2026-12-07T19:00:00Z",
+      home_team: "FC Den Bosch",
+      away_team: "Vitesse Arnhem",
+      bookmakers: [
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "double_chance",
+              outcomes: [
+                { name: "Draw Or Den Bosch", price_decimal: 1.4, price: -250 },
+                {
+                  name: "Den Bosch Or Vitesse",
+                  price_decimal: 1.28,
+                  price: -357,
+                },
+                { name: "Draw Or Vitesse", price_decimal: 1.55, price: -182 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const byId = Object.fromEntries(
+      mapPropLineEventToPinnacleCoreRows(event).map((r) => [r.rowId, r.price])
+    );
+    expect(byId["dc-1x"]).toBe(1.4);
+    expect(byId["dc-12"]).toBe(1.28);
+    expect(byId["dc-x2"]).toBe(1.55);
+  });
+});
+
+describe("mergePropLineEventBoardRows", () => {
+  it("fills missing team totals and shots from later books", () => {
+    const event: PropLineEvent = {
+      id: "evt-fill",
+      sport_key: "soccer_epl",
+      commence_time: "2026-12-06T15:00:00Z",
+      home_team: "Arsenal",
+      away_team: "Chelsea",
+      bookmakers: [
+        {
+          key: "toto",
+          title: "TOTO",
+          markets: [
+            {
+              key: "h2h",
+              outcomes: [
+                { name: "Arsenal", price_decimal: 1.67, price: -150, side: "home" },
+                { name: "Draw", price_decimal: 3.6, price: 260, side: "draw" },
+                { name: "Chelsea", price_decimal: 5, price: 400, side: "away" },
+              ],
+            },
+          ],
+        },
+        {
+          key: "pinnacle",
+          title: "Pinnacle",
+          markets: [
+            {
+              key: "totals",
+              team: "Arsenal",
+              outcomes: [
+                { name: "Over", price_decimal: 1.5, price: -200, point: 1.5 },
+                { name: "Under", price_decimal: 2.55, price: 155, point: 1.5 },
+              ],
+            },
+          ],
+        },
+        {
+          key: "hardrock",
+          title: "Hard Rock",
+          markets: [
+            {
+              key: "total_shots",
+              outcomes: [
+                { name: "Over", price_decimal: 1.87, price: -115, point: 22.5 },
+                { name: "Under", price_decimal: 1.91, price: -110, point: 22.5 },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const rows = mergePropLineEventBoardRows(event);
+    const byId = Object.fromEntries(rows.map((r) => [r.rowId, r]));
+    expect(byId["1x2-home"]?.book).toBe("toto");
+    expect(byId["tt-home-over-1.5"]?.book).toBe("pinnacle");
+    expect(byId["tt-home-over-1.5"]?.price).toBe(1.5);
+    expect(byId["shots-over-22.5"]?.book).toBe("hardrock");
+    expect(byId["shots-under-22.5"]?.price).toBe(1.91);
   });
 });
 

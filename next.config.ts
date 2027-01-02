@@ -15,7 +15,7 @@ const isDev = process.env.NODE_ENV === "development";
 const contentSecurityPolicy = [
   "default-src 'self'",
   [
-    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com",
     isDev ? "'unsafe-eval'" : null,
   ]
     .filter(Boolean)
@@ -23,11 +23,11 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://checkout.stripe.com https://api.stripe.com https://billing.stripe.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://checkout.stripe.com https://api.stripe.com https://billing.stripe.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://stats.g.doubleclick.net",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
-  "frame-src https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com",
+  "frame-src https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://www.googletagmanager.com",
   "frame-ancestors 'none'",
   "upgrade-insecure-requests",
 ].join("; ");

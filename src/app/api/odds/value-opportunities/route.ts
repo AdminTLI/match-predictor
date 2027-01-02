@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * GET /api/odds/value-opportunities
  * ?leagueSmId=&home=&away=&kickoff=optional ISO&matchSmId=optional
  *
- * Same PropLine board as /value: Toto primary, Pinnacle AH/EH fill.
+ * Same PropLine board as /value: Toto primary, other books fill missing markets.
  * Prefers glpm_odds_snapshots (0 credits). On miss, loads the league slate
  * via PropLine (api_cache + soft daily limit), archives into the DB, then
  * returns the matched fixture. Ekstraklasa uses persisted HTML uploads only.

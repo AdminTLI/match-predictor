@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { LegalDocLayout } from "@/components/marketing/LegalDocLayout";
 import { LegalDocumentBody } from "@/components/marketing/LegalDocumentBody";
 import { BRAND_NAME } from "@/lib/brand";
@@ -6,8 +7,8 @@ import { COOKIES_DOCUMENT } from "@/lib/legal/documents";
 import { buildMarketingMetadata } from "@/lib/marketing/site";
 
 export const metadata: Metadata = buildMarketingMetadata({
-  title: "Cookies - Necessary storage only",
-  description: `${BRAND_NAME} uses a necessary session cookie and local theme storage. No marketing or analytics cookies.`,
+  title: "Cookies - Session and optional analytics",
+  description: `${BRAND_NAME} uses a necessary session cookie, local theme storage, and optional Google Analytics cookies after consent.`,
   path: "/cookies",
 });
 
@@ -22,6 +23,9 @@ export default function CookiesPage() {
       downloadName={COOKIES_DOCUMENT.downloadName}
     >
       <LegalDocumentBody doc={COOKIES_DOCUMENT} />
+      <div className="no-print">
+        <CookieSettingsButton />
+      </div>
     </LegalDocLayout>
   );
 }
